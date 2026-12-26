@@ -21,6 +21,7 @@ import {
 import { type GymGroup, gymExercise } from "./catalog";
 import { groupName } from "./groups";
 import { DEFAULT_STEP_KG } from "./program";
+import { isLongDay, longDayOf } from "./targetWeeks";
 
 /**
  * The plan the guide proposes (docs/sports/gym.md «Le schede guidate», the
@@ -598,7 +599,8 @@ export function withDays(
   const bodyBefore = program.sessions.filter(isBodyweightDay).sort(byDay);
   const runBefore = program.sessions.filter(isRunDay).sort(byDay);
   const toRun = program.target?.sport === "run";
-  const runsPlaced = placedOn(runBefore, runs, toRun);
+  const long = longDayOf(program);
+  const runsPlaced = placedOn(runBefore, runs, long?.run !== undefined);
   const runsNow: GymPlanSession[] = runBefore.flatMap((session) => {
     const day = runsPlaced.get(session.day);
     return day === undefined ? [] : [{ ...session, day }];
@@ -633,15 +635,38 @@ export function withDays(
     ...runsNow,
     ...outings,
   ].sort(byDay);
-  const custom = program.custom.map((week) => ({
-    ...week,
-    sessions: week.sessions
-      .flatMap((session) => {
-        const day = moved.get(session.day);
-        return day === undefined ? [] : [{ ...session, day }];
-      })
-      .sort(byDay),
-  }));
+  const target = program.target;
+  const custom = program.custom.map((week) => {
+    // The race of the last week can be on a day of no other week, or on one
+    // of another sport: it stays there while the workout that leads to it
+    // does, and goes with it (TASK-704).
+    const race =
+      target === undefined || week.week !== program.weeks
+        ? undefined
+        : week.sessions.find((one) => isLongDay(one, target));
+    const aside = race !== undefined && race.day !== long?.day;
+    const stays =
+      target !== undefined &&
+      (aside || target.on !== undefined) &&
+      sessions.some((one) => isLongDay(one, target));
+    const dayOf = (session: GymPlanSession) =>
+      session === race && (aside || stays)
+        ? stays
+          ? session.day
+          : undefined
+        : moved.get(session.day);
+    return {
+      ...week,
+      sessions: week.sessions
+        .flatMap((session) => {
+          const day = dayOf(session);
+          return day === undefined || (stays && session !== race && day === race?.day)
+            ? []
+            : [{ ...session, day }];
+        })
+        .sort(byDay),
+    };
+  });
   return { ...program, sessions, custom };
 }
 

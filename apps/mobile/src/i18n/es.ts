@@ -5931,6 +5931,14 @@ export const ES: Table = {
   // TASK-704: a plan the API refused
   "Only on this phone: your account couldn't save this plan. Touch «Edit», check its days and save it again.":
     "Solo en este teléfono: tu cuenta no ha podido guardar este plan. Toca «Editar», revisa los días y guárdalo otra vez.",
+  // The weeks by hand a shorter plan has no room for (approved 2026-12-26)
+  "{count} week you wrote by hand no longer fits in the plan and will not be saved.":
+    "{count} semana escrita a mano ya no cabe en el plan y no se guardará.",
+  "{count} weeks you wrote by hand no longer fit in the plan and will not be saved.":
+    "{count} semanas escritas a mano ya no caben en el plan y no se guardarán.",
+  // The workouts the week of the race has no room for (approved 2026-12-26)
+  "In the week of the race you skip: {workouts}. The day before the race is a rest day.":
+    "En la semana de la carrera te saltas: {workouts}. El día antes de la carrera es de descanso.",
   // end of TASK-704
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Medidas",

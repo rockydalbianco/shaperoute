@@ -1,8 +1,10 @@
 import type { GymPlanSession, GymProgram } from "@shaperoute/shared-types";
 
 import { isLongKind, isRunDay, type Naming, placedOn, withDays } from "./proposal";
+import { sessionsOfWeek } from "./program";
 import { type PlanSport, sportOfSession } from "./SportsDoor";
 import { MAX_TARGET_DAYS, sportDays } from "./targetPlan";
+import { isLongDay, longDayOf } from "./targetWeeks";
 import { targetSportOf } from "./TargetSteps";
 
 /**
@@ -68,25 +70,13 @@ export function mended(program: GymProgram): GymProgram {
     : whole;
 }
 
-/** Whether a workout is of the sport of the program's target. */
-function leadsToTarget(program: GymProgram) {
-  const sport = program.target?.sport;
-  return (one: GymPlanSession) =>
-    sport !== undefined &&
-    (sport === "run" ? one.run !== undefined : one.outing?.sport === sport);
-}
-
-/** `program` as it is saved: without its target when the days of its sport,
- * which `opened` had, were all taken off. */
+/** `program` as it is saved: without its target when the workout that leads
+ * to it, which `opened` had, is gone. */
 export function withoutLostTarget(
   program: GymProgram,
   opened: GymProgram | null,
 ): GymProgram {
-  const leads = leadsToTarget(program);
-  return program.target !== undefined &&
-    opened !== null &&
-    opened.sessions.some(leads) &&
-    !program.sessions.some(leads)
+  return opened !== null && longDayOf(opened) !== null && longDayOf(program) === null
     ? withoutTarget(program)
     : program;
 }
@@ -122,6 +112,12 @@ function withMore(
 type DaysOf = (sport: PlanSport) => readonly number[];
 type NameOf = (day: Omit<GymPlanSession, "name">) => string;
 
+const doorOf = (one: GymPlanSession) =>
+  sportOfSession(one) as (typeof BACK_DOORS)[number];
+
+/** The sports whose workouts come back as they were opened. */
+const BACK_DOORS = ["run", ...OUTING_DOORS] as const;
+
 /** The workouts of a door on its days: from the old day to the new one. */
 function placedDoor(
   program: GymProgram,
@@ -133,7 +129,15 @@ function placedDoor(
       (one.run !== undefined || one.outing !== undefined) &&
       sportOfSession(one) === door,
   );
-  return { own, placed: placedOn(own, days, own.some(leadsToTarget(program))) };
+  const long = longDayOf(program);
+  return {
+    own,
+    placed: placedOn(
+      own,
+      days,
+      own.some((one) => one === long),
+    ),
+  };
 }
 
 /** Where the days out of `program` go on the days their sports have now. */
@@ -183,7 +187,7 @@ export function keptOnDays(
   naming: Naming,
   nameOf: NameOf,
 ): GymProgram {
-  const back = (["run", ...OUTING_DOORS] as const).filter(
+  const back = BACK_DOORS.filter(
     (door) =>
       daysOf(door).length > 0 &&
       placedDoor(program, door, []).own.length === 0 &&
@@ -227,9 +231,35 @@ export function keptOnDays(
       sessions: withMore(whole, more),
       custom: on.custom.map((week) => {
         const then = opened.custom.find((one) => one.week === week.week);
-        return then === undefined || returned.length === 0
+        const target = program.target ?? opened.target;
+        // One written when they were off had none to begin with.
+        const guides = sessionsOfWeek(
+          { ...opened, target, custom: [] },
+          Math.min(opened.weeks, Math.max(1, week.week)),
+        );
+        const isRace = (one: GymPlanSession) =>
+          target !== undefined &&
+          week.week === opened.weeks &&
+          isLongDay(one, target) &&
+          back.includes(doorOf(one));
+        // The race can be on a day of no other week; its distance is that of
+        // the target now.
+        const race = guides.find(isRace);
+        const sessions = (then?.sessions ?? guides).map((one) =>
+          race !== undefined && isRace(one) ? { ...race, day: one.day } : one,
+        );
+        // Toward a date it comes first: on its day nothing else is done.
+        const dated =
+          then !== undefined && target?.on !== undefined ? sessions.filter(isRace) : [];
+        return returned.length === 0
           ? week
-          : { ...week, sessions: withMore(week.sessions, again(then.sessions)) };
+          : {
+              ...week,
+              sessions: withMore(
+                withMore(dated, week.sessions),
+                again(sessions.filter((one) => !dated.includes(one))),
+              ),
+            };
       }),
     },
     more,

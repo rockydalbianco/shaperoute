@@ -368,7 +368,14 @@ function ProgramCard({
       <View style={styles.planText}>
         <Text style={styles.programName}>{plan.name}</Text>
         <Text style={gymStyles.muted}>
-          {planLine({ days: plan.days, items: [] }, false)}
+          {/* Those of its week: the race's day is of its own week only. */}
+          {planLine(
+            {
+              days: program.sessions.map((one) => one.day).sort((a, b) => a - b),
+              items: [],
+            },
+            false,
+          )}
         </Text>
         {thisWeek !== null && thisWeek.total > 0 && (
           <Text style={gymStyles.muted} testID="gym-plan-done">
@@ -414,7 +421,7 @@ function ProgramCard({
                   ]}
                   accessibilityLabel={`${t(day)}: ${session.name}`}
                 >
-                  {letters.get(number) === null ? (
+                  {session.run !== undefined || session.outing !== undefined ? (
                     <SportIcon
                       activity={MARK_OF[sportOfSession(session)]}
                       size={fontSize.small}

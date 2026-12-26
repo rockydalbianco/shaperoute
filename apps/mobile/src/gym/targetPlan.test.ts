@@ -6,10 +6,13 @@ import {
   type TargetPlan,
   type TargetPlanAnswers,
   type UnnamedDay,
-  startingOn,
+  laterDate,
   targetPlan,
+  towardMetres,
   weeksUntil,
 } from "./targetPlan";
+import { canStartOn, draftOf, openedPlan, settled } from "./planDraft";
+import { withoutRaceWeek } from "./raceWeek";
 
 // TASK-461 B and C (ADR-0371): the plan the guide's answers make, with the
 // user's approved words of 2026-11-11 («Verso i 10 km», «Verso i 1000 m»).
@@ -319,6 +322,25 @@ test("toward another target the plan goes on without shapes", () => {
 const RACE = "2027-01-24";
 const TODAY = "2026-11-10";
 
+/** `program` from another first day, as the guide saves it; null when it is
+ * not offered. Without the week of the race: raceWeek.test.ts. */
+function startingOn(program: GymProgram, startsOn: string, today: string) {
+  const opened = openedPlan(program, false);
+  if (!canStartOn(opened.program, startsOn, opened, today)) {
+    return null;
+  }
+  const draft = draftOf(opened.program, startsOn);
+  return withoutRaceWeek(settled(draft, opened, today).program);
+}
+
+/** `program` as the guide saves it, when it was `opened` before. */
+function recounted(program: GymProgram, today: string, was: GymProgram = program) {
+  const opened = openedPlan(was, false);
+  const draft = { ...draftOf(opened.program, was.starts_on), program };
+  const now = settled(draft, opened, today);
+  return { program: withoutRaceWeek(now.program), short: now.short };
+}
+
 function toRace(): GymProgram {
   return programOf(
     targetPlan(
@@ -423,4 +445,79 @@ test("one sport is enough for a target (TASK-506 B, TASK-704)", () => {
     [6, "long"],
   ]);
   expect(program).toMatchObject({ weeks: 8, target: { distance_m: 10_000 } });
+});
+
+/** `program` with its long run of `metres`. */
+function withLong(program: GymProgram, metres: number): GymProgram {
+  return {
+    ...program,
+    sessions: program.sessions.map((one) =>
+      one.run?.kind === "long"
+        ? { ...one, run: { ...one.run, distance_m: metres } }
+        : one,
+    ),
+  };
+}
+
+test("another long run: the weeks it needs, or that they are not there (TASK-704)", () => {
+  const ready = programOf(targetPlan(answers({})));
+  expect(recounted(ready, TODAY)).toEqual({ program: ready, short: null });
+  const shorter = recounted(withLong(ready, 4000), TODAY, ready);
+  expect(shorter.short).toBeNull();
+  expect(shorter.program.weeks).toBeGreaterThan(8);
+  // Toward a date the weeks are those up to it.
+  const race = recounted(withLong(toRace(), 4000), TODAY, toRace());
+  expect(race.program.weeks).toBe(10);
+  expect(race.short).toMatchObject({ needed: shorter.program.weeks, have: 10 });
+  // Nearer, as it proposes, they are enough; later too.
+  const nearer = towardMetres(race.program, race.short?.reachable ?? 0);
+  expect(recounted(nearer, TODAY, toRace()).short).toBeNull();
+  const on = laterDate(RACE, shorter.program.weeks - 10);
+  const later = { ...race.program, target: { ...race.program.target!, on } };
+  expect(recounted(later, TODAY, toRace())).toMatchObject({
+    program: { weeks: shorter.program.weeks },
+    short: null,
+  });
+  // Once the race is gone by its date counts no more.
+  expect(recounted(withLong(toRace(), 4000), "2027-01-25", toRace()).short).toBeNull();
+});
+
+test("a nearer target keeps the shapes only toward a distance that has them", () => {
+  const program = { ...programOf(targetPlan(answers({}))), shapes: "v1" as const };
+  expect(towardMetres(program, 5000)).toMatchObject({
+    target: { sport: "run", distance_m: 5000 },
+    shapes: "v1",
+  });
+  expect(towardMetres(program, 8000).shapes).toBeUndefined();
+});
+
+test("the weeks by hand stay as far from the race as they were, longer or shorter", () => {
+  const ready = programOf(targetPlan(answers({})));
+  const byHand = {
+    ...ready,
+    custom: [3, 7, 8].map((week) => ({
+      week,
+      sessions: [{ ...GYM, name: `${week}` }],
+    })),
+  };
+  const weeksOf = (metres: number) => {
+    const { program } = recounted(withLong(byHand, metres), TODAY, byHand);
+    return {
+      weeks: program.weeks,
+      custom: program.custom.map((one) => [one.week, one.sessions[0].name]),
+    };
+  };
+  const longer = weeksOf(4000);
+  expect(longer.weeks).toBeGreaterThan(8);
+  expect(longer.custom).toEqual([
+    [longer.weeks - 5, "3"],
+    [longer.weeks - 1, "7"],
+    [longer.weeks, "8"],
+  ]);
+  const shorter = weeksOf(8000);
+  expect(shorter.weeks).toBeLessThan(7);
+  expect(shorter.custom).toEqual([
+    [shorter.weeks - 1, "7"],
+    [shorter.weeks, "8"],
+  ]);
 });

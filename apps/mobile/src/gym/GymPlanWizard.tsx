@@ -54,13 +54,25 @@ import {
   sessionsOfWeek,
 } from "./program";
 import {
+  canStartOn,
+  draftOf,
+  openedPlan,
+  type OpenedPlan,
+  type PlanDraft,
+  settled,
+  type SettledPlan,
+  weeksByHand,
+  withLaterDate,
+  withNearerTarget,
+  withoutWeek,
+  withWeek,
+} from "./planDraft";
+import {
   inBothTurns,
   keptOnDays,
-  mended,
   type OUTING_DOORS,
   outingDaysOn,
   withEdits,
-  withoutLostTarget,
 } from "./planWizardDays";
 import {
   cycleWeeks,
@@ -91,7 +103,7 @@ import {
   sportsOf,
   spreadDays,
 } from "./SportsDoor";
-import { outingTitle } from "./outingDay";
+import { outingName, outingTitle } from "./outingDay";
 import { OutingDayEditor } from "./OutingDayEditor";
 import { planReminderOn, setPlanReminder } from "./planReminder";
 import { planWeightStep } from "./planUnits";
@@ -108,7 +120,6 @@ import {
 import {
   MAX_TARGET_DAYS,
   sportDays,
-  startingOn,
   targetPlan,
   type TargetPlan,
   type TargetPlanAnswers,
@@ -124,6 +135,7 @@ import {
   TargetLevelPage,
   targetSportOf,
   TargetWhenPage,
+  TooShortWarning,
   useLastMonthBest,
   type When,
 } from "./TargetSteps";
@@ -257,16 +269,6 @@ function withRunsFitted(
       };
 }
 
-/** `sessions`, each with a name: its own, or «Workout A». */
-function allNamed(sessions: GymPlanSession[]): GymPlanSession[] {
-  return sessions.map((session) => ({
-    ...session,
-    name:
-      session.name.trim() ||
-      t("Workout {letter}", { letter: dayLetter(sessions, session.day) }),
-  }));
-}
-
 /** «rest 90 s», «rest 3 min». */
 function restLabel(seconds: number): string {
   return seconds >= 120 && seconds % 60 === 0
@@ -306,7 +308,11 @@ export function GymPlanWizard({
   const units = useUnits();
   const naming: Naming = { t, language };
   const today = new Date();
-  const kept = plan === null ? null : mended(programOfPlan(plan, today));
+  // The plan as it was opened: null for a new one (planDraft.ts).
+  const [opened] = useState<OpenedPlan | null>(() =>
+    plan === null ? null : openedPlan(programOfPlan(plan, today), copied),
+  );
+  const kept = opened?.program ?? null;
   // A new plan opens on «What do you want to train?» (TASK-461 A2).
   const withDoor = plan === null && startAt === "goal";
   // A copy's run days ask for its new owner's paces first (TASK-485).
@@ -384,12 +390,18 @@ export function GymPlanWizard({
   // The days as the guide last made them: what differs in the program was
   // changed by hand, and stays when a step is gone through again (TASK-704).
   const [made, setMade] = useState<GymPlanSession[]>([]);
+  // The weeks by hand gone with another goal, or fewer weeks: said on the
+  // last page (TASK-704).
+  const [fallen, setFallen] = useState(0);
   // «Ricordamelo alle 8» (TASK-461 B): one for all the plans, on at first
   // for a new plan (the user's «Sì, alle 8» of 2026-11-11).
   const [remind, setRemind] = useState(withDoor || planReminderOn());
   // The run days of the plan that are not the target's.
   const keptRunDays = targetDoor === "run" && !keepFitRun ? [] : runDays;
   const [program, setProgram] = useState<GymProgram | null>(kept);
+  const [writtenFor, setWrittenFor] = useState<PlanDraft["writtenFor"]>(
+    kept === null ? {} : draftOf(kept, kept.starts_on).writtenFor,
+  );
   // From nothing: the plan's workouts without exercises.
   const [scratch, setScratch] = useState(false);
   // What the program was proposed for: asked again when it changes.
@@ -580,7 +592,7 @@ export function GymPlanWizard({
     );
     const again: GymProgram = {
       ...fresh,
-      // On the day its weeks are counted from: `startedOf` moves them both.
+      // On the day its weeks are counted from: `settled` moves them both.
       ...(target === undefined
         ? {}
         : { target, weeks, custom: [], starts_on: program.starts_on }),
@@ -674,10 +686,55 @@ export function GymPlanWizard({
     setMade(fresh.sessions);
   }
 
-  /** `made` from the first day chosen; from its own when it cannot start on
-   * that one (any more): the day shown is always the day saved. */
-  function startedOf(made: GymProgram): GymProgram {
-    return startingOn(made, startsOn, todayIso) ?? made;
+  /** The plan as it is now, and what it comes to: all that is shown of its
+   * weeks and all that is saved is worked out there (planDraft.ts). */
+  const draft: PlanDraft | null =
+    program === null ? null : { program, startsOn, writtenFor };
+  const now = draft === null ? null : settled(draft, opened, todayIso);
+
+  function change(next: PlanDraft) {
+    setProgram(next.program);
+    setWrittenFor(next.writtenFor);
+  }
+
+  /** `next` in the place of the program, whose weeks by hand it can leave. */
+  function changeCycle(next: GymProgram) {
+    const before = program === null ? 0 : weeksByHand(program).length;
+    setFallen(fallen + Math.max(0, before - weeksByHand(next).length));
+    setProgram(next);
+  }
+
+  /** The target changed where its time is too short: nearer, or later. */
+  function shortWarning() {
+    const target = program?.target;
+    if (draft === null || now === null || now.short === null || target === undefined) {
+      return null;
+    }
+    const kind = target.climb_m !== undefined ? "climb" : "distance";
+    const later =
+      target.on !== undefined && target.on >= todayIso
+        ? withLaterDate(draft, now)
+        : null;
+    return (
+      <TooShortWarning
+        aim={{ kind, metres: target.climb_m ?? target.distance_m ?? 0 }}
+        short={now.short}
+        onReach={(metres) => {
+          change(withNearerTarget(draft, metres));
+          if (targetDoor !== null) {
+            setAims({ ...aims, [targetDoor]: { kind, metres } });
+          }
+        }}
+        onMoveDate={
+          later === null
+            ? undefined
+            : () => {
+                change(later);
+                setWhen({ ready: false, on: later.program.target?.on ?? "" });
+              }
+        }
+      />
+    );
   }
 
   /** The Sunday of the `weeks`-th week from the start. */
@@ -810,9 +867,8 @@ export function GymPlanWizard({
         goOn();
         return;
       case "ready":
-        if (program !== null) {
-          // Toward a date, the weeks up to it from the first day chosen.
-          const started = withoutLostTarget(startedOf(program), kept);
+        if (now !== null) {
+          const { program: started } = now;
           const named = name.trim().slice(0, MAX_NAME);
           setPlanReminder(remind);
           onSave({
@@ -821,12 +877,6 @@ export function GymPlanWizard({
             items: [],
             program: {
               ...withAdaptOf(withoutRunnerIfNoRuns(started), plan?.program),
-              // A workout always has a name (gym_plans.py).
-              sessions: allNamed(started.sessions),
-              custom: started.custom.map((one) => ({
-                ...one,
-                sessions: allNamed(one.sessions),
-              })),
             },
           });
         }
@@ -847,15 +897,17 @@ export function GymPlanWizard({
       onClose();
       return;
     }
-    if (step === "ready" && program !== null) {
-      // «Weeks» and the plan show the weeks that will be saved.
-      setProgram(startedOf(program));
-    }
     setStep(steps[index - 1]);
   }
 
   const whenResult =
     step === "when" && baseShape !== null ? targetResult(others, baseShape) : null;
+  // Too few weeks for the long day as it is now: the target or the date
+  // first, as at «By when?» (TASK-704).
+  const tooShort =
+    (step === "plan" || step === "weeks" || step === "ready") &&
+    now !== null &&
+    now.short !== null;
   const canGoOn =
     step === "door"
       ? sports.length >= MIN_PLAN_SPORTS
@@ -864,21 +916,23 @@ export function GymPlanWizard({
           ? sports.every((sport) => daysOf(sport).length > 0) &&
             (targetDoor === null || daysOf(targetDoor).length <= MAX_TARGET_DAYS)
           : PLAN_SPORTS.some((sport) => daysOf(sport).length > 0)
-        : step === "when"
-          ? whenResult?.kind === "plan"
-          : step === "plan"
-            ? program !== null &&
-              program.sessions.length > 0 &&
-              program.sessions.every(
-                (one) =>
-                  isRunDay(one) || one.outing !== undefined || one.items.length > 0,
-              ) &&
-              programItemCount(program) <= MAX_PROGRAM_ITEMS
-            : step === "ready"
-              ? name.trim() !== "" &&
-                program !== null &&
+        : tooShort && week === null
+          ? false
+          : step === "when"
+            ? whenResult?.kind === "plan"
+            : step === "plan"
+              ? program !== null &&
+                program.sessions.length > 0 &&
+                program.sessions.every(
+                  (one) =>
+                    isRunDay(one) || one.outing !== undefined || one.items.length > 0,
+                ) &&
                 programItemCount(program) <= MAX_PROGRAM_ITEMS
-              : true;
+              : step === "ready"
+                ? name.trim() !== "" &&
+                  program !== null &&
+                  programItemCount(program) <= MAX_PROGRAM_ITEMS
+                : true;
   const primaryLabel =
     step === "door"
       ? sports.length === 1
@@ -897,8 +951,8 @@ export function GymPlanWizard({
               : t("Continue");
 
   let body: ReactNode = null;
-  if (week !== null && program !== null) {
-    body = weekPage(program, week);
+  if (week !== null && draft !== null && now !== null) {
+    body = weekPage(draft, now, week);
   } else if (step === "door") {
     body = <SportsDoor chosen={sports} onToggle={toggleSport} />;
   } else if (step === "target" && targetDoor !== null && aim !== null) {
@@ -956,10 +1010,10 @@ export function GymPlanWizard({
     body = runnerPage(program);
   } else if (step === "plan" && program !== null) {
     body = planPage(program);
-  } else if (step === "weeks" && program !== null) {
-    body = weeksPage(withoutLostTarget(program, kept));
-  } else if (step === "ready" && program !== null) {
-    body = readyPage(program, withoutLostTarget(startedOf(program), kept));
+  } else if (step === "weeks" && program !== null && now !== null) {
+    body = weeksPage(program, now);
+  } else if (step === "ready" && program !== null && now !== null) {
+    body = readyPage(program, now);
   }
 
   return (
@@ -1458,6 +1512,8 @@ export function GymPlanWizard({
   function planPage(current: GymProgram) {
     const shown = Math.min(tab, current.sessions.length - 1);
     const session: GymPlanSession | undefined = current.sessions[shown];
+    // What is changed is `current`; how it grows is as it would be saved.
+    const shownAs = now?.program ?? current;
     return (
       <>
         {heading(
@@ -1470,15 +1526,14 @@ export function GymPlanWizard({
                 })
               : t("Ready to use. Touch an exercise to change it."),
         )}
-        {aim !== null && hasTarget && (
-          <TargetLadder program={startedOf(current)} aim={aim} />
-        )}
+        {aim !== null && hasTarget && <TargetLadder program={shownAs} aim={aim} />}
+        {shortWarning()}
         {tabs(current.sessions, shown, setTab)}
         {session === undefined ? null : session.outing !== undefined ? (
           <OutingDayEditor
             day={session.day}
             outing={session.outing}
-            program={current}
+            program={shownAs}
             onChange={(outing) =>
               setProgram({
                 ...current,
@@ -1494,7 +1549,7 @@ export function GymPlanWizard({
           <RunDayEditor
             run={session.run}
             mode={current.mode}
-            weeks={current.weeks}
+            weeks={shownAs.weeks}
             runner={current.runner}
             onChange={(run) =>
               setProgram({
@@ -1587,7 +1642,12 @@ export function GymPlanWizard({
     );
   }
 
-  function weeksPage(current: GymProgram) {
+  function weeksPage(made: GymProgram, { program: whole, byHand }: SettledPlan) {
+    // The week of the race is the guide's own, not one by hand (TASK-704).
+    const current: GymProgram =
+      whole.mode === "alternate"
+        ? whole
+        : { ...whole, custom: whole.custom.filter((one) => byHand.includes(one.week)) };
     const length = current.weeks;
     // Toward a target the weeks climb to it: neither how they change nor how
     // many is a choice (the user's «sì, nascondili» of 2026-12-25, TASK-704).
@@ -1616,6 +1676,7 @@ export function GymPlanWizard({
         {target === undefined
           ? heading(t("How do the weeks change?"), lead)
           : targetHeading(target, length)}
+        {shortWarning()}
         <View style={styles.card}>
           <View style={styles.bars}>
             {Array.from({ length }, (_, i) => i + 1).map((number) => (
@@ -1671,7 +1732,7 @@ export function GymPlanWizard({
                 pressed && styles.pressed,
               ]}
               onPress={() =>
-                setProgram(withCycle(current, one.mode, weeksChoice, naming))
+                changeCycle(withCycle(made, one.mode, weeksChoice, naming))
               }
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
@@ -1701,7 +1762,7 @@ export function GymPlanWizard({
                     style={[styles.count, styles.countSmall, on && styles.optionOn]}
                     onPress={() => {
                       setWeeksChoice(count);
-                      setProgram(withCycle(current, current.mode, count, naming));
+                      changeCycle(withCycle(made, made.mode, count, naming));
                     }}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: on }}
@@ -1718,32 +1779,26 @@ export function GymPlanWizard({
     );
   }
 
-  function weekPage(current: GymProgram, number: number) {
-    const written = current.custom.find((one) => one.week === number);
-    const sessions = written?.sessions ?? sessionsOfWeek(current, number);
+  function weekPage(made: PlanDraft, comesTo: SettledPlan, number: number) {
+    const current = comesTo.program;
+    const written =
+      comesTo.byHand.includes(number) || (current.mode === "alternate" && number === 2);
+    // The week of the race too is as it will be saved; changed here, it is
+    // by hand.
+    const sessions =
+      current.custom.find((one) => one.week === number)?.sessions ??
+      sessionsOfWeek(current, number);
     const shown = Math.min(weekTab, Math.max(0, sessions.length - 1));
     const session = sessions[shown];
     function write(patch: Partial<GymPlanSession>) {
       const next = sessions.map((one, i) => (i === shown ? { ...one, ...patch } : one));
-      if (number === 1) {
-        // The first week is the plan itself: the others are worked out
-        // from it.
-        setProgram({ ...current, sessions: next });
-        return;
-      }
-      setProgram({
-        ...current,
-        custom: [
-          ...current.custom.filter((one) => one.week !== number),
-          { week: number, sessions: next },
-        ].sort((a, b) => a.week - b.week),
-      });
+      change(withWeek(made, comesTo, number, next));
     }
     return (
       <>
         {heading(
           t("Week {n}", { n: String(number) }),
-          written !== undefined ? t("Written by hand.") : weekCaption(current, number),
+          written ? t("Written by hand.") : weekCaption(current, number),
         )}
         {sessions.length > 0 && tabs(sessions, shown, setWeekTab)}
         {session !== undefined &&
@@ -1772,15 +1827,10 @@ export function GymPlanWizard({
               onChange={(items) => write({ items })}
             />
           ))}
-        {written !== undefined && !(current.mode === "alternate" && number === 2) && (
+        {comesTo.byHand.includes(number) && (
           <Pressable
             style={({ pressed }) => [styles.link, pressed && styles.pressed]}
-            onPress={() =>
-              setProgram({
-                ...current,
-                custom: current.custom.filter((one) => one.week !== number),
-              })
-            }
+            onPress={() => change(withoutWeek(made, comesTo, number))}
             accessibilityRole="button"
             testID="wizard-week-reset"
           >
@@ -1793,9 +1843,11 @@ export function GymPlanWizard({
 
   /** `current` as it starts on the day chosen; `made`, on its own: the
    * days it can start on are worked out from there. */
-  function readyPage(made: GymProgram, current: GymProgram) {
+  function readyPage(made: GymProgram, comesTo: SettledPlan) {
+    const { program: current, skipped } = comesTo;
     const mondayLabel = t("Monday {day}", { day: String(monday.getDate()) });
     const startToday = today.getDay() === 1;
+    const lost = fallen + comesTo.lost;
     const choices = (
       startToday
         ? [{ iso: todayIso, label: t("Today") }]
@@ -1808,7 +1860,7 @@ export function GymPlanWizard({
           ]
     ).filter(
       // Never a first day the plan cannot get to its date from (TASK-704).
-      (one) => startingOn(made, one.iso, todayIso) !== null,
+      (one) => canStartOn(made, one.iso, opened, todayIso),
     );
     const starts = current.starts_on;
     if (!choices.some((one) => one.iso === starts)) {
@@ -1827,6 +1879,33 @@ export function GymPlanWizard({
     return (
       <>
         {heading(t("All set"))}
+        {shortWarning()}
+        {skipped.length > 0 && (
+          <Text style={styles.small} testID="plan-race-skips">
+            {t(
+              "In the week of the race you skip: {workouts}. The day before the race is a rest day.",
+              {
+                workouts: skipped
+                  .map((one) => {
+                    // Without the distance of the first week in it.
+                    const what =
+                      one.outing === undefined ? one.name : t(outingName(one.outing));
+                    return `${what} · ${t(WEEK_DAYS[one.day - 1])}`;
+                  })
+                  .join(", "),
+              },
+            )}
+          </Text>
+        )}
+        {lost > 0 && (
+          <Text style={styles.small} testID="plan-weeks-lost">
+            {tPlural(
+              lost,
+              "{count} week you wrote by hand no longer fits in the plan and will not be saved.",
+              "{count} weeks you wrote by hand no longer fit in the plan and will not be saved.",
+            )}
+          </Text>
+        )}
         <SectionHeader title={t("Name").toUpperCase()} />
         <TextInput
           style={styles.input}

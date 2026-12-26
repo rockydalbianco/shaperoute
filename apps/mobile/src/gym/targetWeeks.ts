@@ -111,7 +111,7 @@ export function isTargetDay(session: GymPlanSession, target: GymPlanTarget): boo
 
 /** The metres a day measures on the ladder: its climb for a target of
  * climb, its distance otherwise; null when it says neither. */
-function measureOf(
+export function measureOf(
   day: GymPlanRun | GymPlanOuting,
   target: GymPlanTarget,
 ): number | null {
@@ -123,7 +123,7 @@ function measureOf(
 
 /** Whether a day is the long one: a long run or ride, or a hike's climb
  * for a target of climb. */
-function isLongDay(session: GymPlanSession, target: GymPlanTarget): boolean {
+export function isLongDay(session: GymPlanSession, target: GymPlanTarget): boolean {
   const day = session.run ?? session.outing;
   if (day === undefined || !isTargetDay(session, target)) {
     return false;

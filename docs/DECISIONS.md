@@ -704,7 +704,7 @@ lasciando le righe d'indice.
 - ADR-0454 — I numeri con decimali nella lingua dell'app (TASK-590 C): virgola in it/de/es/fr, punto in en, anche in corsa, sul cruscotto, in acqua, in volo, sulla neve e sull'orologio; mai `toFixed` per un testo visibile, con un test che lo controlla · 2026-12-07 · Attiva
 - ADR-0455 — Gli allenamenti dell'orologio sul telefono (TASK-585): la linea solo da `startedAtMs` in poi; un file che non si salva resta; i file rimasti in `FilesReceived` si rileggono all'apertura; stessa attività e stesso inizio non entrano due volte · 2026-12-07 · Attiva
 - ADR-0456 — La mappa Live e il tifo dal vivo (TASK-592): chi fa sport adesso su una mappa aperta dal Feed, solo per chi lo accende («Nobody» di partenza, «Everyone» con la conferma dei 18 anni); agli sconosciuti un punto in una cella di 500 m calcolato dal server; il tifo a pulsanti fissi, coi limiti e l'elenco tenuto 7 giorni; la campanella «è partito» per persona · 2026-12-08 · Attiva
-- ADR-0457 (precisazione di ADR-0314, TASK-586) — L'orologio non perde e non mescola gli allenamenti: un record per allenamento con la sua traccia, data una volta sola; la traccia fotografata a «Finish», ripiego a 30 s senza Salute; tracce in un'uscita in Application Support (14 giorni, 50 file) rimandate finché arrivano; comandi del telefono più vecchi dell'inizio − 5 s ignorati; distanza dal GPS dopo 60 s senza Salute; un diario per il recupero dopo un crash · 2026-12-08 · Attiva
+- ADR-0457 (precisazione di ADR-0314, TASK-586) — L'orologio non perde e non mescola gli allenamenti: un record per allenamento con la sua traccia, data una volta sola; la traccia fotografata a «Finish», ripiego a 30 s senza Salute; tracce in un'uscita in Application Support (14 giorni, 50 file) rimandate finché arrivano; comandi del telefono più vecchi dell'inizio − 5 s ignorati; distanza dal GPS dopo 60 s senza Salute; un diario dell'allenamento in corso, che dopo un crash arriva al telefono come interrotto · 2026-12-08, precisata il 2026-12-27 · Attiva
 - ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda niente al telefono finché il telefono non lo segue (niente iPhone svegliato per niente); via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
 - ADR-0459 — Calcio e calcetto, le squadre e i dati di tutta la partita (TASK-579): il tabellino di entrambe le squadre, chi non ha l'account col solo numero di maglia; la formazione disegnata e le mappe di calore condivise dai compagni; la squadra è un Gruppo di tipo «Team» con in rosa solo chi ha l'account; sotto i 14 anni fuori dalle rose, 14–17 mai visibili fuori dalla squadra; club e campionati professionistici da Wikidata, nessun giocatore caricato, niente dati a pagamento; la pagina del club coi bilanci dei professionisti dopo una verifica; diretta testuale, il video studiato in TASK-593 · 2026-12-07 · Attiva
 - ADR-0459, precisazione A — La formazione col soprannome anche per chi non ha l'account, solo sul telefono e mai pubblicato (TASK-579 A1) · 2026-12-23 · Attiva
@@ -4317,9 +4317,19 @@ tutto.
    60 s di movimento, polso e traccia usano la distanza del GPS senza le
    pause. `distanceWheelchair` solo col sì dell'utente (riga nuova nel
    foglio dei permessi di Salute).
-6. **Recupero dopo un crash**: `handleActiveWorkoutRecovery` e un diario
-   in Application Support (stato al cambio di fase, fix a blocchi ogni
-   30 s / 100 fix).
+6. **Un allenamento interrotto** (precisato il 2026-12-27, parte D in forma
+   piccola): l'allenamento in corso sta anche in un **diario** in
+   `outbox/journal/` (`WorkoutJournal`), un blocco a ogni cambio di fase e
+   ogni 30 s o 100 fix, con le fix nuove e i totali fin lì. All'apertura
+   dopo, un diario rimasto diventa una traccia `stopped` che finisce
+   all'ultimo blocco intero, salvo che la traccia dell'allenamento sia già in
+   `pending` o in `sent`. Il diario si cancella quando la traccia è in
+   `pending`, prima che parta, e un file lascia `sent` solo quando il suo
+   diario non c'è più: mai due volte, anche a disco pieno. La sessione di
+   Salute rimasta aperta si **chiude salvando**, con la stessa fine della
+   traccia, perché il telefono non scrive mai in Salute un allenamento
+   dell'orologio (TASK-321). **Riprendere** l'allenamento
+   (`handleActiveWorkoutRecovery`) viene dopo.
 
 **Scartato**: mandare la traccia subito a «Finish» senza aspettare Salute,
 come Wear (la linea in Salute si attacca con `finishRoute` solo

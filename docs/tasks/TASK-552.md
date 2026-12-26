@@ -2567,9 +2567,11 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
 - **F6e** #2577 (solo `App/MatchView.swift`): le parole lunghe dei tasti intere.
   Compilata e fotografata il 2026-12-26. Se entra la F6d, deve entrare anche
   questa.
-- **F6f** (ramo `feat/TASK-552-f6f-missing-fields`): l'orologio legge i messaggi
-  del telefono anche senza i campi vuoti. **Deve entrare prima della build
-  1.3.0**, vedi sotto.
+- **F6f** #2585: l'orologio legge i messaggi del telefono anche senza i campi
+  vuoti. **Deve entrare prima della build 1.3.0**, vedi sotto.
+- **F6g** #2586: il telefono manda i percorsi con testi vuoti, mai `null`, così
+  li legge anche l'orologio pubblico (1.2.2). Esce con un aggiornamento del
+  telefono.
 
 **2026-12-25, compilazione sul Mac (turno del Coordinatore)**: il target
 `watch` compila con la F6a da sola (4c69cfc5) e con la F6a e la F6c unite
@@ -2617,10 +2619,18 @@ locale, `swift test` 172 su 172. Poi l'SE 3 da 40 mm:
   campi vuoti di quello che il telefono spedisce, e l'orologio rifiutava una
   scheda senza `games` o `periodFromMs`: calcio, calcetto, basket e golf sempre,
   tennis e padel fuori da un set. Lo corregge la F6f, nei tre lettori.
-- *Forse già in pubblico* (letto nel codice, da provare con un orologio vero):
-  allo stesso modo l'orologio rifiuta un percorso senza `word` o con una svolta
-  senza `street`, cioè quasi tutti quelli di «Send to watch». La F6f lo corregge
-  dalla 1.3.0; per la 1.2.2 servirebbe una correzione sul telefono.
+- *Già in pubblico, per «Send to watch» e i preferiti* (provato sul codice della
+  build 19, `ab213d42`, non ancora con un orologio vero: chiesto all'utente):
+  coi messaggi di oggi la 1.2.2 rifiuta una corsa, un nuoto e una forma a pezzi,
+  e legge solo una parola. Con `""` al posto di `null` li legge tutti, e la guida
+  è la stessa lungo 1895 posizioni (svolte, vibrazioni, frecce, penna, arrivo):
+  per lei una `word` vuota è «nessuna parola». Su una strada senza nome le resta
+  una riga bianca alta come un nome. La F6g lo fa sul telefono, la F6f nei
+  lettori dalla 1.3.0. I messaggi della partita la 1.2.2 non li conosce e li
+  ignora. (Il valore è deciso dall'agente su delega dell'utente.)
+- *TASK-718*: oggi il telefono rimanda tutti i preferiti a ogni apertura da
+  zero, quindi dopo la F6g arrivano da soli. Se la 718 lo cambia nello stesso
+  aggiornamento, `watch-favorites.json` deve ripartire vuoto.
 - *Ancora da vedere*: un iPhone vero che parla con un orologio vero.
 
 File della F6a: `src/watch/` (`watchMatch.ts`, `watchMessages.ts`,

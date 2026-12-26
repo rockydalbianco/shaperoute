@@ -236,15 +236,17 @@ function SharePage({ run, onClose, owner, first }: Props) {
   const pool = isPoolLine(run.activity, run.track);
   // A match shares its post's card alone (TASK-552 part G2): the one made
   // with it, or from the Feed the one its post has; without either, the
-  // poster as before.
+  // poster as before. Never another member's: its score is theirs to share,
+  // and «Photo with track» is what was asked for.
   const asked = useMatchPost(run.drawingId ?? "", {
     on:
+      owner === undefined &&
       run.match === undefined &&
       run.drawingId !== undefined &&
       run.activity !== undefined &&
       isMatchSport(run.activity),
   });
-  const match = run.match ?? asked;
+  const match = owner === undefined ? (run.match ?? asked) : null;
   const gym = isTrackless(run.activity) || pool || match !== null;
   const { keepPost } = useActivitiesDoor();
   const kept = run.post ?? null;

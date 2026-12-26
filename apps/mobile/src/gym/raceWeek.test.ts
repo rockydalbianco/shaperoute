@@ -157,3 +157,53 @@ test("another start, date or long run: one week of the race, the last", () => {
     { week: 16, sessions: week.sessions.slice(1) },
   ]);
 });
+
+test("the week as it is written today: a plan kept with it is still the guide's", () => {
+  // Nothing in a kept plan says who wrote the week: it is the guide's because
+  // the guide would write the same. If this fails, the way the guide writes it
+  // changed, and `withoutRaceWeek` has to know this form too, or every plan
+  // already kept looks changed by hand.
+  const plain = halfOn(RACE);
+  const kept: GymProgram["custom"] = [
+    {
+      week: 14,
+      sessions: [
+        {
+          day: 1,
+          name: "Gym 1",
+          items: [
+            { exercise: "bench_press", kind: "load", sets: 3, reps: 10, load_kg: 40 },
+          ],
+        },
+        {
+          day: 2,
+          name: "easy run",
+          items: [],
+          run: { kind: "easy", distance_m: 7500 },
+        },
+        {
+          day: 3,
+          name: "Gym 3",
+          items: [
+            { exercise: "bench_press", kind: "load", sets: 3, reps: 10, load_kg: 40 },
+          ],
+        },
+        {
+          day: 5,
+          name: "Gym 5",
+          items: [
+            { exercise: "bench_press", kind: "load", sets: 3, reps: 10, load_kg: 40 },
+          ],
+        },
+        {
+          day: 7,
+          name: "long run",
+          items: [],
+          run: { kind: "long", distance_m: 21000 },
+        },
+      ],
+    },
+  ];
+  expect(withRaceWeek(plain).custom).toEqual(kept);
+  expect(withoutRaceWeek({ ...plain, custom: kept })).toEqual(plain);
+});

@@ -24,6 +24,7 @@ import { t } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
 import { color, font, fontWeight, MIN_TAP_SIZE, space } from "../theme/tokens";
 import { CloseButton } from "../ui/CloseButton";
+import { useOpenOver } from "../ui/openOver";
 import { usePlanPostOutbox } from "./PlanPostFlow";
 import {
   planItemText,
@@ -64,6 +65,7 @@ export function PlanPostDetail({
   onCopied: (saved: boolean) => void;
   onClose: () => void;
 }) {
+  useOpenOver(page !== null);
   return (
     <Modal
       visible={page !== null}

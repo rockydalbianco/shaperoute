@@ -8,6 +8,7 @@ import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { sendWaitingRound } from "../api/sendWaitingRound";
 import { useFollowsDoor } from "../social/followsDoor";
 import { activityGoesOn } from "./activityGoesOn";
+import { removeVideoAtEnd } from "../liveVideo/liveVideoEnds";
 import { type KeptLive, liveEndHeard, livesToEnd, onLiveToEnd } from "./liveEnds";
 
 /**
@@ -75,6 +76,11 @@ async function endLive(
     }
   }
   if (end?.kind === "finished" && Date.now() - end.atMs < LIVE_AFTER_FINISH_S * 1000) {
+    // Its video first (TASK-667 part B): «finished» is seen for an hour.
+    const video = await removeVideoAtEnd({ baseUrl, token, ...options }, id);
+    if (video === "later") {
+      return { kind: "unreachable", url: baseUrl };
+    }
     const body = { points: [], stats: end.stats, state: "finished" };
     const told = await ask(
       baseUrl,

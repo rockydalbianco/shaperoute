@@ -16,6 +16,7 @@ import {
   liveEndNotHeard,
   liveMade,
 } from "./liveEnds";
+import { removeVideoAtEnd } from "../liveVideo/liveVideoEnds";
 import {
   createLiveShare,
   createLiveShareMade,
@@ -223,7 +224,17 @@ function adopt(
   // The route from here on: the server takes no point much older.
   fedFixes = snapshot.track.fixes.length;
   const mine: LiveSharer = new LiveSharer({
-    update: (update) => sendLiveUpdate(api, id, update),
+    update: async (update) => {
+      // The video goes before «finished» does (TASK-667 part B): with no
+      // answer the end waits, and both are tried again.
+      if (
+        update.state === "finished" &&
+        (await removeVideoAtEnd(api, id)) === "later"
+      ) {
+        return { kind: "retry", status: null };
+      }
+      return sendLiveUpdate(api, id, update);
+    },
     stop: () => stopLiveShareRequest(api, id),
     stats: () => ended?.stats ?? statsAt(Date.now()),
     state: () => (snapshot.paused ? "paused" : "live"),

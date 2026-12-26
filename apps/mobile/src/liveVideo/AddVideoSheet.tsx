@@ -1,4 +1,5 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import type { LiveVideoState } from "@shaperoute/shared-types";
 import {
   Alert,
   Modal,
@@ -34,6 +35,7 @@ import {
   type VideoAnswer,
   videoFrom,
 } from "./liveVideoApi";
+import { videoIsOff, videoMayBeOn } from "./liveVideoEnds";
 import {
   type LiveVideo,
   liveVideoOf,
@@ -114,19 +116,19 @@ export function videoProblem(
  */
 export function AddVideoSheet(props: Props) {
   // A link on its way: Android's back waits for its answer, as «Close».
-  const sending = useRef(false);
+  const sendingRef = useRef(false);
   return (
     <Modal
       visible
       animationType="slide"
       onRequestClose={() => {
-        if (!sending.current) {
+        if (!sendingRef.current) {
           props.onClose();
         }
       }}
     >
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <Sheet {...props} sending={sending} />
+        <Sheet {...props} sendingRef={sendingRef} />
       </SafeAreaProvider>
     </Modal>
   );
@@ -137,8 +139,8 @@ function Sheet({
   shareId,
   onClose,
   warning,
-  sending,
-}: Props & { sending: RefObject<boolean> }) {
+  sendingRef,
+}: Props & { sendingRef: RefObject<boolean> }) {
   const insets = useSafeAreaInsets();
   const [known, setKnown] = useState<Known>(null);
   const [link, setLink] = useState("");
@@ -156,13 +158,10 @@ function Sheet({
     };
   }, []);
 
-  /** What the server has: the state, or null with the reason said. */
-  const read = useCallback(
-    async (say: boolean): Promise<Known> => {
-      const answer = await fetchLiveVideo(api, shareId);
-      if (!open.current) {
-        return null;
-      }
+  /** What an answer about the state says: the state, or null with the
+   * reason said. */
+  const took = useCallback(
+    (answer: VideoAnswer<LiveVideoState>, say: boolean): Known => {
       if (answer.kind !== "ok") {
         setUnread(true);
         if (say) {
@@ -178,23 +177,39 @@ function Sheet({
       setKnown(state);
       return state;
     },
-    [api, shareId],
+    [],
   );
 
+  /** What the server has now. */
+  async function read(say: boolean): Promise<Known> {
+    const answer = await fetchLiveVideo(api, shareId);
+    return open.current ? took(answer, say) : null;
+  }
+
   useEffect(() => {
-    void read(true);
-  }, [read]);
+    let asked = true;
+    void fetchLiveVideo(api, shareId).then((answer) => {
+      if (asked) {
+        took(answer, true);
+      }
+    });
+    return () => {
+      asked = false;
+    };
+  }, [api, shareId, took]);
 
   async function send(url: string, adult: boolean) {
     if (!open.current) {
       return;
     }
-    sending.current = true;
+    sendingRef.current = true;
     setOnItsWay(true);
     setBusy(true);
     setProblem(null);
+    // Written before it leaves: the answer may be lost with the video on.
+    videoMayBeOn(shareId);
     const answer = await putLiveVideo(api, shareId, url, adult);
-    sending.current = false;
+    sendingRef.current = false;
     if (!open.current) {
       return;
     }
@@ -279,6 +294,7 @@ function Sheet({
     }
     setBusy(false);
     if (answer.kind === "ok") {
+      videoIsOff(shareId);
       // Off only when the server said so.
       setUnread(false);
       setKnown((was) => ({ adult: was?.adult ?? false, video: null }));

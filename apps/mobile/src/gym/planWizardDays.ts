@@ -179,6 +179,7 @@ function moreOf(
  * `program`, a plan kept, on the days its sports have now. A sport whose
  * days were taken off and are back has again the workouts of `opened`, the
  * plan as it was opened, also in the weeks by hand; its days more are easy.
+ * `bodyWas`: see `withDays`.
  */
 export function keptOnDays(
   program: GymProgram,
@@ -186,6 +187,7 @@ export function keptOnDays(
   daysOf: DaysOf,
   naming: Naming,
   nameOf: NameOf,
+  bodyWas?: readonly number[],
 ): GymProgram {
   const back = BACK_DOORS.filter(
     (door) =>
@@ -215,6 +217,7 @@ export function keptOnDays(
     daysOf("run").filter((day) => !taken.has(day)),
     [...daysOf("body")],
     outingDaysOn(program, daysOf),
+    bodyWas,
   );
   const whole = withMore(on.sessions, again(opened.sessions));
   const more = OUTING_DOORS.flatMap((door) =>

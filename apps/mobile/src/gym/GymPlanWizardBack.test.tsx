@@ -7,6 +7,7 @@ import type { GymPlan, GymPlanSession, GymProgram } from "@shaperoute/shared-typ
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 
 import { GymPlanWizard, type WizardDraft } from "./GymPlanWizard";
+import { keptOnDays } from "./planWizardDays";
 import { sessionOn, sessionsOfWeek } from "./program";
 
 jest.mock("expo-file-system", () => {
@@ -21,6 +22,8 @@ jest.mock("expo-file-system", () => {
   }
   return { File, Paths: { document: { uri: "file:///documents/" } } };
 });
+
+const NAMING = { t: (text: string) => text, language: "en" as const };
 
 const press = (testID: string) => fireEvent.press(screen.getByTestId(testID));
 
@@ -490,6 +493,39 @@ describe("each workout stays on its day", () => {
       [[4, "long", 30_000]],
     ]);
   });
+});
+
+test("a gym workout remade with no weights stays, back to the days and on", async () => {
+  const pushUps: GymPlanSession = {
+    ...GYM,
+    name: "Mine",
+    items: [{ exercise: "push_up", kind: "reps", sets: 3, reps: 12 }],
+  };
+  const bodyweight: GymPlanSession = { ...pushUps, day: 3, name: "Body" };
+  const squats: GymPlanSession = { ...GYM, day: 5, name: "Legs" };
+  const daysOf = (sport: string) => ({ gym: [1, 5], body: [3] })[sport] ?? [];
+  // Monday was the gym's when its exercises were changed.
+  const program = kept([pushUps, bodyweight, squats]).program as GymProgram;
+  const again = keptOnDays(program, program, daysOf, NAMING, () => "Day", [3]);
+  expect(again.sessions).toEqual([pushUps, bodyweight, squats]);
+  // Known only by its exercises it was thrown away.
+  const before = keptOnDays(program, program, daysOf, NAMING, () => "Day");
+  expect(before.sessions).not.toEqual(again.sessions);
+});
+
+test("in a single week a ride and a run say nothing of the others", async () => {
+  const run: GymPlanSession = {
+    day: 6,
+    name: "Easy run",
+    items: [],
+    run: { kind: "easy", distance_m: 5000 },
+  };
+  await opened(kept([GYM, RIDE, run]), "weeks");
+  await press("wizard-week-3");
+  for (const tab of [1, 2]) {
+    await press(`wizard-tab-${tab}`);
+    expect(screen.queryByText("The same every week.")).toBeNull();
+  }
 });
 
 describe("what the API refuses is mended when the plan is opened and saved", () => {

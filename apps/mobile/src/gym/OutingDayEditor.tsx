@@ -82,11 +82,14 @@ export function OutingDayEditor({
   day,
   outing,
   program,
+  oneWeek = false,
   onChange,
 }: {
   day: number;
   outing: GymPlanOuting;
   program: GymProgram;
+  /** The day of a single week: nothing to say of the others. */
+  oneWeek?: boolean;
   onChange: (outing: GymPlanOuting) => void;
 }) {
   return (
@@ -115,9 +118,11 @@ export function OutingDayEditor({
           <Text style={styles.roundText}>+</Text>
         </Pressable>
       </View>
-      <Text style={styles.note} testID="outing-weeks">
-        {weeksLine({ day, outing }, program)}
-      </Text>
+      {!oneWeek && (
+        <Text style={styles.note} testID="outing-weeks">
+          {weeksLine({ day, outing }, program)}
+        </Text>
+      )}
       <Text style={styles.small}>{doneLine(outing)}</Text>
     </View>
   );

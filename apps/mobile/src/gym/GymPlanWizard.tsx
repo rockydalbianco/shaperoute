@@ -339,6 +339,9 @@ export function GymPlanWizard({
   const [bodyDays, setBodyDays] = useState<number[]>(
     firstDays?.body ?? keptDaysOf("body"),
   );
+  // Those the program has: a workout remade by hand is still of its day,
+  // whatever its exercises (TASK-704).
+  const [bodyWas, setBodyWas] = useState<number[]>(bodyDays);
   const [equipment, setEquipment] = useState<Equipment>(
     kept === null ? "none" : equipmentOf(kept),
   );
@@ -533,6 +536,7 @@ export function GymPlanWizard({
           (sport) => (sport === "run" ? runs : daysOf(sport)),
           naming,
           nameOfDay,
+          bodyWas,
         ),
         current.runner ?? runner,
       );
@@ -551,6 +555,7 @@ export function GymPlanWizard({
       runs,
       bodyDays,
       outingDaysOn(again, daysOf),
+      bodyWas,
     );
     return withRunsFitted(
       current,
@@ -784,6 +789,7 @@ export function GymPlanWizard({
         };
         setOthers(withOthers);
         setBaseShape(shape);
+        setBodyWas(bodyDays);
         if (
           targetDoor !== null &&
           aim?.kind === "keepFit" &&
@@ -1807,6 +1813,7 @@ export function GymPlanWizard({
               run={session.run}
               mode="same"
               weeks={1}
+              oneWeek
               runner={current.runner}
               onChange={(run) => write({ run, name: t(RUN_NAMES[run.kind]) })}
             />
@@ -1815,7 +1822,8 @@ export function GymPlanWizard({
             <OutingDayEditor
               day={session.day}
               outing={session.outing}
-              program={{ ...current, weeks: 1 }}
+              program={current}
+              oneWeek
               onChange={(outing) =>
                 write({ outing, name: nameOfDay({ ...session, outing }) })
               }

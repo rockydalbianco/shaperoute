@@ -2112,11 +2112,23 @@ tennis paddle», e per calcio, calcetto e basket «No, anche quelli».
   caratteri molto grandi la fila in basso va fatta scorrere.
 - **Accesa solo nell'app di prova** (`GOLF_ON`). Restano: app di prova nuova e
   prova sul telefono, passo server 54, il sì dell'utente, poi #2510 per tutti.
-- **#2553** (aperta): in pausa, coi caratteri molto grandi, sparivano «Stop» e
-  parte di «Accedi per condividere dal vivo», in tutti gli sport con questa
-  schermata. File: `HoldButton.tsx`, `LiveShareButton.tsx` e i loro test. Da
-  guardare nel simulatore corsa, palestra e piscina in pausa, che usano gli
-  stessi pezzi.
+- **#2553** in main (21e432d1): in pausa, coi caratteri molto grandi, sparivano
+  «Stop» e parte di «Accedi per condividere dal vivo», in tutti gli sport con
+  questa schermata (`HoldButton.tsx`, `LiveShareButton.tsx`). Guardata nel
+  simulatore il 2026-12-26 anche in corsa, palestra e piscina, it e de: bene.
+- **Piscina coi caratteri molto grandi**: il numero delle vasche esce a
+  sinistra e, in tedesco, anche l'icona. Correzione in una PR piccola su
+  `pool/PoolSwimScreen.tsx`, da guardare nel simulatore.
+- **Corsa in pausa, da fare dopo #1798** (sono in `screens/RunDashboard.tsx`,
+  che è di quella PR; li tiene il Coordinatore). Foto in
+  `out/task-552-n/foto-pausa/`:
+  1. «KILOMETRES» sotto i chilometri resta in inglese, anche coi caratteri
+     normali: la parola è scritta senza `t()` (riga 303). Foto
+     `p-run-it-light.png`;
+  2. coi caratteri molto grandi la scheda è più alta dello schermo e i
+     chilometri finiscono sotto la barra di stato. Visto in una scena di prova
+     senza la mappa: da confermare nell'app. Foto `pb-run-it-light.png` e
+     `pb-run-de-light.png`.
 
 ## Criteri di accettazione
 

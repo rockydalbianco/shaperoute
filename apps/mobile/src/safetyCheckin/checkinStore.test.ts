@@ -1,3 +1,6 @@
+import { AppState } from "react-native";
+
+import { activityOver } from "../liveShare/liveEnds";
 import {
   finishLiveShare,
   resetLiveShare,
@@ -253,4 +256,131 @@ test("a check-in no longer there is watched no more", async () => {
   await refreshCheckin();
   expect(checkinShown()).toBeNull();
   expect((await watchCheckin(api, SHARE)).kind).toBe("bad_answer");
+});
+
+// --- What the review of #2569 found: a check-in believed on, or off, when it
+// is not (part C2b) ---
+
+const WISH = { backByMs: Date.parse(ARMED.back_by), contacts: ["a", "b"] };
+const LATER = { ...ARMED, back_by: "2026-12-08T18:00:00Z" };
+const LOGGED_OUT = {
+  status: 401,
+  body: {
+    error: {
+      code: "session_expired",
+      message: "…",
+      suggested_distance_m: null,
+      reason: null,
+    },
+  },
+};
+
+test("another contact with the live off on the phone: nothing is closed", async () => {
+  const said = alerts();
+  const { api, fetchFn } = world();
+  // Taken up again after the app was closed: the live is not on here.
+  await watchCheckin(api, SHARE, true);
+  expect((await armCheckin(api, SHARE, WISH)).kind).toBe("ok");
+  await settle();
+  expect(checkinShown()?.checkin.state).toBe("armed");
+  expect(sent(fetchFn)).not.toContain(`DELETE /me/live-shares/${SHARE}`);
+  expect(said.said()).toEqual([]);
+});
+
+test("the answer lost as it is turned on: the server is asked, and it is on", async () => {
+  const { api, fetchFn } = world({ [`PUT ${CHECKIN}`]: "offline" });
+  await startLiveShare(api, "running", null, { link: false });
+  expect((await armCheckin(api, SHARE, WISH)).kind).toBe("ok");
+  expect(checkinShown()?.checkin.state).toBe("armed");
+  expect(sent(fetchFn)).toContain(`GET ${CHECKIN}`);
+});
+
+test("no answer at all: looked for until the server says, and then seen", async () => {
+  fakeClock();
+  const { api } = world({
+    [`PUT ${CHECKIN}`]: "offline",
+    [`GET ${CHECKIN}`]: ["offline", "offline", { status: 200, body: ARMED }],
+  });
+  await startLiveShare(api, "running", null, { link: false });
+  expect((await armCheckin(api, SHARE, WISH)).kind).toBe("unreachable");
+  expect(checkinShown()).toBeNull();
+  for (let tick = 0; tick < 2; tick += 1) {
+    jest.advanceTimersByTime(CHECKIN_EVERY_MS);
+    await settle();
+  }
+  expect(checkinShown()?.checkin.state).toBe("armed");
+});
+
+test("a change that was lost: the one before is still on, and said not changed", async () => {
+  const { api } = await out({
+    [`PUT ${CHECKIN}`]: [{ status: 200, body: ARMED }, "offline"],
+  });
+  const wish = { ...WISH, backByMs: Date.parse(LATER.back_by) };
+  expect((await armCheckin(api, SHARE, wish)).kind).toBe("unreachable");
+  expect(checkinShown()?.checkin.back_by).toBe(ARMED.back_by);
+});
+
+test("«+30 min» whose answer was lost is not added twice", async () => {
+  const { api, fetchFn } = await out({
+    [`POST ${CHECKIN}/ok`]: "offline",
+    [`GET ${CHECKIN}`]: { status: 200, body: LATER },
+  });
+  expect((await sayOk(api, SHARE, 30)).kind).toBe("unreachable");
+  // «Try again»: the server has it already.
+  expect((await sayOk(api, SHARE, 30)).kind).toBe("ok");
+  expect(checkinShown()?.checkin.back_by).toBe(LATER.back_by);
+  expect(sent(fetchFn).filter((one) => one === `POST ${CHECKIN}/ok`)).toHaveLength(1);
+});
+
+test("a session that is over is no answer: the check-in stays on screen", async () => {
+  const { api } = await out({
+    [`DELETE ${CHECKIN}`]: LOGGED_OUT,
+    [`POST ${CHECKIN}/ok`]: LOGGED_OUT,
+    [`GET ${CHECKIN}`]: LOGGED_OUT,
+  });
+  expect((await sayArrived(api, SHARE)).kind).toBe("api_error");
+  await sayOk(api, SHARE);
+  await refreshCheckin();
+  expect(checkinShown()?.checkin.state).toBe("armed");
+});
+
+test("on another phone of the account, an activity that ends closes nothing", async () => {
+  const { api, fetchFn } = world();
+  // Seen there only because «Are you OK?» was touched.
+  await watchCheckin(api, SHARE);
+  activityOver();
+  await settle();
+  expect(sent(fetchFn)).not.toContain(`DELETE ${CHECKIN}`);
+  expect(checkinShown()?.checkin.state).toBe("armed");
+});
+
+test("an old notification answered says nothing of the check-in that is on", async () => {
+  const said = alerts();
+  const old = "0f8e2c1a-7d3b-4c55-9a10-3b2f6e1d4c77";
+  const { api } = await out({
+    [`POST /me/live-shares/${old}/checkin/ok`]: { status: 200, body: ENDED },
+  });
+  await sayOk(api, old);
+  expect(said.said()).toEqual([]);
+  expect(checkinShown()?.shareId).toBe(SHARE);
+});
+
+test("«Not now» to telling the contacts: asked again as the app comes back", async () => {
+  const said = alerts();
+  const recent = { ...ALERTED, alerted_at: new Date().toISOString() };
+  let back: (state: string) => void = () => {};
+  jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
+    back = listener as (state: string) => void;
+    return { remove: () => {} } as ReturnType<typeof AppState.addEventListener>;
+  });
+  const { fetchFn } = await out({ [`GET ${CHECKIN}`]: { status: 200, body: recent } });
+  finishLiveShare();
+  await settle();
+  await said.press("Not now");
+  back("active");
+  expect(said.said()).toEqual([TELL, TELL]);
+  await said.press("I'm OK");
+  expect(sent(fetchFn)).toContain(`POST ${CHECKIN}/ok`);
+  back("active");
+  expect(said.said()).toHaveLength(2);
 });

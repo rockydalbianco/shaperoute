@@ -25,6 +25,7 @@ import { pauseRun, resumeRun } from "../../navigation/runControl";
 import { activeMs, openPause, type Track } from "../../navigation/trackRecorder";
 import { usePocketMode } from "../../navigation/usePocketMode";
 import { useRunAwake } from "../../navigation/useRunAwake";
+import { CheckinDuringPlay } from "../../safetyCheckin/CheckinLine";
 import { Countdown } from "../../screens/Countdown";
 import { confirmPocketMode, PocketScreen } from "../../screens/PocketScreen";
 import { useRunNumbers } from "../../screens/RunPanel";
@@ -306,7 +307,7 @@ function MatchRun({
         {!live && <LocationOff use="record" />}
         {middle(paused && live)}
         <CheersLine cheers={cheers} />
-        {paused && <LiveShareButton canStart={live} />}
+        {paused ? <LiveShareButton canStart={live} /> : <CheckinDuringPlay />}
       </PlayFrame>
       {over}
     </Modal>

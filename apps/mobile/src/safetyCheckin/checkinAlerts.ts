@@ -73,10 +73,27 @@ export async function sendOrAsk(
 }
 
 /** The activity, or its live, is over with the contacts already warned:
- * «Tell your contacts you're OK?». */
-export function tellContactsOk(send: () => Promise<AccountOutcome<unknown>>): void {
-  Alert.alert(t("Tell your contacts you're OK?"), undefined, [
-    { text: t("Not now"), style: "cancel" },
-    { text: t("I'm OK"), onPress: () => void sendOrAsk(send) },
-  ]);
+ * «Tell your contacts you're OK?». `onLater` when they were not told: said
+ * «Not now», or the answer did not go. */
+export function tellContactsOk(
+  send: () => Promise<AccountOutcome<unknown>>,
+  onLater: () => void,
+): void {
+  Alert.alert(
+    t("Tell your contacts you're OK?"),
+    undefined,
+    [
+      { text: t("Not now"), style: "cancel", onPress: onLater },
+      {
+        text: t("I'm OK"),
+        onPress: () =>
+          void sendOrAsk(send).then((went) => {
+            if (!went) {
+              onLater();
+            }
+          }),
+      },
+    ],
+    { cancelable: false },
+  );
 }

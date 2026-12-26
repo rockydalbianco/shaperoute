@@ -13,7 +13,9 @@ import { act, render } from "@testing-library/react-native";
 import { Alert, AppState, type AppStateStatus } from "react-native";
 
 import { setCurrentOwner } from "../account/currentOwner";
-import { reopenLiveEnds } from "../liveShare/liveEnds";
+import { newWorkout } from "../gym/workout";
+import { saveWorkout } from "../gym/workoutStore";
+import { activityOver, reopenLiveEnds } from "../liveShare/liveEnds";
 import {
   finishLiveShare,
   liveShareStatus,
@@ -388,4 +390,24 @@ test("stopped without network and the app closed: said closed once the server kn
   await opened();
   expect(api.live).toBe("stopped");
   expect(said.said()).toEqual([CLOSED]);
+});
+
+test("a workout left small neither keeps the check-in of a run on, nor ends it", async () => {
+  const api = server();
+  const app = await opened();
+  const run = await out();
+  run.gone();
+  await closed(app);
+  saveWorkout(newWorkout("w", Date.now()));
+  await opened();
+  const again = record();
+  await again.go(MINUTE);
+  // The workout ends by itself, the run goes on.
+  activityOver();
+  await wait(5000);
+  expect(api.state).toBe("armed");
+  // The run ends, with the workout still there.
+  await again.over();
+  await wait(5000);
+  expect(api.state).toBe("ended");
 });

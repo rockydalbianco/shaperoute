@@ -1,11 +1,13 @@
 import type { SafetyCheckin, SafetyCheckinContact } from "@shaperoute/shared-types";
 import { useCallback, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { AccountOutcome } from "../api/accounts";
 import { t } from "../i18n";
+import { liveExpiresMs } from "../liveShare/liveShareStore";
 import { contactStyles } from "../settings/ContactField";
+import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
   font,
@@ -29,6 +31,7 @@ import {
 import { armCheckin, canArm, sayArrived, sayOk, useCheckin } from "./checkinStore";
 import { STATE_NOTES } from "./contactNotes";
 import { type SafetyApi, stateOf } from "./safetyApi";
+import { SAFETY_CHECKIN_ON } from "./safetyCheckinOn";
 import { SafetyPerson } from "./SafetyPerson";
 
 /** «+30 min». */
@@ -61,13 +64,24 @@ export function CheckinLine({ api, shareId }: Props) {
   if (shown !== null && shown !== last) {
     setLast(shown);
   }
-  // Asked or warned meanwhile, there is an answer to give first.
+  // What the sheet waits for: its «Done», and «Safety contacts» over it.
+  const [busy, setBusy] = useState(false);
+  const [managing, setManaging] = useState(false);
+  // Asked or warned meanwhile, there is an answer to give first; and no live,
+  // nothing to turn on.
   const over =
     (open === "on" && shown === null) ||
-    (open === "change" && shown?.checkin.state !== "armed");
-  if (over) {
+    (open === "change" && shown?.checkin.state !== "armed") ||
+    (open === "new" && shareId === null);
+  if (over && !busy && (!managing || Platform.OS !== "ios")) {
     setOpen(null);
   }
+  const close = () => {
+    // A «Done» on its way that fails has to be said here.
+    if (!busy) {
+      setOpen(null);
+    }
+  };
   const [sheet, setSheet] = useState<Sheet>("new");
   const offered = shareId !== null && canArm(shareId) ? shareId : null;
 
@@ -114,7 +128,7 @@ export function CheckinLine({ api, shareId }: Props) {
       <SheetModal
         visible={open !== null}
         dim
-        onRequestClose={() => setOpen(null)}
+        onRequestClose={close}
         testID="checkin-sheet"
       >
         <CheckinSheet
@@ -122,12 +136,31 @@ export function CheckinLine({ api, shareId }: Props) {
           sheet={sheet}
           shareId={shareId}
           last={last}
+          leaving={over}
+          onBusy={setBusy}
+          onManaging={setManaging}
           onChange={() => show("change")}
-          onClose={() => setOpen(null)}
+          onClose={close}
+          onArmed={() => setOpen(null)}
         />
       </SheetModal>
     </View>
   );
+}
+
+/** The line of a check-in that is on, where «Share live» is not drawn: a match
+ * on its own screen, while it is played. Nothing with none on. */
+export function CheckinDuringPlay({
+  safetyOn = SAFETY_CHECKIN_ON,
+}: {
+  safetyOn?: boolean;
+}) {
+  const { apiUrl, account } = useFollowsDoor();
+  const token =
+    account.state.status === "signedIn" ? account.state.session.token : null;
+  return safetyOn && apiUrl !== null && token !== null ? (
+    <CheckinLine api={{ baseUrl: apiUrl, token }} shareId={null} />
+  ) : null;
 }
 
 function onUntil(checkin: SafetyCheckin): string {
@@ -141,16 +174,25 @@ function CheckinSheet({
   sheet,
   shareId,
   last,
+  leaving,
+  onBusy,
+  onManaging,
   onChange,
   onClose,
+  onArmed,
 }: {
   api: SafetyApi;
   sheet: Sheet;
   shareId: string | null;
   last: ReturnType<typeof useCheckin>;
+  leaving: boolean;
+  onBusy: (busy: boolean) => void;
+  onManaging: (managing: boolean) => void;
   onChange: () => void;
   onClose: () => void;
+  onArmed: () => void;
 }) {
+  const turnOn = { api, leaving, onBusy, onManaging, onClose, onArmed };
   const insets = useSafeAreaInsets();
   // The sheet in the glass look (TASK-469 A7a).
   const [glassSheet, glassBack] = useGlassSheet();
@@ -168,7 +210,7 @@ function CheckinSheet({
       >
         {glassBack}
         {sheet === "new" ? (
-          shareId !== null && <TurnOn api={api} shareId={shareId} onClose={onClose} />
+          shareId !== null && <TurnOn {...turnOn} shareId={shareId} />
         ) : last === null ? null : sheet === "on" ? (
           <On
             api={api}
@@ -178,12 +220,7 @@ function CheckinSheet({
             done={onClose}
           />
         ) : (
-          <TurnOn
-            api={api}
-            shareId={last.shareId}
-            from={last.checkin}
-            onClose={onClose}
-          />
+          <TurnOn {...turnOn} shareId={last.shareId} from={last.checkin} />
         )}
       </View>
     </View>
@@ -196,15 +233,24 @@ function TurnOn({
   api,
   shareId,
   from,
+  leaving,
+  onBusy,
+  onManaging,
   onClose,
+  onArmed,
 }: {
   api: SafetyApi;
   shareId: string;
   from?: SafetyCheckin;
+  leaving: boolean;
+  onBusy: (busy: boolean) => void;
+  onManaging: (managing: boolean) => void;
   onClose: () => void;
+  onArmed: () => void;
 }) {
+  const endsMs = liveExpiresMs();
   const [draft, setDraft] = useState<CheckinDraft>(() => ({
-    ...firstDraft(true),
+    ...firstDraft(true, Date.now(), endsMs),
     ...(from === undefined ? {} : { backByMs: Date.parse(from.back_by) }),
   }));
   const [busy, setBusy] = useState(false);
@@ -217,11 +263,13 @@ function TurnOn({
 
   async function arm() {
     setBusy(true);
+    onBusy(true);
     setProblem(null);
     const outcome = await armCheckin(api, shareId, draft);
     setBusy(false);
+    onBusy(false);
     if (outcome.kind === "ok") {
-      onClose();
+      onArmed();
     } else {
       setProblem(armProblem(outcome));
     }
@@ -233,6 +281,9 @@ function TurnOn({
         <CheckinSection
           fixed
           had={from?.contacts}
+          endsMs={endsMs}
+          leaving={leaving}
+          onManaging={onManaging}
           draft={draft}
           onChange={change}
           disabled={busy}

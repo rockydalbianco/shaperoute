@@ -1,15 +1,21 @@
 import contactsPage from "@shaperoute/shared-types/fixtures/safety-contacts.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { Session } from "@shaperoute/shared-types";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import type { AccountState } from "../account/useAccount";
 import { resetLiveShare, startLiveShare } from "../liveShare/liveShareStore";
 import { FollowsContext } from "../social/followsDoor";
 import { timeOfDay } from "../units/timeOfDay";
-import { CheckinLine } from "./CheckinLine";
-import { firstBackBy, isIncomplete, movedBackBy } from "./CheckinSection";
+import { CheckinDuringPlay, CheckinLine } from "./CheckinLine";
+import {
+  firstBackBy,
+  firstDraft,
+  isIncomplete,
+  latestBackBy,
+  movedBackBy,
+} from "./CheckinSection";
 import { checkinShown, resetCheckin, watchCheckin } from "./checkinStore";
 import {
   alerts,
@@ -304,4 +310,36 @@ test("asked «Are you OK?», the answer comes before any change", async () => {
   await fireEvent.press(screen.getByTestId("checkin-line"));
   expect(screen.getByTestId("checkin-ok")).toBeOnTheScreen();
   expect(screen.queryByTestId("checkin-change")).toBeNull();
+});
+
+test("«Back by» stops before a live already on ends", () => {
+  const now = Date.parse("2026-12-08T15:00:00Z");
+  const ends = now + 3 * 3_600_000;
+  const last = ends - 10 * 60_000;
+  expect(latestBackBy(now, ends)).toBe(last);
+  expect(movedBackBy(last - 5 * 60_000, 1, now, ends)).toBe(last - 5 * 60_000);
+  expect(firstDraft(true, now, now + 3_600_000).backByMs).toBe(now + 50 * 60_000);
+});
+
+test("in a match on its own screen, the line is there while it is played", async () => {
+  const made = world({ [`GET ${CHECKIN}`]: { status: 200, body: ASKING } });
+  const door = (safetyOn: boolean) => (
+    <SafeAreaProvider initialMetrics={metrics}>
+      <FollowsContext.Provider
+        value={{
+          apiUrl: API,
+          account: { state: signedIn(true), sessionEnded: jest.fn() },
+          openProfile: jest.fn(),
+        }}
+      >
+        <CheckinDuringPlay safetyOn={safetyOn} />
+      </FollowsContext.Provider>
+    </SafeAreaProvider>
+  );
+  const { rerender } = await render(door(true));
+  expect(screen.queryByTestId("checkin-line")).toBeNull();
+  await act(async () => void (await watchCheckin(made.api, SHARE)));
+  expect(screen.getByTestId("checkin-line-ok")).toBeOnTheScreen();
+  await rerender(door(false));
+  expect(screen.queryByTestId("checkin-line")).toBeNull();
 });

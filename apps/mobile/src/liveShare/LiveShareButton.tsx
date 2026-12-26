@@ -464,14 +464,20 @@ function ConsentSheet({
   return (
     <View style={styles.fill}>
       <Tap
-        style={styles.backdrop}
+        style={[styles.backdrop, checkin !== null && styles.roomToClose]}
         onPress={() => !starting && onCancel()}
         accessible={false}
         importantForAccessibility="no"
         pressScale={1}
       />
       <View
-        style={[styles.sheet, glassSheet, { paddingBottom: insets.bottom + space.md }]}
+        style={[
+          styles.sheet,
+          // Shorter than its words: they scroll, and the buttons stay.
+          checkin !== null && styles.shrinks,
+          glassSheet,
+          { paddingBottom: insets.bottom + space.md },
+        ]}
       >
         {glassBack}
         {checkin === null ? (
@@ -589,6 +595,12 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     flexGrow: 1,
+  },
+  roomToClose: {
+    minHeight: MIN_TAP_SIZE,
+  },
+  shrinks: {
+    flexShrink: 1,
   },
   sheet: {
     paddingHorizontal: space.lg,

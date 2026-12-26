@@ -1,6 +1,7 @@
 import type {
   LiveAudience,
   PlannedLiveAudience,
+  LiveShareMade,
   LiveShareSent,
   LiveStats,
   RunActivity,
@@ -72,6 +73,8 @@ let status: LiveShareStatus = OFF;
 let sharer: LiveSharer | null = null;
 /** The requests of the share on: its link later, «Send in MuW». */
 let sharing: LiveApiOptions | null = null;
+/** When the share on ends by itself, by the server's clock; null unknown. */
+let expiresMs: number | null = null;
 let snapshot: LiveSnapshot = {
   track: emptyTrack(),
   kcal: null,
@@ -128,6 +131,12 @@ export function onLiveShareEnd(
   return () => {
     endListeners.delete(listener);
   };
+}
+
+/** When the live that is on ends by itself, if it is known: a safety check-in
+ * must be back before (TASK-597). */
+export function liveExpiresMs(): number | null {
+  return status.kind === "sharing" ? expiresMs : null;
 }
 
 /** The link's state, drawn again when it changes. */
@@ -190,7 +199,7 @@ export async function startLiveShare(
     put(OFF);
     return notStarted(answer);
   }
-  return adopt(api, owner, answer.value.id, answer.value.url);
+  return adopt(api, owner, answer.value);
 }
 
 /** A planned live started now (TASK-468 part B2b1, the user's choice 3):
@@ -214,7 +223,7 @@ export async function startPlannedLive(
     put(OFF);
     return notStarted(answer);
   }
-  const outcome = adopt(api, owner, answer.value.id, answer.value.url);
+  const outcome = adopt(api, owner, answer.value);
   if (outcome.kind !== "failed" && planned !== undefined) {
     // At the end, «Post it in the Feed?» (part B2b2).
     rememberPlannedLive({ plannedLiveId, ...planned });
@@ -235,8 +244,7 @@ function statsAt(atMs: number): LiveStats {
 function adopt(
   api: LiveApiOptions,
   owner: number | null,
-  id: string,
-  url: string | null,
+  { id, url, expires_at: expires }: LiveShareMade,
 ): StartOutcome {
   const onTold = (heard: boolean) => (heard ? liveEndHeard(id) : liveEndNotHeard(id));
   liveMade(owner, id);
@@ -271,6 +279,8 @@ function adopt(
   });
   sharer = mine;
   sharing = api;
+  const expiring = Date.parse(expires);
+  expiresMs = Number.isNaN(expiring) ? null : expiring;
   put({ kind: "sharing", id, url });
   startTimer();
   // The first update at once: the page shows the numbers from the start.

@@ -45,6 +45,8 @@ type Props = {
   /** A request touched asks for the page: open already, it reads again. */
   asked?: boolean;
   onClose: () => void;
+  /** iOS: the page itself is gone, as the Modal's own. */
+  onDismiss?: () => void;
   /** The fake fetch of the tests. */
   fetchFn?: typeof fetch;
   apiKey?: string | null;
@@ -67,6 +69,7 @@ export function SafetyContactsPage({
   visible,
   asked = false,
   onClose,
+  onDismiss,
   fetchFn,
   apiKey,
 }: Props) {
@@ -86,6 +89,7 @@ export function SafetyContactsPage({
       animationType="slide"
       statusBarTranslucent
       onRequestClose={onClose}
+      onDismiss={onDismiss}
     >
       {/* Its own edges, as the page of «Body» (TASK-366). */}
       {visible && (

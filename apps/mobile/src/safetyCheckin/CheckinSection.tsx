@@ -1,6 +1,6 @@
 import { SAFETY_CONTACTS_MAX, type SafetyContact } from "@shaperoute/shared-types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { Platform, StyleSheet, Switch, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { askPushPermission, pushPermission } from "../notifications/pushDevice";
@@ -36,6 +36,7 @@ export const BACK_BY_STEP_MIN = 15;
 export const BACK_BY_AFTER_MIN = 120;
 /** The live lasts a day, and the check-in ends a little before it
  * (safety_checkins.END_MARGIN, 10 minutes). */
+const END_MARGIN_MIN = 10;
 export const BACK_BY_LATEST_MIN = 24 * 60 - BACK_BY_STEP_MIN;
 
 const MINUTE_MS = 60_000;
@@ -45,11 +46,24 @@ export function firstBackBy(nowMs: number): number {
   return Math.ceil((nowMs + BACK_BY_AFTER_MIN * MINUTE_MS) / step) * step;
 }
 
+/** The latest «Back by» the API takes: before `endsMs`, when the live already
+ * on ends, or a day from now for one not made yet. */
+export function latestBackBy(nowMs: number, endsMs: number | null): number {
+  return endsMs === null
+    ? nowMs + BACK_BY_LATEST_MIN * MINUTE_MS
+    : endsMs - END_MARGIN_MIN * MINUTE_MS;
+}
+
 /** A step more or less; never within a step from now, nor past the live. */
-export function movedBackBy(atMs: number, steps: number, nowMs: number): number {
+export function movedBackBy(
+  atMs: number,
+  steps: number,
+  nowMs: number,
+  endsMs: number | null = null,
+): number {
   const next = atMs + steps * BACK_BY_STEP_MIN * MINUTE_MS;
   return next < nowMs + BACK_BY_STEP_MIN * MINUTE_MS ||
-    next > nowMs + BACK_BY_LATEST_MIN * MINUTE_MS
+    next > latestBackBy(nowMs, endsMs)
     ? atMs
     : next;
 }
@@ -58,8 +72,13 @@ export function movedBackBy(atMs: number, steps: number, nowMs: number): number 
  * «Are you OK?», without which the API arms nothing: null until it is known. */
 export type CheckinDraft = CheckinWish & { on: boolean; pushOn: boolean | null };
 
-export function firstDraft(on: boolean, nowMs: number = Date.now()): CheckinDraft {
-  return { on, backByMs: firstBackBy(nowMs), contacts: [], pushOn: null };
+export function firstDraft(
+  on: boolean,
+  nowMs: number = Date.now(),
+  endsMs: number | null = null,
+): CheckinDraft {
+  const backByMs = Math.min(firstBackBy(nowMs), latestBackBy(nowMs, endsMs));
+  return { on, backByMs, contacts: [], pushOn: null };
 }
 
 /** The ids, among the `saved` contacts, of those a check-in already has: it
@@ -92,6 +111,13 @@ type Props = {
   /** The contacts of the check-in that is on, when it is being changed:
    * chosen from the start, those who still can be. */
   had?: readonly SafetyContact[];
+  /** When the live already on ends by itself; null when it is not known. */
+  endsMs?: number | null;
+  /** The sheet is to go: «Safety contacts» over it goes first (iOS keeps an
+   * empty sheet over the app when the one under goes first). */
+  leaving?: boolean;
+  /** «Safety contacts» is over the sheet, or gone from it. */
+  onManaging?: (managing: boolean) => void;
   disabled: boolean;
   /** For the tests: the fetch, the API key and the clock. */
   fetchFn?: typeof fetch;
@@ -111,6 +137,9 @@ export function CheckinSection({
   onChange,
   fixed = false,
   had,
+  endsMs = null,
+  leaving = false,
+  onManaging,
   disabled,
   fetchFn,
   apiKey,
@@ -142,6 +171,9 @@ export function CheckinSection({
           draft={draft}
           onChange={onChange}
           had={had}
+          endsMs={endsMs}
+          leaving={leaving}
+          onManaging={onManaging}
           disabled={disabled}
           fetchFn={fetchFn}
           apiKey={apiKey}
@@ -156,6 +188,9 @@ function Choices({
   draft,
   onChange,
   had,
+  endsMs = null,
+  leaving = false,
+  onManaging,
   disabled,
   fetchFn,
   apiKey,
@@ -255,7 +290,10 @@ function Choices({
     return null;
   }
   const step = (steps: number) =>
-    onChange((was) => ({ ...was, backByMs: movedBackBy(was.backByMs, steps, now()) }));
+    onChange((was) => ({
+      ...was,
+      backByMs: movedBackBy(was.backByMs, steps, now(), endsMs),
+    }));
   const choose = (id: string) =>
     onChange((was) => ({
       ...was,
@@ -357,7 +395,10 @@ function Choices({
       )}
       <Tap
         style={contactStyles.quiet}
-        onPress={() => setManaging(true)}
+        onPress={() => {
+          setManaging(true);
+          onManaging?.(true);
+        }}
         disabled={disabled}
         accessibilityRole="button"
         testID="checkin-add-contact"
@@ -370,8 +411,17 @@ function Choices({
         )}
       </Text>
       <SafetyContactsPage
-        visible={managing}
-        onClose={() => setManaging(false)}
+        visible={managing && !leaving}
+        onClose={() => {
+          setManaging(false);
+          if (Platform.OS !== "ios") {
+            onManaging?.(false);
+          }
+        }}
+        onDismiss={() => {
+          setManaging(false);
+          onManaging?.(false);
+        }}
         fetchFn={fetchFn}
         apiKey={apiKey}
       />

@@ -6,7 +6,6 @@ import {
   type SafetyOkRequest,
 } from "@shaperoute/shared-types";
 
-import { sessionEnded } from "../account/messages";
 import { type AccountOutcome, ask } from "../api/accounts";
 import { isArrayOf, isNullable, isRecord, isString } from "../api/guards";
 import { isSafetyContact, type SafetyApi } from "./safetyApi";
@@ -74,13 +73,22 @@ export function endCheckin(
 }
 
 /** GET, «I'm OK» or «I've arrived» of a check-in, or of a share, that is no
- * longer there, or no longer this account's: asking again changes nothing.
- * The one plain HTTP error of the three is a 404. */
+ * longer there: asking again changes nothing. The one plain HTTP error of the
+ * three is a 404. Never a session that is over: there the check-in goes on,
+ * and an answer taken for given would leave the contacts to be warned. */
 export function isGone(outcome: AccountOutcome<unknown>): boolean {
   return (
     (outcome.kind === "bad_answer" && outcome.status === 404) ||
-    (outcome.kind === "api_error" && outcome.code === "http_error") ||
-    sessionEnded(outcome)
+    (outcome.kind === "api_error" && outcome.code === "http_error")
+  );
+}
+
+/** No answer, or none that says what the server did with the request: it may
+ * have taken it. */
+export function isUnsure(outcome: AccountOutcome<unknown>): boolean {
+  return (
+    outcome.kind === "unreachable" ||
+    (outcome.kind === "bad_answer" && (outcome.status >= 500 || outcome.status < 300))
   );
 }
 

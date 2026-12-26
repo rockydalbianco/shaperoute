@@ -266,6 +266,59 @@ def test_the_live_map_never_carries_it(
     assert in_app(client, cleo, share).status_code == 404
 
 
+def test_a_video_does_not_keep_the_live_the_map_made(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """«Nobody» on the Live map stops the live the app made for it (TASK-592,
+    the user's choice 28). A video added to it is not a reason to go on: it
+    stops all the same, and nobody gets the video any more."""
+    wall.t = MAP_START
+    ada, bob = person(client, "ada"), person(client, "bob")
+    follow(client, bob, ada)
+    share = {"id": out(client, wall, ada, "followers", made_for_map=True)}
+    assert added(client, ada, share).status_code == 200
+    assert video_of(client, bob, share) == {**YOUTUBE, "mine": False}
+
+    assert chosen(client, ada, "nobody").status_code == 200
+
+    for viewer in (bob, ada):
+        view = in_app(client, viewer, share).json()
+        assert view["status"] == "stopped"
+        assert view.get("video") is None
+    # No video on a live that is over, and none comes back with the map.
+    assert added(client, ada, share).status_code == 410
+    assert chosen(client, ada, "followers").status_code == 200
+    assert in_app(client, bob, share).json().get("video") is None
+
+
+def test_the_video_stays_on_a_live_of_the_map_that_something_keeps(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """With its link made, the live of the map goes on after «Nobody», out
+    of the followers' Feed: its video goes on with it, for its owner."""
+    wall.t = MAP_START
+    ada, bob = person(client, "ada"), person(client, "bob")
+    follow(client, bob, ada)
+    share = {"id": out(client, wall, ada, "followers", made_for_map=True)}
+    assert added(client, ada, share).status_code == 200
+    link = client.post(f"/me/live-shares/{share['id']}/link", headers=ada)
+    assert link.status_code in (200, 201), link.text
+
+    assert chosen(client, ada, "nobody").status_code == 200
+
+    mine = in_app(client, ada, share).json()
+    assert mine["status"] == "live"
+    assert mine["video"] == {**YOUTUBE, "mine": True}
+    # The follower saw it for the map's Feed only: no share, so no video.
+    assert in_app(client, bob, share).status_code == 404
+    # Its owner still changes it and takes it off.
+    assert added(client, ada, share, url=TWITCH_LINK).status_code == 200
+    assert client.delete(path_of(share), headers=ada).status_code == 204
+    assert in_app(client, ada, share).json().get("video") is None
+
+
 # --- The link ---
 
 

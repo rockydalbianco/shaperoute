@@ -4,6 +4,7 @@ import { sessionEnded } from "../account/messages";
 import { loadOutbox } from "../activities/outbox";
 import { saveMatchOnApi } from "../api/matches";
 import { notNow } from "../api/notNow";
+import { bareMatch, timesRefused } from "./bareRequest";
 import { keptList } from "../storage/keptList";
 import { isMatchSport } from "./matchSport";
 import { belongsToRun, matchRequest } from "./matchState";
@@ -31,6 +32,9 @@ export type MatchWaiting = {
   request: MatchRequest;
   /** When it was kept, on the phone's clock. */
   keptMs: number;
+  /** Sent again without its halves and minutes, after a «no» to them
+   * (bareRequest.ts): a second «no» drops it. Absent before. */
+  bare?: true;
 };
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
@@ -115,6 +119,18 @@ export function keepMatchOfRun(
   return kept;
 }
 
+/** The match of the run `key` of `owner`, without its halves and minutes,
+ * for the next round. */
+function bareAgain(owner: number, key: string): void {
+  kept.save(
+    loadMatchOutbox().map((item) =>
+      sameRun(item, owner, key)
+        ? { ...item, request: bareMatch(item.request), bare: true }
+        : item,
+    ),
+  );
+}
+
 /** Takes whatever waits for the run `key` of `owner` out of the file. */
 export function forgetMatchFor(owner: number, key: string): void {
   const list = loadMatchOutbox();
@@ -179,6 +195,11 @@ export async function sendWaitingMatches(
     }
     if (waits === "this_waits") {
       // Not a «no» (an API without the route yet): it alone waits.
+      continue;
+    }
+    if (item.bare !== true && timesRefused(outcome)) {
+      // A «no» to its halves or minutes: once more without them (TASK-700).
+      bareAgain(owner, item.key);
       continue;
     }
     forgetMatchFor(owner, item.key);

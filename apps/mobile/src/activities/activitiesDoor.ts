@@ -43,7 +43,11 @@ import { keepTennisMatchOfRun } from "../match/tennisOut";
 import { t, tLater } from "../i18n";
 import { metresBetween } from "../map/coordinates";
 import type { SavedRun } from "../navigation/trackStore";
-import { keepForDrawing, sendWaitingDrawings } from "../social/drawingOutbox";
+import {
+  forgetForDrawing,
+  keepForDrawing,
+  sendWaitingDrawings,
+} from "../social/drawingOutbox";
 import { keepOrder } from "../social/drawingOrder";
 import { forgetPhotosOf, keepPhotos } from "../social/drawingPhotos";
 import { keepOutfits } from "../social/outfit/outfitKept";
@@ -809,8 +813,10 @@ export function useActivitiesOf(
     [baseUrl, endSession, fetchFn, key, token],
   );
 
-  // A run deleted takes its photos off the phone too (TASK-208); the API
-  // drops its own with the run. A workout, once the API has let it go, leaves
+  // A run deleted takes its photos off the phone too (TASK-208), and what
+  // waits of its drawing, once the API has let it go and not before: without
+  // a network the run comes back, and some of its photos are nowhere else
+  // (TASK-705). The API drops its own with the run. A workout then leaves
   // the histories kept (TASK-653), and the file of those to send if its
   // answer was lost: otherwise it would come back.
   const { remove: removeFromList } = activities;
@@ -818,13 +824,12 @@ export function useActivitiesOf(
     (id: string) => {
       removeFromList(id, () => {
         if (owner !== null) {
+          forgetPhotosOf(owner, id);
+          forgetForDrawing(owner, id);
           dropWorkout(owner, id);
           stopGymWaiting(owner, id);
         }
       });
-      if (owner !== null) {
-        forgetPhotosOf(owner, id);
-      }
     },
     [owner, removeFromList],
   );

@@ -128,6 +128,14 @@ stretchSport/useStretchOutbox.ts
 match/useIndoorOutbox.ts
 ```
 
+PR D, in `apps/mobile/src`, con le prove accanto:
+
+```
+activities/activitiesDoor.ts
+match/useCourtIndoorOutbox.ts
+social/drawingOutbox.ts
+```
+
 PR 2:
 
 ```
@@ -182,14 +190,14 @@ Scelte di Luca per la PR A (2026-12-25 e 26):
    rimandarla se è la stessa.
 4. **Il ritorno in primo piano** per palestra, piscina, stretching e partite
    al chiuso, che partivano solo all'apertura, all'accesso o a un nuovo
-   «Salva». **Fatto nella PR C.**
+   «Salva». **Fatto nella PR C**; basket, tennis e padel al chiuso
+   (`match/useCourtIndoorOutbox.ts`) nella PR D.
 
 Dalle due riletture della #2581 (2026-12-26), anche questi non sono nella PR 2.
-Il primo prima degli altri:
 
-- **Restringere ai follower con il tag di un conto cancellato**: il server dice
-  di no, la scelta viene lasciata andare e la corsa resta visibile a tutti.
-  Deve ripartire senza quel tag, poi «Solo io» senza tag.
+- **Restringere ai follower con il tag di un conto cancellato**: il server
+  diceva di no, la scelta veniva lasciata andare e la corsa restava visibile a
+  tutti. **Fatto nella PR D**: riparte senza quel tag, poi «Solo io».
 - Una foto cambiata o tolta durante l'ultima richiesta di un giro esce dalla
   coda con la scelta: prima di togliere la scelta va riguardato se restano foto
   o un ordine da mandare.
@@ -199,8 +207,9 @@ Il primo prima degli altri:
 - Due foto che il server rifiuta sempre fermano le altre della stessa corsa.
 - Il tetto di 20 può ancora buttare una corsa ristretta ai follower o una foto
   da togliere.
-- **«Elimina» senza rete** cancella le foto dal telefono anche se la corsa
-  torna (`activities/activitiesDoor.ts`): perdita vera, PR sua subito dopo.
+- **«Elimina» senza rete** cancellava le foto dal telefono anche se la corsa
+  tornava. **Fatto nella PR D**: le foto, e ciò che aspetta del disegno,
+  lasciano il telefono solo quando il server ha cancellato la corsa.
 - Una corsa nascosta da un altro telefono lascia segnate «inviate» le foto che
   il server ha buttato: riaperta da qui, non ripartono. I capi taggati che
   aspettavano si perdono.

@@ -487,4 +487,11 @@ const styles = StyleSheet.create({
     color: color.text,
     fontWeight: fontWeight.semibold,
   },
+  bottom: {
+    flexDirection: "row",
+    paddingHorizontal: space.lg,
+    paddingTop: space.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.hairline,
+  },
 });

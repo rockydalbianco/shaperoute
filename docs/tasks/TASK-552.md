@@ -1954,7 +1954,8 @@ I badge del golf non si vedono ancora: arrivano col passo 54.
 
 **C8 — l'accensione per tutti**: PR in bozza dopo la C7. Si unisce solo
 dopo il passo 54, le foto, la prova qui sopra e il sì dell'utente. È la
-#2510 (b9b3d880), in bozza.
+#2510 (b9b3d880), in bozza. Il passo 54 è fatto (2026-12-25, server
+a 1973852f, con C5 e G5). Prima della C8 entra la C10.
 
 **C6b — «Giri giocati» e «Buche giocate» su righe intere** (#2509,
 aaa0a3c7, in `main` dal 2026-12-23): in «Giri» e in «Oggi», come le altre
@@ -1975,6 +1976,29 @@ giallo» (TASK-666) ne fa lo stesso giallo; un test tiene i quattro colori
 distinti e a 4,5:1 in ogni tono. Coi caratteri grandi + e − non crescono,
 perché il cerchio è fisso. Non visti: i conteggi in fondo alla scorecard
 coi caratteri grandi e lo schermo da 320 punti.
+
+**C10 — il giro fermato senza GPS** (prima della C8). Oggi «Stop» senza
+punti GPS torna alla schermata iniziale: il giro resta nel file, non si
+salva, l'app non lo dice e il giro dopo ci scrive sopra. Scelta
+dell'utente (2026-12-26, «Sì, l'avviso del golf va bene così», per testo e
+tasti nelle cinque lingue): un avviso; «Riprendi» continua il giro coi
+colpi segnati, «Scarta» lo butta. Scartata l'altra strada, salvare il giro
+senza percorso (serviva un passo server). I tasti sono parole già
+nell'app; il testo nuovo:
+
+- en: Without GPS this round can't be saved. Resume and wait for the
+  signal, or discard it.
+- it: Senza GPS questo giro non si può salvare. Riprendi e aspetta il
+  segnale, oppure scartalo.
+- de: Ohne GPS kann diese Runde nicht gespeichert werden. Mach weiter und
+  warte auf das Signal oder verwirf sie.
+- es: Sin GPS no se puede guardar este recorrido. Reanúdalo y espera la
+  señal, o descártalo.
+- fr: Sans GPS, ce parcours ne peut pas être enregistré. Reprends et
+  attends le signal, ou ignore-le.
+
+Si appoggia a `match/endWithoutGps.ts` della PR 3 di TASK-700: si scrive
+quando quella è in `main`.
 
 **Condizione per accendere `GOLF_ON`** (rilettura della #2319, S3): un
 tetto globale alle chiamate a Overpass per celle nuove, condiviso con i

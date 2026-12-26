@@ -25,6 +25,7 @@ from test_drawings import (
 )
 from test_push import FakeExpo, push_on, put_token
 
+from shaperoute_api import safety_checkins
 from shaperoute_api.db import Database
 from shaperoute_api.expo_push import Expo
 from shaperoute_api.planned_lives import (
@@ -89,8 +90,10 @@ def test_a_planned_live_does_not_close_an_open_check_in(
     client: TestClient,  # noqa: F811
     database: Database,  # noqa: F811
     wall: WallClock,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # TASK-597 part A5: as any new share (live_shares.insert_share).
+    monkeypatch.setattr(safety_checkins, "SWITCHED_ON", True)
     ada = person(client, "ada")
     live = planned(client, ada)
     wall.t = RACE

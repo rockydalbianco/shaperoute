@@ -349,6 +349,62 @@ def test_a_safety_contact_s_no_does_not_change_the_order_of_the_copy(
     assert [row["contact_user_id"] for row in rows] == ["other_runner", "eve"]
 
 
+def test_a_safety_contact_across_a_block_is_not_in_the_copy(
+    client: TestClient,
+    copies: DataCopies,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """TASK-597 part A6: the app shows them neither in the list nor in a
+    check-in, whoever blocked whom."""
+    me, _ = signed_up(client), other(client)
+    made_share = client.post(
+        "/me/live-shares", json={"activity": "running"}, headers=me
+    )
+    live = made_share.json()["id"]
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO safety_contacts (owner_id, contact_user_id, created_at)"
+            " SELECT o.id, c.id, %s FROM users o, users c"
+            " WHERE o.email = %s AND c.email = %s",
+            (wall.t, OWNER_EMAIL, OTHER_EMAIL),
+        )
+        conn.execute(
+            "INSERT INTO safety_checkins (share_id, back_by, utc_offset_min,"
+            " language, quiet_from, armed_at, updated_at)"
+            " VALUES (%s, %s, 60, 'it', %s, %s, %s)",
+            (live, wall.t + timedelta(hours=1), wall.t, wall.t, wall.t),
+        )
+        conn.execute(
+            "INSERT INTO safety_checkin_contacts (share_id, n, contact_user_id, email)"
+            " SELECT %s, 1, u.id, NULL FROM users u WHERE u.email = %s"
+            " UNION ALL SELECT %s, 2, NULL, 'anna@example.com'",
+            (live, OTHER_EMAIL, live),
+        )
+
+    def copied(name: str) -> list[dict[str, Any]]:
+        return table(zipped(client, me), name)
+
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    made(copies)
+    assert len(copied("safety_contacts")) == 1
+    assert len(copied("safety_checkin_contacts")) == 2
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO blocks (blocker_id, blocked_id, created_at)"
+            " SELECT b.id, a.id, %s FROM users a, users b"
+            " WHERE a.email = %s AND b.email = %s",
+            (wall.t, OWNER_EMAIL, OTHER_EMAIL),
+        )
+    wall.t += timedelta(days=1, seconds=1)
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    made(copies)
+    assert copied("safety_contacts") == []
+    assert [row["email"] for row in copied("safety_checkin_contacts")] == [
+        "anna@example.com"
+    ]
+
+
 def test_one_copy_a_day(client: TestClient, wall: WallClock) -> None:  # noqa: F811
     me = signed_up(client)
     assert client.post("/me/data-copy", headers=me).status_code == 202

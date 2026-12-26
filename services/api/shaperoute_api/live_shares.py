@@ -441,6 +441,16 @@ class CheckinOpenBody(BaseModel):
     error: CheckinOpenDetail
 
 
+def _checkins_on() -> bool:
+    """Whether the safety check-ins are switched on. Off again with one still
+    open, nothing watches it and nothing could close it: it must not refuse
+    new lives (TASK-597 part A6)."""
+    # Here, not at the top: that module imports this one.
+    from shaperoute_api import safety_checkins
+
+    return safety_checkins.SWITCHED_ON
+
+
 def checkin_open_answer(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, CheckinOpen)
     detail = CheckinOpenDetail(share_id=str(exc.share_id))
@@ -501,7 +511,7 @@ def insert_share(
         " ORDER BY c.armed_at DESC, c.share_id LIMIT 1",
         (open_ids,),
     ).fetchone()
-    if watched is not None:
+    if watched is not None and _checkins_on():
         raise CheckinOpen(watched["share_id"])
     for share_id in open_ids:
         _stop(conn, share_id, now)

@@ -62,6 +62,7 @@ from shaperoute_api.accounts import (
     current_user,
 )
 from shaperoute_api.db import Database, DictConnection
+from shaperoute_api.follows import apart_sql
 from shaperoute_api.media_files import MediaFolder, cap_bytes
 from shaperoute_api.push import Pusher, PushEvent
 
@@ -224,8 +225,17 @@ EXTRA: Mapping[str, str] = {
 
 # The rows of a table that are never copied, by what the others have: a safety
 # contact who said no and whom its owner took out of the list, kept only so
-# that nobody asks them again (TASK-597 part A5).
-UNSEEN: Mapping[str, str] = {"safety_contacts": "removed_at IS NULL"}
+# that nobody asks them again (TASK-597 part A5); and a safety contact across
+# a block, whom the app does not show either (part A6).
+UNSEEN: Mapping[str, str] = {
+    "safety_contacts": (
+        "removed_at IS NULL"
+        f" AND NOT {apart_sql('%(me)s', 'safety_contacts.contact_user_id')}"
+    ),
+    "safety_checkin_contacts": (
+        f"NOT {apart_sql('%(me)s', 'safety_checkin_contacts.contact_user_id')}"
+    ),
+}
 
 # The tables copied in an order of their own, as the app lists them: a
 # «no» rewrites its row, and PostgreSQL may then give it after the later

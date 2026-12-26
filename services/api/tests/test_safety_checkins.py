@@ -43,7 +43,9 @@ from shaperoute_api.safety_checkins import (
     ANSWER_WITHIN,
     MAX_ADDS_PER_HOUR,
     MAX_ALERT_TRIES,
+    MAX_ALONE_TELLS,
     MAX_ASK_TRIES,
+    MAX_INVITES_PER_HOUR,
     MAX_SAVED_CONTACTS,
     MAX_WARNINGS_PER_ADDRESS,
     NEW_ADDRESSES_PER_DAY,
@@ -3559,3 +3561,319 @@ def test_two_people_can_add_each_other_at_once(
                 " VALUES (%s, %s, %s)",
                 (ids[owner], ids[contact], START),
             )
+
+
+# --- Nobody left to warn, and what was left before the switch (part A6) ---
+
+
+def only_bob(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> tuple[Headers, Headers, str]:
+    """out(), anna having stopped the emails: bob is the last contact."""
+    ada, bob, live = out(app, wall)
+    stop(database, ANNA)
+    return ada, bob, live
+
+
+def leaves(app: TestClient, who: Headers) -> None:
+    """`who` stops being a contact."""
+    [mine] = app.get("/me/safety-requests", headers=who).json()["accepted"]
+    answer = app.post(f"/me/safety-requests/{mine['id']}/decline", headers=who)
+    assert answer.status_code == 204
+
+
+def blocks(app: TestClient, who: Headers, whom: Headers) -> None:
+    answer = app.put(f"/users/{public_id(app, whom)}/block", headers=who)
+    assert answer.status_code == 204
+
+
+def pushes(database: Database, name: str, on: bool) -> None:  # noqa: F811
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE users SET notify_push = %s WHERE username = %s", (on, name)
+        )
+
+
+def next_round(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    wall.t += MINUTE
+    turn(app, database, wall)
+
+
+ALONE = "safety_no_contacts"
+
+
+@pytest.mark.parametrize("how", ["leaves", "blocks", "no pushes", "account gone"])
+def test_who_is_out_is_told_once_when_the_last_contact_goes(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    how: str,
+) -> None:
+    ada, bob, live = only_bob(app, database, wall)
+    next_round(app, database, wall)
+    assert kinds(expo, "ada") == []
+    if how == "leaves":
+        leaves(app, bob)
+    elif how == "blocks":
+        blocks(app, bob, ada)
+    elif how == "no pushes":
+        pushes(database, "bob", False)
+    else:
+        assert app.delete("/me", headers=bob).status_code == 204
+    next_round(app, database, wall)
+    next_round(app, database, wall)
+    [push] = told(expo, "ada")
+    # Never who, nor why: the same words whatever happened.
+    assert push["data"] == {"kind": ALONE, "share_id": live}
+    assert push["body"].startswith("Il tuo controllo di sicurezza non ha più contatti.")
+    assert push["priority"] == "high"
+    [line] = bell(app, ada, ALONE)
+    assert "bob" not in json.dumps(line)
+    # The check-in goes on.
+    assert checkin(app, ada, live)["state"] == "armed"
+    assert "alone" not in json.dumps(checkin(app, ada, live))
+
+
+def test_an_address_left_is_somebody_to_warn(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, bob, _ = out(app, wall)
+    leaves(app, bob)
+    next_round(app, database, wall)
+    assert kinds(expo, "ada") == []
+    stop(database, ANNA)
+    next_round(app, database, wall)
+    assert kinds(expo, "ada") == [ALONE]
+
+
+def test_without_notifications_it_is_in_the_bell(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, bob, _ = only_bob(app, database, wall)
+    pushes(database, "ada", False)
+    leaves(app, bob)
+    next_round(app, database, wall)
+    assert told(expo, "ada") == []
+    assert len(bell(app, ada, ALONE)) == 1
+
+
+def test_the_line_and_the_mark_go_together(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ada, bob, _ = only_bob(app, database, wall)
+    leaves(app, bob)
+    real = safety_checkins.record_line
+
+    def broken(*args: Any) -> None:
+        raise RuntimeError("no bell")
+
+    monkeypatch.setattr(safety_checkins, "record_line", broken)
+    next_round(app, database, wall)
+    assert told(expo, "ada") == []
+    monkeypatch.setattr(safety_checkins, "record_line", real)
+    next_round(app, database, wall)
+    assert kinds(expo, "ada") == [ALONE]
+    assert len(bell(app, ada, ALONE)) == 1
+
+
+def test_somebody_back_and_gone_again_is_told_again(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, _, _ = only_bob(app, database, wall)
+    for times in (1, 2):
+        pushes(database, "bob", False)
+        next_round(app, database, wall)
+        next_round(app, database, wall)
+        assert kinds(expo, "ada") == [ALONE] * times
+        pushes(database, "bob", True)
+        next_round(app, database, wall)
+    # One line in the bell, the newest.
+    assert len(bell(app, ada, ALONE)) == 1
+
+
+def test_a_new_contact_who_leaves_at_once_is_told_again(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, bob, live = only_bob(app, database, wall)
+    leaves(app, bob)
+    next_round(app, database, wall)
+    cleo = person(app, "cleo")
+    follow(app, ada, cleo)
+    phone(app, cleo, "cleo", "it")
+    contact = added(app, ada, public_id=public_id(app, cleo)).json()["id"]
+    assert armed(app, ada, live, [contact]).status_code == 200
+    # No round between the two: the new choice has cleared the mark.
+    leaves(app, cleo)
+    next_round(app, database, wall)
+    assert kinds(expo, "ada") == [ALONE, ALONE]
+
+
+@pytest.mark.parametrize("how", ["removed", "blocked"])
+def test_contacts_ada_takes_out_herself_are_no_news(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    how: str,
+) -> None:
+    ada, bob, live = out(app, wall)
+    saved = {
+        (c["person"] or {}).get("username", c["email"]): c["id"]
+        for c in app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    }
+    assert app.delete(f"/me/safety-contacts/{saved[ANNA]}", headers=ada).is_success
+    if how == "removed":
+        assert app.delete(f"/me/safety-contacts/{saved['bob']}", headers=ada).is_success
+    else:
+        blocks(app, ada, bob)
+    next_round(app, database, wall)
+    assert kinds(expo, "ada") == []
+    assert bell(app, ada, ALONE) == []
+
+
+def test_one_who_left_and_one_ada_took_out_is_news(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    # bob left; ada, who still counts on him, takes anna out.
+    ada, bob, _ = out(app, wall)
+    leaves(app, bob)
+    [anna] = [
+        c["id"]
+        for c in app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+        if c["email"] == ANNA
+    ]
+    assert app.delete(f"/me/safety-contacts/{anna}", headers=ada).is_success
+    next_round(app, database, wall)
+    assert kinds(expo, "ada") == [ALONE]
+
+
+def test_after_the_warning_or_the_end_nobody_is_told_of_who_left(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, bob, live = warned(app, database, wall)
+    stop(database, ANNA)
+    leaves(app, bob)
+    next_round(app, database, wall)
+    assert ALONE not in kinds(expo, "ada")
+    assert app.delete(f"/me/live-shares/{live}", headers=ada).status_code == 204
+    next_round(app, database, wall)
+    assert ALONE not in kinds(expo, "ada")
+
+
+def test_a_contact_who_comes_and_goes_does_not_ring_all_day(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, _, live = only_bob(app, database, wall)
+    for n in range(MAX_ALONE_TELLS + 2):
+        # ada walks: nothing else to ask her about.
+        at(app, ada, live, wall, (HOME[0] + n * STEP, HOME[1]))
+        pushes(database, "bob", False)
+        next_round(app, database, wall)
+        pushes(database, "bob", True)
+        next_round(app, database, wall)
+    assert kinds(expo, "ada") == [ALONE] * MAX_ALONE_TELLS
+
+
+def test_every_invite_refused_for_now_has_the_same_answer(
+    app: TestClient,
+    wall: WallClock,  # noqa: F811
+    mailer: Mailer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ada = person(app, "ada")
+    contact = added(app, ada, email=ANNA).json()["id"]
+    url = f"/me/safety-contacts/{contact}/invite"
+    # Others wrote to anna today: ada must not learn it, nor lose a slot.
+    with monkeypatch.context() as patch:
+        patch.setattr(mailer, "invite", lambda *_: "too_soon")
+        for _ in range(NEW_ADDRESSES_PER_DAY + 1):
+            others = app.post(url, headers=ada)
+            assert others.status_code == 429
+    for _ in range(NEW_ADDRESSES_PER_DAY - 1):
+        assert app.post(url, headers=ada).status_code == 204
+    hers = app.post(url, headers=ada)
+    assert hers.status_code == 429
+    assert hers.json() == others.json()
+    assert hers.headers["retry-after"] == others.headers["retry-after"]
+
+
+def test_invites_that_fail_have_a_limit_too(
+    app: TestClient, mailer: Mailer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ada = person(app, "ada")
+    contact = added(app, ada, email=ANNA).json()["id"]
+    monkeypatch.setattr(mailer, "invite", lambda *_: "failed")
+    url = f"/me/safety-contacts/{contact}/invite"
+    codes = [
+        app.post(url, headers=ada).status_code for _ in range(MAX_INVITES_PER_HOUR + 1)
+    ]
+    assert codes == [502] * MAX_INVITES_PER_HOUR + [429]
+
+
+def test_switched_off_again_an_open_check_in_refuses_no_new_share(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ada, _, live = out(app, wall)
+    monkeypatch.setattr(safety_checkins, "SWITCHED_ON", False)
+    assert new_share(app, ada).status_code == 201
+    # Back on, the old one ends with its share: nobody is warned.
+    monkeypatch.setattr(safety_checkins, "SWITCHED_ON", True)
+    next_round(app, database, wall)
+    assert checkin(app, ada, live)["state"] == "ended"
+    assert told(expo, "bob") == []
+
+
+def test_a_contact_across_a_block_takes_no_place(
+    app: TestClient,
+    database: Database,  # noqa: F811
+) -> None:
+    ada, bob = person(app, "ada"), person(app, "bob")
+    follow(app, ada, bob)
+    assert added(app, ada, public_id=public_id(app, bob)).status_code == 201
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO safety_contacts (owner_id, email, created_at)"
+            " SELECT u.id, 'c' || n || '@example.com', %s"
+            " FROM users u, generate_series(1, %s) n WHERE u.username = 'ada'",
+            (START, MAX_SAVED_CONTACTS - 1),
+        )
+    assert added(app, ada, email=ANNA).status_code == 422
+    blocks(app, bob, ada)
+    # The list shows one less: there is room for one.
+    assert added(app, ada, email=ANNA).status_code == 201

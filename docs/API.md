@@ -4827,9 +4827,9 @@ la pagina dei contatti.
 | Endpoint | Cosa | Risposta |
 |---|---|---|
 | `GET /me/safety-contacts` | i contatti salvati, senza chi ha un blocco di mezzo o è nascosto | `200` `SafetyContacts` |
-| `POST /me/safety-contacts` | `public_id` di una persona **o** `email` | `201` `SafetyContact` nuovo, `200` se c'era già; `404` per chi non si segue e con cui non si scrive, o con un blocco di mezzo; `422` oltre 10, o per un indirizzo che ha chiesto di non ricevere queste email |
+| `POST /me/safety-contacts` | `public_id` di una persona **o** `email` | `201` `SafetyContact` nuovo, `200` se c'era già; `404` per chi non si segue e con cui non si scrive, o con un blocco di mezzo; `422` oltre 10 (contano solo quelli che la lista mostra), o per un indirizzo che ha chiesto di non ricevere queste email |
 | `DELETE /me/safety-contacts/{id}` | toglie un contatto; un controllo in corso tiene la sua copia, ma chi era già stato avvisato perde subito la live | `204`; `404` |
-| `POST /me/safety-contacts/{id}/invite` | rimanda l'email «ti ha aggiunto», con un link nuovo, a un indirizzo ancora in attesa | `204` partita; `404`; `422` per una persona, chi ha già accettato o un indirizzo fermato; `429` oltre 5 email al giorno per account o 2 per indirizzo; `502` se non è partita: allora non conta né per l'account né per l'indirizzo |
+| `POST /me/safety-contacts/{id}/invite` | rimanda l'email «ti ha aggiunto», con un link nuovo, a un indirizzo ancora in attesa | `204` partita; `404`; `422` per una persona, chi ha già accettato, un indirizzo fermato o le email di sicurezza spente; `429` oltre 5 email al giorno per account, 2 per indirizzo (di chiunque) o 20 tocchi all'ora, **sempre con le stesse parole**: non dice che altri hanno scritto a quell'indirizzo; `502` se non è partita. Un invito che non parte non conta per l'account |
 | `PUT /me/live-shares/{id}/checkin` | `back_by`, `utc_offset_min`, `language`, `contacts` (1–3 id) | `200` `SafetyCheckin` armato (o riarmato); `404` live non sua o contatto ignoto; `429` oltre 10 al minuto per account; `409` dopo un avviso; `410` live finita; `422` per una live senza mappa (piscina, palestra, stretching, yoga) un'ora non dopo adesso e non entro la fine della live, o un indirizzo scelto mentre le email di sicurezza sono spente |
 | `GET /me/live-shares/{id}/checkin` | il controllo | `200` `SafetyCheckin`; `404` |
 | `POST /me/live-shares/{id}/checkin/ok` | «Sto bene»; `extend_min` è «+30 min», anche con la domanda già arrivata | `200` `SafetyCheckin` |
@@ -4846,14 +4846,14 @@ la pagina dei contatti.
   contatti `https://getmuw.app/live/#c.<token>`; i contatti avvisati la
   vedono 24 ore dopo l'avviso (solo loro, vedi sotto); i contatti di MuW la possono aprire nell'app
   (`live_share_recipients`), la ricevono in chat dove la conversazione è
-  aperta (non se la live è già scaduta: la chat si salta e si segna fatta)
+  aperta (non se la live è già scaduta: la chat si salta, e non risulta scritta)
   e hanno la push `safety_alert`; agli indirizzi email scrive la
   parte A2. Ogni pezzo dell'avviso si segna quando è partito davvero: la
   chat (`alert_chat_at`, solo se scritta), la push di ciascuno
   (`told_at`, solo se Expo l'ha presa: `Pusher.deliver`), la lettera
   (`alert_mailed_at`); l'avviso intero alla fine (`alert_sent_at`). Un
   giro fermato a metà, o un pezzo non partito, si rimanda 2 minuti dopo
-  con un token nuovo, solo per quello che manca, al più 10 volte
+  con lo stesso link (uno nuovo solo con le email spente), solo per quello che manca, al più 10 volte
   (`alert_tries`; al decimo fallito, una riga d'errore nel log). Se non
   resta nessuno da avvisare (l'unico contatto ha smesso, ha bloccato o ha
   fermato le email, o le email di sicurezza sono state spente) l'avviso
@@ -4949,10 +4949,27 @@ la pagina dei contatti.
   torna `false` e i tentativi rimasti vanno avanti (il telefono si
   cancella solo con `DeviceNotRegistered`). Le ricevute si aspettano in memoria: un riavvio del
   server in quei minuti le perde.
-- **Le push** (`safety_check`, `safety_alert`, `safety_ok`) aprono la live
+- **Nessuno da avvisare** (parte A6, scelta dell'utente del 2026-12-25;
+  migrazione `0144`): finché il controllo è `armed` o `asking`, il giro
+  guarda se un avviso mandato adesso arriverebbe a qualcuno, con le stesse
+  regole dell'avviso vero (`_somebody_to_warn`): una persona che è ancora
+  contatto, senza blocchi e con un telefono che riceve le push, o un
+  indirizzo a cui la lettera può partire. Se non c'è più nessuno, chi è
+  fuori riceve **una** push `safety_no_contacts` e una riga nel campanello,
+  scritta insieme al segno (`alone_told_at`). Non dice mai chi se n'è
+  andato né perché, e il controllo non lo riporta. Se qualcuno torna, o si
+  arma di nuovo, il segno si cancella e la volta dopo si dice ancora, al
+  più 10 volte per controllo. Niente se i contatti li ha tolti (o
+  bloccati) tutti chi è uscito, né dopo l'avviso.
+- **Interruttore spento con un controllo aperto** (parte A6): una nuova
+  live parte e ferma la vecchia come prima, invece del `409`: a
+  interruttore spento nessuno guarda quel controllo e l'app non può
+  chiuderlo.
+- **Le push** (`safety_check`, `safety_alert`, `safety_ok`,
+  `safety_no_contacts`) aprono la live
   (`data.share_id`). `safety_check` porta anche `categoryId:
   "safety_check"`: i pulsanti che l'app dichiara al telefono.
-  `safety_check` e `safety_alert`, e solo loro, hanno `priority: "high"`:
+  `safety_check`, `safety_alert` e `safety_no_contacts`, e solo loro, hanno `priority: "high"`:
   senza, su Android una push può aspettare che il telefono si svegli da
   solo. Le ore dei testi sono
   quelle del telefono di chi è uscito (`utc_offset_min`).
@@ -4980,7 +4997,8 @@ la pagina dei contatti.
     con la stessa `Idempotency-Key`, così Resend non la manda due volte.
     Gli indirizzi fermati si rileggono subito prima dell'invio.
   - «… sta bene»: nel thread delle email, così «Sto bene» risponde
-    subito; 3 tentativi, a 30 s l'uno dall'altro.
+    subito; la manda il giro, al più 10 volte, a 6 minuti l'una
+    dall'altra.
   - **Il link dei contatti** è un HMAC della live e dell'ora dell'avviso
     con `SHAPEROUTE_EMAIL_SECRET` (scopo `safety-alert-link`): lo stesso a
     ogni tentativo, e sul database resta solo il suo SHA-256.

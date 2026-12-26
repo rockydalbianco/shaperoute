@@ -94,7 +94,8 @@ test("the contacts' page has the live and why they were warned", () => {
 
 test("a push opens the share", () => {
   const data = pushData as SafetyPushData;
-  assert.ok(["safety_check", "safety_alert", "safety_ok"].includes(data.kind));
+  const kinds = ["safety_check", "safety_alert", "safety_ok", "safety_no_contacts"];
+  assert.ok(kinds.includes(data.kind));
   assert.match(data.share_id, /^[0-9a-f-]{36}$/);
 });
 

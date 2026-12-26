@@ -145,6 +145,7 @@ Kind = Literal[
     "safety_check",
     "safety_alert",
     "safety_ok",
+    "safety_no_contacts",
     "safety_request",
     "live_cheer",
     "live_cheer_many",
@@ -178,6 +179,8 @@ OWN_KINDS: frozenset[str] = frozenset(
         # «Are you OK?» of the safety check-in (TASK-597): the server asks
         # the one who is out.
         "safety_check",
+        # Nobody is left to warn: told to the one who is out.
+        "safety_no_contacts",
         "group_shape_done",
         "group_shape_ending",
         # «Were you at …?» after an outing (TASK-612): nobody's doing.
@@ -902,6 +905,33 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "{name} está bien: respondió «Estoy bien» a las {time}.",
         "fr": "{name} va bien : réponse « Je vais bien » à {time}.",
     },
+    # Part A6 (the user's «Sì, approvo» of 2026-12-25, the five languages
+    # shown): the last contact left while somebody is out.
+    "safety_no_contacts": {
+        "en": (
+            "Your safety check-in has no contacts left. If you're not back in"
+            " time, nobody will be warned. Open MuW to choose another contact."
+        ),
+        "de": (
+            "Dein Sicherheits-Check-in hat keine Kontakte mehr. Wenn du nicht"
+            " rechtzeitig zurück bist, wird niemand gewarnt. Öffne MuW, um einen"
+            " anderen Kontakt zu wählen."
+        ),
+        "it": (
+            "Il tuo controllo di sicurezza non ha più contatti. Se non torni in"
+            " tempo, non viene avvisato nessuno. Apri MuW per scegliere un altro"
+            " contatto."
+        ),
+        "es": (
+            "Tu control de seguridad ya no tiene contactos. Si no vuelves a"
+            " tiempo, no avisaremos a nadie. Abre MuW para elegir otro contacto."
+        ),
+        "fr": (
+            "Ton contrôle de sécurité n'a plus de contacts. Si tu n'es pas de"
+            " retour à temps, personne ne sera prévenu. Ouvre MuW pour choisir"
+            " un autre contact."
+        ),
+    },
     # Part A4 (the user's «Sì, approvo» of 2026-12-16, the five languages
     # shown): «I've arrived» after a warning, and being asked to be a
     # safety contact.
@@ -1097,7 +1127,9 @@ CATEGORIES: Mapping[str, str] = {"safety_check": "safety_check"}
 # The notifications that wake an Android phone asleep (Expo's «high»;
 # without it they may wait for its next waking): «Are you OK?», whose
 # answer is waited for some minutes only, and the warning.
-URGENT_KINDS: frozenset[str] = frozenset({"safety_check", "safety_alert"})
+URGENT_KINDS: frozenset[str] = frozenset(
+    {"safety_check", "safety_alert", "safety_no_contacts"}
+)
 
 
 def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[str, str]:
@@ -1126,7 +1158,12 @@ def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[st
     if event.kind == "data_copy_ready":
         # Settings opens it; the copy's id says nothing to the phone.
         return {"kind": event.kind}
-    if event.kind in ("safety_check", "safety_alert", "safety_ok"):
+    if event.kind in (
+        "safety_check",
+        "safety_alert",
+        "safety_ok",
+        "safety_no_contacts",
+    ):
         # The share: its owner's recording, or a contact's live view.
         return {"kind": event.kind, "share_id": str(event.live_share_id or "")}
     if event.kind == "safety_request":

@@ -155,6 +155,12 @@ MAX_ARMS_PER_MINUTE = 10
 # emails says so (the user's choice of 2026-12-10), so nobody may try many
 # addresses to learn which stopped.
 MAX_ADDS_PER_HOUR = 20
+# «Send the invite again», per account, every tap counted: one that failed
+# gives back its slot of the day and the address's.
+MAX_INVITES_PER_HOUR = 20
+# «No contacts left», told to who is out at most this many times for one
+# check-in: a contact who comes and goes does not ring their phone all day.
+MAX_ALONE_TELLS = 10
 # The points read to find when the phone last moved: half an hour at one
 # every 5 s, more than STILL_AFTER.
 STILL_POINTS = 400
@@ -200,7 +206,9 @@ UNKNOWN_REQUEST = "No safety request with this id."
 CONTACT_STOPPED = "This contact asked not to receive MuW emails: choose another one."
 CONTACT_LEFT = "This person is no longer your safety contact: choose another one."
 NOT_WAITING = "Only an email contact that has not accepted yet can be invited again."
-INVITED_TODAY = "This address was written to already: try again tomorrow."
+# One answer for every invite refused for now, whatever the reason: that the
+# address was written to today would say that others chose it.
+INVITE_LATER = "This invite cannot be sent again now: try again tomorrow."
 NOT_INVITED = "The invite did not leave: try again."
 ALREADY_ALERTED = "Your contacts were already warned for this live share."
 TOO_MANY_ARMS = "Too many check-ins armed: wait a minute."
@@ -754,7 +762,7 @@ class SafetyCheckins:
         that has not accepted, its link being good for some days only. Each
         costs a slot of the day, as a new address does, given back if the
         email did not leave; 429 past them, or when the address was written
-        to enough today."""
+        to enough today, with the same words (INVITE_LATER)."""
         wanted = _uuid(contact_id, UNKNOWN_CONTACT)
         now = self.now()
         mailer = self.mailer()
@@ -774,14 +782,15 @@ class SafetyCheckins:
                 raise AccountError(422, "invalid_request", EMAIL_STOPPED)
             if mailer is None:
                 raise AccountError(422, "invalid_request", NO_EMAILS)
-            _take_slot(conn, owner_id, now)
+            _take_slot(conn, owner_id, now, INVITE_LATER)
         outcome = mailer.invite(owner_id, row["email"], str(wanted))
+        if outcome == "sent":
+            return
+        with self.database.connect() as conn:
+            _give_slot_back(conn, owner_id, now)
         if outcome == "too_soon":
-            raise AccountError(429, "too_many_requests", INVITED_TODAY, 3600)
-        if outcome == "failed":
-            with self.database.connect() as conn:
-                _give_slot_back(conn, owner_id, now)
-            raise HTTPException(502, NOT_INVITED)
+            raise AccountError(429, "too_many_requests", INVITE_LATER, 3600)
+        raise HTTPException(502, NOT_INVITED)
 
     # --- The requests, as the contact sees them ---
 
@@ -917,7 +926,8 @@ class SafetyCheckins:
                 " utc_offset_min = EXCLUDED.utc_offset_min,"
                 " language = EXCLUDED.language, state = 'armed', reason = NULL,"
                 " quiet_from = EXCLUDED.quiet_from, still_since = NULL,"
-                " asked_at = NULL, ask_tries = 0, updated_at = EXCLUDED.updated_at",
+                " asked_at = NULL, ask_tries = 0, alone_told_at = NULL,"
+                " updated_at = EXCLUDED.updated_at",
                 (
                     share["id"],
                     body.back_by,
@@ -1126,7 +1136,7 @@ class SafetyCheckins:
         with self.database.connect() as conn:
             rows = conn.execute(
                 f"SELECT {CHECKIN_COLUMNS}, c.alert_sent_at, c.alert_tries,"
-                " c.updated_at, c.ask_tries,"
+                " c.updated_at, c.ask_tries, c.alone_told_at, c.alone_tells,"
                 " s.user_id, s.activity, s.created_at,"
                 " s.expires_at, s.finished_at, s.stopped_at, s.paused"
                 " FROM safety_checkins c JOIN live_shares s ON s.id = c.share_id"
@@ -1188,6 +1198,11 @@ class SafetyCheckins:
             return False
         if _ended(row, now) and not _late_and_expired(row, now):
             return self._move(row, "ended", now)
+        try:
+            self._tell_alone(row, now)
+        except Exception:
+            # Tried again at the next round: never in the way of the question.
+            log.exception("safety check-ins: «no contacts left» was not told")
         if row["state"] == "armed":
             return self._ask(row, now)
         if now - row["asked_at"] >= ANSWER_WITHIN:
@@ -1210,6 +1225,74 @@ class SafetyCheckins:
             if changed > 0:
                 _close(conn, row["share_id"], now)
         return changed > 0
+
+    def _somebody_to_warn(self, conn: Any, row: Any, now: datetime) -> bool:
+        """Whether a warning sent now would leave for somebody: the same
+        people and addresses as _send_alert, and as there only a phone or a
+        letter counts, not a line in the bell."""
+        people = _people_to_tell(conn, row, still=True)
+        return any(person["phone"] for person in people) or (
+            self.mailer() is not None
+            and bool(_emails_to_tell(conn, row["share_id"], told=False, now=now))
+        )
+
+    def _tell_alone(self, row: DictRow, now: datetime) -> None:
+        """Who is out, told once that nobody is left to warn (the user's
+        choice of 2026-12-25): a line in their bell with the mark, then one
+        push. Never who left nor why. Not when they took every contact out
+        themselves, nor once the contacts were warned. Somebody to warn again
+        clears the mark: left alone a second time, told a second time."""
+        with self.database.connect() as conn:
+            somebody = self._somebody_to_warn(conn, row, now)
+            if somebody and row["alone_told_at"] is not None:
+                conn.execute(
+                    "UPDATE safety_checkins SET alone_told_at = NULL"
+                    " WHERE share_id = %s",
+                    (row["share_id"],),
+                )
+        if (
+            somebody
+            or row["alone_told_at"] is not None
+            or row["alone_tells"] >= MAX_ALONE_TELLS
+        ):
+            return
+        event = PushEvent(
+            "safety_no_contacts",
+            row["user_id"],
+            row["user_id"],
+            live_share_id=row["share_id"],
+            key=str(row["share_id"]),
+        )
+        with self.database.connect() as conn:
+            # The share first, as everywhere; then all read again under it.
+            share = conn.execute(
+                f"SELECT {SHARE_COLUMNS} FROM live_shares WHERE id = %s FOR UPDATE",
+                (row["share_id"],),
+            ).fetchone()
+            open_still = conn.execute(
+                "SELECT back_by FROM safety_checkins WHERE share_id = %s"
+                " AND state IN ('armed', 'asking') AND alone_told_at IS NULL"
+                " FOR UPDATE",
+                (row["share_id"],),
+            ).fetchone()
+            if (
+                share is None
+                or open_still is None
+                or (
+                    _ended(share, now)
+                    and not _late_and_expired({**share, **open_still}, now)
+                )
+                or self._somebody_to_warn(conn, row, now)
+                or _all_taken_out(conn, row)
+            ):
+                return
+            record_line(conn, event, now)
+            conn.execute(
+                "UPDATE safety_checkins SET alone_told_at = %s,"
+                " alone_tells = alone_tells + 1 WHERE share_id = %s",
+                (now, row["share_id"]),
+            )
+        self._deliver(event, tell=False)
 
     def _move(self, row: DictRow, state: CheckinState, now: datetime) -> bool:
         with self.database.connect() as conn:
@@ -1911,20 +1994,25 @@ def _lock_account(conn: Any, user_id: int) -> None:
 
 
 def _room(conn: Any, owner_id: int) -> None:
-    """422 with MAX_SAVED_CONTACTS in the list already."""
+    """422 with MAX_SAVED_CONTACTS in the list already, as the list shows
+    them (contacts): a place taken by nobody one sees would tell of a block."""
     kept = conn.execute(
-        "SELECT count(*) AS n FROM safety_contacts WHERE owner_id = %s"
-        " AND removed_at IS NULL",
-        (owner_id,),
+        "SELECT count(*) AS n FROM safety_contacts sc WHERE sc.owner_id = %(me)s"
+        " AND sc.removed_at IS NULL AND (sc.contact_user_id IS NULL OR NOT "
+        + apart_sql("%(me)s", "sc.contact_user_id")
+        + ")",
+        {"me": owner_id},
     ).fetchone()
     assert kept is not None
     if kept["n"] >= MAX_SAVED_CONTACTS:
         raise AccountError(422, "invalid_request", TOO_MANY_CONTACTS)
 
 
-def _take_slot(conn: Any, owner_id: int, now: datetime) -> None:
-    """One of the day's NEW_ADDRESSES_PER_DAY emails of the account, or 429.
-    The caller holds the account's row."""
+def _take_slot(
+    conn: Any, owner_id: int, now: datetime, refusal: str = TOO_MANY_NEW
+) -> None:
+    """One of the day's NEW_ADDRESSES_PER_DAY emails of the account, or 429
+    with `refusal`. The caller holds the account's row."""
     today = conn.execute(
         "SELECT count(*) AS n FROM safety_notices"
         " WHERE owner_id = %s AND sent_at > %s",
@@ -1932,7 +2020,7 @@ def _take_slot(conn: Any, owner_id: int, now: datetime) -> None:
     ).fetchone()
     assert today is not None
     if today["n"] >= NEW_ADDRESSES_PER_DAY:
-        raise AccountError(429, "too_many_requests", TOO_MANY_NEW, 3600)
+        raise AccountError(429, "too_many_requests", refusal, 3600)
     conn.execute(
         "INSERT INTO safety_notices (owner_id, sent_at) VALUES (%s, %s)",
         (owner_id, now),
@@ -1972,7 +2060,10 @@ def _people_to_tell(conn: Any, row: Any, still: bool = False) -> list[DictRow]:
     share may be given to."""
     keeps = _still_sql("%(owner)s", "u.id")
     people: list[DictRow] = conn.execute(
-        "SELECT u.id, u.public_id, cc.told_at, cc.bell_at, cc.ok_told_at"
+        "SELECT u.id, u.public_id, cc.told_at, cc.bell_at, cc.ok_told_at,"
+        # Whether a push can leave for them (Pusher.messages).
+        " u.notify_push AND EXISTS (SELECT 1 FROM push_tokens pt"
+        " WHERE pt.user_id = u.id) AS phone"
         " FROM safety_checkin_contacts cc"
         " JOIN users u ON u.id = cc.contact_user_id"
         " WHERE cc.share_id = %(share)s"
@@ -1988,6 +2079,25 @@ def _people_to_tell(conn: Any, row: Any, still: bool = False) -> list[DictRow]:
         {"share": row["share_id"], "owner": row["user_id"]},
     ).fetchall()
     return people
+
+
+def _all_taken_out(conn: Any, row: Any) -> bool:
+    """Whether the owner took out every contact of the check-in: removed from
+    the list, or blocked. A contact whose account is gone has no copy left:
+    with none at all, nobody was taken out."""
+    copies = conn.execute(
+        "SELECT NOT EXISTS (SELECT 1 FROM safety_contacts sc"
+        " WHERE sc.owner_id = %(owner)s AND sc.removed_at IS NULL"
+        " AND CASE WHEN cc.email IS NULL"
+        " THEN sc.contact_user_id = cc.contact_user_id"
+        f" ELSE sc.email IS NOT NULL AND {email_hash_sql('sc.email')}"
+        f" = {email_hash_sql('cc.email')} END)"
+        " OR EXISTS (SELECT 1 FROM blocks b WHERE b.blocker_id = %(owner)s"
+        " AND b.blocked_id = cc.contact_user_id) AS taken_out"
+        " FROM safety_checkin_contacts cc WHERE cc.share_id = %(share)s",
+        {"owner": row["user_id"], "share": row["share_id"]},
+    ).fetchall()
+    return bool(copies) and all(copy["taken_out"] for copy in copies)
 
 
 def _give_share(
@@ -2267,6 +2377,7 @@ def safety_checkin_routes() -> APIRouter:
     # Per account, as the comments: one person, one limit.
     arms = RateLimiter(MAX_ARMS_PER_MINUTE)
     adds = RateLimiter(MAX_ADDS_PER_HOUR, 3600.0)
+    invites = RateLimiter(MAX_INVITES_PER_HOUR, 3600.0)
 
     @router.get("/me/safety-contacts")
     def safety_contacts(checkins: Checkins, user: Me) -> SafetyContactsBody:
@@ -2306,6 +2417,9 @@ def safety_checkin_routes() -> APIRouter:
     def invite_safety_contact(
         contact_id: str, checkins: Checkins, user: Me
     ) -> Response:
+        wait = invites.wait_s(str(user.id))
+        if wait > 0:
+            raise AccountError(429, "too_many_requests", INVITE_LATER, math.ceil(wait))
         checkins.invite(user.id, contact_id)
         return Response(status_code=204)
 

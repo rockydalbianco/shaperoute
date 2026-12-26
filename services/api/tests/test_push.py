@@ -265,6 +265,23 @@ def test_the_safety_check_in_texts_name_the_time_and_open_the_share() -> None:
     assert "safety_check" in OWN_KINDS
 
 
+def test_the_text_of_nobody_left_names_nobody() -> None:
+    # TASK-597 part A6; the user's «Sì, approvo» of 2026-12-25.
+    assert "safety_no_contacts" in OWN_KINDS
+    texts = TEXTS["safety_no_contacts"]
+    assert set(texts) == set(TEXTS["safety_ok"])
+    assert all("{" not in text for text in texts.values())
+    event = PushEvent("safety_no_contacts", 1, 1, live_share_id=UUID(int=3), key="x")
+    assert text_of(event, "ada", "it") == (
+        "Il tuo controllo di sicurezza non ha più contatti. Se non torni in tempo,"
+        " non viene avvisato nessuno. Apri MuW per scegliere un altro contatto."
+    )
+    assert data_of(event, UUID(int=1), "ada") == {
+        "kind": "safety_no_contacts",
+        "share_id": str(UUID(int=3)),
+    }
+
+
 def test_the_safety_texts_of_part_a4() -> None:
     # The user's «Sì, approvo» of 2026-12-16, the five languages shown.
     arrived = PushEvent(

@@ -1111,6 +1111,14 @@ mappa Live»; il numero è del Coordinatore):
   `live_shares` a cui puntano: una copia che li tenesse senza la live non
   si ripristinerebbe. `live_map_prefs` resta nelle copie.
 
+Migrazione `0144_safety_nobody_left.sql` (TASK-597 parte A6, ADR-0463; il
+numero è del Coordinatore): solo colonne nuove su `safety_checkins`.
+`alone_told_at`: chi è fuori è stato avvisato che non resta nessuno da
+avvisare; torna vuota quando qualcuno c'è di nuovo o il controllo si riarma.
+`alone_tells`: quante volte, per il tetto. La copia dei dati non porta più,
+da `safety_contacts` e `safety_checkin_contacts`, chi sta dall'altra parte
+di un blocco (`data_copy.UNSEEN`): non li mostra nemmeno l'app.
+
 Migrazione `0140_safety_contact_removed.sql` (TASK-597 parte A5, ADR-0463):
 solo colonne nuove. `safety_contacts.removed_at`: chi ha detto no compare a chi
 l'ha chiesto come «in attesa», così il rifiuto non si deduce; se il

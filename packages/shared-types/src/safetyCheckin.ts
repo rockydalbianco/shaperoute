@@ -79,7 +79,8 @@ export interface SafetyRequests {
 
 /** PUT /me/live-shares/{id}/checkin: fixtures/safety-checkin-request.json. */
 export interface SafetyCheckinRequest {
-  /** After now, and not after the live share's `expires_at`. */
+  /** After now, and at least 10 minutes before the live share's
+   * `expires_at`: time to ask and to warn. */
   back_by: string;
   /** The phone's offset from UTC now, in minutes: the texts' times. */
   utc_offset_min: number;
@@ -152,8 +153,10 @@ export interface SafetyLiveView {
 }
 
 /** The push notifications of the check-in: «Are you OK?» to who is out,
- * the warning and «… is OK» to the contacts on MuW. */
-export type SafetyPushKind = "safety_check" | "safety_alert" | "safety_ok";
+ * the warning and «… is OK» to the contacts on MuW, and to who is out again
+ * when nobody is left to warn (part A6). */
+export type SafetyPushKind =
+  "safety_check" | "safety_alert" | "safety_ok" | "safety_no_contacts";
 
 /** The category of «Are you OK?» (`safety_check`): the app declares it to the
  * phone with its buttons (expo-notifications, setNotificationCategoryAsync). */
@@ -166,7 +169,8 @@ export interface SafetyRequestPushData {
 }
 
 /** Their `data`: fixtures/safety-push-data.json. The app opens the share:
- * the recording for "safety_check", the live view for the others. */
+ * the recording for "safety_check" and "safety_no_contacts", the live view
+ * for the others. */
 export interface SafetyPushData {
   kind: SafetyPushKind;
   share_id: string;

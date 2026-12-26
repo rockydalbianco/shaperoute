@@ -1,0 +1,350 @@
+import type { RunActivity } from "@shaperoute/shared-types";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { useState } from "react";
+
+import { setCurrentOwner } from "../account/currentOwner";
+import { recordedRun } from "../activities/recordedRun";
+import {
+  basketTap,
+  basketWhistle,
+  endBasket,
+  newBasket,
+  withBasketSetup,
+} from "../match/basketState";
+import { keepCourtMatchOfRun, loadCourtOutbox } from "../match/courtOut";
+import { saveCourtMatch } from "../match/courtStore";
+import { keepMatchOfRun, loadMatchOutbox } from "../match/matchOut";
+import { endMatch, newMatch, tap, whistle, withSetup } from "../match/matchState";
+import { saveMatch } from "../match/matchStore";
+import { keepTennisMatchOfRun } from "../match/tennisOut";
+import {
+  endTennis,
+  newTennis,
+  tennisChangeGames,
+  withTennisSetup,
+} from "../match/tennisState";
+import { saveTennisMatch } from "../match/tennisStore";
+import { FREE_ROUTE, type FreeRun, pendingFreeRun } from "../navigation/freeRun";
+import { startRun } from "../navigation/trackStore";
+import { FreeFinishCard } from "../screens/FreeRunScreen";
+import { saveSport } from "../settings/sport";
+import { useWatchRuns } from "./useWatchRuns";
+import type { WatchFile } from "./watchLink";
+import { WatchRunCard } from "./WatchRunCard";
+import { receiveWatchFile } from "./watchRuns";
+
+// A match recorded with the phone and not saved yet, and a workout of the
+// watch of the same sport opened before it is (TASK-552 part F6h): whatever
+// is done with the workout, the run's own end finds its score again, and the
+// workout's end shows its own. With the real files, on a disk in memory, and
+// the real end cards.
+
+jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
+// The matches of the wrist, on in the next build of the phone.
+jest.mock("./watchMatchOn", () => ({
+  ...jest.requireActual("./watchMatchOn"),
+  WATCH_MATCH_ON: true,
+}));
+
+const { files: disk } = jest.requireMock<{ files: Map<string, string> }>(
+  "expo-file-system",
+);
+const MIN = 60_000;
+const HOUR = 60 * MIN;
+/** The match of the phone begins; its run goes on for 40 minutes. */
+const T0 = Date.UTC(2026, 11, 26, 9, 0, 0);
+const OWNER = 11;
+
+type Game = {
+  sport: "football" | "futsal" | "basketball" | "tennis" | "padel";
+  /** Keeps the match of the phone begun at `atMs`: 3 for «Us». */
+  play: (atMs: number) => void;
+  /** The taps of the wrist, and what they make for «Us». */
+  taps: string[];
+  wrist: number;
+  /** The end card shows `us` for «Us». */
+  shows: (us: number) => void;
+  /** What «Save» sent for «Us», the last time. */
+  sent: () => number | undefined;
+};
+
+const football = (sport: "football" | "futsal"): Game => ({
+  sport,
+  play(atMs) {
+    const setup = { format: null, team: "Levico", opponent: null, position: null };
+    let match = whistle(withSetup(newMatch(sport, atMs), setup), atMs + MIN);
+    for (const minute of [5, 6, 7]) {
+      match = tap(match, "goal", atMs + minute * MIN);
+    }
+    saveMatch(endMatch(match, atMs + 40 * MIN));
+  },
+  taps: ["goal"],
+  wrist: 1,
+  shows: (us) => expect(screen.getByLabelText(`Us: ${us}`)).toBeOnTheScreen(),
+  sent: () => loadMatchOutbox().at(-1)?.request.score_us,
+});
+
+const tennis = (sport: "tennis" | "padel"): Game => ({
+  sport,
+  play(atMs) {
+    const setup = { format: null, side: null, team: "Levico", opponent: null };
+    let match = withTennisSetup(newTennis(sport, atMs), setup, atMs);
+    for (let games = 0; games < 3; games += 1) {
+      match = tennisChangeGames(match, 0, "us", 1);
+    }
+    saveTennisMatch(endTennis(match, atMs + 40 * MIN));
+  },
+  taps: ["point_us", "point_us", "point_us", "point_us"],
+  wrist: 1,
+  shows: (us) => expect(screen.getByLabelText(`Set 1 Us: ${us}`)).toBeOnTheScreen(),
+  sent: () => loadCourtOutbox().at(-1)?.request.periods?.[0]?.us,
+});
+
+const GAMES: Game[] = [
+  football("football"),
+  football("futsal"),
+  {
+    sport: "basketball",
+    play(atMs) {
+      const setup = { team: "Levico", opponent: null, position: null };
+      const match = basketWhistle(withBasketSetup(newBasket(atMs), setup), atMs + MIN);
+      saveCourtMatch(
+        endBasket(basketTap(match, "three", atMs + 5 * MIN), atMs + 40 * MIN),
+      );
+    },
+    taps: ["two"],
+    wrist: 2,
+    shows: (us) =>
+      expect(screen.getByTestId("basket-score-Us").props.value).toBe(String(us)),
+    sent: () => loadCourtOutbox().at(-1)?.request.score_us ?? undefined,
+  },
+  tennis("tennis"),
+  tennis("padel"),
+];
+
+let clock = T0;
+
+/** The phone records the match of `game`, and its end is left unsaved. */
+function phonePlays(game: Game): void {
+  saveSport(game.sport);
+  const run = startRun(FREE_ROUTE, T0);
+  for (let minute = 0; minute <= 40; minute += 10) {
+    const point: [number, number] = [46.0122 + minute / 10_000, 11.2986];
+    run.onFix({ point, timeMs: T0 + minute * MIN, accuracyM: 5 }, false);
+  }
+  run.stop();
+  game.play(T0);
+}
+
+/** A workout of the watch begun at `atMs`, half an hour long, comes. */
+async function comes(
+  id: string,
+  game: Game,
+  atMs: number,
+  { taps = game.taps, gps = true }: { taps?: string[]; gps?: boolean } = {},
+): Promise<void> {
+  const url = `file:///${id}`;
+  disk.set(
+    url,
+    JSON.stringify({
+      v: 1,
+      activity: game.sport,
+      startedAtMs: atMs,
+      endedAtMs: atMs + 30 * MIN,
+      status: "stopped",
+      route: null,
+      fixes: (gps ? [0, 1, 2] : []).map((i) => [
+        46.067 + i * 0.001,
+        11.1215,
+        atMs + 5_000 + i * MIN,
+        5,
+        null,
+      ]),
+      pauses: [],
+      distanceM: 2000,
+      movingMs: 29 * MIN,
+      kcal: null,
+      heartAvgBpm: null,
+      matchTaps: taps.map((key, i) => ({
+        id: `${id}-${i}`,
+        key,
+        atMs: atMs + (i + 1) * MIN,
+      })),
+    }),
+  );
+  const { PHONE_WATCH_RUN_DOORS } =
+    jest.requireActual<typeof import("./watchRuns")>("./watchRuns");
+  const file: WatchFile = { id, url, metadata: { type: "track", v: 1 } };
+  await receiveWatchFile(
+    file,
+    { done: jest.fn() },
+    {
+      ...PHONE_WATCH_RUN_DOORS,
+      read: (from) => disk.get(from) ?? null,
+      remove: (from) => void disk.delete(from),
+      notify: async () => {},
+    },
+  );
+}
+
+type End = { run: FreeRun; sport?: RunActivity; letGo?: () => void };
+let end: End | null = null;
+let show: (next: End | null) => void = () => {};
+
+/** What App.tsx does with the two ends: the workout's, opened from its card
+ * with the sport it came with, and the phone's, read from its file. */
+function Phone() {
+  const [shown, setShown] = useState<End | null>(null);
+  end = shown;
+  show = setShown;
+  useWatchRuns(
+    (watch, letGo) =>
+      setShown({
+        run: watch.run as FreeRun,
+        sport: watch.run.activity as RunActivity,
+        letGo,
+      }),
+    { files: null },
+  );
+  return shown === null ? (
+    <WatchRunCard />
+  ) : (
+    <FreeFinishCard run={shown.run} sport={shown.sport} />
+  );
+}
+
+/** «Open» on the `n`th card, the newest come first. */
+async function open(n = 0): Promise<void> {
+  await fireEvent.press(screen.getAllByRole("button", { name: /^Open, / })[n]);
+  expect(end).not.toBeNull();
+}
+
+const leave = () => act(async () => show(null));
+
+/** «Record»: the end of the phone's run, waiting in its file. */
+async function record(): Promise<void> {
+  const run = pendingFreeRun();
+  expect(run).not.toBeNull();
+  await act(async () => show(run === null ? null : { run }));
+}
+
+/** «Save» of the end on screen (activitiesDoor.ts), its match with it. */
+async function save(game: Game): Promise<void> {
+  const shown = end;
+  const recorded = shown === null ? null : recordedRun(shown.run, null);
+  if (recorded === null) {
+    throw new Error("nothing to save");
+  }
+  const { track } = recorded.request;
+  keepMatchOfRun(OWNER, recorded.id, game.sport, track);
+  keepCourtMatchOfRun(OWNER, recorded.id, game.sport, track);
+  keepTennisMatchOfRun(OWNER, recorded.id, game.sport, track);
+  await act(async () => shown?.letGo?.());
+  await leave();
+}
+
+const discard = async () => {
+  await act(async () => end?.letGo?.());
+  await leave();
+};
+
+beforeEach(() => {
+  disk.clear();
+  setCurrentOwner(OWNER);
+  clock = T0 + 50 * MIN;
+  jest.spyOn(Date, "now").mockImplementation(() => clock);
+  jest.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("offline"));
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe.each(GAMES)("$sport", (game) => {
+  describe.each([
+    ["older", T0 - 5 * HOUR],
+    ["newer", T0 + 2 * HOUR],
+  ])("a workout %s than the phone's match", (_, atMs) => {
+    beforeEach(() => {
+      clock = Math.max(clock, atMs + 45 * MIN);
+    });
+
+    test.each([
+      ["left", leave],
+      ["saved", () => save(game)],
+      ["discarded", discard],
+    ])("%s: both ends show their own score", async (_done, finish) => {
+      phonePlays(game);
+      await comes("w", game, atMs);
+      await render(<Phone />);
+      await open();
+      game.shows(game.wrist);
+      await finish();
+      await record();
+      game.shows(3);
+      await save(game);
+      expect(game.sent()).toBe(3);
+    });
+
+    test("without a tap, left: the phone's score is still there", async () => {
+      phonePlays(game);
+      await comes("w", game, atMs, { taps: [] });
+      await render(<Phone />);
+      await open();
+      game.shows(0);
+      await leave();
+      await record();
+      game.shows(3);
+    });
+  });
+
+  test("without the GPS, the phone's run just stopped: never its score", async () => {
+    phonePlays(game);
+    await comes("w", game, T0 - 5 * HOUR, { gps: false });
+    await render(<Phone />);
+    await open();
+    game.shows(0);
+    await leave();
+    clock += MIN;
+    await record();
+    game.shows(3);
+  });
+
+  test("the app closed with both waiting: each finds its own", async () => {
+    phonePlays(game);
+    await comes("w", game, T0 - 5 * HOUR);
+    const app = await render(<Phone />);
+    await open();
+    await app.unmount();
+    await render(<Phone />);
+    await record();
+    game.shows(3);
+    await leave();
+    await open();
+    game.shows(game.wrist);
+    await leave();
+    await record();
+    game.shows(3);
+  });
+
+  test.each([
+    ["before", -2],
+    ["after", 1],
+  ])(
+    "a 0–0 never touched hides no taps of a workout recorded %s it",
+    async (_, hours) => {
+      // Opened without the GPS, and left: its end begins a match of its own.
+      await comes("empty", game, T0 - 5 * HOUR, { gps: false });
+      await render(<Phone />);
+      await open();
+      game.shows(0);
+      await leave();
+      const atMs = clock + hours * HOUR;
+      clock = Math.max(clock, atMs + 45 * MIN);
+      await comes("played", game, atMs);
+      await leave();
+      await open();
+      game.shows(game.wrist);
+    },
+  );
+});

@@ -628,19 +628,79 @@ una live mandata in chat nello stesso istante poteva dare un errore 500);
 presi per id di video, in tutti e due i lettori; (5) il riavvio di
 `backup` qui sopra.
 
-### B2 — app (dopo B1 in `main`)
+### B2 — app (PR #2587, bozza, `feat/TASK-667-b2-live-video-app`)
 
-Lista dei file e limiti nelle note della sessione (`task-667-b-piano.md`)
-e qui sotto in «Dove si riparte». In breve: `liveVideoOn()` =
-`LIVE_VIDEO_ON || isPreview()` (solo a B2 completa e con B1 sul server);
-foglio «Add a video» nel menu «Sharing live», avviso della prima volta,
-conferma dei 18 anni; nella pagina Live il video in alto, «Watch on
-{platform}», la riga del ritardo, «Report video», poi i dati; Twitch solo
-il pulsante; **nessuna riga di schede** (scelta 7, «Sì, senza schede»);
-il lettore si rimonta se la WebView perde il processo; i dieci testi
-approvati, blocco i18n subito dopo `// end of TASK-614`. Foto al
-simulatore nel turno del Coordinatore, poi il sì dell'utente all'aspetto
-prima di «pronta». Toglie `live-video-state` da `NOT_READ_BY_THE_APP`.
+**Stato al 2026-12-27: IN PAUSA, non finita.** Ultimo commit sul ramo
+**`0a90d8d2`** (lavoro incompleto, **mai girato**: né jest né tsc né
+eslint); l'ultimo commit coi controlli locali verdi è `601575c2`
+(570 prove, tsc ed eslint puliti). Tutto spento (`LIVE_VIDEO_ON` falso):
+a `601575c2` la rilettura indipendente ha trovato l'app spenta identica a
+`main`. La PR è in conflitto con `main` (da #2569): `main` va riunito.
+
+Cosa c'è (fino a `601575c2`): foglio «Add a video» nel menu «Sharing
+live» (avviso della prima volta, conferma dei 18 anni, «Remove video»);
+nella pagina Live un riquadro di MuW con ▶ e «YouTube», il lettore si
+monta **solo al tocco** (aprire una live non contatta YouTube), sotto
+«Watch on {platform}», la riga del ritardo, «Report video», poi mappa e
+numeri che scorrono; Twitch solo il pulsante; nessuna riga di schede; il
+video si vede solo con la live `live` o `paused`; su Android il lettore
+torna al riquadro quando l'app va dietro e i cookie di terzi sono spenti;
+i dieci testi approvati; `live-video-state` tolto da
+`NOT_READ_BY_THE_APP`. File fuori dalla lista iniziale, col sì del
+Coordinatore: `liveShare/liveShareStore.ts`, `liveShare/useLiveEnds.ts` e
+il suo test.
+
+Dentro `0a90d8d2`, **scritto ma da far girare** (seconda rilettura,
+`out/coordinatore/review-2587-delta.md`):
+
+1. la fine della live non aspetta mai il video: «finished» parte come
+   sempre, la rimozione si chiede a parte da `useLiveEnds`
+   (`liveVideo/liveVideoEnds.ts`: righe `{id, over}`);
+2. risposta del PUT e rilettura perse tutte e due: stato ignoto, quindi
+   «Try again» e «Remove video»;
+3. «Close» e tasto indietro fermi anche durante il DELETE;
+4. app chiusa e riaperta a metà attività: il video della live tenuta si
+   toglie da `useLiveEnds`;
+5. la mappa resta nello stesso posto dell'albero (con l'interruttore
+   acceso i dati stanno sempre nello `ScrollView`);
+6. `onAccessibilityEscape` sulla pagina Live (chiesto da TASK-592);
+7. pulsanti a pillola che crescono col testo grande; con lo stato ignoto
+   il pulsante principale è «Try again» e «Add a video» è spento.
+
+**Cosa manca, in ordine**: (a) far girare jest su `src/liveVideo` e
+`src/liveShare`, tsc ed eslint, e correggere quello che esce (le prove
+nuove di `useLiveEnds.test.tsx`, `AddVideoSheet.test.tsx`,
+`LiveViewScreen.test.tsx` e `liveVideoEnds.test.ts` non sono mai
+partite); (b) aspettare che la correzione di TASK-592 su
+`liveShareStore.ts`, `liveEnds.ts` e `useLiveEnds.ts` sia in `main`, poi
+riunire `main` (conflitti attesi in quei file e in
+`LiveShareButton.tsx`); (c) un push, SHA al Coordinatore, che legge il
+delta e la unisce spenta; (d) l'accensione nell'app di prova in una PR di
+una riga (`isPreview()` + voce in `previewOnly.test.ts`) quando la 0139 è
+sul server; (e) il «ti piace?» dell'utente nell'app di prova.
+
+**Foto al simulatore** (iPhone 17, a `601575c2`, 2026-12-27): 15 scene in
+`out/TASK-667/b2-foto/` del checkout principale, viste dal Coordinatore
+(«pagina pulita, sta bene anche col testo grande»). Fatte con la pagina e
+il foglio veri e risposte finte; il lettore aperto carica davvero
+YouTube.
+
+**Non verificato**: il tocco sul riquadro (in foto il lettore parte già
+avviato), la rotazione, l'audio, lo scorrimento; **Android mai provato**,
+né su un telefono né sull'emulatore: audio con l'app dietro, mappa dopo
+che il lettore perde il processo (la mappa non ha `onRenderProcessGone`:
+passato a TASK-716). Resta anche, non di questa PR: in una partita
+«Resume» dall'orologio chiude il foglio aperto (`match/play/PlayRun.tsx`).
+
+### PR piccola del server (PR #2594, bozza, `fix/TASK-667-live-video-nobody`)
+
+Ultimo commit **`8bdcff67`**, per il passo 56 (dopo il 55). Dentro:
+l'aggiornamento che porta `finished` **svuota il video** (come il DELETE
+di chi ha la live; `docs/API.md` aggiornato); la frase su `FOR NO KEY
+UPDATE`; tre prove (video sparito da `finished`; live nata per la mappa +
+video fermata da «Nobody»; col link fatto resta col suo video). Nessuna
+migrazione. **Prove mai girate sul Mac: le fa la CI**; «pronta» al
+Coordinatore solo col verde.
 
 ### B3 — via la pagina di prova
 

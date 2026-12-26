@@ -2565,12 +2565,12 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
 - **F6d** #2557: anche il golf nell'elenco. CI verde, in bozza: entra solo dopo la
   C8 (#2510) e prima della build 1.3.0.
 - **F6e** #2577 (solo `App/MatchView.swift`): le parole lunghe dei tasti intere.
-  Compilata e fotografata il 2026-12-26. Se entra la F6d, deve entrare anche
-  questa.
+  In `main` 18391bd6.
 - **F6f** #2585: l'orologio legge i messaggi del telefono anche senza i campi
-  vuoti. **Deve entrare prima della build 1.3.0**, vedi sotto.
-- **F6g** #2586, **ferma in bozza, da non unire**: il telefono manda i percorsi
-  con testi vuoti, mai `null`. Aspetta una risposta dell'utente, vedi sotto.
+  vuoti. In `main` af2ddf47 (2026-12-27).
+- **F6g** #2586, **chiusa senza unire** (2026-12-27): il telefono avrebbe mandato
+  i percorsi con testi vuoti, mai `null`. L'app pubblica non ne ha bisogno, vedi
+  sotto.
 
 **2026-12-25, compilazione sul Mac (turno del Coordinatore)**: il target
 `watch` compila con la F6a da sola (4c69cfc5) e con la F6a e la F6c unite
@@ -2631,14 +2631,16 @@ locale, `swift test` 172 su 172. Poi l'SE 3 da 40 mm:
   percorso senza `word` la 1.2.2 lo rifiuta. Con `""` al posto di `null` li legge
   tutti e la guida è la stessa lungo 1895 posizioni; su una strada senza nome le
   resta una riga bianca. I messaggi della partita la 1.2.2 non li conosce.
-- **Aperto**: il 2026-12-26 l'utente ha mandato un percorso dalla 1.2.2 al suo
-  Apple Watch ed è arrivato. Per una parola è previsto, per una forma no: gli è
-  stato chiesto che cosa disegna. La F6g (#2586) aspetta la risposta; la F6f no,
-  serve alla scheda della partita.
-- *TASK-718*: oggi il telefono rimanda tutti i preferiti a ogni apertura da
-  zero, quindi dopo la F6g arrivano da soli. Se la 718 lo cambia nello stesso
-  aggiornamento, `watch-favorites.json` deve ripartire vuoto.
-- *Ancora da vedere*: un iPhone vero che parla con un orologio vero.
+- **Non spiegato**: l'utente ha mandato una forma dalla 1.2.2 al suo Apple Watch
+  ed è arrivata (2026-12-26, confermato il 27). Le due prove qui sopra dicono di
+  no, e l'anello che manca non è stato trovato: non è il server (una forma ha
+  `word` vuota), né una versione vecchia del messaggio, né la modifica della
+  libreria di TASK-517. Vale l'orologio vero: «Send to watch» funziona. La F6f
+  resta, accetta solo di più: serve se i campi mancano, non cambia niente se
+  arrivano.
+- *Ancora da vedere*: la scheda della partita da un iPhone vero a un orologio
+  vero. È il passo 1 della prova al polso: avviato il calcio sul telefono, in
+  alto sull'orologio ci sono punteggio e tempo.
 
 File della F6a: `src/watch/` (`watchMatch.ts`, `watchMessages.ts`,
 `watchTrack.ts`, `watchTexts.ts`, i loro test, `useWatchLiveMatch.test.tsx` e

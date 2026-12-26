@@ -68,3 +68,13 @@ export function notNow(outcome: AccountOutcome<unknown>): NotNow | null {
         : null;
   }
 }
+
+/** Whether it is a «no» in the API's own words (`http_error`): a 404 or a 409
+ * about what was asked. A code this app does not know is not one of them. */
+export function isOwnRefusal(outcome: AccountOutcome<unknown>): boolean {
+  return (
+    outcome.kind === "api_error" &&
+    outcome.code === "http_error" &&
+    notNow(outcome) === null
+  );
+}

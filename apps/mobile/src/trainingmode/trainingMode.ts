@@ -1,6 +1,7 @@
 import { MATCHES_ON } from "../match/matchesOn";
 import { isGolfRound } from "../golf/golfMode";
 import { isMatchesModeSport } from "../match/courtSport";
+import { PILATES_ON } from "../pilates/pilatesOn";
 import type { Sport } from "../settings/sport";
 import {
   APP_PAGES,
@@ -64,6 +65,15 @@ export function isStretchMode(
 }
 
 /**
+ * The Pilates mode (TASK-676 part D2, ADR-0492): «Today» with a session for
+ * the day, «Sessions» with those for the tools one has. Only while
+ * `pilatesOn` (PILATES_ON, off until part E).
+ */
+export function isPilatesMode(sport: Sport, pilatesOn: boolean = PILATES_ON): boolean {
+  return pilatesOn && sport === "pilates";
+}
+
+/**
  * The mode of football and five-a-side (TASK-552 part B4b, ADR-0436):
  * «Today» with «Record your match», «Matches» with the season. Only while
  * `matchesOn` (MATCHES_ON, off until parts B, C, D and H together).
@@ -78,7 +88,7 @@ export function isMatchesMode(sport: Sport, matchesOn: boolean = MATCHES_ON): bo
 /** The ways the app can be: as always, for skiing, for training, for the
  * outings of a sport without «Draw», for the outings on the water, for
  * flying, for yoga, for the matches of football and five-a-side, for
- * stretching. */
+ * stretching, for pilates. */
 export type AppMode =
   | "app"
   | "ski"
@@ -88,7 +98,8 @@ export type AppMode =
   | "flight"
   | "yoga"
   | "matches"
-  | "stretch";
+  | "stretch"
+  | "pilates";
 
 /**
  * The four sports on the water (TASK-533 part C, ADR-0428): in the «Outings»
@@ -105,6 +116,7 @@ export function modeOf(
   sport: Sport,
   matchesOn: boolean = MATCHES_ON,
   stretchModeOn: boolean = STRETCH_MODE_ON,
+  pilatesOn: boolean = PILATES_ON,
 ): AppMode {
   if (isSkiMode(sport)) {
     return "ski";
@@ -117,6 +129,9 @@ export function modeOf(
   }
   if (isStretchMode(sport, stretchModeOn)) {
     return "stretch";
+  }
+  if (isPilatesMode(sport, pilatesOn)) {
+    return "pilates";
   }
   if (isFlightMode(sport)) {
     return "flight";
@@ -140,7 +155,8 @@ export type BarPage =
   | "waterSpots"
   | "yogaPractice"
   | "matches"
-  | "stretchRoutines";
+  | "stretchRoutines"
+  | "pilatesSessions";
 
 /**
  * The pages of the training mode: Feed, Today, Workouts, Food, Profile. As
@@ -242,6 +258,18 @@ export const STRETCH_PAGES: readonly BarPage[] = [
   "profile",
 ];
 
+/**
+ * The pages of the Pilates mode: Feed, Today, Sessions, Explore, Profile
+ * (TASK-676 part D2, ADR-0492), as the «Outings» mode's.
+ */
+export const PILATES_PAGES: readonly BarPage[] = [
+  "feed",
+  "choose",
+  "pilatesSessions",
+  "explore",
+  "profile",
+];
+
 /** The pages of the tab bar in `mode`. */
 export function pagesOfMode(mode: AppMode): readonly BarPage[] {
   switch (mode) {
@@ -261,6 +289,8 @@ export function pagesOfMode(mode: AppMode): readonly BarPage[] {
       return MATCHES_PAGES;
     case "stretch":
       return STRETCH_PAGES;
+    case "pilates":
+      return PILATES_PAGES;
     default:
       return APP_PAGES;
   }
@@ -282,14 +312,15 @@ const OWN_PAGES: Readonly<Record<AppMode, readonly string[]>> = {
   yoga: ["yogaPractice"],
   matches: ["matches"],
   stretch: ["stretchRoutines"],
+  pilates: ["pilatesSessions"],
 };
 
 /**
  * Where the app goes when the mode changes under it: entering a mode opens
  * «Today»; going back to the app as always, a page it has no more («Days»,
  * «Resorts», «Workouts», «Food», «Outings», «Spots», «Takeoffs»,
- * «Practice», «Matches», «Routines») goes to «Draw». Any other page stays where it is. Null:
- * nothing to do.
+ * «Practice», «Matches», «Routines», «Sessions») goes to «Draw». Any other
+ * page stays where it is. Null: nothing to do.
  */
 export function pageAfterModeChange(
   page: string,
@@ -324,6 +355,9 @@ export type ModePages<P> = {
   /** «Today» and «Routines» (TASK-526 part B): given by App.tsx with
    * STRETCH_MODE_ON. */
   stretch?: { choose: P; stretchRoutines: P };
+  /** «Today» and «Sessions» (TASK-676 part D2): given by App.tsx with
+   * PILATES_ON. */
+  pilates?: { choose: P; pilatesSessions: P };
 };
 
 /**
@@ -337,8 +371,9 @@ export function shellPagesOf<P>(
   own: ModePages<P>,
   matchesOn: boolean = MATCHES_ON,
   stretchModeOn: boolean = STRETCH_MODE_ON,
+  pilatesOn: boolean = PILATES_ON,
 ): readonly P[] {
-  const mode = modeOf(sport, matchesOn, stretchModeOn);
+  const mode = modeOf(sport, matchesOn, stretchModeOn, pilatesOn);
   // On the water «Today» is the «Outings» mode's (sportmode/OutingsToday).
   const mine: Partial<Record<BarPage, P>> | undefined =
     mode === "app" ? undefined : own[mode === "water" ? "outings" : mode];

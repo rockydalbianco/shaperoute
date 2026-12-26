@@ -2,7 +2,8 @@ import type { OutfitTagReason, Visibility } from "@shaperoute/shared-types";
 import { OUTFIT_TAG_REASONS } from "@shaperoute/shared-types";
 
 import { sessionEnded } from "../../account/messages";
-import { isSeen, worthAgain } from "../../api/drawings";
+import { isSeen } from "../../api/drawings";
+import { notNow } from "../../api/notNow";
 import { saveOutfitTags } from "../../api/outfitTags";
 import { keptList } from "../../storage/keptList";
 import type { Synced } from "../drawingPhotos";
@@ -176,7 +177,8 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
  * dropped them with the photos: they stay here, to go again. A list the
  * API refuses for a reason it tells (a link MuW cannot open, words of the
  * filter…) stays here with it and waits for a change; one it will never take
- * otherwise is let go; no network, or the API busy, leaves it waiting.
+ * otherwise is let go; an answer that is not a «no» (notNow.ts) leaves it
+ * waiting, and the lists of the other photos go.
  */
 export async function syncOutfits(
   baseUrl: string,
@@ -202,6 +204,7 @@ export async function syncOutfits(
     }
     return "done";
   }
+  let synced: Synced = "done";
   for (const item of mine) {
     if (item.sent || (item.refused !== undefined && item.refused !== null)) {
       continue;
@@ -233,8 +236,13 @@ export async function syncOutfits(
     if (sessionEnded(outcome)) {
       return "session_ended";
     }
-    if (worthAgain(outcome)) {
+    const waits = notNow(outcome);
+    if (waits === "all_wait") {
       return "waits";
+    }
+    if (waits === "this_waits") {
+      synced = waits;
+      continue;
     }
     if (outcome.kind === "api_error" && outcome.code === "outfit_tag_rejected") {
       const reason = isReason(outcome.reason) ? outcome.reason : "blocked";
@@ -245,5 +253,5 @@ export async function syncOutfits(
     // API keeps what it had.
     forgetOutfit(owner, key, item.n);
   }
-  return "done";
+  return synced;
 }

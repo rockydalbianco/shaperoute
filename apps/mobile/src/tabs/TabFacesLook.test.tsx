@@ -12,6 +12,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { GolfTabIcon } from "../golf/GolfTabIcon";
 import { MatchesTabIcon } from "../match/MatchesTabIcon";
+import { PilatesTabIcon } from "../pilates/PilatesTabIcon";
 import { SkiTabIcon } from "../skimode/SkiTabIcon";
 import { FlightTabIcon } from "../sportmode/FlightTabIcon";
 import { SportTabIcon } from "../sportmode/SportTabIcon";
@@ -71,6 +72,10 @@ const FACES: readonly (readonly [string, Face])[] = [
   [
     "stretch-tab-today",
     (selected) => <StretchTabIcon name="today" selected={selected} />,
+  ],
+  [
+    "pilates-tab-today",
+    (selected) => <PilatesTabIcon name="today" selected={selected} />,
   ],
   ["golf-tab-rounds", (selected) => <GolfTabIcon name="rounds" selected={selected} />],
   [

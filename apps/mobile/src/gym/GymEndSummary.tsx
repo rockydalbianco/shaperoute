@@ -10,19 +10,22 @@ import { countsLabel, rowsOf, setLabel } from "./ExerciseList";
 import { gymStyles } from "./gymStyles";
 import { MuscleMap } from "./MuscleMap";
 import { workedBy } from "./NextWorkout";
+import { weightHelps } from "./weightHelps";
 import type { LoggedSet } from "./workout";
 
 /** The height of the small body of the summary. */
 const BODY_HEIGHT = 96;
 
-/** The kilograms moved: the weight of each set with a load by its reps;
- * 0 without one. */
+/** The kilograms moved: the weight of each set with a load by its reps; 0
+ * without one. The help of a machine is not lifted. */
 export function liftedKg(
-  sets: readonly Pick<GymSet, "kind" | "load_kg" | "reps">[],
+  sets: readonly Pick<GymSet, "exercise" | "kind" | "load_kg" | "reps">[],
 ): number {
   return sets.reduce(
     (total, set) =>
-      set.kind === "load" ? total + (set.load_kg ?? 0) * (set.reps ?? 0) : total,
+      set.kind === "load" && !weightHelps(set.exercise)
+        ? total + (set.load_kg ?? 0) * (set.reps ?? 0)
+        : total,
     0,
   );
 }

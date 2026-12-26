@@ -105,7 +105,7 @@ test("a photo taken off takes its items; a run or an account, all", () => {
   keepOutfit(1, "a", 2, [SHOES]);
   keepOutfit(1, "b", 1, [SHOES]);
   keepOutfit(2, "c", 1, [SHOES]);
-  removePhoto(1, "a", 1, false);
+  removePhoto(1, "a", 1);
   expect(outfitOnPhone(1, "a", 1)).toBeNull();
   forgetPhotosOf(1, "a");
   expect(loadOutfits().map((item) => item.key)).toEqual(["b", "c"]);

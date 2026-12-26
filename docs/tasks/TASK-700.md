@@ -72,7 +72,14 @@ partita della registrazione; **una partita mai toccata non si salva** (mai
 chiuso il foglio con «Done», nessun tempo, nessun tocco, 0–0; nel golf
 nessuna buca): la registrazione sì, come sempre. Uno 0–0 vero (orologio o
 tocchi usati, o foglio chiuso con «Done») si salva. Scelta di Luca del
-2026-12-25 («no no» al salvare lo 0–0 mai toccato).
+2026-12-25 («no no» al salvare lo 0–0 mai toccato). Confermata il 2026-12-26: «Sì, la partita mai toccata non va
+salvata».
+
+Dopo la rilettura della PR 3 (`out/coordinatore/review-700-3.md`): con la
+posizione negata dopo che la partita aveva già una traccia («Keep running»,
+app riaperta) i punti si contano dal file della registrazione, sempre da
+`startedMs`; la partita spostata al chiuso perde campo, mappa del calore e
+campo da gioco, che l'API rifiuta al chiuso.
 
 Restano aperti:
 - **app chiusa prima del primo punto** e «Start» di nuovo dopo più di 5

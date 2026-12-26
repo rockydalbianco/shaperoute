@@ -1,8 +1,13 @@
+import type { LatLon } from "@shaperoute/shared-types";
+
 import { emptyTrack, type Track, type TrackFix } from "../navigation/trackRecorder";
-import { newBasket } from "./basketState";
+import { saveRun } from "../navigation/trackStore";
+import { basketWhistle, newBasket } from "./basketState";
+import { courtIndoorMatchRequest } from "./courtIndoor";
 import { loadCourtIndoor } from "./courtIndoorStore";
 import { loadCourtMatch, saveCourtMatch } from "./courtStore";
 import { stopFreeRun, stopMatchWithoutLine } from "./endWithoutGps";
+import { indoorMatchOf } from "./indoorMatch";
 import { loadIndoorMatch } from "./indoorMatchStore";
 import { countOf, newMatch, tap, whistle, withSetup } from "./matchState";
 import { loadMatch, saveMatch } from "./matchStore";
@@ -208,5 +213,90 @@ describe("«Stop» on screen", () => {
       kind: "choose",
     });
     expect(clear).not.toHaveBeenCalled();
+  });
+});
+
+describe("the position refused after the match had a track (review of PR 3)", () => {
+  /** The recording's own 40 fixes in the file, from the match's start. */
+  function runInFile() {
+    const fixes = Array.from({ length: 40 }, (_, i) => fix(T0 + i * MIN, (i % 2) * 30));
+    saveRun({
+      version: 1,
+      route: [],
+      track: { fixes, distanceM: 1200 },
+      status: "running",
+    });
+  }
+
+  test("«denied», the live track empty: the run in the file is the match's, nothing moves", () => {
+    football();
+    runInFile();
+    expect(stopMatchWithoutLine(STOP, emptyTrack(), "football")).toBe("none");
+    expect(loadIndoorMatch()).toBeNull();
+    expect(loadMatch()).not.toBeNull();
+    const clear = jest.fn();
+    const stop = stopFreeRun(() => "the run", clear, STOP, emptyTrack(), "football");
+    expect(stop).toEqual({ kind: "end", run: "the run" });
+    expect(clear).not.toHaveBeenCalled();
+  });
+
+  test("an older run in the file still counts nothing for this match", () => {
+    football();
+    saveRun({
+      version: 1,
+      route: [],
+      track: { fixes: [fix(T0 - 60 * MIN), fix(T0 - 20 * MIN, 300)], distanceM: 300 },
+      status: "stopped",
+    });
+    expect(stopMatchWithoutLine(STOP, emptyTrack(), "football")).toBe("moved");
+  });
+});
+
+describe("moved indoors, its «Save» sends no pitch, court nor heat map", () => {
+  const CORNERS: [LatLon, LatLon, LatLon, LatLon] = [
+    [46.0122, 11.2986],
+    [46.0127, 11.2986],
+    [46.0127, 11.2993],
+    [46.0122, 11.2993],
+  ];
+  const PLACE = { corners: CORNERS, source: "osm" as const };
+  const HEAT = Array.from({ length: 96 }, (_, i) => (i === 40 ? 600 : 0));
+
+  test("football", () => {
+    saveMatch({ ...football(), pitch: PLACE, heat: HEAT });
+    expect(loadMatch()?.pitch).toEqual(PLACE);
+    expect(stopMatchWithoutLine(STOP, emptyTrack(), "football")).toBe("moved");
+    const indoor = loadIndoorMatch();
+    expect(indoor?.match.pitch ?? null).toBeNull();
+    expect(indoor?.match.heat ?? null).toBeNull();
+    const request = indoor === null ? null : indoorMatchOf(indoor);
+    expect(request?.score_us).toBe(2);
+    expect(JSON.stringify(request)).not.toMatch(/pitch|corners|heat/);
+  });
+
+  test.each(["basketball", "tennis"] as const)("%s", (sport) => {
+    if (sport === "basketball") {
+      saveCourtMatch({
+        ...basketWhistle({ ...newBasket(T0), set: true }, T0 + MIN),
+        court: PLACE,
+        heat: HEAT,
+      });
+    } else {
+      saveTennisMatch({
+        ...newTennis("tennis", T0),
+        set: true,
+        court: PLACE,
+        heat: HEAT,
+      });
+    }
+    const kept = sport === "basketball" ? loadCourtMatch() : loadTennisMatch();
+    expect(kept?.court).toEqual(PLACE);
+    expect(stopMatchWithoutLine(STOP, emptyTrack(), sport)).toBe("moved");
+    const indoor = loadCourtIndoor();
+    expect(indoor?.match.court ?? null).toBeNull();
+    expect(indoor?.match.heat ?? null).toBeNull();
+    const request = indoor === null ? null : courtIndoorMatchRequest(indoor);
+    expect(request).not.toBeNull();
+    expect(JSON.stringify(request)).not.toMatch(/court"|corners|heat/);
   });
 });

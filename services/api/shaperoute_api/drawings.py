@@ -935,20 +935,12 @@ class Drawings:
             ).fetchall()
             return MyDrawingsBody(drawings=_mine(conn, rows))
 
-    def sport_of(self, user_id: int, key: str) -> str | None:
-        """What the run is now, before its drawing changes it; None: no run."""
-        with self.database.connect() as conn:
-            run = conn.execute(
-                "SELECT activity FROM runs WHERE user_id = %s AND key = %s",
-                (user_id, key),
-            ).fetchone()
-        return None if run is None else run["activity"]
-
     def keep(
         self, user_id: int, key: str, body: DrawingRequestBody
-    ) -> MyDrawingBody | None:
-        """The run's drawing as `body` wants it; None: no such run. 422 for a
-        field refused, or a run too short to publish."""
+    ) -> tuple[MyDrawingBody, bool] | None:
+        """The run's drawing as `body` wants it, and whether the run is of
+        another sport now; None: no such run. 422 for a field refused, or a run
+        too short to publish."""
         title = checked_title(body.title)
         visibility = body.chosen()
         description = checked_description(body.description)
@@ -1059,7 +1051,8 @@ class Drawings:
                             for position, tagged_id in enumerate(tagged, start=1)
                         ],
                     )
-                return _mine_of_run(conn, run["id"])
+                other_sport = body.activity not in (None, run["activity"])
+                return _mine_of_run(conn, run["id"]), other_sport
         except pg_errors.ForeignKeyViolation:
             # A member tagged deleted its account while this was written.
             raise AccountError(422, "invalid_request", TAG_UNKNOWN) from None
@@ -1246,10 +1239,10 @@ def drawing_routes() -> APIRouter:
         background: BackgroundTasks,
     ) -> MyDrawingBody:
         before = tagged_before(request, user.id, key)
-        sport = None if body.activity is None else drawings.sport_of(user.id, key)
-        kept = drawings.keep(user.id, key, body)
-        if kept is None:
+        written = drawings.keep(user.id, key, body)
+        if written is None:
             raise HTTPException(404, UNKNOWN_ACTIVITY)
+        kept, other_sport = written
         pushed_tags(request, user, kept, before)
         # A fast sport that comes only now, or is corrected: its run is counted
         # again, whole, once this answer has gone (TASK-707, ADR-0511).
@@ -1264,7 +1257,7 @@ def drawing_routes() -> APIRouter:
                 body.activity,
             )
         # And what its first sport made of it: «Play», its bests.
-        if body.activity != sport:
+        if other_sport:
             background.add_task(
                 sport_changed, drawings.database, drawings.now, user.id, key
             )

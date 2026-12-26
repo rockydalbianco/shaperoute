@@ -309,14 +309,17 @@ def fill(
     """In the transaction of a run that counts, after its game_runs row
     (game.after_run_saved): the piece the runner holds in each challenge
     still going takes the run, when it started after the hold and before
-    the deadline. Each challenge is locked while it changes."""
+    the deadline; one that has something of it already takes nothing more (a
+    run judged again, TASK-707). Each challenge is locked while it changes."""
     going = conn.execute(
         "SELECT c.id FROM game_challenges c"
         " WHERE c.completed_at IS NULL AND %s < c.ends_at AND %s <= c.ends_at + %s"
         " AND EXISTS (SELECT 1 FROM game_pieces p WHERE p.challenge_id = c.id"
         " AND p.holder_id = %s AND p.done_at IS NULL AND p.held_at < %s)"
+        " AND NOT EXISTS (SELECT 1 FROM game_contributions g"
+        " WHERE g.challenge_id = c.id AND g.run_id = %s)"
         " ORDER BY c.id FOR UPDATE",
-        (started_at, now, GRACE, user_id, started_at),
+        (started_at, now, GRACE, user_id, started_at, run_id),
     ).fetchall()
     for row in going:
         _fill_challenge(

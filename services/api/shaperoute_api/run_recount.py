@@ -14,8 +14,8 @@ written again, with what was made from it, in two steps:
    personal bests, the lifts and pistes of a day of skiing, and the line in the
    bell of the gear its new metres take past a limit.
 
-The rest stays as it was. The shape game judged the run when it was saved, and
-a shape unlocked stays (docs/GIOCO.md, 3). The calories are the phone's own,
+The rest stays as it was. The shape game judges the run by its sport, not by the
+metres found here (sport_corrected.py). The calories are the phone's own,
 from the metres it was answered. The weather is that of the end it had. What
 Strava has already is not sent again. Nor is a run cut that goes back from a
 fast sport to one on foot: it keeps what the fast one kept.

@@ -1,8 +1,8 @@
 # TASK-707 — Una parola lunga non blocca il server; i tratti veloci si salvano interi
 
-**Stato**: In lavorazione — PR 1 (API) #2575 in main; PR 2 (motore e API)
-#2600, in bozza fino a dopo il passo 55; PR 3a (app) #2604; PR 5 (il meteo della
-neve); poi PR 3b e PR 4
+**Stato**: In lavorazione — PR 1 (API) #2575 e PR 3a (app) #2604 in main; in
+bozza per il passo 56: PR 2 (motore e API) #2600, PR 5 (il meteo della neve)
+#2608, PR 6 (lo sport corretto); poi PR 3b e PR 4
 **Fase**: manutenzione · **ADR**: ADR-0511 · nessuna migrazione · numero dal
 Coordinatore (fork 7), 2026-12-25
 
@@ -75,25 +75,39 @@ alpinismo e surf, tenendo a tutti le forme già sbloccate?». Vale con la PR 3a,
     corsa, perché lo sport arrivava dopo. Da qui valgono le regole di
     `GIOCO.md` §3. Camminata, escursione, ciaspole, carrozzina e pattini danno
     metri ma non più tempi; bici, pagaia, nuoto, sci, partite, alpinismo e surf
-    non danno niente. Forme e metri già contati restano. Uno sport corretto dopo
-    «Save» non si rigiudica: la stessa corsa di 5,2 km sblocca 19 forme come
-    corsa, 3 come camminata, nessuna come bici.
+    non danno niente. Forme e metri già contati restano. La stessa corsa di 5,2
+    km sblocca 19 forme come corsa, 3 come camminata, nessuna come bici: uno
+    sport corretto dopo «Save» si rigiudica con la PR 6.
 - **PR 3b — la copia della regola nell'app** (`air/flightRecords.ts`, #2573:
   12 m/s, 40 m, 1 m), da portare alla regola nuova dei voli dopo il passo 56.
 - **PR 4 — la bici in auto** (solo server, dopo il passo 56): la sezione qui
   sotto.
-- **PR 5 — il meteo della neve** (`fix/TASK-707-snow-weather`; solo server, nel
-  passo 56, chiesta dal Coordinatore il 2026-12-27). La Privacy promette che per
+- **PR 5 — il meteo della neve** (#2608; solo server, nel passo 56, chiesta dal
+  Coordinatore il 2026-12-27). La Privacy promette che per
   lo sci a MET Norway va la posizione della stazione, mai quella dell'utente. Il
   server salta la neve guardando lo sport; l'app pubblicata il 2026-12-25 (OTA
   49) lo manda dopo le cifre, e in quel momento una giornata di sci è una corsa.
-  Ora il meteo si chiede solo quando qualcuno ha detto lo sport: il telefono al
-  salvataggio, o il disegno. Se manca si riguarda una volta dopo un minuto; se
-  non c'è ancora, niente meteo. Da un'app vecchia una corsa senza niente di
+  Sul server non è mai successo (0 giornate, contate dal Coordinatore). Ora il
+  meteo si chiede solo quando qualcuno ha detto lo sport: il telefono al
+  salvataggio, o il disegno. Se manca si riguarda una volta dopo cinque minuti;
+  se non c'è ancora, niente meteo. Da un'app vecchia una corsa senza niente di
   scelto resta quindi senza: per questo la PR 3a esce prima. Volo, acqua, golf e
   campi: controllati, la Privacy è rispettata (`golf_courses.py`, `courts.py` e
   `pitches.py` chiedono a Overpass un riquadro fisso, non centrato su chi
   chiede).
+
+- **PR 6 — uno sport corretto dopo «Save»** (`fix/TASK-707-sport-corrected`, sopra
+  la PR 2; solo server, nel passo 56, chiesta dal Coordinatore il 2026-12-27
+  dopo la rilettura della PR 3a).
+  - Quando un disegno cambia lo sport, «Play» rigiudica l'attività come se fosse
+    stata salvata così: metri, tempi, forme, tappe. Ciò che ha già dato resta, e i
+    metri alla squadra non si danno due volte. Sovrapposizioni e tetto del giorno
+    guardano tutte le altre corse, che però non si rigiudicano. Nessuna notifica,
+    nemmeno ai compagni di squadra (regole approvate dal Coordinatore).
+  - Se non ha record personali perché il primo sport non ne tiene (alpinismo), si
+    contano.
+  - Una tile dello sci rovinata non ferma più il salvataggio: la giornata resta
+    senza nomi, con una riga nel log che non dice dove.
 
 I passi 55 e 56 li chiede il Coordinatore all'utente.
 
@@ -141,9 +155,17 @@ PR 3a:
 
 PR 5:
 
-- [ ] Attività, cifre e disegno nell'ordine dell'app pubblicata, con ognuno dei
+- [x] Attività, cifre e disegno nell'ordine dell'app pubblicata, con ognuno dei
       quattro sport sulla neve: nessuna richiesta parte per MET Norway.
-- [ ] Una corsa, detta tale o col suo disegno, ha il meteo come prima.
+- [x] Una corsa, detta tale o col suo disegno, ha il meteo come prima.
+
+PR 6:
+
+- [x] Corretta in corsa, un'attività è per «Play» e per i record la stessa che
+      dice subito di essere una corsa.
+- [x] Corretta avanti e indietro, o due volte nello stesso istante, i metri
+      contano una volta sola, alla squadra e nel totale.
+- [x] Con una tile rovinata la giornata di sci si salva, senza nomi.
 
 ## File toccati
 
@@ -187,6 +209,18 @@ PR 5:
 services/api/shaperoute_api/sport_said.py (nuovo)
 services/api/shaperoute_api/run_weather.py, run_stats.py, activities.py
 services/api/tests/test_run_weather.py, test_run_weather_pause.py
+```
+
+PR 6 (ok del Coordinatore, 2026-12-27):
+
+```
+services/api/shaperoute_api/sport_corrected.py (nuovo)
+services/api/shaperoute_api/game.py, game_challenges.py (una condizione)
+services/api/shaperoute_api/drawings.py, activities.py
+services/api/shaperoute_api/ski_names.py, ski_day_parts.py, run_recount.py
+services/api/tests/test_sport_corrected.py (nuovo)
+services/api/tests/test_run_recount.py, test_ski_names_api.py
+docs/tasks/TASK-707.md
 ```
 
 PR 3b (ok del Coordinatore, 2026-12-26): `apps/mobile/src/air/flightRecords.ts`

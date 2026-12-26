@@ -288,28 +288,22 @@ def after_sport_changed(
     conn: Connection[DictRow],
     user_id: int,
     run_id: int,
-    activity: str,
     game: RunGame,
     now: datetime,
 ) -> None:
-    """A run judged again as the sport it has now, `game` (sport_corrected.py,
-    TASK-707). Its metres and its times count, or no longer do; the shapes, the
-    steps and the metres of its team stay, as when a run is deleted. Nothing for
-    a run without a game (one from another app's file), or of another sport
-    again by now. No push, as for the backfill: its owner is looking at it."""
-    conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (user_id,))
+    """A run judged again as the sport it has now, `game`, by the caller who
+    holds its row and its account's (sport_corrected.py, TASK-707). Its metres
+    and its times count, or no longer do; the shapes, the steps and the metres
+    of its teams stay, as when a run is deleted, and no other run is judged
+    again for it. Nothing for a run without a game (one from another app's
+    file). No push, as for the backfill."""
     row = conn.execute(
-        "SELECT r.started_at, EXISTS (SELECT 1 FROM game_contributions c"
-        " WHERE c.run_id = r.id) AS given FROM runs r"
-        " JOIN game_runs g ON g.run_id = r.id WHERE r.id = %s AND r.activity = %s",
-        (run_id, activity),
+        "SELECT started_at FROM game_runs WHERE run_id = %s", (run_id,)
     ).fetchone()
     if row is None:
         return
     record(conn, user_id, run_id, row["started_at"], game, now)
-    # What it gave its team once it does not give again.
-    if not row["given"]:
-        _fill_pieces(conn, user_id, run_id, row["started_at"], now)
+    _fill_pieces(conn, user_id, run_id, row["started_at"], now)
     record_personal(conn, user_id, run_id, now)
     record_editions(conn, user_id, run_id, now)
 

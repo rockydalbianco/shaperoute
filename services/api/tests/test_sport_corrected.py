@@ -5,6 +5,8 @@ metres of its team."""
 
 from __future__ import annotations
 
+import threading
+import time
 from datetime import timedelta
 from typing import Any
 
@@ -13,6 +15,7 @@ from fastapi.testclient import TestClient
 from test_drawings import drawn
 from test_game_api import (
     KEY,
+    MORNING,
     OTHER_KEY,
     SIX_KM,
     SIX_KM_BEST,
@@ -23,6 +26,7 @@ from test_game_api import (
     shapes_of,
 )
 from test_game_challenges import (
+    FAST_KM,
     NOW,
     Clock,
     challenge_of,
@@ -32,9 +36,11 @@ from test_game_challenges import (
     expo,  # noqa: F401
     gave,
     hold,
+    pieces_of,
     read,
     two,
 )
+from test_game_teams import team_of
 from test_push import FakeExpo, signed_up
 
 from shaperoute_api import drawings, sport_corrected
@@ -62,26 +68,92 @@ def bests(database: Database, key: str) -> dict[str, int]:  # noqa: F811
     return {row["distance"]: row["seconds"] for row in rows}
 
 
-@pytest.mark.parametrize("legs", [SIX_KM, SIX_KM + BY_CAR], ids=["run", "then by car"])
+def given(database: Database, key: str) -> dict[str, Any]:  # noqa: F811
+    """What «Play» keeps of the account that ran it, but whose it is."""
+    with database.connect() as conn:
+        run = conn.execute("SELECT id, user_id FROM runs WHERE key = %s", (key,))
+        row = run.fetchone()
+        assert row is not None
+        tables = {
+            table: conn.execute(
+                f"SELECT * FROM {table} WHERE user_id = %s", (row["user_id"],)
+            ).fetchall()
+            for table in ("game_runs", "game_unlocks", "game_personal")
+        }
+    own = ("id", "user_id", "run_id")
+    return {
+        table: sorted(
+            str({k: v for k, v in row.items() if k not in own}) for row in rows
+        )
+        for table, rows in tables.items()
+    }
+
+
+def stopped(body: dict[str, Any]) -> dict[str, Any]:
+    """With a pause asked for, in its middle: what lies across is not run."""
+    from_ms = body["track"][600]["time_ms"]
+    return {**body, "pauses": [{"from_ms": from_ms + 1, "to_ms": from_ms + 90_000}]}
+
+
+@pytest.mark.parametrize("outing", ["run", "then by car", "with a stop"])
 @pytest.mark.parametrize("said", ["cycling", "walking", "alpinism"])
 def test_corrected_to_a_run_it_is_the_run_said_at_once(
     client: TestClient,  # noqa: F811
     database: Database,  # noqa: F811
     said: str,
-    legs: list[tuple[float, float]],
+    outing: str,
 ) -> None:
     ada, bob = signed_up(client, "ada"), signed_up(client, "bob")
-    save(client, ada, run_body(legs, activity=said), KEY)
+    body = run_body(SIX_KM + (BY_CAR if outing == "then by car" else []))
+    body = {**body, "utc_offset_min": 120}
+    if outing == "with a stop":
+        body = stopped(body)
+    save(client, ada, {**body, "activity": said}, KEY)
     assert game_of(client, ada)["best_s"] == {}
     drawn(client, ada, KEY, activity="running")
-    save(client, bob, run_body(legs, activity="running"), OTHER_KEY)
+    save(client, bob, body, OTHER_KEY)
     judged = game_of(client, ada)
     assert judged == game_of(client, bob, OTHER_KEY)
-    assert judged["counted"] and judged["best_s"] == SIX_KM_BEST
-    assert judged["unlocked"] == SIX_KM_UNLOCKS
+    assert judged["counted"] and judged["unlocked"]
+    if outing != "with a stop":
+        assert (judged["best_s"], judged["unlocked"]) == (SIX_KM_BEST, SIX_KM_UNLOCKS)
     assert play(client, ada) == play(client, bob)
+    assert given(database, KEY) == given(database, OTHER_KEY)
     # A day of mountaineering keeps no bests; the run it was has them.
     assert bests(database, KEY) == bests(database, OTHER_KEY) != {}
+
+
+def test_with_the_runs_before_it_gives_a_step_and_an_edition(
+    client: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+) -> None:
+    # Three days of the same week, the last one said a walk by mistake.
+    ada, bob = signed_up(client, "ada"), signed_up(client, "bob")
+    for me, name, last in ((ada, "ada", "walking"), (bob, "bob", "running")):
+        for n, said in enumerate(("running", "running", last)):
+            start = MORNING - timedelta(days=2 - n)
+            body = run_body(SIX_KM, start=start, activity=said)
+            save(client, me, body, f"{name}0000{n}")
+    assert given(database, "ada00002") != given(database, "bob00002")
+    drawn(client, ada, "ada00002", activity="running")
+    hers = given(database, "ada00002")
+    assert hers == given(database, "bob00002")
+    assert hers["game_personal"] and "'silver'" in str(hers["game_unlocks"])
+
+
+def test_its_bests_are_those_of_the_sport_it_has_now(
+    client: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+) -> None:
+    # A ride said a day of skiing, with a stretch no bike goes at: skis may.
+    legs = [(12_000.0, 8.0), (600.0, 30.0), (12_000.0, 8.0)]
+    ada, bob = signed_up(client, "ada"), signed_up(client, "bob")
+    save(client, ada, run_body(legs, activity="skiing"), KEY)
+    assert bests(database, KEY) == {}
+    drawn(client, ada, KEY, activity="cycling")
+    save(client, bob, run_body(legs, activity="cycling"), OTHER_KEY)
+    assert "20k" in bests(database, KEY)
+    assert bests(database, KEY) == bests(database, OTHER_KEY)
 
 
 def test_corrected_to_a_ride_its_metres_go_and_its_shapes_stay(
@@ -127,23 +199,124 @@ def test_an_activity_of_another_app_still_has_no_game(
     assert play(client, me)["counted_m"] == 0
 
 
-@pytest.mark.parametrize("said", ["cycling", "walking"])
-def test_its_team_has_its_metres_once(
-    client: TestClient,  # noqa: F811
-    clock: Clock,  # noqa: F811
-    said: str,
-) -> None:
+def held_piece(client: TestClient, clock: Clock, said: str) -> Any:  # noqa: F811
+    """Ada, a piece of her team's challenge she holds, and 1.5 km of hers run
+    after that, saved as `said`: how to read what the team has of it."""
     ada, _, team = two(client)
     challenge = challenge_of(client, ada, team["id"])
     hold(client, ada, challenge["id"], 0)
     start = NOW + timedelta(hours=1)
     clock.at = start + timedelta(hours=1)
     save(client, ada, run_body([(1_500.0, 3.0)], start=start, activity=said))
-    before = [] if said == "cycling" else [("ada", 0, 1_500)]
-    assert gave(read(client, ada, challenge["id"])) == before
-    for sport in ("running", "hiking", "cycling", "running"):
+    return ada, lambda: read(client, ada, challenge["id"])
+
+
+@pytest.mark.parametrize("said", ["cycling", "walking"])
+def test_back_and_forth_its_metres_count_once(
+    client: TestClient,  # noqa: F811
+    clock: Clock,  # noqa: F811
+    said: str,
+) -> None:
+    ada, challenge = held_piece(client, clock, said)
+    assert gave(challenge()) == ([] if said == "cycling" else [("ada", 0, 1_500)])
+    for sport in ("running", "cycling", "hiking", "skiing", "running", "cycling"):
         drawn(client, ada, KEY, activity=sport)
-        assert gave(read(client, ada, challenge["id"])) == [("ada", 0, 1_500)]
+        # Its team has them once and for all, its own total while it is on foot.
+        assert gave(challenge()) == [("ada", 0, 1_500)]
+        assert pieces_of(challenge())[0] == ("ada", 1_500, False)
+        on_foot = sport in ("running", "hiking")
+        assert play(client, ada)["counted_m"] == (1_500 if on_foot else 0)
+
+
+def test_two_corrections_at_once_count_once(
+    client: TestClient,  # noqa: F811
+    clock: Clock,  # noqa: F811
+    database: Database,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    ada, challenge = held_piece(client, clock, "cycling")
+    with database.connect() as conn:
+        run = conn.execute(
+            "UPDATE runs SET activity = 'running' RETURNING user_id"
+        ).fetchone()
+    assert run is not None
+    both, evaluate = threading.Barrier(2), sport_corrected.evaluate
+
+    def together(*args: Any) -> Any:
+        game = evaluate(*args)
+        both.wait(20)  # each has read the run, neither has written
+        return game
+
+    monkeypatch.setattr(sport_corrected, "evaluate", together)
+    corrections = [
+        threading.Thread(
+            target=sport_corrected.sport_changed,
+            args=(database, clock, run["user_id"], KEY),
+        )
+        for _ in range(2)
+    ]
+    for correction in corrections:
+        correction.start()
+    for correction in corrections:
+        correction.join(40)
+    assert "was not judged again" not in caplog.text
+    assert gave(challenge()) == [("ada", 0, 1_500)]
+    assert play(client, ada)["counted_m"] == 1_500
+
+
+def test_each_of_two_teams_has_what_it_gives_it(
+    client: TestClient,  # noqa: F811
+    clock: Clock,  # noqa: F811
+) -> None:
+    # One team wants metres, the other a fast kilometre: a walk has no times.
+    ada, _, metres = two(client)
+    fast = team_of(client, ada, "The fast ones")
+    far = challenge_of(client, ada, metres["id"])
+    quick = challenge_of(client, ada, fast["id"], pieces=2, piece=FAST_KM)
+    for challenge in (far, quick):
+        hold(client, ada, challenge["id"], 0)
+    start = NOW + timedelta(hours=1)
+    clock.at = start + timedelta(hours=1)
+    save(client, ada, run_body([(1_500.0, 3.6)], start=start, activity="walking"))
+    assert gave(read(client, ada, quick["id"])) == []
+    for sport in ("running", "walking", "running"):
+        drawn(client, ada, KEY, activity=sport)
+        assert gave(read(client, ada, far["id"])) == [("ada", 0, 1_500)]
+        assert gave(read(client, ada, quick["id"])) == [("ada", 0, 1_000)]
+
+
+def test_the_account_does_not_wait_for_strava(
+    client: TestClient,  # noqa: F811
+    clock: Clock,  # noqa: F811
+    database: Database,  # noqa: F811
+) -> None:
+    me = signed_up(client, "ada")
+    save(client, me, run_body(SIX_KM, activity="cycling"))
+    with database.connect() as conn:
+        run = conn.execute(
+            "UPDATE runs SET activity = 'running' RETURNING user_id"
+        ).fetchone()
+    assert run is not None
+    judging = threading.Thread(
+        target=sport_corrected._play, args=(database, clock, run["user_id"], KEY)
+    )
+    with database.connect() as strava:
+        # As it holds the run while it uploads it.
+        strava.execute("SELECT 1 FROM runs FOR UPDATE")
+        judging.start()
+        until, waits = time.monotonic() + 20, None
+        while waits is None and time.monotonic() < until:
+            with database.connect() as conn:
+                waits = conn.execute(
+                    "SELECT 1 FROM pg_stat_activity WHERE wait_event_type = 'Lock'"
+                    " AND datname = current_database()"
+                ).fetchone()
+        assert waits is not None
+        with database.connect() as conn:
+            conn.execute("SELECT 1 FROM users FOR UPDATE NOWAIT")
+    judging.join(20)
+    assert game_of(client, me)["best_s"] == SIX_KM_BEST
 
 
 def test_two_of_the_same_time_still_count_once(

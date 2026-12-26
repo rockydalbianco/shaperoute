@@ -43,7 +43,7 @@ from test_track_speeds import (
     wave,
 )
 
-from shaperoute_api import run_recount
+from shaperoute_api import drawings, run_recount
 from shaperoute_api.db import Database
 from shaperoute_api.recent_runs import MAX_AGE_S, RecentRuns
 from shaperoute_api.ski_extract import SkiLine, write_tiles
@@ -333,14 +333,20 @@ def test_who_publishes_has_the_answer_before_the_run_is_counted_again(
     me = signed_up(client)
     saved(client, me, ridden(DOWNHILL_HOME))
     monkeypatch.setattr(run_recount, "recorded", recorded)
+    monkeypatch.setattr(drawings, "sport_changed", lambda *_: seen.append("judged"))
     drawn(TestClient(watched), me, activity="cycling")
-    assert seen == ["http.response.start", "http.response.body", "counted again"]
+    answer = ["http.response.start", "http.response.body"]
+    assert seen == [*answer, "counted again", "judged"]
     assert whole(client, me)["duration_s"] == 3000
 
 
-def test_play_stays_as_it_was(client: TestClient) -> None:  # noqa: F811
-    # The shape game judged it when it was saved (docs/GIOCO.md, 3): neither a
-    # shape unlocked nor a metre counted goes, and none comes.
+def test_play_does_not_read_the_metres_found_again(
+    client: TestClient,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The shape game judges the run when it is saved and when its sport changes
+    # (test_sport_corrected.py), by its sport: the recount gives it nothing.
+    monkeypatch.setattr(drawings, "sport_changed", lambda *_: None)
     me = signed_up(client)
     saved(client, me, ridden(ON_FOOT + BY_CAR))
 

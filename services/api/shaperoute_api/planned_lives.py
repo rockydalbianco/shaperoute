@@ -64,6 +64,7 @@ from shaperoute_api.follows import (
 )
 from shaperoute_api.group_runs import _text
 from shaperoute_api.live_shares import (
+    CHECKIN_OPEN_ANSWER,
     LiveShareCreatedBody,
     LiveShareRequestBody,
     _status,
@@ -606,7 +607,8 @@ class PlannedLives:
         self, user_id: int, planned_live_id: str, body: PlannedLiveStartBody
     ) -> LiveShareCreatedBody:
         """Its live share, with its audience and heart rate: from an hour
-        before its time to three hours after, once at a time."""
+        before its time to three hours after, once at a time. CheckinOpen as
+        for any new share (insert_share)."""
         now = self.now()
         with self.database.connect() as conn:
             row = self._own(conn, user_id, planned_live_id)
@@ -744,7 +746,7 @@ def planned_live_routes() -> APIRouter:
     @router.post(
         "/me/planned-lives/{planned_live_id}/start",
         status_code=201,
-        responses=NOT_FOUND,
+        responses={**NOT_FOUND, **CHECKIN_OPEN_ANSWER},
     )
     def start_planned_live(
         planned_live_id: str, body: PlannedLiveStartBody, lives: Them, user: Me

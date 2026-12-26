@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import checkin from "../fixtures/safety-checkin.json" with { type: "json" };
+import checkinOpen from "../fixtures/safety-checkin-open.json" with { type: "json" };
 import armRequest from "../fixtures/safety-checkin-request.json" with { type: "json" };
 import contactRequest from "../fixtures/safety-contact-request.json" with { type: "json" };
 import contacts from "../fixtures/safety-contacts.json" with { type: "json" };
@@ -13,11 +14,13 @@ import {
   LIVE_UPDATE_EVERY_S,
   SAFETY_ALERT_PREFIX,
   SAFETY_ANSWER_WITHIN_S,
+  SAFETY_CHECKIN_OPEN,
   SAFETY_CHECKIN_STATES,
   SAFETY_CONTACTS_MAX,
   SAFETY_SAVED_CONTACTS_MAX,
   SAFETY_STILL_AFTER_S,
   type SafetyCheckin,
+  type SafetyCheckinOpen,
   type SafetyCheckinRequest,
   type SafetyContactRequest,
   SAFETY_CONTACT_STATES,
@@ -52,6 +55,16 @@ test("a contact that stopped the emails says so, and older answers mean ok", () 
   );
   assert.equal(pending.length, 1);
   assert.equal(stopped[0]?.person, null);
+  // Only a person leaves: an address stops the emails.
+  const left = (contacts as SafetyContacts).contacts.filter((c) => c.state === "left");
+  assert.equal(left.length, 1);
+  assert.equal(left[0]?.email, null);
+});
+
+test("a check-in still open says which share it is on", () => {
+  const body = checkinOpen as SafetyCheckinOpen;
+  assert.equal(body.error.code, SAFETY_CHECKIN_OPEN);
+  assert.match(body.error.share_id, /^[0-9a-f-]{36}$/);
 });
 
 test("the example check-in is armed with the contacts it was given", () => {
@@ -95,7 +108,10 @@ test("the waits hold together", () => {
 });
 
 test("a request names who asked, and when", () => {
-  const [request] = (requests as SafetyRequests).requests;
-  assert.ok(request?.person.username);
-  assert.ok(Date.parse(request?.asked_at ?? "") > 0);
+  const body = requests as SafetyRequests;
+  assert.ok(body.requests.length > 0 && body.accepted.length > 0);
+  for (const request of [...body.requests, ...body.accepted]) {
+    assert.ok(request.person.username);
+    assert.ok(Date.parse(request.asked_at) > 0);
+  }
 });

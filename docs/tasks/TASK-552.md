@@ -2570,7 +2570,7 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
 - **F6f** #2585: l'orologio legge i messaggi del telefono anche senza i campi
   vuoti. **Deve entrare prima della build 1.3.0**, vedi sotto.
 - **F6g** #2586, **ferma in bozza, da non unire**: il telefono manda i percorsi
-  con testi vuoti, mai `null`. Il motivo è in dubbio, vedi sotto.
+  con testi vuoti, mai `null`. Aspetta una risposta dell'utente, vedi sotto.
 
 **2026-12-25, compilazione sul Mac (turno del Coordinatore)**: il target
 `watch` compila con la F6a da sola (4c69cfc5) e con la F6a e la F6c unite
@@ -2618,20 +2618,23 @@ locale, `swift test` 172 su 172. Poi l'SE 3 da 40 mm:
   campi vuoti di quello che il telefono spedisce, e l'orologio rifiutava una
   scheda senza `games` o `periodFromMs`: calcio, calcetto, basket e golf sempre,
   tennis e padel fuori da un set. Lo corregge la F6f, nei tre lettori.
-- **In dubbio dal 2026-12-26**: l'utente ha mandato un percorso dall'app pubblica
-  al suo Apple Watch e *è arrivato*. Quindi che React Native tolga i campi vuoti
-  si legge nel suo codice (0.86.3, `RCTTurboModule.mm`), ma nell'app vera non è
-  confermato. Finché non si capisce, quanto segue vale solo per un messaggio a
-  cui mancano i campi.
-- *Percorsi di «Send to watch» e preferiti* (sul codice della build 19,
-  `ab213d42`): senza i campi vuoti la 1.2.2 rifiuta una corsa, un nuoto e una
-  forma a pezzi, e legge solo una parola. Con `""` al posto di `null` li legge
-  tutti, e la guida
-  è la stessa lungo 1895 posizioni (svolte, vibrazioni, frecce, penna, arrivo):
-  per lei una `word` vuota è «nessuna parola». Su una strada senza nome le resta
-  una riga bianca alta come un nome. La F6g lo fa sul telefono, la F6f nei
-  lettori dalla 1.3.0. I messaggi della partita la 1.2.2 non li conosce e li
-  ignora. (Il valore è deciso dall'agente su delega dell'utente.)
+- *La prova* (2026-12-27; `tmp/task-552-f6-photos/out/prova-campi-vuoti/`): un
+  programma col React Native 0.86.3 compilato dell'app, il suo gestore dei
+  moduli, Hermes e la classe vera di `react-native-watch-connectivity` stampa
+  cosa riceve la libreria. `sendMessage` (la scheda della partita) la riceve
+  senza `games` e `periodFromMs`; `transferUserInfo` (percorsi e preferiti)
+  riceve un percorso senza `word` e senza la `street` di una strada senza nome.
+  Col flag `enableModuleArgumentNSNullConversionIOS` acceso gli stessi campi ci
+  sono, come `NSNull`. Passano dizionari, non testo JSON, e la libreria non li
+  cambia.
+- *Percorsi sull'orologio pubblico* (codice della build 19, `ab213d42`): un
+  percorso senza `word` la 1.2.2 lo rifiuta. Con `""` al posto di `null` li legge
+  tutti e la guida è la stessa lungo 1895 posizioni; su una strada senza nome le
+  resta una riga bianca. I messaggi della partita la 1.2.2 non li conosce.
+- **Aperto**: il 2026-12-26 l'utente ha mandato un percorso dalla 1.2.2 al suo
+  Apple Watch ed è arrivato. Per una parola è previsto, per una forma no: gli è
+  stato chiesto che cosa disegna. La F6g (#2586) aspetta la risposta; la F6f no,
+  serve alla scheda della partita.
 - *TASK-718*: oggi il telefono rimanda tutti i preferiti a ogni apertura da
   zero, quindi dopo la F6g arrivano da soli. Se la 718 lo cambia nello stesso
   aggiornamento, `watch-favorites.json` deve ripartire vuoto.

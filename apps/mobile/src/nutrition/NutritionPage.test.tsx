@@ -70,7 +70,7 @@ test("the first time, the page is its door: what it does, then «Before you star
   expect(screen.getByRole("header", { name: "Nutrition" })).toBeOnTheScreen();
   expect(screen.getByTestId("welcome-how")).toBeOnTheScreen();
   expect(screen.getByText("Example")).toBeOnTheScreen();
-  expect(screen.queryByTestId("nutrition-diary")).toBeNull();
+  expect(screen.queryByTestId("nutrition-day")).toBeNull();
   await fireEvent.press(screen.getByTestId("welcome-next"));
   expect(screen.getByRole("header", { name: "Before you start" })).toBeOnTheScreen();
   expect(screen.getByText(NO_DIETS)).toBeOnTheScreen();
@@ -85,7 +85,7 @@ test("the first time, the page is its door: what it does, then «Before you star
     ),
   ).toBeOnTheScreen();
   // Nothing can be written before the notice is read.
-  expect(screen.queryByTestId("nutrition-diary")).toBeNull();
+  expect(screen.queryByTestId("nutrition-day")).toBeNull();
 });
 
 test("«I understand» is remembered, and after the door the diary opens", async () => {
@@ -94,10 +94,10 @@ test("«I understand» is remembered, and after the door the diary opens", async
   await fireEvent.press(screen.getByRole("button", { name: "I understand" }));
   expect(loadSettings().noticeSeen).toBe(true);
   // The door goes on: the page is not there yet.
-  expect(screen.queryByTestId("nutrition-diary")).toBeNull();
+  expect(screen.queryByTestId("nutrition-day")).toBeNull();
   await fireEvent.press(screen.getByTestId("welcome-skip"));
   await fireEvent.press(screen.getByTestId("welcome-start-button"));
-  expect(screen.getByTestId("nutrition-diary")).toBeOnTheScreen();
+  expect(screen.getByTestId("nutrition-day")).toBeOnTheScreen();
   expect(screen.queryByText(NO_DIETS)).toBeNull();
   expect(loadSettings().noticeSeen).toBe(true);
 
@@ -105,7 +105,7 @@ test("«I understand» is remembered, and after the door the diary opens", async
   await first.unmount();
   await act(async () => forgetNutrition());
   await render(<NutritionPage today="2026-11-23" />);
-  expect(screen.getByTestId("nutrition-diary")).toBeOnTheScreen();
+  expect(screen.getByTestId("nutrition-day")).toBeOnTheScreen();
   expect(screen.queryByTestId("nutrition-notice")).toBeNull();
 });
 
@@ -120,7 +120,7 @@ test("the diary always says that the numbers are estimates and MuW gives no diet
 test("without a day given, the diary opens on the phone's today", async () => {
   await render(<NutritionPage />);
   await enter();
-  expect(screen.getByTestId("diary-day")).toHaveTextContent("Today");
+  expect(screen.getByTestId("diary-day")).toHaveTextContent(/^Today, /);
 });
 
 test("the notice is in the language of the app", async () => {
@@ -149,7 +149,7 @@ test("the page has three views, the diary first", async () => {
   expect(screen.queryByTestId("nutrition-plan")).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: "My plan" }));
   expect(screen.getByTestId("nutrition-plan")).toBeOnTheScreen();
-  expect(screen.queryByTestId("nutrition-diary")).toBeNull();
+  expect(screen.queryByTestId("nutrition-day")).toBeNull();
   expect(screen.queryByTestId("nutrition-recipes")).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: "Recipes" }));
   expect(screen.getByTestId("nutrition-recipes")).toBeOnTheScreen();

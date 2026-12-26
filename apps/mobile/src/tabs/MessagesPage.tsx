@@ -1,5 +1,14 @@
-import { useEffect, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import {
+  AppState,
+  Image,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { t } from "../i18n";
 import { ConversationList } from "../messages/ConversationList";
@@ -36,13 +45,16 @@ type Props = {
  * open over the app as before, and «←» comes back here. Read again each
  * time it comes on screen, as «Messages» was each time it opened: in place,
  * the list on screen stays until the new one comes, so a swipe that lands
- * here never shows «Loading…» over what it slid in. Beside the title,
- * «New message» (TASK-458): whom to write to, chosen from a page of its own.
- * It is filled with the green of «Messages» and has a pencil (TASK-523 F3a,
- * the user's choice 21).
+ * here never shows «Loading…» over what it slid in. The same when the app
+ * comes back from behind another with the list on screen, and when the page
+ * is pulled down, as «Feed» (TASK-680).
+ *
+ * Beside the title, «New message» (TASK-458): whom to write to, chosen from a
+ * page of its own. It is filled with the green of «Messages» and has a pencil
+ * (TASK-523 F3a, the user's choice 21).
  */
 export function MessagesPage({ active, fetchFn, apiKey }: Props) {
-  const { screen, openConversation, recount } = useMessagesDoor();
+  const { apiUrl, account, screen, openConversation, recount } = useMessagesDoor();
   const scroll = useScrollToTopOnReselect<ScrollView>();
   // The header turns to glass once the page scrolls (TASK-469 A5b).
   const headerScroll = useHeaderScroll();
@@ -66,12 +78,50 @@ export function MessagesPage({ active, fetchFn, apiKey }: Props) {
       recount();
     }
   }, [recount, shown]);
+  // Back from behind another app («background»), not from Control Center or a
+  // call that rang («inactive» only): the list is read again, in silence. The
+  // red number asks by itself on the way back (messagesDoor.ts).
+  useEffect(() => {
+    if (!shown) {
+      return;
+    }
+    let behind = false;
+    const listener = AppState.addEventListener("change", (state) => {
+      if (state === "background") {
+        behind = true;
+      } else if (state === "active" && behind) {
+        behind = false;
+        setVisit((n) => n + 1);
+      }
+    });
+    return () => listener.remove();
+  }, [shown]);
+  // Pulled down: the spinner stays until the list and the group chats have
+  // answered, or failed.
+  const [pulled, setPulled] = useState(false);
+  const onRead = useCallback(() => setPulled(false), []);
+  function onPull() {
+    setPulled(true);
+    setVisit((n) => n + 1);
+    recount();
+  }
+  const signedIn = account.state.status === "signedIn" && apiUrl !== null;
   return (
     <ScrollView
       ref={scroll}
       {...headerScroll}
       style={underHeader}
       contentContainerStyle={[styles.content, { paddingBottom: space.xxl + barRoom }]}
+      refreshControl={
+        signedIn ? (
+          <RefreshControl
+            refreshing={pulled}
+            onRefresh={onPull}
+            tintColor={color.textMuted}
+          />
+        ) : undefined
+      }
+      testID="messages-page"
     >
       <View style={styles.titleRow}>
         <Text style={styles.title} accessibilityRole="header">
@@ -97,6 +147,7 @@ export function MessagesPage({ active, fetchFn, apiKey }: Props) {
         visit={visit}
         box="inbox"
         onOpen={openConversation}
+        onRead={onRead}
         fetchFn={fetchFn}
         apiKey={apiKey}
       />

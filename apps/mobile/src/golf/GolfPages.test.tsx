@@ -3,6 +3,7 @@ import type { GolfRoundList, GolfRoundRow } from "@shaperoute/shared-types/src/g
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { Doors } from "../sportmode/testing";
+import { color } from "../theme/tokens";
 import { GolfPage } from "./GolfPage";
 import { GolfToday } from "./GolfToday";
 import { golfYearOf } from "./useGolfRounds";
@@ -144,6 +145,13 @@ describe("«Rounds»", () => {
       expect(screen.getByText(name).props.numberOfLines).toBeUndefined();
     }
     expect(screen.getByTestId("golf-bests")).toHaveTextContent(/Best round · 9 holes/);
+    // The year's results in their colours, the best score on the yellow (C9).
+    expect(
+      screen.getByTestId("golf-bar", { includeHiddenElements: true }),
+    ).toBeTruthy();
+    expect(screen.getByTestId("golf-best-score")).toHaveStyle({
+      backgroundColor: color.accent,
+    });
     expect(screen.getByTestId("golf-average")).toHaveTextContent(/\+6\.0/);
     await fireEvent.press(screen.getByTestId("golf-best"));
     expect(open).toHaveBeenCalledWith({ id: PLAYED.id });

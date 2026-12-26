@@ -41,6 +41,7 @@ from typing import Annotated, Any, get_args
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response
+from psycopg import Connection
 from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
@@ -170,6 +171,28 @@ RECORD_SQL = (
     " %(same)s, %(extra)s, %(at)s)"
     " ON CONFLICT DO NOTHING"
 )
+
+
+def record_line(conn: Connection[DictRow], event: PushEvent, at: datetime) -> None:
+    """The row of one event, in place of the same one before, in the caller's
+    transaction: for one that must be there with what it tells (the warning
+    of a safety check-in and its all clear, TASK-597)."""
+    values = {
+        "recipient": event.recipient_id,
+        "actor": event.actor_id,
+        "kind": event.kind,
+        "drawing": event.drawing_id,
+        "comment": _uuid(event.key) if event.kind in COMMENT_KINDS else None,
+        "same": same_of(event),
+        "extra": Jsonb(extra_of(event)),
+        "at": at,
+    }
+    conn.execute(
+        "DELETE FROM notifications WHERE recipient_id = %(recipient)s"
+        " AND actor_id = %(actor)s AND kind = %(kind)s AND same = %(same)s",
+        values,
+    )
+    conn.execute(RECORD_SQL, values)
 
 
 # The rows the rules read: the event, who acted, for a reaction the one left
@@ -375,28 +398,13 @@ class NotificationList:
             clean = self._cleaned_at is None or at - self._cleaned_at >= CLEAN_EVERY
             if clean:
                 self._cleaned_at = at
-        values = {
-            "recipient": event.recipient_id,
-            "actor": event.actor_id,
-            "kind": event.kind,
-            "drawing": event.drawing_id,
-            "comment": _uuid(event.key) if event.kind in COMMENT_KINDS else None,
-            "same": same_of(event),
-            "extra": Jsonb(extra_of(event)),
-            "at": at,
-        }
         with self.database.connect() as conn, conn.transaction():
             if clean:
                 conn.execute(
                     "DELETE FROM notifications WHERE at <= %s",
                     (at - timedelta(days=KEPT_DAYS),),
                 )
-            conn.execute(
-                "DELETE FROM notifications WHERE recipient_id = %(recipient)s"
-                " AND actor_id = %(actor)s AND kind = %(kind)s AND same = %(same)s",
-                values,
-            )
-            conn.execute(RECORD_SQL, values)
+            record_line(conn, event, at)
 
     def page(
         self, reader_id: int, before: int | None, reads: Reads = EVERYTHING

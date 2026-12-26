@@ -146,7 +146,8 @@ def test_an_app_of_today_never_shows_one(sport: str) -> None:
 
 
 def test_the_sql_of_today_leaves_out_the_three_without_a_track() -> None:
-    sql = reads_from(["football,basketball,tennis,trackless,indoor"]).sql(
+    # `indoor_run` (TASK-672 part S2) is said here to leave only the three.
+    sql = reads_from(["football,basketball,tennis,trackless,indoor,indoor_run"]).sql(
         "r.activity", "r.track IS NOT NULL"
     )
     assert sql == (
@@ -155,9 +156,9 @@ def test_the_sql_of_today_leaves_out_the_three_without_a_track() -> None:
         " OR r.track IS NOT NULL))"
     )
     assert (
-        reads_from(["football,basketball,trackless,indoor,indoor_court"]).sql(
-            "r.activity", "r.track IS NOT NULL"
-        )
+        reads_from(
+            ["football,basketball,trackless,indoor,indoor_court,indoor_run"]
+        ).sql("r.activity", "r.track IS NOT NULL")
         == "(r.activity IN ('running', 'cycling', 'paddling', 'football',"
         " 'basketball'))"
     )

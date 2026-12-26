@@ -15,7 +15,8 @@ A yoga session (TASK-531 part B, ADR-0426) is saved here too, with
 `activity` "yoga" in the request: the same table, the practice in place of
 the routine, a run of the activity `yoga`, for an app that reads `yoga` and
 `trackless`. A request without `activity` is a stretching session, as every
-app before sends it.
+app before sends it. A pilates session (TASK-676 part A, ADR-0492) is saved
+in the same way, with `activity` "pilates".
 
 GET /me/stretch-sessions/{key} gives the session back to its owner. GET
 /drawings/{id}/stretch gives its routine to whoever sees the drawing
@@ -61,9 +62,10 @@ from shaperoute_api.reads import EVERYTHING, Reads, Shown
 from shaperoute_api.schemas import ErrorBody
 
 STRETCHING = "stretching"
-# What a session may be saved as: the stretching, or yoga on the same engine
-# (TASK-531 part B). Both without a track (sports/stretching.py, yoga.py).
-SessionActivity = Literal["stretching", "yoga"]
+# What a session may be saved as: the stretching, or yoga (TASK-531 part B)
+# and pilates (TASK-676 part A) on the same engine. All without a track
+# (sports/stretching.py, yoga.py, pilates.py).
+SessionActivity = Literal["stretching", "yoga", "pilates"]
 # A routine is minutes long; a session left open on the phone, a few hours.
 MAX_SESSION = timedelta(hours=4)
 MAX_MINUTES = 60
@@ -121,7 +123,8 @@ class StretchSessionRequestBody(BaseModel):
     """How many of its exercises were done, «Skip» left out."""
     activity: SessionActivity = STRETCHING
     """What the run is saved as: missing, a stretching session; `yoga`, a
-    yoga session, its practice in `routine` (TASK-531 part B)."""
+    yoga session, its practice in `routine` (TASK-531 part B); `pilates`, a
+    pilates session, in the same way (TASK-676 part A)."""
     source: SessionSource = MUW
     """`file` for a session another app or a watch saved in Apple Health
     (TASK-672): `routine` is then `appleHealth`, `minutes` its length to

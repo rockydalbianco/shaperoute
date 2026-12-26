@@ -73,3 +73,12 @@ test("a day not on the API yet is tried later; a refused one never again", async
   });
   expect(sentOf(offline)).toBe("later");
 });
+
+test("an API without the route yet has not refused the day (TASK-705)", async () => {
+  const ask = (status: number, message: string) =>
+    keepSkiDay(API, "tok", "a1b2c3d4e5f60718", REQUEST, {
+      fetchFn: replies({ status, body: apiError("http_error", message) }),
+    });
+  expect(sentOf(await ask(404, "Not Found"))).toBe("later");
+  expect(sentOf(await ask(404, "No ski resort with this id."))).toBe("refused");
+});

@@ -83,12 +83,8 @@ const NOT_ON_WATCH: ReadonlySet<RunActivity> = new Set<RunActivity>([
   // A yoga session: its poses are the phone's (TASK-531).
   "yoga",
   // The field sports, until a watch build knows them (TASK-552 part F).
-  "football",
-  "futsal",
-  "basketball",
+  // Golf is the last: the other five are on since part F6, with their match.
   "golf",
-  "tennis",
-  "padel",
   // The e-bike, until a watch build knows it (TASK-605, at the native cut).
   "e_biking",
 ]);

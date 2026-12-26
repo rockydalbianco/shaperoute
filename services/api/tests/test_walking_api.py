@@ -212,8 +212,9 @@ def test_a_walk_saved_has_its_type_and_goes_to_strava_as_a_walk() -> None:
     assert SPORT_TYPES["walking"] == "Walk"
     assert set(SPORT_TYPES) == set(API_ACTIVITIES) | set(RECORD_ACTIVITIES)
     # A workout at the gym too, saved without a track (TASK-385), a
-    # stretching session (TASK-475) and a yoga session (TASK-531).
-    trackless = {"gym", "stretching", "yoga"}
+    # stretching session (TASK-475), a yoga session (TASK-531) and a pilates
+    # session (TASK-676).
+    trackless = {"gym", "stretching", "yoga", "pilates"}
     saved = set(API_ACTIVITIES) | set(RECORD_ACTIVITIES) | trackless
     assert set(get_args(RunActivity)) == saved
 

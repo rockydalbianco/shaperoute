@@ -164,18 +164,19 @@ def test_the_sql_leaves_out_a_match_indoors_and_a_pool_for_who_reads_neither() -
     )
     assert sql == (
         "(r.activity IN ('running', 'cycling', 'paddling', 'swimming', 'football',"
-        " 'futsal') AND (r.activity NOT IN ('swimming', 'football', 'futsal')"
-        " OR r.track IS NOT NULL))"
+        " 'futsal') AND (r.activity NOT IN ('swimming', 'football', 'futsal',"
+        " 'running', 'cycling') OR r.track IS NOT NULL))"
     )
-    # With `pool` and `indoor` nothing is left out.
+    # With `pool`, `indoor` and, for a run indoors (TASK-672 part S2),
+    # `indoor_run`, nothing is left out.
     assert (
-        reads_from(["swimming,football,trackless,pool,indoor"]).sql(
+        reads_from(["swimming,football,trackless,pool,indoor,indoor_run"]).sql(
             "r.activity", "r.track IS NOT NULL"
         )
         == "(r.activity IN ('running', 'cycling', 'paddling', 'swimming', 'football'))"
     )
-    # With `pool` only the matches are.
-    assert reads_from(["football,trackless,pool"]).sql(
+    # With `pool` and `indoor_run` only the matches are.
+    assert reads_from(["football,trackless,pool,indoor_run"]).sql(
         "r.activity", "r.track IS NOT NULL"
     ) == (
         "(r.activity IN ('running', 'cycling', 'paddling', 'football')"
@@ -282,7 +283,8 @@ def test_golf_and_every_other_run_keep_their_track(
             True,
             [],
         )
-        for activity in ("golf", "running"):
+        # A run goes without one since 0135 (TASK-672 part S2), indoors.
+        for activity in ("golf", "hiking"):
             with pytest.raises(psycopg.errors.CheckViolation), conn.transaction():
                 conn.execute(
                     "INSERT INTO runs (user_id, key, track, started_at, distance_m,"

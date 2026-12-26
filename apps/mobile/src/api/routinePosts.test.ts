@@ -164,3 +164,70 @@ test("each account has its own, and at most 20 wait", () => {
   expect(keepRoutinePost(OWNER, "onemore000", REQUEST, 99)).toBe("full");
   expect(keepRoutinePost(8, "another000", REQUEST, 99)).toBe("kept");
 });
+
+describe("what is not a «no» of the API (TASK-705)", () => {
+  const NO_ROUTE = { status: 404, body: apiError("http_error", "Not Found") };
+  const wifi = (): jest.Mock =>
+    jest.fn(async () => new Response("<html>Log in</html>", { status: 200 }));
+  const send = (fetchFn: jest.Mock) =>
+    sendWaitingRoutinePosts(URL, TOKEN, OWNER, via(fetchFn));
+
+  /** A post on the API, deleted on this phone. */
+  async function deletedHere(): Promise<void> {
+    keepRoutinePost(OWNER, KEY, REQUEST, 1000);
+    await send(answers({ status: 200, body: POST }));
+    keepRoutinePostDeleted(OWNER, KEY);
+  }
+
+  test.each(["session_expired", "not_signed_in"])(
+    "a post deleted with the session over (%s) is still deleted after",
+    async (code) => {
+      await deletedHere();
+      const ended = answers({ status: 401, body: apiError(code) });
+      expect(await send(ended)).toEqual({ sent: false, stopped: true });
+      // Forgotten here, it would stay for everyone to see.
+      expect(loadRoutinePosts()).toMatchObject([{ key: KEY, state: "deleted" }]);
+      const again = answers({ status: 204 });
+      await send(again);
+      expect(again.mock.calls[0][1]?.method).toBe("DELETE");
+      expect(loadRoutinePosts()).toEqual([]);
+    },
+  );
+
+  test("nor does a public Wi-Fi, a 500 or a missing route forget a deletion", async () => {
+    await deletedHere();
+    for (const fetchFn of [
+      wifi(),
+      answers({ status: 500, body: apiError("engine_error") }),
+      answers({ status: 405, body: apiError("http_error", "Method Not Allowed") }),
+    ]) {
+      expect(await send(fetchFn)).toEqual({ sent: false, stopped: false });
+      expect(fetchFn).toHaveBeenCalledTimes(1);
+      expect(loadRoutinePosts()).toMatchObject([{ key: KEY, state: "deleted" }]);
+    }
+  });
+
+  test("an API without the route yet: it waits, the next is tried, then both go", async () => {
+    keepRoutinePost(OWNER, KEY, REQUEST, 1000);
+    keepRoutinePost(OWNER, "second00", REQUEST, 2000);
+    const older = answers(NO_ROUTE, { status: 200, body: POST });
+    expect(await send(older)).toEqual({ sent: true, stopped: false });
+    expect(older).toHaveBeenCalledTimes(2);
+    const [first] = loadRoutinePosts().filter((one) => one.key === KEY);
+    expect(first).toMatchObject({ state: "waiting" });
+    expect(first.refused).toBeUndefined();
+    await send(answers({ status: 200, body: POST }));
+    expect(loadRoutinePosts().map((one) => one.state)).toEqual(["sent", "sent"]);
+  });
+
+  test("the API failing on its side marks nothing; its own words do", async () => {
+    keepRoutinePost(OWNER, KEY, REQUEST, 1000);
+    await send(answers({ status: 500, body: apiError("engine_error") }));
+    await send(answers({ status: 503, body: apiError("accounts_unavailable") }));
+    await send(wifi());
+    expect(loadRoutinePosts()[0].refused).toBeUndefined();
+    const taken = "Another post of yours has this key.";
+    await send(answers({ status: 409, body: apiError("http_error", taken) }));
+    expect(loadRoutinePosts()).toMatchObject([{ key: KEY, refused: "http_error" }]);
+  });
+});

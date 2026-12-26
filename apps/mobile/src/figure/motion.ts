@@ -43,6 +43,10 @@ export const SLEEVE = 0.45;
 export type Arm = { shoulder: Point; elbow: Point; hand: Point };
 export type Leg = { hip: Point; knee: Point; ankle: Point; foot: number };
 
+/** A ring or a ball at one moment: its middle, half its two sizes as they are
+ * seen, and how it leans. */
+export type Round = { at: Point; turn: number; wide: number; tall: number };
+
 /** The body at one moment. */
 export type Body = {
   /** The hip, two points of the back and its top. */
@@ -57,8 +61,15 @@ export type Body = {
   /** How much each part works, 0 to 1: the yellow. */
   belly: number;
   thigh: number;
+  /** The other side of the trunk from the belly: the back, or the waist. */
+  back?: number;
   /** The hip's place along the reformer. */
   carriage?: number;
+  /** What it holds, in every moment of the cycle or in none. */
+  ring?: Round;
+  ball?: Round;
+  /** A band or a strap, from a point to another. */
+  bands?: readonly { from: Point; to: Point }[];
 };
 
 export type Motion = {
@@ -72,6 +83,8 @@ export type Motion = {
    * so up for who lies on the back with the head to the left; -1 the other.
    */
   facing: 1 | -1;
+  /** The face towards who looks: a body seen from the front, not its side. */
+  look?: "front";
   /** All that is drawn is inside this. */
   box: { left: number; right: number; top: number; bottom: number };
   /** The legs in front of the trunk, or behind it. */
@@ -79,6 +92,8 @@ export type Motion = {
   /** The mat, seen from its side or, lying on the side, from above. */
   mat?: { left: number; right: number; top: number; bottom: number };
   reformer?: boolean;
+  /** With the straps, which come from a post behind the head. */
+  straps?: boolean;
   /** Where the hand or the foot passes. */
   trail: readonly Point[];
   at: (t: number) => Body;
@@ -108,6 +123,26 @@ export function legTo(hip: Point, target: Point, foot: number, side: 1 | -1): Le
   return { hip, knee: joint, ankle: end, foot };
 }
 
+/**
+ * A leg by the directions of its two bones. `long` is how much of it is seen
+ * when it leaves the picture's plane, towards who looks or away: 1 is all.
+ */
+export function legBy(
+  hip: Point,
+  thigh: number,
+  shin: number,
+  foot: number,
+  long = 1,
+): Leg {
+  const knee = step(hip, thigh, LENGTH.thigh * long);
+  return { hip, knee, ankle: step(knee, shin, LENGTH.shin * long), foot };
+}
+
+/** The other arm or leg starts a little further away, up and to the right. */
+export function beyond(p: Point): Point {
+  return { x: p.x + 0.012, y: p.y + 0.008 };
+}
+
 export function headOf(body: Body): Point {
   return step(body.spine[body.spine.length - 1], body.head, LENGTH.neck);
 }
@@ -135,7 +170,14 @@ export const MOMENTS: readonly number[] = Array.from(
 );
 
 /** A bone along the cycle: where it starts, where it points, how long. */
-export type Track = { x: number[]; y: number[]; turn: number[]; length: number };
+export type Track = {
+  x: number[];
+  y: number[];
+  turn: number[];
+  length: number;
+  /** The share of its length seen, only for a bone that leaves the plane. */
+  long?: number[];
+};
 
 function bone(from: readonly Point[], to: readonly Point[]): Track {
   return {
@@ -148,11 +190,37 @@ function bone(from: readonly Point[], to: readonly Point[]): Track {
   };
 }
 
+/** A bone of an arm or a leg: seen shorter when it leaves the plane. */
+function limb(from: readonly Point[], to: readonly Point[]): Track {
+  const track = bone(from, to);
+  const long = from.map((p, i) => distance(p, to[i]) / track.length);
+  return Math.min(...long) > 0.999 ? track : { ...track, long };
+}
+
 function pointing(from: readonly Point[], turns: readonly number[], length: number) {
   return bone(
     from,
     from.map((p, i) => step(p, turns[i], length)),
   );
+}
+
+/** A ring or a ball along the cycle. */
+export type RoundTrack = {
+  x: number[];
+  y: number[];
+  turn: number[];
+  wide: number[];
+  tall: number[];
+};
+
+function round(rounds: readonly Round[]): RoundTrack {
+  return {
+    x: rounds.map(({ at }) => at.x),
+    y: rounds.map(({ at }) => at.y),
+    turn: rounds.map(({ turn }) => turn),
+    wide: rounds.map(({ wide }) => wide),
+    tall: rounds.map(({ tall }) => tall),
+  };
 }
 
 export type LegTracks = { thigh: Track; shin: Track; foot: Track };
@@ -166,7 +234,12 @@ export type Tracks = {
   legFar: LegTracks | null;
   belly: number[];
   thigh: number[];
+  /** The yellow of the back; null in an exercise where it does not work. */
+  spine: number[] | null;
   carriage: number[] | null;
+  ring: RoundTrack | null;
+  ball: RoundTrack | null;
+  bands: Track[];
 };
 
 /**
@@ -181,11 +254,11 @@ export function glow(effort: number): number {
 function armTracks(arms: readonly Arm[]): ArmTracks {
   const elbows = arms.map((a) => a.elbow);
   return {
-    upper: bone(
+    upper: limb(
       arms.map((a) => a.shoulder),
       elbows,
     ),
-    lower: bone(
+    lower: limb(
       elbows,
       arms.map((a) => a.hand),
     ),
@@ -196,11 +269,11 @@ function legTracks(legs: readonly Leg[]): LegTracks {
   const knees = legs.map((l) => l.knee);
   const ankles = legs.map((l) => l.ankle);
   return {
-    thigh: bone(
+    thigh: limb(
       legs.map((l) => l.hip),
       knees,
     ),
-    shin: bone(knees, ankles),
+    shin: limb(knees, ankles),
     foot: pointing(
       ankles,
       legs.map((l) => l.foot),
@@ -214,6 +287,8 @@ export function tracksOf(motion: Motion, moments = MOMENTS): Tracks {
   const bodies = moments.map(motion.at);
   const curves = bodies.map(backCurve);
   const far = bodies.flatMap((b) => (b.legFar === undefined ? [] : [b.legFar]));
+  const rings = bodies.flatMap((b) => (b.ring === undefined ? [] : [b.ring]));
+  const balls = bodies.flatMap((b) => (b.ball === undefined ? [] : [b.ball]));
   const carriage = bodies.flatMap((b) =>
     b.carriage === undefined ? [] : [b.carriage],
   );
@@ -235,7 +310,18 @@ export function tracksOf(motion: Motion, moments = MOMENTS): Tracks {
     legFar: far.length === bodies.length ? legTracks(far) : null,
     belly: bodies.map((b) => glow(b.belly)),
     thigh: bodies.map((b) => glow(b.thigh)),
+    spine: bodies.some((b) => (b.back ?? 0) > 0)
+      ? bodies.map((b) => glow(b.back ?? 0))
+      : null,
     carriage: carriage.length === bodies.length ? carriage : null,
+    ring: rings.length === bodies.length ? round(rings) : null,
+    ball: balls.length === bodies.length ? round(balls) : null,
+    bands: (bodies[0].bands ?? []).map((_, i) =>
+      limb(
+        bodies.map((b) => (b.bands ?? [])[i].from),
+        bodies.map((b) => (b.bands ?? [])[i].to),
+      ),
+    ),
   };
 }
 

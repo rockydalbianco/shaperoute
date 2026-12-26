@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t, tLater } from "../i18n";
 import type { Track } from "../navigation/trackRecorder";
+import { runSpan, useFirstFixKept } from "./runSpan";
 import {
   color,
   fontSize,
@@ -71,13 +72,6 @@ export const WHISTLE: Partial<Record<MatchPhase, string>> = {
   break: HALF_LABELS.second,
 };
 
-function firstAndLast(track: Track): [number | null, number | null] {
-  const { fixes } = track;
-  return fixes.length === 0
-    ? [null, null]
-    : [fixes[0].timeMs, fixes[fixes.length - 1].timeMs];
-}
-
 /** The match of this recording, kept at each change: the one in the file
  * when it is this recording's, else a new one. */
 export function useMatchUnderWay(
@@ -87,7 +81,7 @@ export function useMatchUnderWay(
 ): [MatchUnderWay, (change: (match: MatchUnderWay) => MatchUnderWay) => void] {
   const [match, setMatch] = useState<MatchUnderWay>(() => {
     const kept = loadMatch();
-    const [first, last] = firstAndLast(track);
+    const [first, last] = runSpan(track, now());
     if (
       kept !== null &&
       kept.sport === sport &&
@@ -112,6 +106,7 @@ export function useMatchUnderWay(
       return next;
     });
   }, []);
+  useFirstFixKept(track, match, update);
   return [match, update];
 }
 

@@ -1,4 +1,5 @@
 import feed from "@shaperoute/shared-types/fixtures/feed.json";
+import people from "@shaperoute/shared-types/fixtures/people.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { FeedPage, Session } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
@@ -204,11 +205,15 @@ test("with an account, the members' drawings first; one opens on the map", async
   expect(opened).toHaveBeenCalledWith(first);
 });
 
-/** The search with an account, its API answering `page` to every search. */
-async function openSignedIn(page: object) {
+/** The search with an account, its API answering `page` to every search, and
+ * `users` to every name. */
+async function openSignedIn(
+  page: object,
+  users: () => Response | Promise<Response> = () => Response.json({ people: [] }),
+) {
   fetchSpy.mockImplementation(async (input) => {
     const path = String(input).replace(API, "");
-    return Response.json(path.startsWith("/search/drawings") ? page : { people: [] });
+    return path.startsWith("/search/drawings") ? Response.json(page) : users();
   });
   await open({}, (children) => (
     <FollowsContext.Provider
@@ -237,6 +242,71 @@ test("an API before it hides «Words»: nothing wrong to show", async () => {
   await openSignedIn(PAGE);
   expect(screen.getByRole("button", { name: "Hearts" })).toBeOnTheScreen();
   expect(screen.queryByRole("button", { name: "Words" })).toBeNull();
+});
+
+// The tab «People» was a blank page until somebody was found (TASK-680).
+
+const TWO_LETTERS = "Type at least 2 letters of a name.";
+
+test("«People» says what to type, that it is looking, and that nobody is found", async () => {
+  let answer: (response: Response) => void = () => {};
+  await openSignedIn(
+    PAGE,
+    () =>
+      new Promise<Response>((resolve) => {
+        answer = resolve;
+      }),
+  );
+  await fireEvent.press(screen.getByTestId("search-tab-people"));
+  expect(screen.getByText(TWO_LETTERS)).toBeOnTheScreen();
+  await type("a");
+  expect(screen.getByText(TWO_LETTERS)).toBeOnTheScreen();
+
+  // From the second letter, before the typing pauses and after.
+  await fireEvent.changeText(screen.getByTestId("search-field"), "ad");
+  expect(screen.getByText("Searching…")).toBeOnTheScreen();
+  expect(screen.queryByText(TWO_LETTERS)).toBeNull();
+  await pause();
+  expect(screen.getByText("Searching…")).toBeOnTheScreen();
+  await act(async () => answer(Response.json({ people: [] })));
+  expect(screen.getByText("Nobody has a name like that.")).toBeOnTheScreen();
+  expect(screen.queryByText("Searching…")).toBeNull();
+
+  // Too short again: what was found for a longer name goes at once.
+  await fireEvent.changeText(screen.getByTestId("search-field"), "a");
+  expect(screen.getByText(TWO_LETTERS)).toBeOnTheScreen();
+  expect(screen.queryByText("Nobody has a name like that.")).toBeNull();
+});
+
+test("«People» shows who is found, and nothing of it over them", async () => {
+  await openSignedIn(PAGE, () => Response.json(people));
+  await fireEvent.press(screen.getByTestId("search-tab-people"));
+  await type("ada");
+  const [first] = people.people;
+  expect(screen.getByTestId(`person-${first.public_id}`)).toBeOnTheScreen();
+  expect(screen.queryByText("Searching…")).toBeNull();
+  expect(screen.queryByText(TWO_LETTERS)).toBeNull();
+});
+
+test("«People» says why a search did not come", async () => {
+  await openSignedIn(PAGE, () => {
+    throw new TypeError("Network request failed");
+  });
+  await fireEvent.press(screen.getByTestId("search-tab-people"));
+  await type("ada");
+  expect(
+    screen.getByText(/^No connection\. Check the network and try again\./),
+  ).toBeOnTheScreen();
+  expect(screen.queryByText("Searching…")).toBeNull();
+});
+
+test("without an account «People» offers to log in, whatever is typed", async () => {
+  await open();
+  await fireEvent.press(screen.getByTestId("search-tab-people"));
+  expect(screen.getByText("Log in to find your friends.")).toBeOnTheScreen();
+  await type("ada");
+  expect(screen.getByText("Log in to find your friends.")).toBeOnTheScreen();
+  expect(screen.queryByText(TWO_LETTERS)).toBeNull();
 });
 
 /** The drawings' door of the app, with `open` watched. */

@@ -186,6 +186,18 @@
     { "key": "rear_delt_fly", "group": "shoulders", "kind": "load", "scale": "L-XS" },
     { "key": "reverse_pec_deck", "group": "shoulders", "kind": "load", "scale": "L-S" },
     { "key": "face_pull", "group": "shoulders", "kind": "load", "scale": "L-S" },
+    {
+      "key": "shoulder_internal_rotation",
+      "group": "shoulders",
+      "kind": "load",
+      "scale": "L-XS"
+    },
+    {
+      "key": "shoulder_external_rotation",
+      "group": "shoulders",
+      "kind": "load",
+      "scale": "L-XS"
+    },
     { "key": "upright_row", "group": "shoulders", "kind": "load", "scale": "L-S" },
     { "key": "shrug", "group": "shoulders", "kind": "load", "scale": "L-M" },
     { "key": "barbell_curl", "group": "arms", "kind": "load", "scale": "L-S" },

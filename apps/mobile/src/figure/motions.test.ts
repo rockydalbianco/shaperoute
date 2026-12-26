@@ -1,17 +1,16 @@
+import { APPROVED_FIGURES } from "./approvedFigures.testing";
 import { BAR, BED, CARRIAGE, FOOTWORK, GRIP, REST_TOP } from "./footwork";
-import { between, direction, distance, type Point, step, toSegment } from "./geometry";
+import { direction, distance, step, toSegment } from "./geometry";
 import {
-  type Arm,
   backCurve,
-  backHalf,
   type Body,
   HALF,
-  headOf,
   LENGTH,
   MOMENTS,
   type Motion,
-  SLEEVE,
+  tracksOf,
 } from "./motion";
+import { checkMotion, neckOf } from "./motionChecks.testing";
 import { ROLL_UP } from "./rollUp";
 import { SIDE_KICK } from "./sideKick";
 
@@ -19,79 +18,30 @@ const ALL: readonly [string, Motion][] = [ROLL_UP, SIDE_KICK, FOOTWORK].map((m) 
   m.id,
   m,
 ]);
-/** The widest an arm's skin is, half. */
-const ARM = 0.023;
 
-const top = (body: Body): Point => body.spine[body.spine.length - 1];
-/** The part of the neck between the shirt and the chin. */
-function neckOf(body: Body): readonly [Point, Point] {
-  return [
-    step(top(body), body.head, backHalf(1)),
-    step(top(body), body.head, LENGTH.neck - HALF.headTall),
+describe.each(ALL)("%s", (_, motion) => checkMotion(motion));
+
+test.each(ALL)("%s is as the user approved it on 2026-12-25", (id, motion) => {
+  const { back, neck, armNear, armFar, legNear, legFar, belly, thigh, carriage } =
+    tracksOf(motion);
+  const bones = [
+    ...back,
+    neck,
+    ...[armNear, armFar].flatMap((arm) => [arm.upper, arm.lower]),
+    ...[legNear, legFar].flatMap((leg) =>
+      leg === null ? [] : [leg.thigh, leg.shin, leg.foot],
+    ),
   ];
-}
-function points(body: Body): Point[] {
-  const legs = [body.legNear, ...(body.legFar === undefined ? [] : [body.legFar])];
-  return [
-    ...body.spine,
-    headOf(body),
-    ...[body.armNear, body.armFar].flatMap((a) => [a.shoulder, a.elbow, a.hand]),
-    ...legs.flatMap((l) => [l.knee, l.ankle, step(l.ankle, l.foot, LENGTH.foot)]),
-  ];
-}
-function awayFromArm(p: Point, arm: Arm): number {
-  return Math.min(
-    toSegment(p, arm.shoulder, arm.elbow),
-    toSegment(p, arm.elbow, arm.hand),
-  );
-}
-
-describe.each(ALL)("%s", (_, motion) => {
-  const bodies = MOMENTS.map(motion.at);
-
-  test("the head is apart from the shoulder, with a neck between, at every step", () => {
-    for (const body of bodies) {
-      const { shoulder, elbow } = body.armNear;
-      const sleeve = between(shoulder, elbow, SLEEVE);
-      expect(toSegment(headOf(body), shoulder, sleeve)).toBeGreaterThan(
-        HALF.headTall + HALF.sleeve + 0.01,
-      );
-      const [collar, chin] = neckOf(body);
-      expect(distance(collar, chin)).toBeGreaterThan(0.02);
-    }
-  });
-
-  test("the near arm never crosses the neck or the face", () => {
-    for (const body of bodies) {
-      const [collar, chin] = neckOf(body);
-      for (const share of [0, 0.5, 1]) {
-        const p = between(collar, chin, share);
-        expect(awayFromArm(p, body.armNear)).toBeGreaterThan(ARM);
-      }
-      expect(awayFromArm(headOf(body), body.armNear)).toBeGreaterThan(
-        HALF.headWide + 0.013,
-      );
-    }
-  });
-
-  test("it is all inside its box", () => {
-    for (const p of [...bodies.flatMap(points), ...motion.trail]) {
-      expect(p.x).toBeGreaterThan(motion.box.left);
-      expect(p.x).toBeLessThan(motion.box.right);
-      expect(p.y).toBeGreaterThan(motion.box.bottom);
-      expect(p.y).toBeLessThan(motion.box.top);
-    }
-  });
-
-  test("the bones never change length", () => {
-    for (const { armNear, legNear, spine } of bodies) {
-      expect(distance(armNear.shoulder, armNear.elbow)).toBeCloseTo(LENGTH.upperArm);
-      expect(distance(armNear.elbow, armNear.hand)).toBeCloseTo(LENGTH.forearm);
-      expect(distance(legNear.hip, legNear.knee)).toBeCloseTo(LENGTH.thigh);
-      expect(distance(legNear.knee, legNear.ankle)).toBeCloseTo(LENGTH.shin);
-      expect(distance(spine[0], spine[1])).toBeCloseTo(LENGTH.back);
-    }
-  });
+  expect(bones.every(({ long }) => long === undefined)).toBe(true);
+  const now = [0, 30, 60].flatMap((i) => [
+    ...bones.flatMap(({ x, y, turn }) => [x[i], y[i], turn[i]]),
+    belly[i],
+    thigh[i],
+    carriage?.[i] ?? 0,
+  ]);
+  const then = APPROVED_FIGURES[id].split(" ").map(Number);
+  expect(now).toHaveLength(then.length);
+  now.forEach((n, i) => expect(Math.abs(n - then[i])).toBeLessThan(0.0011));
 });
 
 describe("Roll-up", () => {

@@ -96,6 +96,11 @@ export type TennisUnderWay = {
   sport: TennisSport;
   /** When the sheet opened, at the start of the recording. */
   startedMs: number;
+  /** The time of the recording's first fix, kept as it comes (TASK-700):
+   * the match is that recording's even when the GPS took more than
+   * BEFORE_FIRST_FIX_MS after the sheet (a sports hall). Absent in a match
+   * kept before, and before the first fix. */
+  firstFixMs?: number;
   /** False until «Done» on the sheet before the match. */
   set: boolean;
   setup: TennisSetup;
@@ -158,6 +163,9 @@ export function tennisBelongsToRun(
 ): boolean {
   if (firstMs === null || lastMs === null) {
     return match.endedMs === null && nowMs - match.startedMs <= BEFORE_FIRST_FIX_MS;
+  }
+  if (match.firstFixMs === firstMs) {
+    return true;
   }
   return match.startedMs >= firstMs - BEFORE_FIRST_FIX_MS && match.startedMs <= lastMs;
 }

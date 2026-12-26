@@ -37,7 +37,7 @@ from test_drawings import (
     signed_up,
     wall,  # noqa: F401
 )
-from test_sport_registry_api import FIELD
+from test_sport_registry_api import FIELD, in_the_contract
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -104,14 +104,16 @@ def test_yoga_is_a_sport_without_a_track_after_the_stretching() -> None:
     assert sport.trackless and not sport.record_only
     assert sport.zones is None and sport.bests is None
     assert sport.description is None and sport.gpx_type is None
-    assert TRACKLESS_ACTIVITIES == ("gym", "stretching", YOGA)
+    # A pilates session after it (TASK-676 part A).
+    assert TRACKLESS_ACTIVITIES == ("gym", "stretching", YOGA, "pilates")
     # The last of the activities, after the ones with a track.
-    assert get_args(RunActivity)[-3:] == TRACKLESS_ACTIVITIES
+    assert get_args(RunActivity)[-4:] == TRACKLESS_ACTIVITIES
     assert YOGA not in RECORD_ACTIVITIES
 
 
-def test_a_session_is_of_the_stretching_or_of_yoga_and_both_have_no_track() -> None:
-    assert get_args(SessionActivity) == ("stretching", YOGA)
+def test_a_session_is_of_the_stretching_or_of_yoga_and_has_no_track() -> None:
+    # Or of pilates, since TASK-676 part A (test_pilates_api.py).
+    assert get_args(SessionActivity) == ("stretching", YOGA, "pilates")
     assert set(get_args(SessionActivity)) <= set(TRACKLESS_ACTIVITIES)
 
 
@@ -131,10 +133,11 @@ def test_no_route_no_best_no_strava_and_no_outing_of_a_group() -> None:
 def test_the_contract_has_it_in_the_same_order() -> None:
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
     reads = json.loads((CONTRACT / "reads.json").read_text())
-    assert list(get_args(RunActivity)) == run_activities["run_activities"]
-    assert list(TRACKLESS_ACTIVITIES) == run_activities["trackless_activities"]
+    assert in_the_contract(get_args(RunActivity)) == run_activities["run_activities"]
+    trackless = run_activities["trackless_activities"]
+    assert in_the_contract(TRACKLESS_ACTIVITIES) == trackless
     assert run_activities["run_activities"][-1] == YOGA
-    assert list(KINDS) == reads["kinds"]
+    assert in_the_contract(KINDS) == reads["kinds"]
     assert YOGA in YOGA_APP.split(",") and YOGA not in TODAY_APP.split(",")
     # The contract of the routes keeps only what is drawn: no line there.
     contract = json.loads((CONTRACT / "contract.json").read_text())
@@ -179,9 +182,7 @@ def test_the_example_is_a_yoga_session_and_without_activity_a_stretching_one() -
     assert StretchSessionRequestBody.model_validate(plain).activity == "stretching"
 
 
-@pytest.mark.parametrize(
-    "activity", ["gym", "running", "swimming", "pilates", "", None]
-)
+@pytest.mark.parametrize("activity", ["gym", "running", "swimming", "boxing", "", None])
 def test_a_session_of_another_activity_is_refused(activity: Any) -> None:
     with pytest.raises(ValueError):
         StretchSessionRequestBody.model_validate(session(activity=activity))
@@ -225,7 +226,7 @@ def test_a_yoga_session_is_saved_once_as_a_run_of_yoga(
             conn.execute(
                 "INSERT INTO runs (user_id, key, track, started_at, distance_m,"
                 " duration_s, created_at, activity) VALUES"
-                " (%s, 'abcdefgh12345678', NULL, now(), 0, 60, now(), 'running')",
+                " (%s, 'abcdefgh12345678', NULL, now(), 0, 60, now(), 'hiking')",
                 (user["id"],),
             )
 
@@ -357,7 +358,10 @@ def test_the_migration_adds_it_to_the_two_checks_of_runs_and_keeps_the_rest(
     # ran, and what goes without a track is what the API saves without one
     # (a swim in a pool besides, TASK-400).
     # But the field sports, of a later migration (TASK-552), and the e-bike
-    # (0120, TASK-605).
-    later = {*FIELD, "e_biking"}
+    # (0120, TASK-605), and pilates (0137, TASK-676).
+    later = {*FIELD, "e_biking", "pilates"}
     assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])
-    assert set(after["runs_track_check"]) == {*TRACKLESS_ACTIVITIES, "swimming"}
+    assert set(after["runs_track_check"]) == {
+        *TRACKLESS_ACTIVITIES,
+        "swimming",
+    } - {"pilates"}

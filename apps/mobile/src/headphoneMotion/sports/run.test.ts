@@ -1,13 +1,17 @@
 import { runMetrics } from "./run";
 import { G_MPS2 } from "./signal";
+import { lying, motion } from "./testMotion";
 import { series } from "./testSeries";
 
 // A run from a headphone in the ear (TASK-627): made-up data.
 
-/** The head going up and down `eachWayM` each way, `stepsASecond` times. */
+/** The head going up and down `eachWayM` each way, `stepsASecond` times:
+ * what the headphone gives along its axis that points up. iOS gives the
+ * user's acceleration the other way round from the movement (see
+ * `verticalG`), so a push upwards is negative there. */
 function bounceG(t: number, eachWayM: number, stepsASecond: number): number {
   const turn = 2 * Math.PI * stepsASecond;
-  return (-eachWayM * turn * turn * Math.sin(turn * t)) / G_MPS2;
+  return (eachWayM * turn * turn * Math.sin(turn * t)) / G_MPS2;
 }
 
 test("standing still: no steps", () => {
@@ -16,7 +20,40 @@ test("standing still: no steps", () => {
     cadenceSpm: 0,
     verticalOscillationCm: 0,
     symmetry: 0,
+    flightMs: 0,
+    contactMs: 0,
+    impactG: 0,
   });
+});
+
+test("in the air and on the ground: the two parts of a step", () => {
+  // A step every nine samples (0.36 s): three of them falling (0.12 s),
+  // then six on the ground, pushed up in a bump that gives back the fall.
+  const running = (t: number) => {
+    const at = Math.round(t * 25) % 9;
+    return { upG: at < 3 ? -1 : 0.7765 * Math.sin((Math.PI * (at - 2.5)) / 6) };
+  };
+  for (const mount of [undefined, lying(35, -60, 100)]) {
+    const metrics = runMetrics(motion(30, running, mount));
+    expect(metrics.cadenceSpm).toBeGreaterThan(165);
+    expect(metrics.cadenceSpm).toBeLessThan(168);
+    expect(metrics.flightMs).toBeGreaterThan(110);
+    expect(metrics.flightMs).toBeLessThan(130);
+    expect(metrics.contactMs).toBeGreaterThan(230);
+    expect(metrics.contactMs).toBeLessThan(250);
+    expect(metrics.flightMs + metrics.contactMs).toBeGreaterThan(357);
+    expect(metrics.flightMs + metrics.contactMs).toBeLessThan(364);
+    // The top of the bump: 0.75 g more than the weight.
+    expect(metrics.impactG).toBeCloseTo(1.75, 2);
+  }
+});
+
+test("walking has no air: the whole step is on the ground", () => {
+  const metrics = runMetrics(series(20, (t) => ({ accZ: bounceG(t, 0.02, 2) })));
+  expect(metrics.steps).toBeGreaterThan(35);
+  expect(metrics.flightMs).toBe(0);
+  expect(metrics.contactMs).toBeGreaterThan(490);
+  expect(metrics.contactMs).toBeLessThan(510);
 });
 
 test("180 steps a minute, 8 cm up and down", () => {

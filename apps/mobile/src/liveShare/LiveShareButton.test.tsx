@@ -7,7 +7,7 @@
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { Session } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Alert, type AlertButton, Platform, Share } from "react-native";
+import { Alert, type AlertButton, Platform, Share, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { answers } from "../account/testing";
@@ -102,6 +102,15 @@ test("without an account: «Sign in to share live», with nothing to touch", asy
   await show(SIGNED_OUT);
   expect(screen.getByText("Sign in to share live")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Share live" })).toBeNull();
+});
+
+test("the sentence without an account wraps with large text: no fixed line height", async () => {
+  await show(SIGNED_OUT);
+  const style = StyleSheet.flatten(
+    screen.getByTestId("live-share-sign-in").props.style,
+  );
+  expect(style.lineHeight).toBeUndefined();
+  expect(style.flexShrink).toBe(1);
 });
 
 test("the first touch opens the sheet that names the heart rate; nothing is sent yet", async () => {

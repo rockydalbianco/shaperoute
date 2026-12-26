@@ -1,10 +1,17 @@
 import type { ReactionKind, ReactionsSummary } from "@shaperoute/shared-types";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { commentProblem } from "../api/comments";
 import { reactionNotSaved } from "../api/reactions";
+import {
+  endChange,
+  nextTurn,
+  reactionsRead,
+  startChange,
+  useReactionsNow,
+} from "./drawingCounts";
 import { type EmojiKind, withMine } from "./reactionKinds";
-import { useReactionsDoor } from "./reactionsDoor";
+import { type ReactionsDoor, useReactionsDoor } from "./reactionsDoor";
 
 /** The reactions of one drawing as its card shows them. */
 export type DrawingReactions = {
@@ -75,19 +82,23 @@ function knownShown(known: KnownReactions): Shown {
  * The reactions of `drawingId`, and the ways to leave one. With `known`,
  * from a page of the Feed, nothing is asked: the card starts from it, and
  * the API's answer to one's own reaction takes its place (TASK-355 part B).
+ * What the API answers, and a change on its way, are shared by every copy of
+ * the drawing on the screen (TASK-679, `drawingCounts`): only why a change
+ * did not go stays where it was tried.
  */
 export function useDrawingReactions(
   drawingId: string,
   known?: KnownReactions,
 ): DrawingReactions {
   const door = useReactionsDoor();
-  // The answer for one drawing: another's is not this one's.
-  const [answer, setAnswer] = useState<{ asked: string; shown: Shown } | null>(null);
+  // What every copy of this drawing shows; null until one of them asked.
+  const now = useReactionsNow(door, drawingId);
+  // The read that came to nothing: another drawing's, or another account's,
+  // is not this one's.
+  const [off, setOff] = useState<{ door: ReactionsDoor; asked: string } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [sendProblem, setSendProblem] = useState<string | null>(null);
-  // One change at a time: the next waits for the API's answer to this one.
-  const changing = useRef(false);
 
   const told = known !== undefined;
   useEffect(() => {
@@ -96,56 +107,48 @@ export function useDrawingReactions(
       return;
     }
     let live = true;
+    const at = nextTurn();
     void door.of(drawingId).then((outcome) => {
       if (!live) {
         return;
       }
-      // Nobody signed in, an API from before reactions, a drawing gone
-      // private, no connection: nothing to show.
-      const shown: Shown =
-        outcome !== null && outcome.kind === "ok"
-          ? { status: "ready", summary: outcome.value }
-          : { ...LOADING, status: "off" };
-      setAnswer({ asked: drawingId, shown });
+      if (outcome !== null && outcome.kind === "ok") {
+        reactionsRead(door, drawingId, outcome.value, at);
+      } else {
+        // Nobody signed in, an API from before reactions, a drawing gone
+        // private, no connection: nothing to show, but what is known.
+        setOff({ door, asked: drawingId });
+      }
     });
     return () => {
       live = false;
     };
   }, [door, drawingId, told]);
 
-  const shown =
-    answer !== null && answer.asked === drawingId
-      ? answer.shown
+  const shown: Shown =
+    now !== null
+      ? { status: "ready", summary: now }
       : known !== undefined
         ? knownShown(known)
-        : LOADING;
+        : off !== null && off.door === door && off.asked === drawingId
+          ? { ...LOADING, status: "off" }
+          : LOADING;
   const ready = shown.status === "ready";
   const { summary } = shown;
-
-  /** `next` in place of what is shown, if it is still this drawing's. */
-  const show = useCallback(
-    (asked: string, next: ReactionsSummary) =>
-      setAnswer((was) =>
-        // Told by the Feed, nothing was answered yet: the card's own start.
-        (was === null && told) ||
-        (was !== null && was.asked === asked && was.shown.status === "ready")
-          ? { asked, shown: { status: "ready", summary: next } }
-          : was,
-      ),
-    [told],
-  );
 
   /** One's own becomes `kind` (null: none), at once; back if the API refuses. */
   const change = useCallback(
     (kind: EmojiKind | null) => {
-      if (!ready || changing.current || summary.mine === kind) {
+      const asked = drawingId;
+      // One change at a time: the next waits for the API's answer to this one.
+      if (
+        !ready ||
+        summary.mine === kind ||
+        !startChange(door, asked, withMine(summary, kind))
+      ) {
         return;
       }
-      const asked = drawingId;
-      const before = summary;
-      changing.current = true;
       setProblem(null);
-      show(asked, withMine(before, kind));
       const answered =
         kind === null
           ? door.remove(asked)
@@ -156,16 +159,15 @@ export function useDrawingReactions(
                 : outcome,
             );
       void answered.then((outcome) => {
-        changing.current = false;
         if (outcome !== null && outcome.kind === "ok") {
-          show(asked, outcome.value);
+          endChange(door, asked, outcome.value);
         } else {
-          show(asked, before);
+          endChange(door, asked, null);
           setProblem(reactionNotSaved());
         }
       });
     },
-    [door, drawingId, ready, show, summary],
+    [door, drawingId, ready, summary],
   );
 
   const mine = summary.mine;
@@ -178,16 +180,16 @@ export function useDrawingReactions(
 
   const superLike = useCallback(
     async (comment: string): Promise<SuperLiked> => {
-      if (!ready || changing.current) {
+      const asked = drawingId;
+      if (!ready || !startChange(door, asked, null)) {
         return "failed";
       }
-      const asked = drawingId;
-      changing.current = true;
       setSending(true);
       setSendProblem(null);
       setProblem(null);
       const outcome = await door.leave(asked, "super_like", comment);
-      changing.current = false;
+      const kept = outcome !== null && outcome.kind === "ok";
+      endChange(door, asked, kept ? outcome.value.reactions : null);
       setSending(false);
       if (outcome === null) {
         return "failed";
@@ -199,10 +201,9 @@ export function useDrawingReactions(
         setSendProblem(commentProblem(outcome));
         return "failed";
       }
-      show(asked, outcome.value.reactions);
       return "sent";
     },
-    [door, drawingId, ready, show],
+    [door, drawingId, ready],
   );
 
   const forgetSendProblem = useCallback(() => setSendProblem(null), []);

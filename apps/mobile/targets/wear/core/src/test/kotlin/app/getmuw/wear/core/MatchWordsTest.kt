@@ -3,6 +3,7 @@ package app.getmuw.wear.core
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** The words of the match on the wrist (TASK-552 part F3), from the Apple
@@ -17,7 +18,8 @@ class MatchWordsTest {
     @Test
     fun everyWordHasItsTextInEveryLanguage() {
         val words = WatchMatchSport.entries.flatMap { it.keys }.map(MatchWords::label).toSet() +
-            setOf("Undo", "Half-time", "1st half", "2nd half", "Q{number}", "Set {number}", "Hole {number}")
+            setOf("Undo", "Half-time", "1st half", "2nd half", "Q{number}", "Set {number}", "Hole {number}") +
+            setOf("Advantage", "Tie-break")
         for (language in Texts.LANGUAGES) {
             val table = Texts.parse(File(watchDir, "$language.lproj/Localizable.strings").readText())
             for (word in words) assertTrue(word in table.keys, "$word in $language")
@@ -42,6 +44,28 @@ class MatchWordsTest {
         assertEquals("Q3", MatchWords.period(card(WatchMatchSport.BASKETBALL, WatchMatchPhase.PERIOD, 3), english))
         assertEquals("Set 2", MatchWords.period(card(WatchMatchSport.PADEL, WatchMatchPhase.PERIOD, 2), english))
         assertEquals("Buca 4", MatchWords.period(card(WatchMatchSport.GOLF, WatchMatchPhase.PERIOD, 4), texts("it")::tr))
+    }
+
+    /** Tennis and padel by points (part F6), in the phone's words. */
+    @Test
+    fun theScoreByPointsHasThePhonesWords() {
+        val four = listOf("ace", "double_fault", "winner", "error")
+        assertEquals(four, MatchWords.shownKeys(MatchPad(WatchMatchSport.TENNIS, 0)))
+        val score = TennisScore(
+            5, sets = MatchPair(1, 0), setNumber = 2, games = MatchPair(4, 3), points = MatchPair(4, 3),
+        )
+        assertEquals("4–3", MatchWords.big(score))
+        assertEquals("Set 2 · 1–0", MatchWords.line(score, english))
+        assertEquals("Us: Advantage, Them: 40. Set 2: 4–3", MatchWords.spoken(score, english))
+        assertEquals("Vantaggio", MatchWords.point(score.point(TennisSide.US), texts("it")::tr))
+        val tieBreak = TennisScore(3, games = MatchPair(6, 6), points = MatchPair(5, 4))
+        assertEquals("Set 1 · Tie-break", MatchWords.line(tieBreak, english))
+        assertEquals("Them: 4", MatchWords.side(TennisSide.THEM, tieBreak, english))
+        val over = TennisScore(3, sets = MatchPair(2, 1), setNumber = 3, isOver = true)
+        assertEquals("2–1", MatchWords.big(over))
+        assertNull(MatchWords.line(over, english))
+        assertEquals("Us: –", MatchWords.side(TennisSide.US, over, english))
+        assertEquals("2–1", MatchWords.spoken(over, english))
     }
 
     @Test

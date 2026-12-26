@@ -217,3 +217,26 @@ test("with no network the round stops at the first session", async () => {
   expect(stretchToSend(OWNER).map((each) => each.key)).toEqual(["a", "b"]);
   expect(refresh).not.toHaveBeenCalled();
 });
+
+test("without the route a session waits, then goes; the API's words refuse it", async () => {
+  // TASK-705: an API older than the app says 404 «Not Found» of its own.
+  waitingSessions(["a", "b"]);
+  const words: Record<string, string> = {
+    "/me/stretch-sessions/a": "Not Found",
+    "/me/stretch-sessions/b": "This key is of a run, not of a stretching session.",
+  };
+  const older = jest.fn(async (url: string) =>
+    Response.json(
+      { error: { code: "http_error", message: words[url.slice(API.length)] } },
+      { status: 404 },
+    ),
+  ) as unknown as typeof fetch;
+  const first = await renderHook(() => useStretchOutbox(older), { wrapper });
+  await waitFor(() =>
+    expect(stretchToSend(OWNER).map(({ key }) => key)).toEqual(["a"]),
+  );
+  await first.unmount();
+  const { fetchFn } = scriptedApi({}, TAKEN);
+  await renderHook(() => useStretchOutbox(fetchFn), { wrapper });
+  await waitFor(() => expect(stretchToSend(OWNER)).toEqual([]));
+});

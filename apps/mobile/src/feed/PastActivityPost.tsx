@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
+import { ActivityDrawing, isDrawnOnMap } from "../activities/ActivityDrawing";
 import {
   indoorMatchFacts,
   isIndoorMatchRun,
@@ -9,9 +10,9 @@ import {
   startedLabel,
   whereAndWhat,
 } from "../activities/activityText";
-import { RunDrawing } from "../activities/RunDrawing";
 import { isTrackless } from "../activities/snow";
 import { type Activity, isImported } from "../api/activities";
+import { CardMapsCredit } from "../explore/RouteCard";
 import { GymTile } from "../gym/GymTile";
 import { t } from "../i18n";
 import { ImportedMark } from "../imports/ImportedMark";
@@ -130,6 +131,8 @@ function PastActivityList({ onChoose }: { onChoose: (activity: Activity) => void
           onPress={() => onChoose(activity)}
         />
       ))}
+      {/* The makers of the maps under the drawings, once (TASK-670). */}
+      {left.some(isDrawnOnMap) && <CardMapsCredit />}
       {activities.more && (
         <Pressable
           style={[styles.button, activities.loadingMore && styles.busy]}
@@ -196,13 +199,8 @@ function PastActivityRow({
       ) : isIndoorMatchRun(activity) ? (
         <IndoorTile activity={activity.activity} width={DRAWING} height={DRAWING} />
       ) : (
-        <RunDrawing
-          route={activity.route_preview}
-          track={activity.track_preview}
-          width={DRAWING}
-          height={DRAWING}
-          rotationDeg={activity.rotation_deg}
-        />
+        // On the map of where it was, as in «My activities» (TASK-670).
+        <ActivityDrawing activity={activity} size={DRAWING} />
       )}
       <View style={styles.words}>
         <Text style={styles.heading} numberOfLines={1}>

@@ -1,5 +1,6 @@
 import { sessionEnded } from "../account/messages";
 import type { AccountOutcome } from "./accounts";
+import { notNow } from "./notNow";
 
 /**
  * One round of a sport's waiting list going up (TASK-572, ADR-0449): the
@@ -10,7 +11,8 @@ import type { AccountOutcome } from "./accounts";
  *
  * - `ok`: `handlers.sent`, and the count of failures in a row starts again;
  * - a refusal for good (`invalid_request`, `http_error`): `handlers.refused`,
- *   and the item is not sent again;
+ *   and the item is not sent again; not for an API without the route yet,
+ *   which refuses nothing (notNow.ts): the item waits;
  * - no network, or the API asking to slow down: the round stops, every
  *   item waits;
  * - the session ended: the round stops;
@@ -55,7 +57,8 @@ function refusedForGood(
 ): outcome is Extract<AccountOutcome<unknown>, { kind: "api_error" }> {
   return (
     outcome.kind === "api_error" &&
-    (outcome.code === "invalid_request" || outcome.code === "http_error")
+    (outcome.code === "invalid_request" || outcome.code === "http_error") &&
+    notNow(outcome) === null
   );
 }
 

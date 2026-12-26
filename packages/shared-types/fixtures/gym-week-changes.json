@@ -860,6 +860,372 @@
           "missed": [5]
         }
       ]
+    },
+    {
+      "name": "a chain of moves, the first two done on the days of before",
+      "week": "2026-12-21",
+      "planned": [
+        {
+          "day": 1,
+          "by": "gym"
+        },
+        {
+          "day": 3,
+          "by": "gym"
+        },
+        {
+          "day": 5,
+          "by": "gym"
+        }
+      ],
+      "week_changes": [
+        {
+          "week": "2026-12-21",
+          "day": 1,
+          "to": 3
+        },
+        {
+          "week": "2026-12-21",
+          "day": 3,
+          "to": 5
+        },
+        {
+          "week": "2026-12-21",
+          "day": 5,
+          "to": 7
+        }
+      ],
+      "done": [
+        {
+          "day": 1,
+          "by": "gym"
+        },
+        {
+          "day": 3,
+          "by": "gym"
+        }
+      ],
+      "days": [
+        {
+          "date": "2026-12-23",
+          "workouts": [
+            {
+              "day": 1,
+              "skipped": false
+            }
+          ],
+          "missed": []
+        },
+        {
+          "date": "2026-12-25",
+          "workouts": [
+            {
+              "day": 3,
+              "skipped": false
+            }
+          ],
+          "missed": [3]
+        },
+        {
+          "date": "2026-12-27",
+          "workouts": [
+            {
+              "day": 5,
+              "skipped": false
+            }
+          ],
+          "missed": [5]
+        }
+      ]
+    },
+    {
+      "name": "two workouts moved to the same day",
+      "week": "2026-12-21",
+      "planned": [
+        {
+          "day": 1,
+          "by": "gym"
+        },
+        {
+          "day": 3,
+          "by": "gym"
+        },
+        {
+          "day": 5,
+          "by": "gym"
+        }
+      ],
+      "week_changes": [
+        {
+          "week": "2026-12-21",
+          "day": 1,
+          "to": 4
+        },
+        {
+          "week": "2026-12-21",
+          "day": 3,
+          "to": 4
+        }
+      ],
+      "done": [],
+      "days": [
+        {
+          "date": "2026-12-24",
+          "workouts": [
+            {
+              "day": 1,
+              "skipped": false
+            },
+            {
+              "day": 3,
+              "skipped": false
+            }
+          ],
+          "missed": [1, 3]
+        },
+        {
+          "date": "2026-12-25",
+          "workouts": [
+            {
+              "day": 5,
+              "skipped": false
+            }
+          ],
+          "missed": [5]
+        }
+      ]
+    },
+    {
+      "name": "skipped, another moved onto its day, both days of before done",
+      "week": "2026-12-21",
+      "planned": [
+        {
+          "day": 1,
+          "by": "gym"
+        },
+        {
+          "day": 3,
+          "by": "gym"
+        },
+        {
+          "day": 5,
+          "by": "gym"
+        }
+      ],
+      "week_changes": [
+        {
+          "week": "2026-12-21",
+          "day": 3,
+          "to": null
+        },
+        {
+          "week": "2026-12-21",
+          "day": 5,
+          "to": 3
+        }
+      ],
+      "done": [
+        {
+          "day": 1,
+          "by": "gym"
+        },
+        {
+          "day": 3,
+          "by": "gym"
+        },
+        {
+          "day": 5,
+          "by": "gym"
+        }
+      ],
+      "days": [
+        {
+          "date": "2026-12-21",
+          "workouts": [
+            {
+              "day": 1,
+              "skipped": false
+            }
+          ],
+          "missed": []
+        },
+        {
+          "date": "2026-12-23",
+          "workouts": [
+            {
+              "day": 3,
+              "skipped": true
+            },
+            {
+              "day": 5,
+              "skipped": false
+            }
+          ],
+          "missed": [3]
+        }
+      ]
+    },
+    {
+      "name": "a change in a week written by hand without that day",
+      "week": "2026-12-21",
+      "planned": [
+        {
+          "day": 1,
+          "by": "gym"
+        },
+        {
+          "day": 5,
+          "by": "gym"
+        }
+      ],
+      "week_changes": [
+        {
+          "week": "2026-12-21",
+          "day": 3,
+          "to": 4
+        },
+        {
+          "week": "2026-12-21",
+          "day": 5,
+          "to": 6
+        }
+      ],
+      "done": [],
+      "days": [
+        {
+          "date": "2026-12-21",
+          "workouts": [
+            {
+              "day": 1,
+              "skipped": false
+            }
+          ],
+          "missed": [1]
+        },
+        {
+          "date": "2026-12-26",
+          "workouts": [
+            {
+              "day": 5,
+              "skipped": false
+            }
+          ],
+          "missed": [5]
+        }
+      ],
+      "program": {
+        "starts_on": "2026-12-14",
+        "weeks": 4,
+        "mode": "same",
+        "step_kg": 0,
+        "sessions": [
+          {
+            "day": 1,
+            "name": "Day 1",
+            "items": []
+          },
+          {
+            "day": 3,
+            "name": "Day 3",
+            "items": []
+          },
+          {
+            "day": 5,
+            "name": "Day 5",
+            "items": []
+          }
+        ],
+        "custom": [
+          {
+            "week": 2,
+            "sessions": [
+              {
+                "day": 1,
+                "name": "Day 1",
+                "items": []
+              },
+              {
+                "day": 5,
+                "name": "Day 5",
+                "items": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a plan that starts on the Wednesday",
+      "week": "2026-12-21",
+      "planned": [
+        {
+          "day": 3,
+          "by": "gym"
+        },
+        {
+          "day": 5,
+          "by": "gym"
+        }
+      ],
+      "week_changes": [
+        {
+          "week": "2026-12-21",
+          "day": 1,
+          "to": 6
+        },
+        {
+          "week": "2026-12-21",
+          "day": 3,
+          "to": 4
+        }
+      ],
+      "done": [],
+      "days": [
+        {
+          "date": "2026-12-24",
+          "workouts": [
+            {
+              "day": 3,
+              "skipped": false
+            }
+          ],
+          "missed": [3]
+        },
+        {
+          "date": "2026-12-25",
+          "workouts": [
+            {
+              "day": 5,
+              "skipped": false
+            }
+          ],
+          "missed": [5]
+        }
+      ],
+      "program": {
+        "starts_on": "2026-12-23",
+        "weeks": 4,
+        "mode": "same",
+        "step_kg": 0,
+        "sessions": [
+          {
+            "day": 1,
+            "name": "Day 1",
+            "items": []
+          },
+          {
+            "day": 3,
+            "name": "Day 3",
+            "items": []
+          },
+          {
+            "day": 5,
+            "name": "Day 5",
+            "items": []
+          }
+        ],
+        "custom": []
+      }
     }
   ]
 }

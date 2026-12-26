@@ -711,9 +711,8 @@ class GymPlanRequestBody(BaseModel):
             return None
         if len({(one.week, one.day) for one in changes}) != len(changes):
             raise ValueError("a workout changes once a week")
-        arrivals = [(one.week, one.to) for one in changes if one.to is not None]
-        if len(set(arrivals)) != len(arrivals):
-            raise ValueError("two workouts do not move to the same day")
+        # Two can move to the same day: a change left on a day the plan no
+        # longer has must not get the whole plan refused.
         return _latest_weeks(changes)
 
     @model_validator(mode="after")

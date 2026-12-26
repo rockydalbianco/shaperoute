@@ -216,6 +216,10 @@ export interface GymCalendarSkipped {
   day: number;
   /** The plan's name. */
   plan: string;
+  /** Which of its workouts were missed, by their `day` in the plan (1 Monday
+   * to 7 Sunday): one moved is missed on another day of the week. Only when
+   * the plan has changes that week (TASK-690 part C2). */
+  plan_days?: number[];
 }
 
 /** A day of the month with at least one workout, on the asked time zone. */
@@ -313,7 +317,7 @@ export interface GymPlanRequest {
   /** The workouts moved or skipped in single weeks (TASK-690 part C2), each
    * once a week; null or empty takes them all back; absent from a plan
    * without. Send it only to an API that knows it: one older than migration
-   * 0143 refuses the whole plan (422). In a week no two have the same `to`.
+   * 0143 refuses the whole plan (422).
    * Past MAX_GYM_PLAN_WEEK_CHANGES the API drops the oldest weeks. */
   week_changes?: GymPlanWeekChange[] | null;
 }

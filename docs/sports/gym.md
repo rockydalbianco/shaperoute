@@ -489,6 +489,10 @@ cambi:
 - con due allenamenti della palestra nello stesso giorno, uno fatto basta
   per il giorno, come per le corse.
 
+Una voce di `skipped` dice anche quali allenamenti mancano (`plan_days`, i
+loro giorni nel piano), solo quando la scheda ha cambi quella settimana: un
+allenamento spostato manca in un giorno che nel piano non è il suo.
+
 Che cosa c'è in un giorno lo dice una funzione sola (`workouts_on` in
 `gym_plans.py`; `missed_on` dice che cosa manca), con i casi di
 `fixtures/gym-week-changes.json`: li passano il server e, dalla C3, l'app.

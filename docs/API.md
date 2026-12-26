@@ -3967,7 +3967,9 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   giorni con un allenamento: inizio, tempo, post se c'è, nome della scheda
   (parte C); `count`, `duration_s`, `last` (l'ultimo di sempre) e
   `skipped` (i giorni di una scheda passati senza di lei, parte C, contati
-  dopo i cambi della settimana, `week_changes` qui sotto). Vuole il
+  dopo i cambi della settimana, `week_changes` qui sotto; solo se la scheda
+  ne ha quella settimana, `plan_days` dice quali allenamenti mancano, coi
+  loro giorni nel piano). Vuole il
   token. Esempio `fixtures/gym-calendar.json`; `gym_calendar.py`.
 - **`GET /me/gym-history?exercise=` o `?name=`** (TASK-483 A, ADR-0392):
   lo storico di un esercizio, **solo le serie di chi chiede**, anche quelle
@@ -4060,8 +4062,8 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   sola: un elenco di `{week, day, to}`, dove `week` è il lunedì
   (`YYYY-MM-DD`), `day` il giorno in cui il piano ha l'allenamento e `to`
   quello in cui si sposta, diverso, o `null` se è saltato (sempre scritto).
-  In una settimana un `day` compare una volta e un `to` anche, altrimenti
-  `422`; due che si scambiano sono due voci incrociate. Come `program`: un
+  In una settimana un `day` compare una volta, altrimenti `422`; due possono
+  spostarsi nello stesso giorno; due che si scambiano sono due voci incrociate. Come `program`: un
   `PUT` senza il campo li lascia, `null` o un elenco vuoto li toglie. Se ne
   tengono 200 (al più 400 in una mandata), escono intere le settimane più
   vecchie. Un'API di prima rifiuta la scheda col campo (`422`): si manda

@@ -64,6 +64,9 @@ def test_what_there_is_on_each_day_of_the_week(case: dict[str, Any]) -> None:
     done = {(one["day"], one["by"]) for one in case["done"]}
     expected = {one["date"]: one for one in case["days"]}
     monday = date.fromisoformat(case["week"])
+    if "program" in case:
+        program = GymProgramBody.model_validate(case["program"])
+        assert planned_week(0, program, monday) == planned
     for number in range(7):
         on = monday + timedelta(days=number)
         said = expected.pop(on.isoformat(), {"workouts": [], "missed": []})
@@ -111,16 +114,13 @@ def test_a_workout_changes_once_a_week() -> None:
         GymPlanRequestBody.model_validate(request(PUSH, week_changes=twice))
 
 
-def test_two_workouts_do_not_move_to_the_same_day() -> None:
-    def sent(*changes: dict[str, Any]) -> None:
-        GymPlanRequestBody.model_validate(request(PUSH, week_changes=list(changes)))
-
-    with pytest.raises(ValidationError):
-        sent(change("2026-12-21", 1, 3), change("2026-12-21", 4, 3))
-    # Two that change places, two skipped, the same day of two weeks: yes.
-    sent(change("2026-12-21", 1, 4), change("2026-12-21", 4, 1))
-    sent(change("2026-12-21", 1, None), change("2026-12-21", 4, None))
-    sent(change("2026-12-21", 1, 3), change("2026-12-28", 1, 3))
+def test_a_leftover_change_does_not_get_the_plan_refused() -> None:
+    # Wednesday moved to Thursday, then the plan lost its Wednesday; now
+    # Monday moves to Thursday too.
+    leftover = [change("2026-12-21", 1, 4), change("2026-12-21", 3, 4)]
+    body = GymPlanRequestBody.model_validate(request(PUSH, week_changes=leftover))
+    assert body.week_changes is not None
+    assert [one.model_dump() for one in body.week_changes] == leftover
 
 
 def test_past_200_the_oldest_weeks_go_whole() -> None:
@@ -159,14 +159,18 @@ def test_a_posted_plan_has_no_changes() -> None:
 # --- In the database ---
 
 
-def skipped(app: TestClient, headers: Headers, month: str) -> list[int]:
+def entries(app: TestClient, headers: Headers, month: str) -> list[dict[str, Any]]:
     answer = app.get(
         "/me/gym-calendar",
         params={"tz": "Europe/Rome", "month": month},
         headers=headers,
     )
     assert answer.status_code == 200, answer.text
-    return [one["day"] for one in answer.json()["skipped"]]
+    return list(answer.json()["skipped"])
+
+
+def skipped(app: TestClient, headers: Headers, month: str) -> list[int]:
+    return [one["day"] for one in entries(app, headers, month)]
 
 
 def trained(app: TestClient, headers: Headers, started: datetime, plan: str) -> None:
@@ -246,11 +250,25 @@ def test_the_calendar_counts_the_days_after_the_changes(
     wall.t = datetime(2026, 11, 21, 12, tzinfo=UTC)
     for day in (4, 5, 9, 16):
         trained(client, me, datetime(2026, 11, day, 17, tzinfo=UTC), PUSH["key"])
-    assert skipped(client, me, "2026-11") == [12, 19]
+    # Which workouts, by their days in the plan: Thursday the 12th has
+    # Monday's.
+    assert entries(client, me, "2026-11") == [
+        {"day": 12, "plan": "Push", "plan_days": [1]},
+        {"day": 19, "plan": "Push", "plan_days": [4]},
+    ]
 
     # Taken back, the days are the plan's again.
     put(client, me, PUSH["key"], request(PUSH, week_changes=None))
-    assert skipped(client, me, "2026-11") == [2, 12, 19]
+    # Without changes nothing more is said, and the other nulls stay.
+    assert entries(client, me, "2026-11") == [
+        {"day": day, "plan": "Push"} for day in (2, 12, 19)
+    ]
+    calendar = client.get(
+        "/me/gym-calendar",
+        params={"tz": "Europe/Rome", "month": "2026-11"},
+        headers=me,
+    ).json()
+    assert calendar["last"]["drawing_id"] is None
 
 
 def test_a_week_across_two_months(
@@ -297,7 +315,10 @@ def test_a_run_day_moved_is_done_by_a_run_of_its_new_day(
     made = put(client, me, LIFT_AND_RUN["key"], body)
     assert made.status_code == 201, made.text
     wall.t = datetime(2026, 9, 27, 12, tzinfo=UTC)
-    assert skipped(client, me, "2026-09") == [21, 23, 24, 26]
+    # Every one of that week says which: Tuesday's is missed on Wednesday.
+    assert [
+        (one["day"], one["plan_days"]) for one in entries(client, me, "2026-09")
+    ] == [(21, [1]), (23, [2]), (24, [4]), (26, [6])]
     # A run on Wednesday the 23rd (the example, two days on).
     saved(client, me, days_later=2)
     assert skipped(client, me, "2026-09") == [21, 24, 26]

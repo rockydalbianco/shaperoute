@@ -20,7 +20,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, model_serializer
 
 from shaperoute_api.accounts import (
     ACCOUNT_ERRORS,
@@ -67,6 +67,23 @@ class GymCalendarSkippedBody(BaseModel):
 
     day: int = Field(ge=1, le=31)
     plan: str = Field(description="The name of the plan of that day.")
+    plan_days: list[int] | None = Field(
+        default=None,
+        description="Which of its workouts were missed, by their days of the"
+        " week in the plan (1 Monday to 7 Sunday); only when the plan has"
+        " changes that week (TASK-690 C2), otherwise left out.",
+    )
+
+    @model_serializer(mode="wrap")
+    def without_its_null(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, Any]:
+        """`plan_days` is left out here and not by the route: the calendar's
+        other nulls are read by the app and stay."""
+        said: dict[str, Any] = handler(self)
+        if self.plan_days is None:
+            said.pop("plan_days", None)
+        return said
 
 
 class GymCalendarDayBody(BaseModel):
@@ -204,14 +221,15 @@ class GymCalendars:
         today = self.now().astimezone(zone).date()
         year, number = params["year"], params["month"]
 
-        def missed(plan: dict[str, Any], day: int) -> bool:
-            """Whether `plan` had a workout on `day` not done, after the
-            changes of that week: a run day done by any run, a day out by any
-            activity of its sport, a workout of the gym by one that followed
-            it."""
+        def missed(plan: dict[str, Any], day: int) -> GymCalendarSkippedBody | None:
+            """The workouts `plan` had on `day` and not done, after the
+            changes of that week; None for none. A run day is done by any
+            run, a day out by any activity of its sport, a workout of the gym
+            by one that followed the plan."""
             on = date(year, number, day)
             planned = planned_week(plan["days"], plan["program"], on)
-            monday = (monday_of(on) - date(year, number, 1)).days
+            monday_on = monday_of(on)
+            monday = (monday_on - date(year, number, 1)).days
             week = {
                 (weekday, by)
                 for by in set(planned.values())
@@ -219,16 +237,22 @@ class GymCalendars:
                 if monday + weekday - 1
                 in (followed.get(plan["key"], ()) if by == GYM else done.get(by, ()))
             }
-            return bool(missed_on(planned, plan["week_changes"], week, on))
+            plan_days = missed_on(planned, plan["week_changes"], week, on)
+            if not plan_days:
+                return None
+            changed = any(one.week == monday_on for one in plan["week_changes"])
+            return GymCalendarSkippedBody(
+                day=day, plan=plan["name"], plan_days=plan_days if changed else None
+            )
 
         skipped = [
-            GymCalendarSkippedBody(day=day, plan=plan["name"])
+            one
             for day in range(1, monthrange(year, number)[1] + 1)
             for plan in plans
             if plan["created_at"].astimezone(zone).date()
             <= date(year, number, day)
             < today
-            and missed(plan, day)
+            and (one := missed(plan, day)) is not None
         ]
         return GymCalendarBody(
             month=month,

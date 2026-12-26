@@ -10,6 +10,7 @@ import { loadCourtMatch, saveCourtMatch } from "./courtStore";
 import { endMatch, type MatchUnderWay } from "./matchState";
 import { loadMatch, saveMatch } from "./matchStore";
 import { loadTennisMatch, saveTennisMatch } from "./tennisStore";
+import { untouchedBasket, untouchedMatch, untouchedTennis } from "./untouched";
 import { changeIndoorMatch, startIndoorMatch } from "./useIndoorMatch";
 import { startCourtIndoor, stopCourtIndoor } from "./useCourtIndoor";
 import { INDOOR_MATCH_SPORTS, type IndoorMatchSport } from "@shaperoute/shared-types";
@@ -31,17 +32,19 @@ import { INDOOR_MATCH_SPORTS, type IndoorMatchSport } from "@shaperoute/shared-t
 export type StoppedWithoutLine = "moved" | "busy" | "none";
 
 /** The match of the recording on screen, when it has no line: only one
- * begun with «Done» on the sheet, and not ended. The screen of a match
+ * begun with «Done» on the sheet, or touched before it (taps on the wrist,
+ * TASK-700), and not ended. The screen of a match
  * keeps it in its file from the first frame (MatchLive, BasketLive,
  * TennisLive): the one there, of the sport recorded, is this recording's. */
 function begun<M extends { set: boolean; endedMs: number | null; startedMs: number }>(
   match: M | null,
   nowMs: number,
   track: Track,
+  untouched: (match: M) => boolean,
 ): M | null {
   if (
     match === null ||
-    !match.set ||
+    (!match.set && untouched(match)) ||
     match.endedMs !== null ||
     match.startedMs > nowMs
   ) {
@@ -66,7 +69,7 @@ export function stopMatchWithoutLine(
   sport: string = runActivityOf(loadSport()),
 ): StoppedWithoutLine {
   if (isIndoorMatchSport(sport)) {
-    const match = begun(loadMatch(), nowMs, track);
+    const match = begun(loadMatch(), nowMs, track, untouchedMatch);
     if (match === null || match.sport !== sport) {
       return "none";
     }
@@ -86,7 +89,7 @@ export function stopMatchWithoutLine(
     return "moved";
   }
   if (isBasketMatch(sport)) {
-    const match = begun(loadCourtMatch(), nowMs, track);
+    const match = begun(loadCourtMatch(), nowMs, track, untouchedBasket);
     if (match === null) {
       return "none";
     }
@@ -98,7 +101,7 @@ export function stopMatchWithoutLine(
     return "moved";
   }
   if (isTennisMatch(sport)) {
-    const match = begun(loadTennisMatch(), nowMs, track);
+    const match = begun(loadTennisMatch(), nowMs, track, untouchedTennis);
     if (match === null || match.sport !== sport) {
       return "none";
     }

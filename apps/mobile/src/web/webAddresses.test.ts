@@ -37,6 +37,7 @@ const APP_SCREENS = [
   "yogaPractice",
   "matches",
   "stretchRoutines",
+  "pilatesSessions",
 ];
 
 const SCREENS = Object.keys(ADDRESSES) as AddressedScreen[];

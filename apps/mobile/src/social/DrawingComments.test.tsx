@@ -17,11 +17,13 @@ import {
   within,
 } from "@testing-library/react-native";
 import type { ReactNode } from "react";
-import { Alert, type AlertButton } from "react-native";
+import { Alert, type AlertButton, Platform } from "react-native";
 
 import type { AccountState } from "../account/useAccount";
 import type { AccountOutcome } from "../api/accounts";
 import { blockMember, report } from "../api/moderation";
+import { resetAsked } from "../ui/askChoices";
+import { ChoicesHost } from "../ui/ChoicesHost";
 import { forgetBlocked, markBlocked, useBlockedNow } from "./blockedNow";
 import { CommentsContext, type CommentsDoor } from "./commentsDoor";
 import { DrawingComments } from "./DrawingComments";
@@ -728,5 +730,109 @@ describe("replies and reactions to a comment", () => {
     expect(
       screen.getByLabelText(/^other_runner, /).props.accessibilityActions,
     ).not.toContainEqual({ name: "reply", label: "Reply" });
+  });
+});
+
+// --- On Android the system's alert shows three buttons: the longer
+// questions are the app's own window, with every choice (TASK-720) ---
+
+describe("on Android", () => {
+  const realOS = Platform.OS;
+  const REASONS = [
+    ["Spam", "spam"],
+    ["Offensive or hateful", "offensive"],
+    ["Harassment or bullying", "harassment"],
+    ["Nudity or sexual content", "sexual"],
+    ["Something else", "other"],
+  ] as const;
+
+  beforeEach(() => {
+    Platform.OS = "android";
+  });
+
+  afterEach(async () => {
+    await act(async () => resetAsked());
+    Platform.OS = realOS;
+    jest.restoreAllMocks();
+  });
+
+  async function held(comment: Comment, list: Comment[]) {
+    await openedSignedIn(
+      door([page(list)]),
+      `${list.length} comment${list.length === 1 ? "" : "s"}`,
+      {
+        beside: <ChoicesHost />,
+      },
+    );
+    await fireEvent(screen.getByText(comment.text), "longPress");
+  }
+
+  test("the reasons are all there, and the system's alert is not asked for them", async () => {
+    const { alert, tap } = alerts();
+    await held(OTHERS, [OTHERS]);
+    // Three choices: still the system's alert.
+    await tap("Report or block", "Report");
+    expect(alert.mock.calls.map(([title]) => title)).toEqual(["Report or block"]);
+    expect(
+      screen.getByRole("header", { name: "Why are you reporting this?" }),
+    ).toBeOnTheScreen();
+    for (const [label] of REASONS) {
+      expect(screen.getByRole("button", { name: label })).toBeOnTheScreen();
+    }
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeOnTheScreen();
+  });
+
+  test.each(REASONS)(
+    "«%s» reports the comment for that reason",
+    async (label, reason) => {
+      const { tap } = alerts();
+      jest.mocked(report).mockResolvedValue(OK);
+      await held(OTHERS, [OTHERS]);
+      await tap("Report or block", "Report");
+      await fireEvent.press(screen.getByRole("button", { name: label }));
+      expect(report).toHaveBeenCalledTimes(1);
+      expect(report).toHaveBeenCalledWith(URL, ME.token, "comment", OTHERS.id, reason);
+      expect(
+        screen.queryByRole("header", { name: "Why are you reporting this?" }),
+      ).toBeNull();
+    },
+  );
+
+  test("«Cancel» among the reasons sends nothing", async () => {
+    const { tap } = alerts();
+    await held(OTHERS, [OTHERS]);
+    await tap("Report or block", "Report");
+    await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
+    expect(report).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole("header", { name: "Why are you reporting this?" }),
+    ).toBeNull();
+  });
+
+  test("under one's own drawing the four choices are all there; «Delete» deletes", async () => {
+    const { alert, tap } = alerts();
+    const value = door([page([FROM_OTHER, MINE])]);
+    await openedSignedIn(value, "2 comments", { beside: <ChoicesHost /> });
+    await fireEvent(screen.getByText(FROM_OTHER.text), "longPress");
+    expect(alert).not.toHaveBeenCalled();
+    expect(screen.getByRole("header", { name: "Report or block" })).toBeOnTheScreen();
+    for (const label of ["Report", "Block other_runner", "Delete", "Cancel"]) {
+      expect(screen.getByRole("button", { name: label })).toBeOnTheScreen();
+    }
+    await fireEvent.press(screen.getByRole("button", { name: "Delete" }));
+    await tap("Delete this comment?", "Delete");
+    expect(value.remove).toHaveBeenCalledWith(FROM_OTHER.id);
+  });
+
+  test("«Cancel» among the four does nothing", async () => {
+    alerts();
+    const value = door([page([FROM_OTHER, MINE])]);
+    await openedSignedIn(value, "2 comments", { beside: <ChoicesHost /> });
+    await fireEvent(screen.getByText(FROM_OTHER.text), "longPress");
+    await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
+    expect(value.remove).not.toHaveBeenCalled();
+    expect(report).not.toHaveBeenCalled();
+    expect(blockMember).not.toHaveBeenCalled();
+    expect(screen.queryByRole("header", { name: "Report or block" })).toBeNull();
   });
 });

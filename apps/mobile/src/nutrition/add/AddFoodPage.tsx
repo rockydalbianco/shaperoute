@@ -46,11 +46,11 @@ type Props = {
 };
 
 /**
- * The new «Add food» (TASK-694 part A2, ADR-0502), off with the new
- * «Diary» until NUTRITION_LOOK_ON: a page that stays open, so that a whole
- * meal is written in one visit. «+» writes a food at once with the grams of
- * the last time, and its «✓» takes it away again; a food never written
- * opens on its grams, because MuW proposes no portion (ADR-0397).
+ * The new «Add food» (TASK-694 part A2, ADR-0502), of the new «Diary»: a
+ * page that stays open, so that a whole meal is written in one visit. «+»
+ * writes a food at once with the grams of the last time, and its «✓» takes
+ * it away again; a food never written opens on its grams, because MuW
+ * proposes no portion (ADR-0397).
  *
  * Everything is written in the diary as it is touched: «✕» loses nothing
  * and «Done» saves nothing more. The sheet of before (`AddFoodSheet.tsx`)

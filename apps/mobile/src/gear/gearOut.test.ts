@@ -145,3 +145,40 @@ test("a list is forgotten on its own", () => {
   forgetGearFor(OWNER, "a");
   expect(keys()).toEqual(["7:b"]);
 });
+
+test("an answer that is not a «no» drops nothing, nor holds the next (TASK-705)", async () => {
+  const answer = { status: 200, body: list };
+  for (const later of [
+    { status: 404, body: apiError("http_error", "Not Found") },
+    { status: 500, body: apiError("engine_error") },
+    // The page of a public Wi-Fi.
+    { status: 200, body: "Log in" },
+  ]) {
+    keepGearFor(OWNER, "a", ["s1"], NOW);
+    keepGearFor(OWNER, "b", ["s1"], NOW);
+    const older = replies(later, answer);
+    expect(await sendWaitingGear(API, "token", OWNER, { fetchFn: older }, NOW)).toBe(
+      "done",
+    );
+    expect(older).toHaveBeenCalledTimes(2);
+    expect(keys()).toEqual(["7:a"]);
+    await sendWaitingGear(API, "token", OWNER, { fetchFn: replies(answer) }, NOW);
+    expect(loadGearOutbox()).toEqual([]);
+  }
+});
+
+test("with the API's database away they all wait; its own 404 drops one", async () => {
+  keepGearFor(OWNER, "a", ["s1"], NOW);
+  keepGearFor(OWNER, "b", ["s1"], NOW);
+  const busy = replies({ status: 503, body: apiError("accounts_unavailable") });
+  await sendWaitingGear(API, "token", OWNER, { fetchFn: busy }, NOW);
+  expect(busy).toHaveBeenCalledTimes(1);
+  expect(keys()).toEqual(["7:a", "7:b"]);
+  const unknown = "No activity with this key.";
+  const gone = replies(
+    { status: 404, body: apiError("http_error", unknown) },
+    { status: 200, body: list },
+  );
+  await sendWaitingGear(API, "token", OWNER, { fetchFn: gone }, NOW);
+  expect(loadGearOutbox()).toEqual([]);
+});

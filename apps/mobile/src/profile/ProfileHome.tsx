@@ -11,6 +11,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { runActivityOf } from "../settings/sport";
 import { useSport } from "../settings/useSport";
 import { useBlocksVersion } from "../social/blockedNow";
@@ -243,9 +244,9 @@ export function ProfileHome({
           <OwnSleep />
           {/* The week's calorie balance (TASK-489 D): nothing while «Nutrition»
             is off; kept on the phone, never on another's profile. */}
-          <OwnBalance />
+          {!ROUTES_ONLY && <OwnBalance />}
           {/* The levels at the gym (TASK-385 E): none from an older API. */}
-          {own?.gym_levels && <GymLevels levels={own.gym_levels} own />}
+          {!ROUTES_ONLY && own?.gym_levels && <GymLevels levels={own.gym_levels} own />}
         </ProfilePane>
       </Cascade>
       {/* Built again at every block and unblock: it reads its lists anew. */}
@@ -298,8 +299,8 @@ export function ProfileHome({
         <ProfilePane of="badges" shown={entry}>
           <BadgesSection
             badges={own?.badges ?? null}
-            playsMatches={own?.plays_matches ?? null}
-            matchSports={own?.match_sports ?? null}
+            playsMatches={ROUTES_ONLY ? null : (own?.plays_matches ?? null)}
+            matchSports={ROUTES_ONLY ? null : (own?.match_sports ?? null)}
           />
         </ProfilePane>
         <ProfilePane of="week" shown={entry} style={styles.rest}>

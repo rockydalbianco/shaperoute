@@ -13,6 +13,7 @@ import {
 import type { KeptValue } from "../storage/keptValue";
 import { ownedKept } from "../storage/ownedKept";
 import { MEASUREMENTS_ON } from "./measurementsOn";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { MEASURE_NOTICE_KIND } from "./measuresDoor";
 import { MEASURE_MONTH_ON, measuresPaused } from "./measureMonthOn";
 
@@ -69,7 +70,7 @@ export const FIRST_MEASURE_MONTH: MeasureMonth = { on: false, notNow: null };
 
 /** Whether the part is switched on: only with the measurements on too. */
 export function measureMonthSwitchedOn(): boolean {
-  return MEASURE_MONTH_ON && MEASUREMENTS_ON;
+  return MEASURE_MONTH_ON && MEASUREMENTS_ON && !ROUTES_ONLY;
 }
 
 /** What of `data` is a setting: each field that does not read is as at first. */

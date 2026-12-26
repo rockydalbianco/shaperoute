@@ -18,6 +18,7 @@ import { ProfileGroupRuns } from "../groupRuns/ProfileGroupRuns";
 import { ProfileGear } from "../gear/ProfileGear";
 import { ProfileHeader } from "./ProfileHeader";
 import { GymLevels } from "../gym/GymLevels";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { PersonalBests } from "./PersonalBests";
 import { ProfileStats, totalsOf } from "./ProfileStats";
 import { UserSleep } from "./UserSleep";
@@ -247,7 +248,7 @@ export function UserProfilePage({ apiUrl, account, publicId, fetchFn, apiKey }: 
         apiKey={apiKey}
       />
       {/* The levels at the gym (TASK-385 E): none from an older API. */}
-      {profile.gym_levels && <GymLevels levels={profile.gym_levels} />}
+      {!ROUTES_ONLY && profile.gym_levels && <GymLevels levels={profile.gym_levels} />}
       {/* Their group runs, coming and past (TASK-309 part B): none, nothing. */}
       <ProfileGroupRuns
         apiUrl={apiUrl}

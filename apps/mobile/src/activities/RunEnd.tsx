@@ -30,6 +30,7 @@ import { showSavedLogo } from "../intro/SavedLogo";
 import { flightFixesOf, keepFlight } from "../air/flightArchive";
 import { loadRun, type SavedRun } from "../navigation/trackStore";
 import { NutritionInvite } from "../nutrition/NutritionInvite";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { runActivityOf } from "../settings/sport";
 import { useSport } from "../settings/useSport";
 import { phonePhotoUri } from "../social/drawingPhotos";
@@ -487,7 +488,7 @@ export function RunEnd({
           )}
           <CheersRunEnd fetchFn={fetchFn} />
           <SleepRunEnd night={night} shown={sleepShown} onShown={setSleepShown} />
-          <NutritionInvite />
+          {!ROUTES_ONLY && <NutritionInvite />}
         </View>
       </FormScroll>
       {startedSeen && isSeen(choice.visibility) && (

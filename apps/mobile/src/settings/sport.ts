@@ -9,6 +9,8 @@ import { File, Paths } from "expo-file-system";
 
 import { GOLF_ON } from "../golf/golfOn";
 import { t } from "../i18n";
+import { loadRun } from "../navigation/trackStore";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { profileOf } from "../sports";
 
 /** What a route is for: a run, a bike ride since TASK-190, paddling on a
@@ -330,8 +332,25 @@ export function shownSports(
   );
 }
 
+/** `sports` for MuW for routes only (`ROUTES_ONLY`): those the Route Engine
+ * draws for. */
+export function routeSports(sports: readonly SportOption[]): readonly SportOption[] {
+  return sports.filter(({ id }) => isPlanned(ACTIVITY[id]));
+}
+
+/** Whether `sport` may be recorded without a route: any, or a run only in
+ * MuW for routes only, where the others follow a drawn one. */
+export function mayGoWithoutRoute(
+  sport: Sport,
+  routesOnly: boolean = ROUTES_ONLY,
+): boolean {
+  return !routesOnly || sport === "run";
+}
+
 /** The sports of «Settings» and of the sport menu of «Draw», in order. */
-export const SPORTS: readonly SportOption[] = shownSports(ALL_SPORTS, isStoreBuild());
+export const SPORTS: readonly SportOption[] = ROUTES_ONLY
+  ? routeSports(shownSports(ALL_SPORTS, isStoreBuild()))
+  : shownSports(ALL_SPORTS, isStoreBuild());
 
 export const DEFAULT_SPORT: Sport = "run";
 export const SPORT_FILE = "sport.json";
@@ -342,6 +361,16 @@ export function canChoose(
   sports: readonly SportOption[] = SPORTS,
 ): sport is Sport {
   return sports.some((option) => option.id === sport && option.ready);
+}
+
+/**
+ * True for a sport MuW for routes only offers no more, while the phone still
+ * holds a recording not saved yet: it was made with that sport, the only
+ * place that says so, and must end as itself, never as a run. Once it is
+ * saved or discarded the sport goes back to «Run» (`RoutesOnlyLayer`).
+ */
+function isStillRecorded(sport: unknown): sport is Sport {
+  return ROUTES_ONLY && canChoose(sport, ALL_SPORTS) && loadRun() !== null;
 }
 
 /**
@@ -357,7 +386,7 @@ export function loadSport(sports: readonly SportOption[] = SPORTS): Sport {
     const data: unknown = JSON.parse(file.textSync());
     const sport =
       typeof data === "object" && data !== null && "sport" in data ? data.sport : null;
-    return canChoose(sport, sports) ? sport : DEFAULT_SPORT;
+    return canChoose(sport, sports) || isStillRecorded(sport) ? sport : DEFAULT_SPORT;
   } catch {
     return DEFAULT_SPORT;
   }

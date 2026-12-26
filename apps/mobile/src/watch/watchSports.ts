@@ -1,5 +1,7 @@
 import type { RunActivity } from "@shaperoute/shared-types";
 
+import { isRouteActivity } from "../routesOnly/routePosts";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { SPORT_PROFILES, type SportProfile } from "../sports";
 import {
   countsWaves,
@@ -103,7 +105,10 @@ export function watchSportOf(profile: SportProfile): WatchSport {
     onWater: profile.onWater === true,
     guided: profile.drawKm !== undefined,
     gps: !INDOORS.has(profile.activity),
-    onWatch: !NOT_ON_WATCH.has(profile.activity),
+    // MuW for routes only: the sports a route is drawn for, no other.
+    onWatch:
+      !NOT_ON_WATCH.has(profile.activity) &&
+      (!ROUTES_ONLY || isRouteActivity(profile.activity)),
     speed: !isWaterSport(profile.activity)
       ? null
       : inKnots(profile.activity)

@@ -1,4 +1,5 @@
 import {
+  ACTIVITIES,
   INDOOR_COURT_READ,
   PHOTOS_SOURCE,
   PLANS_READ,
@@ -17,6 +18,7 @@ import { GOLF_ON } from "../golf/golfOn";
 import { sleepPostsOn } from "../health/sleepModules";
 import { COURT_MATCHES_ON } from "../match/courtOn";
 import { USER_RECIPES_ON } from "../nutrition/userRecipes/userRecipesOn";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 
 /**
  * What this app can show, said to the API in every request of an account
@@ -128,9 +130,31 @@ export function says(
   ];
 }
 
-/** The header, for `ask` (accounts.ts). */
-export function readsHeaders(): Record<string, string> {
-  return { [READS_HEADER]: [...reads(), ...says()].join(",") };
+/**
+ * What MuW for routes only reads (`ROUTES_ONLY`): the activities a route is
+ * drawn for, and a run without a track (indoors). Not the other sports, nor
+ * a swim in a pool, photos, plans, routines, recipes: the API leaves them
+ * out of the Feed, the profiles, the search and the bell. They stay there,
+ * for the apps that read them.
+ */
+export const ROUTE_READS: readonly string[] = [
+  ...ACTIVITIES.filter((activity) => !OLD_APP_ACTIVITIES.includes(activity)),
+  TRACKLESS,
+];
+
+/** One's own activities and their calendar: every one is shown to its
+ * owner, whatever its sport, in MuW for routes only too. */
+function isOwnActivities(path: string): boolean {
+  return path.startsWith("/me/activit");
+}
+
+/** The header, for `ask` (accounts.ts), for a request to `path`. */
+export function readsHeaders(
+  path = "",
+  routesOnly: boolean = ROUTES_ONLY,
+): Record<string, string> {
+  const read = routesOnly && !isOwnActivities(path) ? ROUTE_READS : reads();
+  return { [READS_HEADER]: [...read, ...says()].join(",") };
 }
 
 /**
@@ -140,5 +164,6 @@ export function readsHeaders(): Record<string, string> {
  * before leaves it out as every value it does not know.
  */
 export function readsHeadersWith(...more: string[]): Record<string, string> {
-  return { [READS_HEADER]: [...reads(), ...says(), ...more].join(",") };
+  const read = ROUTES_ONLY ? ROUTE_READS : reads();
+  return { [READS_HEADER]: [...read, ...says(), ...more].join(",") };
 }

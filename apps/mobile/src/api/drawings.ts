@@ -23,6 +23,7 @@ import {
 
 import { accountProblem, SESSION_ENDED } from "../account/messages";
 import { t } from "../i18n";
+import { shownPosts } from "../routesOnly/routePosts";
 import { type AccountOutcome, ask, authHeaders } from "./accounts";
 import { apiKey, keyHeaders } from "./apiUrl";
 import { isRecord } from "./guards";
@@ -333,7 +334,7 @@ export async function fetchMyDrawings(
 }
 
 /** GET /users/{public_id}/drawings: a page, the first without a `cursor`. */
-export function fetchUserDrawings(
+export async function fetchUserDrawings(
   baseUrl: string,
   token: string,
   publicId: string,
@@ -341,13 +342,19 @@ export function fetchUserDrawings(
   options: Options = {},
 ): Promise<AccountOutcome<DrawingsPage>> {
   const query = cursor === null ? "" : `?cursor=${encodeURIComponent(cursor)}`;
-  return ask(
+  const outcome = await ask(
     baseUrl,
     `/users/${encodeURIComponent(publicId)}/drawings${query}`,
     { method: "GET", token },
     isDrawingsPage,
     options,
   );
+  return outcome.kind === "ok"
+    ? {
+        ...outcome,
+        value: { ...outcome.value, drawings: shownPosts(outcome.value.drawings) },
+      }
+    : outcome;
 }
 
 /** GET /drawings/{id}: one drawing whole, as the others see it. */

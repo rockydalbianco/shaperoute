@@ -222,11 +222,14 @@ import { useMoveShape } from "./src/paddle/useMoveShape";
 import {
   activityOf,
   loadSport,
+  mayGoWithoutRoute,
   saveSport,
   type Sport,
   withoutRouteLabel,
 } from "./src/settings/sport";
 import { withoutRouteIcon } from "./src/screens/RunNoRouteButton";
+import { ROUTES_ONLY } from "./src/routesOnly/routesOnly";
+import { RoutesOnlyLayer } from "./src/routesOnly/RoutesOnlyLayer";
 import { SportButton } from "./src/settings/SportButton";
 import { useSport } from "./src/settings/useSport";
 import { MessagesButton } from "./src/skimode/MessagesButton";
@@ -1811,7 +1814,8 @@ function MuW() {
   // profile open it. Only with an account and while a page is on screen:
   // until then the request waits in its door, never over a run. The window
   // is the request itself: closed, it is no longer wanted.
-  const nutritionAsked = useAskedNutrition() !== null && signedIn && onPage;
+  const nutritionAsked =
+    useAskedNutrition() !== null && signedIn && onPage && !ROUTES_ONLY;
   const foodTab = pages.includes("trainingFood");
   const nutritionWindow = nutritionAsked && !foodTab;
   useEffect(() => {
@@ -2318,12 +2322,24 @@ function MuW() {
       </MapScreen>
       {/* The morning routine, from its notification, over any page (TASK-466
           part D): never over a run. */}
-      <MorningStretchLayer
-        blocked={stretching || screen === "run" || screen === "navigate"}
-      />
+      {ROUTES_ONLY ? (
+        // MuW for routes only: no notification of what it offers no more.
+        <RoutesOnlyLayer
+          free={
+            finished === null &&
+            freeFinished === null &&
+            screen !== "run" &&
+            screen !== "navigate"
+          }
+        />
+      ) : (
+        <MorningStretchLayer
+          blocked={stretching || screen === "run" || screen === "navigate"}
+        />
+      )}
       {/* The morning notification of «Ready today?» kept as its setting
           says (TASK-603 part B3); shows nothing. */}
-      <MorningReadyLayer />
+      {!ROUTES_ONLY && <MorningReadyLayer />}
       {/* Over the map, opposite the way back: keep the route shown. */}
       <FavoriteHeart route={onMap} />
       {page !== -1 && (
@@ -2383,12 +2399,16 @@ function MuW() {
                         }}
                         // «Record now» of the «+» (TASK-481): as «Draw»'s
                         // start without a route, for the chosen sport.
-                        onRecord={() => {
-                          if (sport === "gym") startGymWorkout();
-                          else if (sport === "stretch") startStretchSession();
-                          else if (sport === "snowshoe") recordNew(snowNotice);
-                          else recordNew();
-                        }}
+                        onRecord={
+                          !mayGoWithoutRoute(sport)
+                            ? undefined
+                            : () => {
+                                if (sport === "gym") startGymWorkout();
+                                else if (sport === "stretch") startStretchSession();
+                                else if (sport === "snowshoe") recordNew(snowNotice);
+                                else recordNew();
+                              }
+                        }
                         // «Log in» of the empty «All» (TASK-509).
                         onLogIn={() => showPage("profile")}
                       />

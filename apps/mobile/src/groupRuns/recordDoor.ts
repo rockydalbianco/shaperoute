@@ -1,7 +1,13 @@
 import { useEffect, useRef } from "react";
 
 import { runControl } from "../navigation/runControl";
-import { ALL_SPORTS, runActivityOf, saveSport, type Sport } from "../settings/sport";
+import {
+  ALL_SPORTS,
+  mayGoWithoutRoute,
+  runActivityOf,
+  saveSport,
+  type Sport,
+} from "../settings/sport";
 
 /**
  * «Start» of a group outing without a route (TASK-495 part C2,
@@ -27,7 +33,9 @@ export function sportOfActivity(activity: string): Sport | null {
     sport.id === "gym" ||
     sport.id === "stretch" ||
     sport.id === "yoga" ||
-    sport.id === "pilates"
+    sport.id === "pilates" ||
+    // MuW for routes only records a run alone without a route.
+    !mayGoWithoutRoute(sport.id)
   ) {
     return null;
   }

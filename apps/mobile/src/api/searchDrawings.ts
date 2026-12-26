@@ -5,6 +5,7 @@ import type {
   DrawingSort,
 } from "@shaperoute/shared-types";
 
+import { shownPosts } from "../routesOnly/routePosts";
 import { type AccountOutcome, ask } from "./accounts";
 import { isFeedPage } from "./feed";
 
@@ -68,17 +69,23 @@ export function searchDrawingsPath(query: DrawingQuery): string {
 
 /** GET /search/drawings: a page; an older API has no search and says 404
  * `http_error`. */
-export function searchDrawings(
+export async function searchDrawings(
   baseUrl: string,
   token: string,
   query: DrawingQuery,
   options: Options = {},
 ): Promise<AccountOutcome<DrawingSearchPage>> {
-  return ask(
+  const outcome = await ask(
     baseUrl,
     searchDrawingsPath(query),
     { method: "GET", token },
     isFeedPage,
     options,
   );
+  return outcome.kind === "ok"
+    ? {
+        ...outcome,
+        value: { ...outcome.value, posts: shownPosts(outcome.value.posts) },
+      }
+    : outcome;
 }

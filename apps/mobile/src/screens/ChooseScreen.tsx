@@ -22,7 +22,8 @@ import type { LatLon } from "@shaperoute/shared-types";
 
 import type { Place } from "../places/photon";
 import type { StartMode } from "../location/startMode";
-import { isRecordOnly } from "../settings/sport";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
+import { isRecordOnly, mayGoWithoutRoute } from "../settings/sport";
 import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
 import { useSport } from "../settings/useSport";
@@ -134,7 +135,8 @@ export function ChooseScreen({
   // A swim in open water or in a pool (TASK-400 part B, ADR-0334): in a
   // pool no start, no shape, no route, the pool and «Start swim».
   const { place } = usePoolChoice();
-  const swim = sport === "swim" && onRun !== undefined;
+  // MuW for routes only has no pool: a swim there follows a drawn route.
+  const swim = sport === "swim" && onRun !== undefined && !ROUTES_ONLY;
   const pool = swim && place === "pool";
   // The start by its street (TASK-361): only while the GPS is the start and
   // answers; any other line (searching, refused, a place) says more.
@@ -175,13 +177,13 @@ export function ChooseScreen({
               {/* The whole of it: "Run" alone read as running the route
                 drawn below (TASK-158). Outlined: the yellow is the
                 route's (TASK-361). */}
-              {onRun && !recordOnly && !pool && (
+              {onRun && !recordOnly && !pool && mayGoWithoutRoute(sport) && (
                 <RunNoRouteButton label={runLabel} icon={runIcon} onPress={onRun} />
               )}
             </View>
           </View>
           {swim && <SwimPlaceChoice place={place} />}
-          {!gym && !stretch && onRun && (
+          {!ROUTES_ONLY && !gym && !stretch && onRun && (
             <PlanTodayCard sport={sport} onRecord={onRun} />
           )}
           {pool ? (

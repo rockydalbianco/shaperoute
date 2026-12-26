@@ -2,6 +2,7 @@ import type { User } from "@shaperoute/shared-types";
 import { type ReactNode, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { AboutRows } from "../about/AboutRows";
 import type { AboutId } from "../about/documents";
 import type { Account } from "../account/useAccount";
@@ -187,9 +188,9 @@ export function SettingsPage({
             <UnitsSetting />
             <BodySetting />
             {/* «My cycle», kept on this phone only, shown with CYCLE_ON (TASK-673). */}
-            <CycleSetting />
+            {!ROUTES_ONLY && <CycleSetting />}
             {/* The reminder after the alarm, kept on this phone (TASK-466 part D). */}
-            <MorningStretchSetting />
+            {!ROUTES_ONLY && <MorningStretchSetting />}
             {/* The yes of the VO₂ max on the profile, kept by the API (TASK-397). */}
             <Vo2MaxSetting account={account} />
             {/* Whether the links to one's posts work, kept by the API (TASK-455). */}

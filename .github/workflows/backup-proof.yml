@@ -1,0 +1,94 @@
+name: Backup proof (TASK-714)
+
+# Throwaway: lives only on a photos/TASK-714-* branch, never a pull request.
+# Builds the whole iPhone app for the simulator on a GitHub Mac and runs the
+# steps of tools/backup_proof/run.sh in it: which folders carry iOS's «not in
+# the backup» mark, before and after each way a folder is made. No secrets, no
+# server of ours, made-up data only.
+
+on:
+  push:
+    branches: ["photos/TASK-714-**"]
+
+# One Mac at a time, with the photos of TASK-698.
+concurrency:
+  group: simulator-photos
+  queue: max
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      LANG: en_US.UTF-8
+      EXPO_NO_TELEMETRY: "1"
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Packages
+        run: npm ci
+      # One after the other: 7 GB are too little for both.
+      - name: JavaScript
+        timeout-minutes: 15
+        run: bash tools/backup_proof/build.sh js
+      - name: Native
+        timeout-minutes: 70
+        run: bash tools/backup_proof/build.sh native
+      - name: App
+        run: bash tools/backup_proof/build.sh app
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: app
+          path: |
+            proof-out/MuW.app.zip
+            proof-out/build.log
+          retention-days: 1
+
+  # Another Mac, with its memory free of the build. A second one when the first
+  # stops answering, as those of TASK-698 did.
+  proof:
+    needs: build
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps: &proof
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v8
+        with:
+          name: app
+      - name: Boot
+        timeout-minutes: 15
+        run: |
+          ditto -x -k MuW.app.zip app
+          UDID=$(xcrun simctl list devices available | grep -m1 "iPhone 17 (" | grep -oE "[0-9A-F-]{36}")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID"
+      - name: Steps
+        timeout-minutes: 15
+        run: zsh tools/backup_proof/run.sh "$UDID" "$PWD/app/MuW.app"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ github.job }}
+          path: |
+            tools/backup_proof/run.log
+            tools/backup_proof/run.png
+            tools/backup_proof/app.log
+          retention-days: 7
+
+  proof-again:
+    needs: proof
+    if: ${{ !cancelled() && needs.proof.result == 'failure' }}
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps: *proof

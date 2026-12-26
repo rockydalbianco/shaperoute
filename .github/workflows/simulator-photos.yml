@@ -18,16 +18,29 @@ concurrency:
 permissions:
   contents: read
 
+# A GitHub Mac sometimes stops answering a few minutes after the simulator is
+# up: the next one takes the photos that are left. The artifact of the
+# last job that ran holds them all.
 jobs:
-  photos:
+  one:
     runs-on: xcode-27
     timeout-minutes: 50
-    steps:
+    outputs:
+      left: ${{ steps.photos.outputs.left }}
+    steps: &steps
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+
+      # The photos of the Mac before this one, if there was one.
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          pattern: photos-*
+          merge-multiple: true
+          path: out/simulator-photos
 
       - name: Packages
         run: npm ci
@@ -45,12 +58,31 @@ jobs:
         run: bash tools/simulator_photos.sh boot
 
       - name: Photos
-        timeout-minutes: 25
+        id: photos
+        timeout-minutes: 20
         run: bash tools/simulator_photos.sh photos
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: photos
+          name: photos-${{ github.job }}
           path: out/simulator-photos
           retention-days: 1
+
+  two:
+    needs: one
+    if: ${{ !cancelled() && needs.one.outputs.left != 'no' }}
+    runs-on: xcode-27
+    timeout-minutes: 50
+    outputs:
+      left: ${{ steps.photos.outputs.left }}
+    steps: *steps
+
+  three:
+    needs: two
+    if: ${{ !cancelled() && needs.two.result != 'skipped' && needs.two.outputs.left != 'no' }}
+    runs-on: xcode-27
+    timeout-minutes: 50
+    env:
+      LAST: "yes"
+    steps: *steps

@@ -1887,13 +1887,13 @@ vale per uno sport di cui il server non ha il nome.
     lasciata, e l'attesa della corsa che non dura per sempre.
 
 - 2026-12-27: **la live è della registrazione in cui è stata accesa** (PR
-  **#2612**, 6bac9cf9, da main con #2569 dentro). Due registrazioni possono
+  **#2612**, d84f61d8, da main con #2569 dentro). Due registrazioni possono
   andare avanti insieme: un allenamento in palestra rimpicciolito (TASK-633)
   sotto una corsa. Ogni live sa di chi è (`liveRecording.ts`: percorso,
   palestra, piscina): solo quella registrazione le dà numeri e punti, solo la
   sua fine la chiude, solo la sua schermata dice «Sharing live». Con accesa la
-  live dell'altra il pulsante non c'è. Aspetta la CI e la rilettura; sul Mac
-  non sono stati fatti il giro intero di jest, tipi e stile.
+  live dell'altra il pulsante non c'è. Riletta
+  (`out/coordinatore/review-2612.md`): si può unire, entra a CI verde.
   - **Rimasto aperto, per la #2501**: chi ha scelto «Chi mi segue» o «Tutti»
     e parte a correre con accesa la live della palestra **non compare sulla
     mappa** per quella corsa: sbaglia dal lato sicuro, ma nessuno glielo dice.
@@ -1902,7 +1902,7 @@ vale per uno sport di cui il server non ha il nome.
     domanda già approvata (scelta 30: «Così si ferma la live che stai
     condividendo adesso.»), e cosa fa la mappa in quel caso.
 - 2026-12-27: **IN PAUSA. Da dove si riprende**, in quest'ordine:
-  1. **#2612** se non è ancora in main.
+  1. **#2612** (d84f61d8), riletta: la unisce il Coordinatore a CI verde.
   2. **#2501** (bozza, e2999776): i punti 1–6 della rilettura finale sono
      dentro. Va unita a main con #2569 e #2612; i conflitti sono in
      `liveShareStore.ts`, `useLiveEnds.ts`, `usePlannedStart.ts`,
@@ -1918,6 +1918,30 @@ vale per uno sport di cui il server non ha il nome.
        chiuderla da sola;
      - «Condividi live» sulla corsa con accesa quella della palestra: ora il
        pulsante non c'è; si può rimettere con la domanda della scelta 30.
+
+     **I punti minori della rilettura di #2612**, da chiudere qui. Serve una
+     lettura dello store che dica di quale registrazione è la live accesa.
+     - *Presto*: in una partita a tutto schermo e in vasca, con accesa la live
+       della palestra, non c'è modo di fermarla da lì, perché la barra
+       dell'allenamento sta sotto. Un comando piccolo che apra
+       `confirmStopSharing()`, almeno in `PlayRun` e `PoolSwimScreen`.
+     - *Prima di accendere il controllo di sicurezza*
+       (`SAFETY_CHECKIN_ON`): `shareOneOn` e `arm()` in `LiveShareButton.tsx`
+       solo sulla live della propria registrazione, altrimenti il foglio si
+       chiude; e `activityGoesOn("track")` in `checkinStore.ts`,
+       `activityEnded`, con una prova di un allenamento che va avanti mentre
+       la corsa finisce.
+     - *Prima della mappa Live* (`LIVE_MAP_ON`): `goOnMapAtStart` e
+       `remember()` dei tifi (`useCheersDuring.ts`) solo su una live con un
+       percorso; una d'altro genere non va messa sulla mappa, né dà i suoi
+       tifi alla fine della corsa.
+     - *La programmata accettata dopo la fine della corsa*: il sì è già
+       chiuso in e2999776 (`startOwnPlanned`); manca il controllo anche prima
+       di fare la domanda, in `usePlannedStart`.
+     - *Il volo con «Share live at start» e la programmata* che non partono
+       perché è accesa la live dell'altra non lo dicono. Dirlo lì, con il modo
+       di fermarla e condividere questa: servono parole, quindi una scelta di
+       Luca.
   3. **Una scelta di Luca, già chiesta e senza risposta**: chi parte con
      «Nessuno» e a metà attività sceglie «Chi mi segue» o «Tutti» compare
      subito sulla mappa, o dall'attività dopo? Proposta: subito, senza testi
@@ -1929,10 +1953,9 @@ vale per uno sport di cui il server non ha il nome.
   5. Dopo: la live che riparte con la corsa (qui sotto, «da decidere»), codice
      nel ramo `wip/TASK-592-live-goes-on-with-its-run` (1d6a2a69). Una live
      scritta senza la sua registrazione non riparte mai.
-  - Per 597: in `checkinStore.ts`, `activityEnded` dovrebbe chiedere
-    `activityGoesOn("track")` e guardare se la live accesa è la sua, non se ce
-    n'è una: una palestra piccola che va avanti terrebbe aperto il controllo
-    di una corsa finita. Spento per tutti, quindi non urgente.
+  - Per 597: `activityEnded` in `checkinStore.ts` è fra i punti qui sopra, da
+    chiudere prima di accendere il controllo di sicurezza; lì anche guardare
+    se la live accesa è quella del controllo, non solo se ce n'è una.
 
 ## Esito
 

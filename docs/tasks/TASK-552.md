@@ -2574,7 +2574,7 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
 - **F6g** #2586, **chiusa senza unire** (2026-12-27): il telefono avrebbe mandato
   i percorsi con testi vuoti, mai `null`. L'app pubblica non ne ha bisogno, vedi
   sotto.
-- **F6h** (ramo `feat/TASK-552-f6h-keep-phone-match`): aprendo un allenamento
+- **F6h** #2603: aprendo un allenamento
   fatto solo con l'orologio, `seedWatchMatch` scriveva la sua partita sopra una
   più vecchia del telefono non ancora salvata, in silenzio, in tutti e sei gli
   sport. Ora quella giocata resta nel suo file per la fine della sua corsa, e

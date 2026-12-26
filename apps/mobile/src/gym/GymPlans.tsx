@@ -34,15 +34,14 @@ import { GymPlanWizard, type WizardStep } from "./GymPlanWizard";
 import { gymStyles } from "./gymStyles";
 import { NextWorkout, nextWorkout } from "./NextWorkout";
 import { adapts, markOf, withAdapt } from "./adapt";
-import { isoDay, type KeptPlan, useGymPlans } from "./plans";
+import { isoDay, type KeptPlan, MAX_PLANS, useGymPlans } from "./plans";
 import { PlanTable } from "./PlanTable";
 import { cycleWeekOf, sessionsOfWeek } from "./program";
 import { dayLetter, isRunDay } from "./proposal";
 import { MARK_OF, sportOfSession } from "./SportsDoor";
 import { doneOfWeek, useWeekDone, type WeekDone } from "./weekDone";
 
-/** At most this many plans an account keeps (gym_plans.py). */
-export const MAX_PLANS = 20;
+export { MAX_PLANS };
 
 /** «Mon · Thu · 3 exercises»: a plan's days and how many exercises
  * (without them for a plan with weeks). */
@@ -258,7 +257,9 @@ function PlansPage({
                 <Text style={gymStyles.muted}>
                   {`${planLine(plan)} · ${t("always the same")}`}
                 </Text>
-                {plan.refused === true && <RefusedPlan />}
+                {plan.refused !== undefined && (
+                  <RefusedPlan full={plan.refused === "full"} />
+                )}
               </View>
               <Text style={styles.chevron}>›</Text>
             </Pressable>
@@ -286,12 +287,14 @@ function PlansPage({
 
 /** A plan the API refused (TASK-704): before, nothing said that it was kept
  * only on this phone. Never for a network that is not there. */
-function RefusedPlan() {
+function RefusedPlan({ full }: { full: boolean }) {
   return (
     <Text style={styles.refused} testID="gym-plan-refused">
-      {t(
-        "Only on this phone: your account couldn't save this plan. Touch «Edit», check its days and save it again.",
-      )}
+      {full
+        ? t("You already have 20 plans: delete one to add this.")
+        : t(
+            "Only on this phone: your account couldn't save this plan. Touch «Edit», check its days and save it again.",
+          )}
     </Text>
   );
 }
@@ -375,7 +378,7 @@ function ProgramCard({
             })}
           </Text>
         )}
-        {plan.refused === true && <RefusedPlan />}
+        {plan.refused !== undefined && <RefusedPlan full={plan.refused === "full"} />}
       </View>
       {program.weeks > 1 && (
         <View style={styles.dashes} accessibilityElementsHidden>

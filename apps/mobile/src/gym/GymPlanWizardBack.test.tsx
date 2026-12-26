@@ -7,7 +7,7 @@ import type { GymPlan, GymPlanSession, GymProgram } from "@shaperoute/shared-typ
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { GymPlanWizard, type WizardDraft } from "./GymPlanWizard";
-import { sessionOn } from "./program";
+import { sessionOn, sessionsOfWeek } from "./program";
 
 jest.mock("expo-file-system", () => {
   class File {
@@ -287,5 +287,243 @@ describe("on Friday 8 January 2027", () => {
     await times(3, "wizard-next");
     expect(saved()).toMatchObject({ starts_on: "2027-01-11", weeks: 18 });
     expect(saved().custom.map((one) => one.week)).toEqual([2]);
+  });
+});
+
+// The review of the first version of this change: days matched by their
+// order lost the workout that leads to the race.
+describe("each workout stays on its day", () => {
+  const target = { sport: "bike", distance_m: 60_000, on: "2027-03-14" } as const;
+  const ride = (day: number, kind: "easy" | "long", km: number): GymPlanSession => ({
+    day,
+    name: `${kind} ${km}`,
+    items: [],
+    outing: { sport: "bike", kind, distance_m: km * 1000 },
+  });
+  const run = (day: number, kind: "easy" | "long", km: number): GymPlanSession => ({
+    day,
+    name: `${kind} ${km}`,
+    items: [],
+    run: { kind, distance_m: km * 1000 },
+  });
+  const toRace = (sessions: GymPlanSession[]) =>
+    kept([GYM, ...sessions], { starts_on: "2026-12-28", weeks: 11, target });
+
+  /** From the plan back to its days, the presses, and on to the end. */
+  async function through(plan: GymPlan, presses: [number, string][]) {
+    const saved = await opened(plan, "plan");
+    while (screen.queryByTestId("wizard-day-1") === null) {
+      await press("wizard-back");
+    }
+    for (const [count, testID] of presses) {
+      await times(count, testID);
+    }
+    await toTheEnd();
+    return saved();
+  }
+
+  async function toTheEnd() {
+    while (screen.queryByTestId("plan-name") === null) {
+      await press("wizard-next");
+    }
+    await press("wizard-next");
+  }
+
+  const outs = (sessions: GymPlanSession[]) =>
+    sessions.flatMap((one) =>
+      one.outing === undefined
+        ? []
+        : [[one.day, one.outing.kind, one.outing.distance_m]],
+    );
+  const runs = (program: GymProgram) =>
+    program.sessions.flatMap((one) =>
+      one.run === undefined ? [] : [[one.day, one.run.kind, one.run.distance_m]],
+    );
+
+  test("the easy ride's day off: the long one stays, and the race with it", async () => {
+    const program = await through(toRace([ride(3, "easy", 15), ride(7, "long", 30)]), [
+      [1, "wizard-day-3"],
+    ]);
+    expect(outs(program.sessions)).toEqual([[7, "long", 30_000]]);
+    expect(program).toMatchObject({ weeks: 11, target });
+    expect(outs(sessionsOfWeek(program, 11))).toEqual([[7, "long", 60_000]]);
+  });
+
+  test("a day before the long ride: the long one does not move", async () => {
+    const program = await through(toRace([ride(3, "easy", 15), ride(7, "long", 30)]), [
+      [3, "wizard-day-2"],
+    ]);
+    expect(outs(program.sessions).map(([day, kind]) => [day, kind])).toEqual([
+      [2, "easy"],
+      [3, "easy"],
+      [7, "long"],
+    ]);
+    expect(outs(sessionsOfWeek(program, 11)).at(-1)).toEqual([7, "long", 60_000]);
+  });
+
+  test("only the easy ride's day left: the long one takes it", async () => {
+    const program = await through(toRace([ride(3, "easy", 15), ride(7, "long", 30)]), [
+      [1, "wizard-day-7"],
+    ]);
+    expect(outs(program.sessions)).toEqual([[3, "long", 30_000]]);
+  });
+
+  test("the same for the runs, in a race plan without paces", async () => {
+    const race = { sport: "run", distance_m: 21_097, on: "2027-04-04" } as const;
+    const plan = kept([GYM, run(3, "easy", 4), run(7, "long", 8)], {
+      starts_on: "2026-12-28",
+      weeks: 14,
+      target: race,
+    });
+    const program = await through(plan, [[2, "wizard-day-3"]]);
+    // Its own long run too, never the 12 km the question proposes.
+    expect(runs(program)).toEqual([[7, "long", 8000]]);
+    expect(program).toMatchObject({ weeks: 14, target: race });
+  });
+
+  test("a race plan without paces, gone back and on: its runs are the same", async () => {
+    const plan = kept([GYM, run(3, "easy", 1), run(7, "long", 2)], {
+      weeks: 23,
+      target: { sport: "run", distance_m: 10_000 },
+    });
+    const program = await through(plan, []);
+    expect(program.sessions).toEqual(plan.program?.sessions);
+    expect(program.weeks).toBe(23);
+  });
+
+  test("one run day more keeps the long run changed by hand", async () => {
+    const plan = kept([GYM, run(3, "easy", 6), run(7, "long", 15)], {
+      runner: { pace_10k_s: 330, long_m: 12_000 },
+    });
+    const program = await through(plan, [[2, "wizard-day-5"]]);
+    expect(runs(program).map(([day, , metres]) => [day, metres])).toEqual([
+      [3, 6000],
+      [5, undefined],
+      [7, 15_000],
+    ]);
+  });
+
+  test("the ride taken off and put back is the ride it was, with its race", async () => {
+    const plan = toRace([ride(7, "long", 30)]);
+    const saved = await opened(plan, "plan");
+    await times(1, "wizard-back");
+    await press("wizard-day-7");
+    await press("wizard-next");
+    await press("wizard-back");
+    await times(3, "wizard-day-7");
+    await toTheEnd();
+    expect(saved()).toEqual(plan.program);
+  });
+
+  test("the ride taken off for good: no race left without it", async () => {
+    const program = await through(
+      kept([GYM, RIDE], { weeks: 14, target: { sport: "bike", distance_m: 60_000 } }),
+      [[1, "wizard-day-4"]],
+    );
+    expect(program.sessions).toEqual([GYM]);
+    expect(program.target).toBeUndefined();
+    expect(program.weeks).toBe(8);
+  });
+
+  test("a plan of one ride, sent to the run and back, does not break", async () => {
+    const plan = kept([ride(3, "long", 30)]);
+    const saved = await opened(plan, "plan");
+    await press("wizard-back");
+    while (!/Run$/.test(screen.getByTestId("wizard-day-3").props.accessibilityLabel)) {
+      await press("wizard-day-3");
+    }
+    while (screen.queryByTestId("wizard-tab-0") === null) {
+      await press("wizard-next");
+    }
+    while (screen.queryByTestId("wizard-day-1") === null) {
+      await press("wizard-back");
+    }
+    while (
+      !/Cycling$/.test(screen.getByTestId("wizard-day-3").props.accessibilityLabel)
+    ) {
+      await press("wizard-day-3");
+    }
+    await toTheEnd();
+    expect(saved().sessions).toEqual(plan.program?.sessions);
+  });
+
+  test("«A / B» and a week by hand keep their rides, back to the days and on", async () => {
+    for (const byHand of [false, true]) {
+      const saved = await opened(null);
+      await toTheDays("door-bike", "target-keep-fit");
+      while (screen.queryByTestId("wizard-mode-alternate") === null) {
+        await press("wizard-next");
+      }
+      if (byHand) {
+        await press("wizard-week-2");
+        // Tuesday's ride: the gym is on Monday.
+        await press("wizard-tab-1");
+        await press("outing-more");
+        await press("wizard-next");
+      } else {
+        await press("wizard-mode-alternate");
+      }
+      while (screen.queryByTestId("wizard-day-1") === null) {
+        await press("wizard-back");
+      }
+      await toTheEnd();
+      const program = saved();
+      expect(outs(program.sessions).length).toBeGreaterThan(0);
+      expect(outs(sessionsOfWeek(program, 2)).map(([day]) => day)).toEqual(
+        outs(program.sessions).map(([day]) => day),
+      );
+      await screen.unmount();
+    }
+  });
+
+  test("another goal in «A / B»: week B has the rides too", async () => {
+    const plan = kept([GYM, RIDE], {
+      mode: "alternate",
+      weeks: 2,
+      custom: [{ week: 2, sessions: [{ ...GYM, name: "Full body B" }, RIDE] }],
+    });
+    const saved = await opened(plan, "plan");
+    await times(2, "wizard-back");
+    await press("wizard-goal-strength");
+    await toTheEnd();
+    expect(saved().custom.map((one) => outs(one.sessions))).toEqual([
+      [[4, "long", 30_000]],
+    ]);
+  });
+});
+
+describe("what the API refuses is mended when the plan is opened and saved", () => {
+  const save = async (plan: GymPlan) => {
+    const saved = await opened(plan, "plan");
+    await times(3, "wizard-next");
+    return saved();
+  };
+
+  test("exercises inside a ride", async () => {
+    const odd = { ...RIDE, items: GYM.items };
+    const program = await save(
+      kept([GYM, odd], { custom: [{ week: 2, sessions: [GYM, odd] }] }),
+    );
+    expect(program.sessions).toEqual([GYM, RIDE]);
+    expect(program.custom[0].sessions).toEqual([GYM, RIDE]);
+  });
+
+  test("14 weeks that lead to no race", async () => {
+    const week = (number: number) => ({ week: number, sessions: [GYM] });
+    const program = await save(kept([GYM], { weeks: 14, custom: [week(3), week(11)] }));
+    expect(program.weeks).toBe(8);
+    expect(program.custom.map((one) => one.week)).toEqual([3]);
+  });
+
+  test("a workout without a name in a week by hand", async () => {
+    const program = await save(
+      kept([GYM, RIDE], {
+        custom: [{ week: 2, sessions: [{ ...GYM, name: " " }, RIDE] }],
+      }),
+    );
+    expect(program.custom[0].sessions.map((one) => one.name)).toEqual([
+      "Workout A",
+      RIDE.name,
+    ]);
   });
 });

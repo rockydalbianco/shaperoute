@@ -261,6 +261,32 @@ test("a plan the API refuses says so, and is asked again as it is (TASK-704)", a
   expect(mine()).toMatchObject({ key, state: "sent" });
 });
 
+test("refused as the account is full it is not the plan's fault (TASK-704)", async () => {
+  const plan = { name: "One more", days: [4], items: [] };
+  mergePlans(
+    OWNER,
+    Array.from({ length: 20 }, (_, i) => ({
+      ...plan,
+      key: `p${i}`,
+      position: i,
+      updated_at: "2026-11-01T09:00:00Z",
+    })),
+  );
+  const { key } = keepPlan(OWNER, null, plan, T0);
+  const full = jest.fn(async (_url: string, init?: RequestInit) =>
+    init?.method === "PUT"
+      ? Response.json(
+          {
+            error: { code: "invalid_request", message: "An account keeps at most 20." },
+          },
+          { status: 422 },
+        )
+      : Response.json({ plans: plansOf(OWNER).filter((one) => one.key !== key) }),
+  );
+  await syncPlans("http://api", "t", OWNER, full as unknown as typeof fetch);
+  expect(plansOf(OWNER).find((one) => one.key === key)?.refused).toBe("full");
+});
+
 test("a plan dropped here does not come back from an older change of the API", async () => {
   mergePlans(OWNER, [PUSH]);
   dropPlan(OWNER, PUSH.key, Date.UTC(2026, 10, 8, 11));

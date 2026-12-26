@@ -17,6 +17,13 @@ public class LiveActivityModule: Module {
       return false
     }
 
+    /// Whether the widget of this build draws the tiles of «Data» (TASK-528
+    /// part B): the app sends them, and starts an activity without a route,
+    /// only where this is true. The builds before it have no such function.
+    Function("supportsTiles") { () -> Bool in
+      return true
+    }
+
     /// Starts the run's activity, ending any left over by a run before.
     AsyncFunction("start") { (colorsJson: String, stateJson: String) async throws -> Bool in
       guard #available(iOS 16.2, *) else {

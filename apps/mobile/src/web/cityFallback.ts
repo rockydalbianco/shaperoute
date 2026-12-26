@@ -51,7 +51,10 @@ export const NEARBY_LIMIT = 6;
 export const MAX_QUERY_LENGTH = 200;
 
 /** How Photon is asked: the browser does not tell it the page's address
- * (the `Referer`), and sends it no cookie of its own. */
+ * (the `Referer`), and sends it no cookie of its own. It does still tell
+ * it where the request comes from: a request to another site always
+ * carries `Origin`, the app's address without a path, and no setting of
+ * the page takes that away (point C4 of the review). */
 export const ASKING_PHOTON = {
   referrerPolicy: "no-referrer",
   credentials: "omit",

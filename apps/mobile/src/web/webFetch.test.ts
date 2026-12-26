@@ -11,6 +11,7 @@ import { ASKING_PHOTON } from "./cityFallback";
 import type { Kept } from "./keptSecrets";
 import {
   type Clock,
+  OTHERS_TRY_MS,
   OWED_KEY,
   owedSignOut,
   RETRY_AFTER_MS,
@@ -399,7 +400,7 @@ describe("signing out from the browser", () => {
     });
     await made.settle();
     expect(made.signOut.owed()).toBe(true);
-    expect(made.kept?.getItem(OWED_KEY)).toBe("1");
+    expect(made.kept?.getItem(OWED_KEY)).not.toBeNull();
 
     // Sent again from here, it is refused the same way: still owed, and
     // nothing else leaves with the cookie.
@@ -428,7 +429,7 @@ describe("signing out from the browser", () => {
       await made.fetch(`${API}/session`, signOutCall).catch(() => null);
       await made.settle();
       expect(made.signOut.owed()).toBe(true);
-      expect(made.kept?.getItem(OWED_KEY)).toBe("1");
+      expect(made.kept?.getItem(OWED_KEY)).not.toBeNull();
     }
   });
 });
@@ -622,7 +623,13 @@ describe("while a sign-out is owed", () => {
 
     const after = web(() => new Response(null, { status: 204 }), kept);
     expect(after.signOut.owed()).toBe(true);
-    await after.fetch(`${API}/feed`, { headers: KEY });
+    // The mark may be another tab's sign-out, still on its way: it is left
+    // a moment (C3), and meanwhile nothing of this page goes to the API.
+    const feed = after.fetch(`${API}/feed`, { headers: KEY });
+    await Promise.resolve();
+    expect(after.calls).toHaveLength(0);
+    after.pass(OTHERS_TRY_MS);
+    await feed;
     expect(after.calls.map((call) => [call.init?.method ?? "GET", call.url])).toEqual([
       ["DELETE", `${API}/session`],
       ["GET", `${API}/feed`],
@@ -920,9 +927,10 @@ describe("without an API to talk to", () => {
 });
 
 /**
- * Part A2a is files nobody loads: what mounts them is the browser's own
- * entry file (A2b). A phone must never run them, so no file of the app
- * imports them, and this test keeps it so.
+ * A phone must never run the browser's session: no file of the app
+ * imports these modules, and this test keeps it so. What mounts them is
+ * the browser's own entry file (`index.web.ts`, part A2b), which a phone
+ * does not load; `standIns.test.ts` keeps that for the whole of `src/web`.
  */
 describe("on the phone", () => {
   const APP = join(__dirname, "..", "..");

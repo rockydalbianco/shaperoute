@@ -6,6 +6,8 @@ import { join } from "path";
 import { type Kept, KEPT_PREFIX, keptSecrets } from "./keptSecrets";
 import { OWED_KEY, owedSignOut } from "./owedSignOut";
 import {
+  afterHeard,
+  afterOwn,
   mustStartAgain,
   noLongerShown,
   SESSION_KEY,
@@ -124,13 +126,37 @@ describe("what another page wrote, against who this page shows", () => {
     );
   });
 
-  it("starts it again when the mark of a sign-out owed is not as the page read it", () => {
+  it("starts it again when the mark of a sign-out owed is written where the page read none", () => {
     expect(mustStartAgain(wrote(OWED_KEY, null, "1"), shows(7))).toBe(true);
-    expect(mustStartAgain(wrote(OWED_KEY, "1", null), shows(null, true))).toBe(true);
+    expect(mustStartAgain(wrote(OWED_KEY, null, "1"), shows(null))).toBe(true);
     expect(mustStartAgain(wrote(OWED_KEY, null, "1"), null)).toBe(true);
     // As the page read it: written again, or back to what it was.
     expect(mustStartAgain(wrote(OWED_KEY, "1", "1"), shows(null, true))).toBe(false);
     expect(mustStartAgain(wrote(OWED_KEY, "1", null), shows(7))).toBe(false);
+  });
+
+  it("does not start it again when the mark goes: that sign-out was answered (C3)", () => {
+    expect(mustStartAgain(wrote(OWED_KEY, "1", null), shows(null, true))).toBe(false);
+    expect(mustStartAgain(wrote(OWED_KEY, "1", null), shows(7, true))).toBe(false);
+    // A page that could not read what it shows knows nothing: again.
+    expect(mustStartAgain(wrote(OWED_KEY, "1", null), null)).toBe(true);
+  });
+
+  it("after a mark went the page owes none: the next one is a new one", () => {
+    const went = wrote(OWED_KEY, "1", null);
+    expect(afterHeard(went, shows(null, true))).toEqual(shows(null));
+    expect(afterHeard(went, shows(7, true))).toEqual(shows(7));
+    expect(afterHeard(went, null)).toBeNull();
+    // Anything else leaves what the page shows as it read it.
+    expect(afterHeard(wrote(OWED_KEY, "1", "1"), shows(null, true))).toEqual(
+      shows(null, true),
+    );
+    expect(afterHeard(wrote("theme", "dark", null), shows(7, true))).toEqual(
+      shows(7, true),
+    );
+    expect(afterHeard(wrote(KEPT_SESSION, session(7), null), shows(7, true))).toEqual(
+      shows(7, true),
+    );
   });
 
   it("starts it again when everything kept was emptied", () => {
@@ -176,9 +202,16 @@ describe("a page shown again", () => {
     expect(noLongerShown(shows(null), shows(7))).toBe(true);
   });
 
-  it("no longer does when a sign-out owed came, or went", () => {
+  it("no longer does when a sign-out owed came", () => {
     expect(noLongerShown(shows(7), shows(7, true))).toBe(true);
-    expect(noLongerShown(shows(null, true), shows(null))).toBe(true);
+    expect(noLongerShown(shows(null), shows(null, true))).toBe(true);
+  });
+
+  it("still does when a sign-out owed went: it was answered (C3)", () => {
+    expect(noLongerShown(shows(null, true), shows(null))).toBe(false);
+    expect(noLongerShown(shows(7, true), shows(7))).toBe(false);
+    // Whoever is kept now still counts.
+    expect(noLongerShown(shows(null, true), shows(8))).toBe(true);
   });
 
   it("no longer does when what is kept cannot be read any more, or can now", () => {
@@ -189,6 +222,34 @@ describe("a page shown again", () => {
 
   it("is not started again for ever where nothing could ever be read", () => {
     expect(noLongerShown(null, null)).toBe(false);
+  });
+});
+
+describe("what this page wrote itself (A2b review, 5)", () => {
+  it("is who it shows from now, whatever the browser keeps at that moment", () => {
+    expect(
+      afterOwn({ key: KEPT_SESSION, newValue: session(8) }, shows(7, true)),
+    ).toEqual(shows(8, true));
+    expect(afterOwn({ key: KEPT_SESSION, newValue: null }, shows(7))).toEqual(
+      shows(null),
+    );
+    expect(afterOwn({ key: KEPT_SESSION, newValue: "{" }, shows(7))).toEqual(
+      shows(null),
+    );
+  });
+
+  it("is the sign-out it owes, or owes no more", () => {
+    expect(afterOwn({ key: OWED_KEY, newValue: "1700000000000" }, shows(7))).toEqual(
+      shows(7, true),
+    );
+    expect(afterOwn({ key: OWED_KEY, newValue: null }, shows(7, true))).toEqual(
+      shows(7),
+    );
+  });
+
+  it("changes nothing for any other key, nor where nothing could be read", () => {
+    expect(afterOwn({ key: "theme", newValue: "dark" }, shows(7))).toEqual(shows(7));
+    expect(afterOwn({ key: KEPT_SESSION, newValue: session(8) }, null)).toBeNull();
   });
 });
 
@@ -270,6 +331,50 @@ describe("watchSession", () => {
     expect(second.startAgain).toHaveBeenCalledTimes(1);
   });
 
+  it("is not started again by a sign-out answered elsewhere, and hears the next one (C3)", () => {
+    // Opened while another tab's sign-out was on its way: nobody shown,
+    // one owed.
+    const kept = memory();
+    kept.setItem(OWED_KEY, "1");
+    const { startAgain, tell, comeBack, watching } = page(kept);
+
+    kept.removeItem(OWED_KEY);
+    tell(wrote(OWED_KEY, "1", null));
+    comeBack();
+    expect(startAgain).not.toHaveBeenCalled();
+    expect(watching()).toBe(true);
+
+    // The page owes none now: a mark written after is a new sign-out.
+    kept.setItem(OWED_KEY, "1");
+    tell(wrote(OWED_KEY, null, "1"));
+    expect(startAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it("set aside while a sign-out was answered, comes back as it was, and sees the next one", () => {
+    const kept = memory();
+    kept.setItem(OWED_KEY, "1");
+    const { startAgain, comeBack } = page(kept);
+
+    kept.removeItem(OWED_KEY);
+    comeBack();
+    expect(startAgain).not.toHaveBeenCalled();
+
+    kept.setItem(OWED_KEY, "1");
+    comeBack();
+    expect(startAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it("a session opened since the sign-out still starts the page again", () => {
+    const kept = memory();
+    kept.setItem(OWED_KEY, "1");
+    const { startAgain, tell } = page(kept);
+    kept.removeItem(OWED_KEY);
+    tell(wrote(OWED_KEY, "1", null));
+    kept.setItem(KEPT_SESSION, session(8));
+    tell(wrote(KEPT_SESSION, null, session(8)));
+    expect(startAgain).toHaveBeenCalledTimes(1);
+  });
+
   it("after missing a change, an event that says «the same as before» does not excuse it", () => {
     const kept = signedIn(7);
     const { startAgain, tell } = page(kept);
@@ -340,6 +445,52 @@ describe("watchSession", () => {
     tell(wrote(null, null, null));
     comeBack();
     expect(startAgain).not.toHaveBeenCalled();
+  });
+
+  it("takes what the page says it wrote, not what the browser keeps by then (A2b review, 5)", () => {
+    const kept = signedIn(7);
+    const { ownChange, tell, comeBack, startAgain } = page(kept);
+    // This page signs 8 in; before it says so another tab has signed 9 in.
+    kept.setItem(KEPT_SESSION, session(9));
+    ownChange({ key: KEPT_SESSION, newValue: session(8) });
+    // The other tab's change still comes as another's.
+    tell(wrote(KEPT_SESSION, session(8), session(9)));
+    expect(startAgain).toHaveBeenCalledTimes(1);
+
+    const again = page(signedIn(7));
+    again.ownChange({ key: OWED_KEY, newValue: "1700000000000" });
+    again.comeBack();
+    expect(again.startAgain).not.toHaveBeenCalled();
+    expect(comeBack).toBeDefined();
+  });
+
+  it("reads everything again when it is told nothing, or could read nothing before", () => {
+    const kept = signedIn(7);
+    const told = page(kept);
+    kept.setItem(KEPT_SESSION, session(8));
+    told.ownChange();
+    told.comeBack();
+    expect(told.startAgain).not.toHaveBeenCalled();
+
+    // Nothing could be read at opening; now it can.
+    let broken = true;
+    const store = memory();
+    const flaky: Kept = {
+      getItem: (key) => {
+        if (broken) {
+          throw new Error("SecurityError");
+        }
+        return store.getItem(key);
+      },
+      setItem: store.setItem,
+      removeItem: store.removeItem,
+    };
+    const late = page(flaky);
+    broken = false;
+    store.setItem(KEPT_SESSION, session(7));
+    late.ownChange({ key: KEPT_SESSION, newValue: session(7) });
+    late.comeBack();
+    expect(late.startAgain).not.toHaveBeenCalled();
   });
 });
 

@@ -70,6 +70,7 @@ test("with large text the two numbers and the name of the pool stay inside", asy
   for (const testID of ["pool-live-lengths", "pool-live-kcal"]) {
     expect(screen.getByTestId(testID)).toHaveProp("numberOfLines", 1);
     expect(screen.getByTestId(testID)).toHaveProp("adjustsFontSizeToFit", true);
+    expect(screen.getByTestId(testID)).toHaveProp("maxFontSizeMultiplier", 1.6);
   }
   // The name wraps, instead of pushing its square off the screen.
   const name = StyleSheet.flatten(screen.getByTestId("pool-swim-name").props.style);

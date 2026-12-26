@@ -142,13 +142,25 @@ Il registratore tiene un punto solo dopo 5 m di movimento: col telefono
 fermo in borsa la registrazione finiva quando era stato posato, e al «Save»
 i tempi venivano tagliati lì (il secondo perso, i gol senza minuto); l'API
 non prende tempi dopo l'ultimo punto (`HALVES_AFTER`, 120 s di margine).
-A «Stop» la registrazione si chiude con un punto in più, dov'era l'ultimo,
-alla fine vera della partita: la fine dell'ultimo tempo o l'ultimo tocco, il
-più tardi dei due, mai oltre «Stop» né dentro la pausa da cui viene «Stop»
-(`match/closeAtStop.ts`). È un salto: niente metri, niente peso nella mappa
-dei passaggi, niente velocità. Una registrazione lasciata accesa per ore dopo
-la partita non fa una partita di ore.
+A «Stop» la registrazione si chiude con un punto in più, 1,5 m a nord
+dell'ultimo (il server scarta un passo sotto 1 m, `clean_track`: sullo stesso
+punto la partita veniva rifiutata con 422), alla fine vera della partita: la
+fine dell'ultimo tempo o l'ultimo tocco, il più tardi dei due, mai oltre
+«Stop» (`match/closeAtStop.ts`). È un salto: niente metri, niente peso nella
+mappa dei passaggi, niente velocità.
+- Un tempo ancora aperto (il secondo tempo non ha fischio sullo schermo)
+  conta al massimo quanto l'API ne prende (60' calcio e basket, 3 h tennis e
+  padel); un set di tennis o padel aperto da solo e vuoto non conta. Una
+  registrazione lasciata accesa per ore non fa una partita di ore.
+- Una pausa del giocatore aperta a «Stop» ferma il punto lì; una pausa
+  «away» (telefono bloccato in borsa) no: il punto la supera e la pausa se ne va.
+- Prova lato server: `services/api/tests/test_match_closing_fix.py`.
 
 Resta com'è: l'app chiusa dal telefono durante la partita e riaperta sulla
 fine (senza «Stop») non chiude la registrazione: i tempi dopo l'ultimo punto
 si perdono ancora.
+
+Da sapere (rilettura di #2598): un 422 su una partita fa sì che il telefono
+la cancelli senza dire niente (`matchOut.ts` sendWaitingMatches,
+`courtOut.ts` settled): punteggio compreso. Proposta al Coordinatore:
+rimandarla una volta senza tempi né minuti invece di cancellarla.

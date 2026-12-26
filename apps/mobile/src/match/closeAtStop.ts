@@ -1,3 +1,4 @@
+import { COURT_RULES, MATCH_HALF_MAX_S } from "@shaperoute/shared-types";
 import { loadSport, runActivityOf } from "../settings/sport";
 import { openPause, type Track } from "../navigation/trackRecorder";
 import { saveRun, type SavedRun } from "../navigation/trackStore";
@@ -7,7 +8,7 @@ import { loadCourtMatch } from "./courtStore";
 import { belongsToRun } from "./matchState";
 import { isMatchSport } from "./matchSport";
 import { loadMatch } from "./matchStore";
-import { tennisBelongsToRun } from "./tennisState";
+import { tennisBelongsToRun, type LiveSet, type TennisUnderWay } from "./tennisState";
 import { loadTennisMatch } from "./tennisStore";
 
 /**
@@ -20,10 +21,23 @@ import { loadTennisMatch } from "./tennisStore";
  * with one more fix, where it was last, at the real end of the match.
  *
  * The real end: the end of the last period, or the last tap, the later of
- * the two; «Stop» when a period is still on, never later. A recording left
- * on for hours after the match does not make a match of hours. Never
- * inside the pause «Stop» comes from: that time is not of the run.
+ * the two; «Stop» when a period is still on, never later. A period still
+ * on (the second half has no whistle on the screen) counts for the
+ * longest the API takes of it at most, and a tennis or padel set opened
+ * by itself with nothing played in it not at all: a recording left on for
+ * hours after the match does not make a match of hours. Never inside a
+ * pause of the player's own that «Stop» comes from: that time is not of
+ * the run.
  */
+
+/** The least step the server keeps of a track: a shorter one is dropped
+ * (MIN_STEP_M in services/route-engine/route_engine/track_score.py,
+ * clean_track), and the match would then end at the fix before. */
+export const SERVER_MIN_STEP_M = 1.0;
+/** How far the closing fix is from the last one, to the north: over
+ * SERVER_MIN_STEP_M, and nothing on the phone (a gap). */
+export const CLOSING_STEP_M = 1.5;
+const METRES_PER_DEGREE_LAT = 111_195;
 
 type Period = { fromMs: number | null; toMs: number | null };
 type Tap = { atMs: number | null };
@@ -34,11 +48,13 @@ export function playedUntil(
   periods: readonly Period[],
   taps: readonly Tap[],
   stopMs: number,
+  longestPeriodS: number,
 ): number | null {
   let end: number | null = null;
   for (const period of periods) {
     if (period.fromMs !== null) {
-      end = Math.max(end ?? period.fromMs, period.toMs ?? stopMs);
+      const to = period.toMs ?? Math.min(stopMs, period.fromMs + longestPeriodS * 1000);
+      end = Math.max(end ?? period.fromMs, to);
     }
   }
   for (const tap of taps) {
@@ -49,11 +65,31 @@ export function playedUntil(
   return end === null ? null : Math.min(end, stopMs);
 }
 
+/** The sets of a tennis or padel match, less a last one still on with
+ * nothing in it: tennisGame opens the next set by itself. */
+export function playedSets(match: TennisUnderWay): LiveSet[] {
+  const last = match.sets[match.sets.length - 1];
+  if (
+    last === undefined ||
+    last.toMs !== null ||
+    last.us + last.them > 0 ||
+    (match.points !== undefined && match.points.us + match.points.them > 0) ||
+    match.events.some(
+      (tap) => tap.atMs !== null && last.fromMs !== null && tap.atMs >= last.fromMs,
+    )
+  ) {
+    return match.sets;
+  }
+  return match.sets.slice(0, -1);
+}
+
 /**
- * `track` with its closing fix at `endMs`: the last point again, a gap
- * (no metres, no weight in the heat map, no speed), only after the last
- * fix and before the pause still open, if one is. `track` itself
- * otherwise, so a second «Stop» adds nothing.
+ * `track` with its closing fix at `endMs`: CLOSING_STEP_M north of the last
+ * point, a gap (no metres, no weight in the heat map, no speed), only after
+ * the last fix. A pause of the player's own still open at «Stop» ends it
+ * there; an away pause (the app locked in the bag) it goes past is no
+ * pause of the match, and leaves. `track` itself otherwise, so a second
+ * «Stop» adds nothing.
  */
 export function closedAt(track: Track, endMs: number | null): Track {
   const { fixes } = track;
@@ -62,16 +98,22 @@ export function closedAt(track: Track, endMs: number | null): Track {
     return track;
   }
   const open = openPause(track);
-  const at = open !== null && open.auto !== true ? Math.min(endMs, open.fromMs) : endMs;
+  const own = open !== null && open.auto !== true && open.away !== true;
+  const at = own ? Math.min(endMs, open.fromMs) : endMs;
   if (!(at > last.timeMs)) {
     return track;
   }
+  const pauses =
+    open !== null && open.away === true && track.pauses !== undefined
+      ? track.pauses.filter((pause) => pause !== open)
+      : track.pauses;
   return {
     ...track,
+    ...(pauses !== undefined ? { pauses } : {}),
     fixes: [
       ...fixes,
       {
-        point: last.point,
+        point: [last.point[0] + CLOSING_STEP_M / METRES_PER_DEGREE_LAT, last.point[1]],
         timeMs: at,
         accuracyM: last.accuracyM,
         ...(last.altitudeM !== undefined ? { altitudeM: last.altitudeM } : {}),
@@ -92,13 +134,18 @@ function endOfMatchOf(run: SavedRun, sport: string, stopMs: number): number | nu
       match.sport !== sport ||
       !belongsToRun(match, first, last, stopMs)
       ? null
-      : playedUntil(match.halves, match.events, stopMs);
+      : playedUntil(match.halves, match.events, stopMs, MATCH_HALF_MAX_S);
   }
   if (isBasketMatch(sport)) {
     const match = loadCourtMatch();
     return match === null || !basketBelongsToRun(match, first, last, stopMs)
       ? null
-      : playedUntil(match.quarters, match.events, stopMs);
+      : playedUntil(
+          match.quarters,
+          match.events,
+          stopMs,
+          COURT_RULES.basketball.maxPeriodS,
+        );
   }
   if (isTennisMatch(sport)) {
     const match = loadTennisMatch();
@@ -106,7 +153,12 @@ function endOfMatchOf(run: SavedRun, sport: string, stopMs: number): number | nu
       match.sport !== sport ||
       !tennisBelongsToRun(match, first, last, stopMs)
       ? null
-      : playedUntil(match.sets, match.events, stopMs);
+      : playedUntil(
+          playedSets(match),
+          match.events,
+          stopMs,
+          COURT_RULES[sport].maxPeriodS,
+        );
   }
   return null;
 }

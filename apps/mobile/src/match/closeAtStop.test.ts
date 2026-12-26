@@ -1,13 +1,22 @@
 import {
   durationMs,
   emptyTrack,
+  leaveTrack,
   pauseTrack,
   type Track,
   type TrackFix,
 } from "../navigation/trackRecorder";
+import { metresBetween } from "../map/coordinates";
 import { loadRun, saveRun, type SavedRun } from "../navigation/trackStore";
 import { newBasket } from "./basketState";
-import { closeAtMatchEnd, closedAt, playedUntil } from "./closeAtStop";
+import {
+  CLOSING_STEP_M,
+  SERVER_MIN_STEP_M,
+  closeAtMatchEnd,
+  closedAt,
+  playedSets,
+  playedUntil,
+} from "./closeAtStop";
 import { keepCourtMatchOfRun, loadCourtOutbox } from "./courtOut";
 import { saveCourtMatch } from "./courtStore";
 import { stopFreeRun } from "./endWithoutGps";
@@ -15,7 +24,7 @@ import { keepMatchOfRun, loadMatchOutbox } from "./matchOut";
 import { newMatch, tap, whistle, withSetup, type MatchUnderWay } from "./matchState";
 import { saveMatch } from "./matchStore";
 import { weightedFixes } from "./pitchMap";
-import { newTennis } from "./tennisState";
+import { newTennis, type TennisUnderWay } from "./tennisState";
 import { keepTennisMatchOfRun } from "./tennisOut";
 import { saveTennisMatch } from "./tennisStore";
 
@@ -30,6 +39,7 @@ const files = jest.requireMock<{ files: Map<string, string> }>(
 ).files;
 
 const MIN = 60_000;
+const HALF_S = 3600;
 const T0 = 1_766_660_000_000;
 const SETUP = { format: null, team: null, opponent: null, position: null };
 
@@ -71,17 +81,23 @@ beforeEach(() => {
 describe("playedUntil", () => {
   test("the end of the last period, or a later tap, never after «Stop»", () => {
     const halves = football().halves;
-    expect(playedUntil(halves, [], T0 + 4 * 60 * MIN)).toBe(T0 + 105 * MIN);
-    expect(playedUntil(halves, [{ atMs: T0 + 107 * MIN }], T0 + 300 * MIN)).toBe(
-      T0 + 107 * MIN,
-    );
-    // A period still on at «Stop»: «Stop».
-    expect(playedUntil(football(true).halves, [], T0 + 110 * MIN)).toBe(T0 + 110 * MIN);
+    expect(playedUntil(halves, [], T0 + 4 * 60 * MIN, HALF_S)).toBe(T0 + 105 * MIN);
     expect(
-      playedUntil([{ fromMs: T0, toMs: T0 + 200 * MIN }], [], T0 + 110 * MIN),
+      playedUntil(halves, [{ atMs: T0 + 107 * MIN }], T0 + 300 * MIN, HALF_S),
+    ).toBe(T0 + 107 * MIN);
+    // A period still on at «Stop»: «Stop», or its start plus the longest the
+    // API takes of it (the second half has no whistle on the screen).
+    expect(playedUntil(football(true).halves, [], T0 + 110 * MIN, HALF_S)).toBe(
+      T0 + 110 * MIN,
+    );
+    expect(playedUntil(football(true).halves, [], T0 + 600 * MIN, HALF_S)).toBe(
+      T0 + 120 * MIN,
+    );
+    expect(
+      playedUntil([{ fromMs: T0, toMs: T0 + 200 * MIN }], [], T0 + 110 * MIN, HALF_S),
     ).toBe(T0 + 110 * MIN);
     expect(
-      playedUntil([{ fromMs: null, toMs: null }], [{ atMs: null }], T0),
+      playedUntil([{ fromMs: null, toMs: null }], [{ atMs: null }], T0, HALF_S),
     ).toBeNull();
   });
 });
@@ -89,14 +105,29 @@ describe("playedUntil", () => {
 describe("closedAt", () => {
   const track = stillRun().track;
 
-  test("one fix where the run was last, a gap: no metres, no weight in the heat map", () => {
+  test("one fix just past where the run was last, a gap: no metres, no weight in the heat map", () => {
     const closed = closedAt(track, T0 + 105 * MIN);
     expect(closed.fixes).toHaveLength(3);
     const last = closed.fixes[2];
-    expect(last).toEqual({ ...track.fixes[1], timeMs: T0 + 105 * MIN, gap: true });
+    expect(last).toEqual({
+      ...track.fixes[1],
+      point: [
+        track.fixes[1].point[0] + CLOSING_STEP_M / 111_195,
+        track.fixes[1].point[1],
+      ],
+      timeMs: T0 + 105 * MIN,
+      gap: true,
+    });
+    // Over the server's least step (MIN_STEP_M = 1.0 m in track_score.py
+    // clean_track): a closing fix on the same point is dropped there, the run
+    // ends at the fix before and the match is refused with 422
+    // (services/api/tests/test_match_closing_fix.py).
+    const step = metresBetween(track.fixes[1].point, last.point);
+    expect(step).toBeGreaterThan(SERVER_MIN_STEP_M);
+    expect(step).toBeLessThan(2);
     expect(closed.distanceM).toBe(track.distanceM);
-    // The time of the match, from the first fix to its end: what the post
-    // and «My activities» show (the API counts last minus first, less pauses).
+    // The time of the match, from the first fix to its end, with the
+    // closing fix kept by the server: what the post and «My activities» show.
     expect(durationMs(closed)).toBe(104 * MIN);
     const halves = football().halves;
     expect(weightedFixes(closed.fixes, halves)).toEqual(
@@ -112,9 +143,19 @@ describe("closedAt", () => {
     expect(closedAt(closed, T0 + 105 * MIN)).toBe(closed);
   });
 
-  test("never inside the pause «Stop» comes from", () => {
+  test("never inside a pause of the player's own that «Stop» comes from", () => {
     const paused: Track = pauseTrack(track, T0 + 100 * MIN);
     expect(closedAt(paused, T0 + 110 * MIN).fixes.at(-1)?.timeMs).toBe(T0 + 100 * MIN);
+  });
+
+  test("past the away pause of the phone locked in the bag, which leaves", () => {
+    // The app went away at 3', and stayed so until «Stop».
+    const away: Track = leaveTrack(track, T0 + 4 * MIN);
+    expect(away.pauses).toHaveLength(1);
+    const closed = closedAt(away, T0 + 105 * MIN);
+    expect(closed.fixes.at(-1)?.timeMs).toBe(T0 + 105 * MIN);
+    expect(closed.pauses).toEqual([]);
+    expect(durationMs(closed)).toBe(104 * MIN);
   });
 });
 
@@ -178,6 +219,38 @@ describe("«Stop» then «Save», the phone still", () => {
         true,
       );
       expect(loadCourtOutbox()[0].request.periods).toHaveLength(2);
+    },
+  );
+
+  test("a second half never whistled off ends an hour after its start", () => {
+    saveMatch(football(true));
+    // The recording forgotten until one in the morning.
+    const run = closeAtMatchEnd(stillRun(), T0 + 600 * MIN, "football");
+    expect(run.track.fixes.at(-1)?.timeMs).toBe(T0 + 120 * MIN);
+  });
+
+  test.each(["tennis", "padel"] as const)(
+    "%s: the set opened by itself with nothing in it does not count",
+    (sport) => {
+      const match: TennisUnderWay = {
+        ...newTennis(sport, T0),
+        set: true,
+        sets: [
+          { fromMs: T0 + 5 * MIN, toMs: T0 + 40 * MIN, us: 6, them: 0 },
+          { fromMs: T0 + 40 * MIN, toMs: T0 + 90 * MIN, us: 6, them: 0 },
+          { fromMs: T0 + 90 * MIN, toMs: null, us: 0, them: 0 },
+        ],
+      };
+      expect(playedSets(match)).toHaveLength(2);
+      // A point, a game or a tap in it: it counts.
+      expect(playedSets({ ...match, points: { us: 1, them: 0 } })).toHaveLength(3);
+      expect(
+        playedSets({ ...match, events: [{ kind: "ace", atMs: T0 + 91 * MIN }] }),
+      ).toHaveLength(3);
+      saveTennisMatch(match);
+      // «Stop» four hours after the last set.
+      const run = closeAtMatchEnd(stillRun(), T0 + 330 * MIN, sport);
+      expect(run.track.fixes.at(-1)?.timeMs).toBe(T0 + 90 * MIN);
     },
   );
 

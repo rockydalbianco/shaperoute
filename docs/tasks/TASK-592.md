@@ -290,6 +290,22 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     «4 dal vivo ora» va bene per tutti, o solo con VoiceOver? Senza testi,
     bottoni o dati nuovi; prima chi segui; per gli altri solo «Approximate
     position», mai distanza né tempo (scelta 18). Disegno sotto, a G1-7b.
+30. **Una live programmata al posto di quella accesa: due frasi** — «Sì,
+    tutte e due» (2026-12-26T21:14Z), alla domanda: vanno bene le due frasi
+    per quando avvii una live programmata sopra un'altra già accesa?
+    Approvate nelle cinque lingue, scritte in #2501.
+    - Nella domanda «Start live “{title}”?»: en «This stops the live you're
+      sharing now.» · it «Così si ferma la live che stai condividendo
+      adesso.» · de «Damit endet das Live, das du gerade teilst.» · fr «Cela
+      arrête le live que tu partages en ce moment.» · es «Esto detiene el
+      directo que estás compartiendo ahora.»
+    - Se quella programmata non parte: en «The planned live didn't start. The
+      one you're sharing now goes on.» · it «La live programmata non è
+      partita. Quella che stai condividendo adesso va avanti.» · de «Das
+      geplante Live ist nicht gestartet. Das Live, das du gerade teilst,
+      läuft weiter.» · fr «Le live programmé n'a pas démarré. Celui que tu
+      partages en ce moment continue.» · es «El directo programado no ha
+      empezado. El que estás compartiendo ahora continúa.»
 
 ### Gli orari dei turni dell'utente (UTC)
 

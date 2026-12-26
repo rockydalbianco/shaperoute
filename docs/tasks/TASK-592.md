@@ -1521,12 +1521,14 @@ vale per uno sport di cui il server non ha il nome.
     live. Su una live già accesa la partenza può solo togliere: una prova
     elenca tutto quello che può farle.
     Limiti: se falliscono tutti e due i tentativi, resta in quel Feed fino a
-    «Stop sharing» o alla fine; e se in quel minuto la persona l'aveva aperta
-    a tutti nel Feed, esce anche da lì (visti di meno, mai di più).
+    «Stop sharing» o alla fine. (Dal 2026-12-26 la scelta fatta a mano di
+    chi la vede nel Feed resta com'è.)
   - **Per la parte app del 597**: `useLiveMapAtStart.ts` ferma la live che ha
-    creato se la mappa la rifiuta e non c'è un link. Un controllo di sicurezza
-    armato proprio su quella finirebbe senza dirlo. Oggi non può succedere:
-    nell'app il controllo non c'è ancora.
+    creato se la mappa la rifiuta e nessuno l'ha usata. Un controllo di
+    sicurezza armato proprio su quella finirebbe senza dirlo: chi lo arma
+    chiama `takeLiveShare()` (`liveShareStore.ts`, dal 2026-12-26), e da lì
+    la live è della persona. Oggi non può succedere: nell'app il controllo
+    non c'è ancora.
 
 - 2026-12-25: **G1-7b, disegno approvato dall'utente (scelta 29).** La
   pillola «{count} live now» si tocca e apre l'elenco di chi è sulla mappa,
@@ -1618,6 +1620,13 @@ vale per uno sport di cui il server non ha il nome.
       sulla riga: si deve sentire **subito il nome**, dalla scheda appena
       aperta. Se si sente altro, il salto al nome non funziona ed è da
       correggere. Poi «Ehi Siri, disattiva VoiceOver».
+  12. **Una live programmata** (rilettura del 2026-12-26). Prima di partire,
+      nel Feed, «Programma una live» per adesso; si parte con «Chi mi segue»
+      e si tocca «Avvia la live». Dal secondo account: nel Feed c'è solo
+      quella programmata, e dalla mappa il punto non sparisce.
+  13. **Senza rete appena partiti** (facoltativo). Due secondi dopo la
+      partenza, modalità aereo per un minuto, poi si toglie: entro un altro
+      minuto il punto è sulla mappa. A fine attività sparisce subito.
 
 - 2026-12-25: **etichette degli store, rilette sulle pagine ufficiali**
   (Google, «Data safety»: support.google.com/googleplay/android-developer/answer/10787469;
@@ -1637,6 +1646,61 @@ vale per uno sport di cui il server non ha il nome.
 - 2026-12-25: **il passo server 54 è fatto** (1973852f, detto dal
   Coordinatore): `0134` e `0136` applicate, `POST /users/{id}/outing-invites`
   risponde. A #2501 manca il passo 55, con #2517 dentro.
+
+- 2026-12-26: **rilettura indipendente di #2501** (su db70ecb8, voluta dal
+  Coordinatore): nessun blocco, la privacy tiene in elenco, scheda e
+  VoiceOver. Sei correzioni sue, **in 414f4232**, ognuna con la prova che sul
+  codice di prima fallisce. Scelte tecniche decise dall'agente su delega
+  dell'utente.
+  - **Posizioni vecchie sotto «dal vivo ora»** con la rete muta: conta l'età
+    dell'ultima risposta buona. Oltre 60 secondi le persone vanno via, al
+    giro dopo (quindi al più 90 secondi) e subito quando si torna all'app;
+    `GET /live-map` si taglia a 10 secondi invece di 30.
+  - **«Avvia la live» di una programmata** non faceva niente con la live
+    della mappa già accesa. Ora la live che l'app ha fatto da sola è un
+    segnaposto: cede il posto alla prima che la persona chiede, senza
+    domande, e quella nuova va sulla mappa come sua (`made_for_map` falso).
+    Nessuna viene fermata dal telefono: la chiude il server quando ne nasce
+    un'altra, così se la nuova non parte quella di prima va avanti. Toccato
+    mentre il segnaposto sta nascendo, aspetta. Con una live **propria** già
+    accesa chiede prima: frase nuova, sotto.
+  - **Rete persa appena partiti**: la live non si ritira più. Resta, e la
+    mappa si richiede quando il server risponde di nuovo a un aggiornamento
+    (niente timer: a telefono bloccato gli aggiornamenti vanno col GPS). Si
+    ritira solo se il server rifiuta. Contano come guasto, non come rifiuto,
+    anche il suo errore interno, «database occupato» e «troppe richieste».
+  - **Una live usata non si ferma più**: se la persona l'ha mandata in chat
+    o ne ha preso il link mentre la mappa la rifiutava, va avanti fuori dal
+    Feed; se ha scelto lei chi la vede nel Feed, resta com'è.
+  - **VoiceOver**: il salto al nome parte in un turno a parte; prima partiva
+    quando la scheda non era ancora sullo schermo. Resta da sentire su un
+    iPhone (punto 11 della prova).
+  - **Android**: «indietro» chiude elenco, scheda o «Chi può vedermi», poi la
+    mappa. Elenco e scheda rimasti senza persone si chiudono e non si
+    riaprono da soli. Chi non si segue sta in ordine di nome: l'ordine del
+    server diceva chi era partito dopo. La pausa di chi non si segue non
+    arriva più nemmeno alla mappa.
+  - **Frase nuova, da approvare**: «Avviare la live «…»?» con «Così si ferma
+    la live che stai condividendo adesso.», e i due pulsanti già approvati
+    («Non stavolta», «Avvia la live»).
+  - **File**, ok del Coordinatore: `useLiveMap.ts`, `liveMapApi.ts`,
+    `useLiveMapAtStart.ts`, `liveShareStore.ts`, `usePlannedStart.ts`,
+    `LivesRow.tsx` con le loro prove, le quattro lingue, `docs/UI.md`;
+    nuovo `mapStandIn.test.tsx` (le due partenze insieme, con lo store vero e
+    un server finto). Gli ultimi tre file li tocca anche la C2 di 597
+    (#2569): avvisata.
+  - **Provato** sul Mac con gli strumenti veri: tipi, lint, 334 test di
+    jest; e 38 errori messi apposta, tutti presi. La CI su 414f4232 **non è
+    partita**: #2501 è in conflitto con main su una riga di
+    `fixtureContract.test.ts` (resta «live-video-state», va via
+    «message-outing»). È una bozza in coda: main si unisce una volta sola, al
+    «tocca a te» del Coordinatore.
+  - **Restano fuori, da sapere**: se si perde la risposta del server mentre
+    una live **nasce**, quella resta aperta lì fino a 24 ore senza telefono,
+    come oggi per ogni live. Il foglio «Condividi live» aperto mentre parte
+    una live propria resta muto (`LiveShareButton.tsx`, ora di 597). Chi ha
+    sia la campanella sia «Avvisami» su una programmata può ricevere due
+    notifiche in quel primo mezzo minuto.
 
 ## Esito
 

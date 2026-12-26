@@ -222,3 +222,27 @@ test("a session ended stops the round", async () => {
     "session_ended",
   );
 });
+
+test("an answer that is not a «no» lets no items go, nor holds the next (TASK-705)", async () => {
+  for (const later of [
+    { status: 404, body: apiError("http_error", "Not Found") },
+    { status: 500, body: apiError("engine_error") },
+    // The page of a public Wi-Fi.
+    { status: 200, body: "Log in" },
+  ]) {
+    files.clear();
+    keepOutfit(1, "a", 1, [SHOES]);
+    keepOutfit(1, "a", 2, [TOP]);
+    const fetchFn = answers(later, { status: 200, body: kept(TOP) });
+    expect(await syncOutfits(URL, TOKEN, 1, "a", "everyone", options(fetchFn))).toBe(
+      "this_waits",
+    );
+    expect(outfitOnPhone(1, "a", 1)).toMatchObject({ tags: [SHOES], sent: false });
+    expect(outfitOnPhone(1, "a", 2)?.sent).toBe(true);
+    const again = answers({ status: 200, body: kept(SHOES) });
+    expect(await syncOutfits(URL, TOKEN, 1, "a", "everyone", options(again))).toBe(
+      "done",
+    );
+    expect(outfitOnPhone(1, "a", 1)?.sent).toBe(true);
+  }
+});

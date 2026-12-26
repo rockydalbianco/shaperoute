@@ -29,9 +29,11 @@ import routeJobRunning from "@shaperoute/shared-types/fixtures/route-job-running
 import routeResultAnchored from "@shaperoute/shared-types/fixtures/route-result-anchored.json";
 import routeResultPaddling from "@shaperoute/shared-types/fixtures/route-result-paddling.json";
 import runPostFlight from "@shaperoute/shared-types/fixtures/run-post-flight.json";
+import safetyCheckin from "@shaperoute/shared-types/fixtures/safety-checkin.json";
 
 import { isRecommendedDetail } from "../explore/recommendedRoutes";
 import { isLiveItem, isView } from "../liveShare/liveShareApi";
+import { isSafetyCheckin } from "../safetyCheckin/checkinApi";
 import { isRunPost } from "./activities";
 import { isApproveFollowersSwitch } from "./approveFollowers";
 import { isCourtMatchList } from "./courtMatches";
@@ -83,6 +85,7 @@ const ANSWERS: readonly [name: string, fixture: unknown, guard: Guard][] = [
   ["route-result-anchored", routeResultAnchored, isRouteResult],
   ["route-result-paddling", routeResultPaddling, isRouteResult],
   ["run-post-flight", runPostFlight, isRunPost],
+  ["safety-checkin", safetyCheckin, isSafetyCheckin],
 ];
 
 test.each(ANSWERS)("the app accepts the server answer %s", (_name, fixture, guard) => {
@@ -131,9 +134,7 @@ const NOT_READ_BY_THE_APP = new Set([
   "strava-send-post",
   // No app screen asks for the sign-in providers yet.
   "sign-in-providers",
-  // The check-in itself has no app screen yet (TASK-597 part C2 reads them).
-  "safety-checkin",
-  "safety-checkin-open",
+  // The contacts' page is the site's (TASK-597 part B).
   "safety-live-view",
   // Nor does any app plan sailing yet (TASK-533 part G3 reads it).
   "api-error-sea-distance",

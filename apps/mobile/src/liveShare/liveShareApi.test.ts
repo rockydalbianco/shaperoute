@@ -5,6 +5,7 @@
  */
 import request from "@shaperoute/shared-types/fixtures/live-share-request.json";
 import update from "@shaperoute/shared-types/fixtures/live-share-update.json";
+import checkinOpen from "@shaperoute/shared-types/fixtures/safety-checkin-open.json";
 import type { LiveShareRequest, LiveUpdate } from "@shaperoute/shared-types";
 
 import { answers } from "../account/testing";
@@ -92,4 +93,21 @@ test("no network, or an answer that is not a link, can go again later", async ()
       activity: "running",
     }),
   ).toEqual({ kind: "retry", status: 201 });
+});
+
+test("a 409 for a safety check-in still open names its share; any other is a refusal", async () => {
+  const ask = (body: unknown) =>
+    createLiveShare(
+      options(answers({ status: 409, body })),
+      request as LiveShareRequest,
+    );
+  expect(await ask(checkinOpen)).toEqual({
+    kind: "rejected",
+    status: 409,
+    openCheckin: checkinOpen.error.share_id,
+  });
+  expect(await ask({ error: { code: "other" } })).toEqual({
+    kind: "rejected",
+    status: 409,
+  });
 });

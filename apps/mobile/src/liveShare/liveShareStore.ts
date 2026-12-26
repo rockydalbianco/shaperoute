@@ -19,11 +19,13 @@ import {
 import {
   createLiveShare,
   createLiveShareMade,
+  type LiveAnswer,
   type LiveApiOptions,
   makeLiveLink,
   sendLiveShareTo,
   sendLiveUpdate,
   setLiveAudience,
+  setLiveHeart,
   startPlannedLiveRequest,
   stopLiveShareRequest,
 } from "./liveShareApi";
@@ -85,6 +87,7 @@ let fedFixes = 0;
 let cancelled = false;
 let timer: ReturnType<typeof setInterval> | null = null;
 const listeners = new Set<() => void>();
+const endListeners = new Set<(shareId: string, why: LiveEnd) => void>();
 
 function put(next: LiveShareStatus): void {
   status = next;
@@ -115,6 +118,18 @@ export function subscribeLiveShare(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+/** Calls `listener` each time a live of this phone is over, with its id and
+ * why, until the returned function is called: a safety check-in on it is over
+ * with it (TASK-597 part C2). */
+export function onLiveShareEnd(
+  listener: (shareId: string, why: LiveEnd) => void,
+): () => void {
+  endListeners.add(listener);
+  return () => {
+    endListeners.delete(listener);
+  };
+}
+
 /** The link's state, drawn again when it changes. */
 export function useLiveShare(): LiveShareStatus {
   return useSyncExternalStore(subscribeLiveShare, liveShareStatus, liveShareStatus);
@@ -126,8 +141,21 @@ export type StartOutcome =
   | { kind: "started_without_link" }
   /** The link could not be made: say so, and nothing is shared. */
   | { kind: "failed" }
+  /** Not made: a safety check-in is still open on the share `shareId`, also
+   * from another phone (TASK-597 part C2). `safetyCheckin/openCheckinAsk`
+   * asks «I'm OK» and tries again. */
+  | { kind: "checkin_open"; shareId: string }
   /** A link is already on, or on its way. */
   | { kind: "busy" };
+
+/** Why a live asked for was not made. */
+function notStarted(
+  answer: Exclude<LiveAnswer<unknown>, { kind: "ok" }>,
+): StartOutcome {
+  return answer.kind === "rejected" && answer.openCheckin !== undefined
+    ? { kind: "checkin_open", shareId: answer.openCheckin }
+    : { kind: "failed" };
+}
 
 /** Makes the link of the activity under way and starts sending. */
 export async function startLiveShare(
@@ -160,7 +188,7 @@ export async function startLiveShare(
       : await createLiveShare(api, request);
   if (answer.kind !== "ok") {
     put(OFF);
-    return { kind: "failed" };
+    return notStarted(answer);
   }
   return adopt(api, owner, answer.value.id, answer.value.url);
 }
@@ -184,7 +212,7 @@ export async function startPlannedLive(
   const answer = await startPlannedLiveRequest(api, plannedLiveId, poolLengthM);
   if (answer.kind !== "ok") {
     put(OFF);
-    return { kind: "failed" };
+    return notStarted(answer);
   }
   const outcome = adopt(api, owner, answer.value.id, answer.value.url);
   if (outcome.kind !== "failed" && planned !== undefined) {
@@ -228,12 +256,15 @@ function adopt(
     stats: () => ended?.stats ?? statsAt(Date.now()),
     state: () => (snapshot.paused ? "paused" : "live"),
     now: () => Date.now(),
-    onEnd: (_why: LiveEnd) => {
+    onEnd: (why: LiveEnd) => {
       if (sharer === mine) {
         sharer = null;
         sharing = null;
         stopTimer();
         put(OFF);
+      }
+      for (const told of [...endListeners]) {
+        told(id, why);
       }
     },
     onTold,
@@ -274,6 +305,17 @@ export async function liveInFeed(audience: LiveAudience): Promise<boolean> {
     return false;
   }
   const answer = await setLiveAudience(api, status.id, audience);
+  return answer.kind === "ok";
+}
+
+/** The heart rate shown or not while a share is on; false when it could not
+ * be changed. */
+export async function liveHeart(visible: boolean): Promise<boolean> {
+  const api = sharing;
+  if (status.kind !== "sharing" || api === null) {
+    return false;
+  }
+  const answer = await setLiveHeart(api, status.id, visible);
   return answer.kind === "ok";
 }
 
@@ -379,4 +421,5 @@ export function resetLiveShare(): void {
   fedFixes = 0;
   cancelled = false;
   listeners.clear();
+  endListeners.clear();
 }

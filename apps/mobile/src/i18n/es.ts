@@ -5929,6 +5929,37 @@ export const ES: Table = {
   "You won't be warned if {name} isn't back in time. {name} will see you're no longer a contact.":
     "No recibirás avisos si {name} no vuelve a tiempo. {name} verá que ya no eres su contacto.",
   // end of TASK-597 C1
+  // TASK-597 C2: the safety check-in during an activity, src/safetyCheckin/
+  // (texts approved 2026-12-25)
+  "Safety check-in": "Control de seguridad",
+  "If you're not back in time, or you don't move for 20 minutes, we'll warn your contacts.":
+    "Si no vuelves a tiempo, o no te mueves durante 20 minutos, avisaremos a tus contactos.",
+  "Back by": "Vuelta antes de las",
+  "Up to 3 contacts": "Hasta 3 contactos",
+  "MuW is not an emergency service. If you're in danger, call your local emergency number.":
+    "MuW no es un servicio de emergencias. Si estás en peligro, llama al número de emergencias.",
+  "Check-in on · back by {time}": "Control activo · vuelta antes de las {time}",
+  "I'm OK": "Estoy bien",
+  "I've arrived": "Ya he llegado",
+  "+30 min": "+30 min",
+  "Your contacts have been warned. Tap «I'm OK» to tell them you're fine.":
+    "Hemos avisado a tus contactos. Toca «Estoy bien» para decirles que todo va bien.",
+  "Turn on notifications: we ask «Are you OK?» before we warn your contacts.":
+    "Activa las notificaciones: te preguntamos «¿Todo bien?» antes de avisar a tus contactos.",
+  "Turn on notifications": "Activar las notificaciones",
+  "You can choose a contact once they say yes.":
+    "Puedes elegir un contacto cuando haya dicho que sí.",
+  "Warning sent": "Aviso enviado",
+  "Warning not sent yet: we keep trying":
+    "Aviso aún no enviado: lo seguimos intentando",
+  "A safety check-in is still open. If you're OK, we close it and share your new activity.":
+    "Aún hay un control de seguridad abierto. Si estás bien, lo cerramos y compartimos tu nueva actividad.",
+  "Your live link has ended, so the check-in is closed too. Your contacts won't be warned.":
+    "Tu enlace en directo ha terminado, así que también se cierra el control. No avisaremos a tus contactos.",
+  "Tell your contacts you're OK?": "¿Decir a tus contactos que estás bien?",
+  "Couldn't turn on the check-in. Try again.":
+    "No se ha podido activar el control. Inténtalo de nuevo.",
+  // end of TASK-597 C2
   // TASK-642 A: «Import several flights»
   "Import several flights": "Importar varios vuelos",
   "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":

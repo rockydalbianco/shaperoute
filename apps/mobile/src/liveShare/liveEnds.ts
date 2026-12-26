@@ -13,7 +13,7 @@ import { keptList } from "../storage/keptList";
  * A live is written down as it is made and goes once the server has its end.
  * In between it is in the hands of who sends it (`liveSharer.ts`). What is
  * left when that gives up, or when the app was closed, `useLiveEnds` sends
- * again.
+ * again. One the app was closed in the middle of goes on, when its run does.
  *
  * - Each line is of the account that made the live, and is sent with that
  *   account signed in and no other.
@@ -21,8 +21,8 @@ import { keptList } from "../storage/keptList";
  *   ones before, so a new one lets go of them. That is also why nothing here
  *   can end the live that is on.
  * - A line lasts a day, as the live on the server.
- * - An id, two times and the last numbers without the heart rate: never a
- *   position.
+ * - An id, its link, some times and the last numbers without the heart
+ *   rate: never a position.
  */
 
 export const LIVE_ENDS_FILE = "live-ends.json";
@@ -43,7 +43,13 @@ export type KeptLive = {
   owner: number;
   /** The live's id (LiveShare.id). */
   id: string;
+  /** Its link, once it has one: a new one would end those given already. */
+  url: string | null;
   madeMs: number;
+  /** The time of its run's first point, by which the same run is known when
+   * the app opens again; null before it, and for a recording without a
+   * track. */
+  run: number | null;
   /** Null while it goes on; and after that, when the app was closed in the
    * middle of it. */
   end: LiveEndAsked | null;
@@ -65,7 +71,9 @@ function isKeptLive(value: unknown): value is KeptLive {
     isRecord(value) &&
     typeof value.owner === "number" &&
     typeof value.id === "string" &&
+    (value.url === null || typeof value.url === "string") &&
     typeof value.madeMs === "number" &&
+    (value.run === null || typeof value.run === "number") &&
     isEnd(value.end)
   );
 }
@@ -76,27 +84,40 @@ const inHand = new Set<string>();
 const listeners = new Set<() => void>();
 
 /** A live just made for `owner`: those before it are over on the server. */
-export function liveMade(owner: number | null, id: string): void {
+export function liveMade(owner: number | null, id: string, url: string | null): void {
   if (owner === null) {
     return;
   }
   inHand.add(id);
   const others = kept.load().filter((live) => live.owner !== owner);
-  const line: KeptLive = { owner, id, madeMs: Date.now(), end: null };
+  const line: KeptLive = { owner, id, url, madeMs: Date.now(), run: null, end: null };
   kept.save([...others, line].slice(-MAX_LIVE_ENDS));
+}
+
+/** What is known of it since: its link, or the first point of its run. */
+export function liveKnown(id: string, known: { url: string } | { run: number }): void {
+  change(id, (live) => ({ ...live, ...known }));
+}
+
+/** Its run goes on, the app open again: it is in hand once more. */
+export function liveTakenUp(id: string): void {
+  inHand.add(id);
 }
 
 /** Its end was asked for, and is about to be sent. «Stop sharing» counts
  * more than the end of the activity. */
 export function liveEndAsked(id: string, end: LiveEndAsked): void {
-  change(id, (before) => {
-    if (before !== null && end.kind !== "stopped") {
-      return before;
-    }
-    return end.kind === "stopped"
-      ? end
-      : { ...end, stats: { ...end.stats, heart_bpm: null } };
-  });
+  change(id, (live) =>
+    live.end !== null && end.kind !== "stopped"
+      ? live
+      : { ...live, end: withoutHeart(end) },
+  );
+}
+
+function withoutHeart(end: LiveEndAsked): LiveEndAsked {
+  return end.kind === "stopped"
+    ? end
+    : { ...end, stats: { ...end.stats, heart_bpm: null } };
 }
 
 /** The server has its end: nothing is left to tell. */
@@ -113,21 +134,16 @@ export function liveEndHeard(id: string): void {
  * told again from here, as over. */
 export function liveEndNotHeard(id: string): void {
   inHand.delete(id);
-  change(id, (before) => before ?? { kind: "stopped" });
+  change(id, (live) => ({ ...live, end: live.end ?? { kind: "stopped" } }));
   for (const listener of [...listeners]) {
     listener();
   }
 }
 
-function change(
-  id: string,
-  next: (before: LiveEndAsked | null) => LiveEndAsked | null,
-): void {
+function change(id: string, next: (live: KeptLive) => KeptLive): void {
   const list = kept.load();
   if (list.some((live) => live.id === id)) {
-    kept.save(
-      list.map((live) => (live.id === id ? { ...live, end: next(live.end) } : live)),
-    );
+    kept.save(list.map((live) => (live.id === id ? next(live) : live)));
   }
 }
 

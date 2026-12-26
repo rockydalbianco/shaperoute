@@ -21,6 +21,7 @@ import {
 import { livesToEnd, reopenLiveEnds } from "./liveEnds";
 import {
   finishLiveShare,
+  leaveToItsRun,
   liveShareStatus,
   observeLiveNumbers,
   observeLiveShare,
@@ -383,6 +384,24 @@ test("a run after a workout: its track's numbers again, not the workout's", asyn
     kcal: null,
     heart_bpm: null,
   });
+});
+
+test("a live left by an app closed in the middle gives way to one being made", async () => {
+  const kept = { owner: 7, id: "old", url: null, madeMs: T0, run: T0, end: null };
+  const old = answers();
+  const waiting = held();
+  const made = startLiveShare(api(waiting.fetchFn as unknown as Fetch), "running");
+  leaveToItsRun({ api: api(old), live: kept });
+  observeLiveShare({ track: trackTo(30), kcal: null, bpm: null, paused: false });
+  expect(liveShareStatus()).toEqual({ kind: "starting" });
+  waiting.answer(CREATED.status, CREATED.body);
+  await made;
+  expect(liveShareStatus()).toMatchObject({ kind: "sharing", id: "s1" });
+  // Off at once, with nothing answered yet.
+  void stopLiveShare();
+  observeLiveShare({ track: trackTo(60), kcal: null, bpm: null, paused: false });
+  expect(liveShareStatus()).toEqual({ kind: "off" });
+  expect(old).not.toHaveBeenCalled();
 });
 
 test("a live is of the account that asked for it, whoever is signed in when it is made", async () => {

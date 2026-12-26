@@ -9,7 +9,15 @@ import { useSyncExternalStore } from "react";
 
 import { currentOwner } from "../account/currentOwner";
 import { emptyTrack, MAX_ACCURACY_M, type Track } from "../navigation/trackRecorder";
-import { liveEndAsked, liveEndHeard, liveEndNotHeard, liveMade } from "./liveEnds";
+import {
+  type KeptLive,
+  liveEndAsked,
+  liveEndHeard,
+  liveEndNotHeard,
+  liveKnown,
+  liveMade,
+  liveTakenUp,
+} from "./liveEnds";
 import {
   createLiveShare,
   createLiveShareMade,
@@ -32,7 +40,8 @@ import { rememberPlannedLive } from "./plannedPost";
  * calls `liveShareFix`): no task of its own. The recording screen tells it
  * the numbers (`observeLiveShare`) and the end (`finishLiveShare`); the
  * button starts and stops it. It starts only from the button, never by
- * itself. Its end is kept on the phone until the server has it
+ * itself; one the app was closed in the middle of goes on with its run, when
+ * that opens again. Its end is kept on the phone until the server has it
  * (`liveEnds.ts`).
  */
 
@@ -76,6 +85,12 @@ let endedAtMs: number | null = null;
 let fedFixes = 0;
 /** The activity ended while the link was being made. */
 let cancelled = false;
+/** A recording screen says what it knows, now. */
+let recording = false;
+/** The live that is on is known by its run, for when the app opens again. */
+let runKnown = false;
+/** A live the app was closed in the middle of, until its run is back. */
+let left: { api: LiveApiOptions; live: KeptLive } | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 const listeners = new Set<() => void>();
 
@@ -203,16 +218,33 @@ function adopt(
   id: string,
   url: string | null,
 ): StartOutcome {
-  const onTold = (heard: boolean) => (heard ? liveEndHeard(id) : liveEndNotHeard(id));
-  liveMade(owner, id);
+  // Those before it are over: none is to be taken up.
+  left = null;
+  liveMade(owner, id, url);
   if (cancelled) {
     // The activity ended meanwhile: the link goes before anyone has it.
     put(OFF);
     liveEndAsked(id, { kind: "stopped" });
-    void stopLiveShareRequest(api, id).then((answer) => onTold(answer.kind === "ok"));
+    void stopLiveShareRequest(api, id).then((answer) => told(id, answer.kind === "ok"));
     return { kind: "failed" };
   }
+  send(api, id, url);
+  return url === null ? { kind: "started_without_link" } : { kind: "started", url };
+}
+
+/** Whether the server has the end of the live `id`. */
+function told(id: string, heard: boolean): void {
+  if (heard) {
+    liveEndHeard(id);
+  } else {
+    liveEndNotHeard(id);
+  }
+}
+
+/** The live `id` sent from here on, with what the recording screen says. */
+function send(api: LiveApiOptions, id: string, url: string | null): void {
   endedAtMs = null;
+  runKnown = false;
   // The route from here on: the server takes no point much older.
   fedFixes = snapshot.track.fixes.length;
   const mine: LiveSharer = new LiveSharer({
@@ -229,15 +261,54 @@ function adopt(
         put(OFF);
       }
     },
-    onTold,
+    onTold: (heard) => told(id, heard),
   });
   sharer = mine;
   sharing = api;
   put({ kind: "sharing", id, url });
+  sayRun();
   startTimer();
   // The first update at once: the page shows the numbers from the start.
   void mine.tick();
-  return url === null ? { kind: "started_without_link" } : { kind: "started", url };
+}
+
+/** The run on screen, by when its first point was taken: that never changes,
+ * and is the same when the app opens it again. Null before it, with nothing
+ * being recorded, and for a recording without a track. */
+function runOnScreen(): number | null {
+  return recording ? (snapshot.track.fixes[0]?.timeMs ?? null) : null;
+}
+
+/** Writes down which run the live is of, once. */
+function sayRun(): void {
+  const run = runOnScreen();
+  if (!runKnown && run !== null && status.kind === "sharing") {
+    runKnown = true;
+    liveKnown(status.id, { run });
+  }
+}
+
+/** A live the app was closed in the middle of (`useLiveEnds`), with what its
+ * account asks with: if its run opens again it goes on, the same live behind
+ * the same link. Null: nobody took it up, and it is to be ended. */
+export function leaveToItsRun(
+  next: { api: LiveApiOptions; live: KeptLive } | null,
+): void {
+  left = next;
+  takeUp();
+}
+
+/** Only for the very run it was made in: whoever has the link was to see
+ * that one, and no other. */
+function takeUp(): void {
+  const run = runOnScreen();
+  if (left === null || run === null || left.live.run !== run || status.kind !== "off") {
+    return;
+  }
+  const { api, live } = left;
+  left = null;
+  liveTakenUp(live.id);
+  send(api, live.id, live.url);
 }
 
 /** «Share link» while a share made for the chat is on (TASK-468 part B1):
@@ -256,6 +327,7 @@ export async function liveShareLink(): Promise<string | null> {
     return null;
   }
   put({ kind: "sharing", id, url: answer.value.url });
+  liveKnown(id, { url: answer.value.url });
   return answer.value.url;
 }
 
@@ -318,10 +390,13 @@ export function observeLiveShare(next: LiveSnapshot): void {
     fedFixes = 0;
   }
   snapshot = next;
+  recording = true;
+  takeUp();
   const mine = sharer;
   if (mine === null) {
     return;
   }
+  sayRun();
   for (let i = fedFixes; i < fixes.length; i += 1) {
     const [lat, lon] = fixes[i].point;
     mine.point(lat, lon, fixes[i].timeMs, fixes[i].accuracyM);
@@ -342,6 +417,7 @@ export function observeLiveNumbers(
 
 /** The activity ended: `finished`, and the link lasts one hour more. */
 export function finishLiveShare(): void {
+  recording = false;
   if (status.kind === "starting") {
     cancelled = true;
   }
@@ -367,5 +443,8 @@ export function resetLiveShare(): void {
   endedAtMs = null;
   fedFixes = 0;
   cancelled = false;
+  recording = false;
+  runKnown = false;
+  left = null;
   listeners.clear();
 }

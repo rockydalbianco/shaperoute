@@ -11,17 +11,20 @@ import { act, render } from "@testing-library/react-native";
 import { AppState, type AppStateStatus } from "react-native";
 
 import { setCurrentOwner } from "../account/currentOwner";
+import { addFix, emptyTrack } from "../navigation/trackRecorder";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { LIVE_ENDS_FILE, reopenLiveEnds } from "./liveEnds";
 import {
   finishLiveShare,
+  liveShareLink,
   liveShareStatus,
   observeLiveNumbers,
+  observeLiveShare,
   resetLiveShare,
   startLiveShare,
   stopLiveShare,
 } from "./liveShareStore";
-import { MOST_TRIES, useLiveEnds } from "./useLiveEnds";
+import { MOST_TRIES, TAKEN_UP_WITHIN_MS, useLiveEnds } from "./useLiveEnds";
 
 jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
 const { files } = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
@@ -40,7 +43,14 @@ const BOB: Session = {
   user: { ...ADA.user, id: ADA.user.id + 1 },
 };
 
-type Live = { of: string; is: "on" | "stopped" | "finished"; stats?: unknown };
+type Live = {
+  of: string;
+  is: "on" | "stopped" | "finished";
+  stats?: unknown;
+  /** When its points were taken, and the state of its last update. */
+  points?: string[];
+  state?: string;
+};
 
 /** The server: whose each live is and how it is, one on for each account;
  * who asked what. `up` false is no network, and `silent` one that never
@@ -85,7 +95,8 @@ function server() {
         live.is = live.of === of && live.is === "on" ? "stopped" : live.is;
       }
       api.lives[id] = { of, is: "on" };
-      return Response.json({ id, url: LINK, expires_at: "" }, { status: 201 });
+      const url = JSON.parse(String(body)).link === false ? null : LINK;
+      return Response.json({ id, url, expires_at: "" }, { status: 201 });
     }
     const [, id, what] = /^\/me\/live-shares\/([^/]+)\/?(\w*)$/.exec(path) ?? [];
     const live = api.lives[id];
@@ -104,7 +115,16 @@ function server() {
     if (live.is !== "on") {
       return refuse(410, "This live share has ended: make a new one.");
     }
+    if (what === "link") {
+      const url = `${LINK}-${api.asked.length}`;
+      return Response.json({ id, url, expires_at: "" }, { status: 201 });
+    }
     const update = JSON.parse(String(body));
+    live.state = update.state;
+    live.points = [
+      ...(live.points ?? []),
+      ...update.points.map((point: { at: string }) => point.at),
+    ];
     if (update.state === "finished") {
       Object.assign(live, { is: "finished", stats: update.stats });
     }
@@ -163,11 +183,31 @@ async function closed(app: { unmount: () => Promise<void> | void }): Promise<voi
   reopenLiveEnds();
 }
 
-/** «Share live» of `who`, and the first update. */
-async function share(who: Session): Promise<void> {
+/** A recording without a track on screen: a workout. */
+function workout(): void {
   observeLiveNumbers(() => NUMBERS, false);
+}
+
+/** A run on screen, a point every 10 s from `from` to `to`. */
+function run(from: number, to: number, paused = false): void {
+  let track = emptyTrack();
+  for (let at = from; at <= to; at += 10_000) {
+    const point: [number, number] = [46 + (at - from) / 1e8, 11.1];
+    track = addFix(track, { point, timeMs: at, accuracyM: 5 });
+  }
+  observeLiveShare({ track, kcal: null, bpm: null, paused });
+}
+
+/** «Share live» of `who` during what is `onScreen`, and the first update. */
+async function share(
+  who: Session,
+  onScreen: () => void = workout,
+  choice: { link?: boolean } = {},
+): Promise<void> {
+  onScreen();
   await act(async () => {
-    await startLiveShare({ baseUrl: API, token: who.token, key: null }, "running");
+    const api = { baseUrl: API, token: who.token, key: null };
+    await startLiveShare(api, "running", null, choice);
   });
   await wait();
   expect(liveShareStatus().kind).toBe("sharing");
@@ -481,6 +521,226 @@ test("the app closed in the middle of a live: it ends, unless a safety check-in 
     await closed(again);
     files.clear();
   }
+});
+
+test("a run the app was closed in opens again: its live goes on, behind the same link", async () => {
+  const api = server();
+  let app = await appOf(ADA);
+  await share(ADA, () => run(T0, T0 + MINUTE));
+  const on = { kind: "sharing", id: "live-1", url: LINK };
+  let now = T0;
+  // Whichever is known first, the run or the account; and more than once.
+  for (const first of ["the account", "the run", "the account"]) {
+    await closed(app);
+    expect(liveShareStatus()).toEqual({ kind: "off" });
+    await wait(5 * MINUTE);
+    now = Date.now();
+    api.asked.length = 0;
+    const seen = [...(api.lives["live-1"].points ?? [])];
+    if (first === "the run") {
+      run(T0, now);
+      expect(liveShareStatus()).toEqual({ kind: "off" });
+      app = await appOf(ADA);
+    } else {
+      app = await appOf(ADA);
+      // Meanwhile nothing is asked, nor told of it.
+      expect(api.asked).toEqual([]);
+      await act(async () => run(T0, now));
+      await wait();
+    }
+    expect(liveShareStatus()).toEqual(on);
+    await wait(MINUTE);
+    await act(async () => run(T0, now + MINUTE));
+    await wait(HOUR);
+    // An update after the other, and nothing else.
+    expect(new Set(api.asked)).toEqual(
+      new Set(["ada's POST /me/live-shares/live-1/updates"]),
+    );
+    expect(api.lives["live-1"].is).toBe("on");
+    // The points from here on: those before are not sent again.
+    const points = (api.lives["live-1"].points ?? []).slice(seen.length);
+    expect(points.length).toBeGreaterThan(0);
+    expect(points.every((at) => Date.parse(at) > now)).toBe(true);
+  }
+  await end(finishLiveShare);
+  expect(api.lives["live-1"].is).toBe("finished");
+  expect(files.size).toBe(0);
+});
+
+test("a run that opens again in a pause: its live is in a pause too", async () => {
+  const api = server();
+  const app = await appOf(ADA);
+  await share(ADA, () => run(T0, T0 + MINUTE));
+  await closed(app);
+  await wait(HOUR);
+  await appOf(ADA);
+  await act(async () => run(T0, T0 + MINUTE, true));
+  await wait();
+  expect(api.lives["live-1"]).toMatchObject({ is: "on", state: "paused" });
+  await end(stopLiveShare);
+  expect(api.lives["live-1"].is).toBe("stopped");
+});
+
+test("only the run it was made in takes a live up; else it ends a minute after", async () => {
+  const another = () => run(T0 + HOUR, T0 + HOUR + MINUTE);
+  const over = () => {
+    run(T0, T0 + MINUTE);
+    finishLiveShare();
+  };
+  const nothing = () => {};
+  for (const [before, after] of [
+    [nothing, nothing],
+    [another, nothing],
+    [nothing, another],
+    [workout, workout],
+    // Seen and ended before the account was known.
+    [over, nothing],
+  ]) {
+    const api = server();
+    let app = await appOf(ADA);
+    await share(ADA, () => run(T0, T0 + MINUTE));
+    await closed(app);
+    api.asked.length = 0;
+    before();
+    app = await appOf(ADA);
+    await act(async () => after());
+    await wait(TAKEN_UP_WITHIN_MS - 1);
+    expect(api.asked).toEqual([]);
+    expect(api.lives["live-1"].is).toBe("on");
+    await wait(1);
+    expect(api.asked).toEqual([
+      "ada's GET /me/live-shares/live-1/checkin",
+      "ada's DELETE /me/live-shares/live-1",
+    ]);
+    // Too late now, for its own run too.
+    await act(async () => run(T0, T0 + MINUTE));
+    expect(liveShareStatus()).toEqual({ kind: "off" });
+    expect(api.lives["live-1"].is).toBe("stopped");
+    await closed(app);
+    files.clear();
+  }
+});
+
+test("a recording without a track is not known again: its live ends as the app opens", async () => {
+  const api = server();
+  const app = await appOf(ADA);
+  await share(ADA, workout);
+  await closed(app);
+  workout();
+  await appOf(ADA);
+  expect(liveShareStatus()).toEqual({ kind: "off" });
+  expect(api.lives["live-1"].is).toBe("stopped");
+});
+
+test("the run opens again with another account, or none: the live is not theirs to go on with", async () => {
+  const api = server();
+  const app = await appOf(ADA);
+  await share(ADA, () => run(T0, T0 + MINUTE));
+  await closed(app);
+  api.asked.length = 0;
+  for (const who of [BOB, null]) {
+    const theirs = await appOf(who);
+    await act(async () => run(T0, T0 + MINUTE));
+    await wait(HOUR);
+    expect(liveShareStatus()).toEqual({ kind: "off" });
+    expect(api.asked).toEqual([]);
+    await closed(theirs);
+  }
+  // Its account goes away before the run is there.
+  const hers = await appOf(ADA);
+  await act(async () => void (await hers.unmount()));
+  run(T0, T0 + MINUTE);
+  await wait(HOUR);
+  expect(liveShareStatus()).toEqual({ kind: "off" });
+  expect(api.asked).toEqual([]);
+});
+
+test("«Stop sharing» before the app was closed: the run opens again without its live", async () => {
+  const api = server();
+  const app = await appOf(ADA);
+  await share(ADA, () => run(T0, T0 + MINUTE));
+  api.silent = true;
+  await end(stopLiveShare);
+  await closed(app);
+  api.silent = false;
+  run(T0, T0 + 2 * MINUTE);
+  await appOf(ADA);
+  await wait(HOUR);
+  expect(liveShareStatus()).toEqual({ kind: "off" });
+  expect(api.lives["live-1"].is).toBe("stopped");
+  expect(api.lives["live-1"].points).toEqual([]);
+});
+
+test("a live over on the server meanwhile: the run goes on without it", async () => {
+  const api = server();
+  const app = await appOf(ADA);
+  await share(ADA, () => run(T0, T0 + MINUTE));
+  await closed(app);
+  api.lives["live-1"].is = "stopped";
+  api.asked.length = 0;
+  run(T0, T0 + MINUTE);
+  await appOf(ADA);
+  await wait(HOUR);
+  expect(liveShareStatus()).toEqual({ kind: "off" });
+  expect(api.asked).toEqual([
+    "ada's POST /me/live-shares/live-1/updates",
+    "ada's DELETE /me/live-shares/live-1",
+  ]);
+  expect(files.size).toBe(0);
+});
+
+test("taken up and stopped in the first minute, without network: it ends all the same", async () => {
+  const api = server();
+  const app = await appOf(ADA);
+  await share(ADA, () => run(T0, T0 + MINUTE));
+  await closed(app);
+  run(T0, T0 + MINUTE);
+  await appOf(ADA);
+  expect(liveShareStatus().kind).toBe("sharing");
+  api.up = false;
+  await end(stopLiveShare);
+  api.up = true;
+  await wait(TAKEN_UP_WITHIN_MS);
+  expect(liveShareStatus()).toEqual({ kind: "off" });
+  expect(api.lives["live-1"].is).toBe("stopped");
+  expect(files.size).toBe(0);
+});
+
+test("a new live before the run is back: it is the one that goes on", async () => {
+  const api = server();
+  const app = await appOf(ADA);
+  await share(ADA, () => run(T0, T0 + MINUTE));
+  await closed(app);
+  await appOf(ADA);
+  await share(ADA, () => run(T0 + HOUR, T0 + HOUR + MINUTE));
+  expect(liveShareStatus()).toMatchObject({ kind: "sharing", id: "live-2" });
+  await end(stopLiveShare);
+  // The one before is over: its own run does not bring it back.
+  await act(async () => run(T0, T0 + MINUTE));
+  await wait(HOUR);
+  expect(liveShareStatus()).toEqual({ kind: "off" });
+  expect(api.lives).toMatchObject({
+    "live-1": { is: "stopped" },
+    "live-2": { is: "stopped" },
+  });
+});
+
+test("what is known after the live was made is kept too: the first point, and «Share link»", async () => {
+  const api = server();
+  const app = await appOf(ADA);
+  // A run before this one, and its live, are no part of it; then no point yet.
+  await share(ADA, () => run(T0 - HOUR, T0 - HOUR + MINUTE));
+  await end(finishLiveShare);
+  await share(ADA, () => {}, { link: false });
+  await act(async () => run(T0, T0 - 1));
+  await act(async () => run(T0, T0 + MINUTE));
+  const url = await liveShareLink();
+  expect(url).toMatch(LINK);
+  await closed(app);
+  run(T0, T0 + 2 * MINUTE);
+  await appOf(ADA);
+  expect(liveShareStatus()).toEqual({ kind: "sharing", id: "live-2", url });
+  expect(api.asked.filter((request) => request.endsWith("/link"))).toHaveLength(1);
 });
 
 test("over while it was being made, without network: it does not stay open", async () => {

@@ -29,7 +29,7 @@ test("the end of a live goes with its account's data, nobody else's", () => {
     [ME, "mine"],
     [OTHER, "theirs"],
   ] as const) {
-    liveMade(owner, id);
+    liveMade(owner, id, null);
     liveEndNotHeard(id);
   }
   forgetPhoneDataOf(ME);

@@ -8,6 +8,7 @@ import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { sendWaitingRound } from "../api/sendWaitingRound";
 import { useFollowsDoor } from "../social/followsDoor";
 import { type KeptLive, liveEndHeard, livesToEnd, onLiveToEnd } from "./liveEnds";
+import { leaveToItsRun } from "./liveShareStore";
 
 /**
  * Tells the server the ends it did not hear (TASK-592 part G1-8): what
@@ -17,6 +18,10 @@ import { type KeptLive, liveEndHeard, livesToEnd, onLiveToEnd } from "./liveEnds
  * nothing until the app comes back in front. The phone has no word of a
  * network that is back, and wakes nobody for it.
  *
+ * A live the app was closed in the middle of is left to its run for
+ * TAKEN_UP_WITHIN_MS (`leaveToItsRun`): opened again with the app, the run
+ * goes on and the live with it. Over then, if nobody took it up.
+ *
  * Mounted once, where it lives as long as the app.
  */
 
@@ -24,6 +29,9 @@ import { type KeptLive, liveEndHeard, livesToEnd, onLiveToEnd } from "./liveEnds
 export const FIRST_WAIT_MS = 30_000;
 export const LAST_WAIT_MS = 8 * 60_000;
 export const MOST_TRIES = 10;
+/** A run opens again with the app, by itself: long enough for the screen and
+ * the position to be there. */
+export const TAKEN_UP_WITHIN_MS = 60_000;
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
 
@@ -98,6 +106,8 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
       return;
     }
     let mounted = true;
+    /** A live is left to its run: nothing is told until this ends. */
+    let waiting: ReturnType<typeof setTimeout> | null = null;
     let tries = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const noTimer = () => {
@@ -109,7 +119,7 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
 
     const round = oneRoundAtATime(async () => {
       noTimer();
-      const lives = mounted ? livesToEnd(owner) : [];
+      const lives = mounted && waiting === null ? livesToEnd(owner) : [];
       if (lives.length === 0) {
         return;
       }
@@ -132,6 +142,18 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
       void round();
     };
 
+    // The app was closed in the middle of the run it was made in.
+    const cut = livesToEnd(owner).find(
+      (live) => live.end === null && live.run !== null,
+    );
+    if (cut !== undefined) {
+      waiting = setTimeout(() => {
+        waiting = null;
+        leaveToItsRun(null);
+        afresh();
+      }, TAKEN_UP_WITHIN_MS);
+      leaveToItsRun({ api: { baseUrl: apiUrl, token, fetchFn, key }, live: cut });
+    }
     afresh();
     const stopWaiting = onLiveToEnd(afresh);
     const subscription = AppState.addEventListener("change", (to) => {
@@ -141,6 +163,11 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
     });
     return () => {
       mounted = false;
+      if (waiting !== null) {
+        // Another account, or none: it is not to be taken up any more.
+        clearTimeout(waiting);
+        leaveToItsRun(null);
+      }
       noTimer();
       stopWaiting();
       subscription.remove();

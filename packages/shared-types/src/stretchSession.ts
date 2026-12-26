@@ -2,12 +2,13 @@
  * A stretching session (TASK-475, ADR-0386, docs/API.md «Stretching»): a run
  * of the activity `stretching` saved without a track, the routine it
  * followed in place of a line. A yoga session (TASK-531 part B, ADR-0426)
- * is the same, saved as `yoga`. Mirrors
+ * is the same, saved as `yoga`, and a pilates session (TASK-676 part B,
+ * ADR-0492), saved as `pilates`. Mirrors
  * services/api/shaperoute_api/stretch_sessions.py.
  */
 
 /** What a session is saved as (stretch_sessions.py `SessionActivity`). */
-export const STRETCH_SESSION_ACTIVITIES = ["stretching", "yoga"] as const;
+export const STRETCH_SESSION_ACTIVITIES = ["stretching", "yoga", "pilates"] as const;
 export type StretchSessionActivity = (typeof STRETCH_SESSION_ACTIVITIES)[number];
 
 /** The minutes a routine may be chosen in: 3, 5 or 10 today. */
@@ -35,7 +36,7 @@ export interface StretchSessionRequest {
   exercises: number;
   /** `stretching` when missing, as every app before TASK-531 sends it. An
    * API without migration 0096 refuses the field (422): only a yoga session
-   * says it. */
+   * says it, and a pilates one, which needs migration 0137. */
   activity?: StretchSessionActivity;
   /** "file" for a session another app or a watch saved in Apple Health
    * (TASK-672, ADR-0489, fixtures/stretch-session-health.json): `routine`

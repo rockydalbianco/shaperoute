@@ -14,7 +14,9 @@ import type { ImageSourcePropType } from "react-native";
  * sports (TASK-552): a ball, a goal, a basketball, a flag on its green, a
  * racket and a padel bat, drawn the same way, sources in
  * `out/TASK-552/icons/`. The e-bike (TASK-605): Lucide's bike and a bolt,
- * drawn the same way by `out/TASK-605/icons/draw.py`.
+ * drawn the same way by `out/TASK-605/icons/draw.py`. Pilates (TASK-676): a
+ * V on the mat, the teaser (the user's choice, 2026-12-25), by
+ * `out/TASK-676/b/icons/draw.py`.
  *
  * The profiles' `emoji` stays for plain text: the watch, a post's lines,
  * a group's sports.
@@ -50,6 +52,7 @@ export const SPORT_ICONS: Record<RunActivity, ImageSourcePropType> = {
   paragliding: require("../../assets/ui/sports/paraglider.png"),
   stretching: require("../../assets/ui/sports/person-standing.png"),
   yoga: require("../../assets/ui/sports/yoga.png"),
+  pilates: require("../../assets/ui/sports/pilates.png"),
 };
 
 /** A swim in a pool (TASK-400): the ladder, not the open water's waves. */

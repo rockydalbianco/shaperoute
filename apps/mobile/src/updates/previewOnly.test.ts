@@ -136,6 +136,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .GYM_SHARE_CARD_ON,
   ],
   [
+    "the ready looks of «Share» (TASK-699)",
+    () =>
+      jest.requireActual<typeof import("../share/looks/shareLooksOn")>(
+        "../share/looks/shareLooksOn",
+      ).SHARE_LOOKS_ON,
+  ],
+  [
     "the video of a gym workout (TASK-669)",
     () =>
       jest.requireActual<typeof import("../gym/gymShareOn")>("../gym/gymShareOn")
@@ -165,6 +172,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
     () =>
       jest.requireActual<typeof import("../theme/blackYellow")>("../theme/blackYellow")
         .BLACK_YELLOW_ON,
+  ],
+  [
+    "«Prevention» (TASK-634)",
+    () =>
+      jest.requireActual<typeof import("../prevention/preventionOn")>(
+        "../prevention/preventionOn",
+      ).PREVENTION_ON,
   ],
 ];
 

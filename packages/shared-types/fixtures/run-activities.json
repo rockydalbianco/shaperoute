@@ -16,7 +16,7 @@
     "tennis",
     "padel"
   ],
-  "trackless_activities": ["gym", "stretching", "yoga"],
+  "trackless_activities": ["gym", "stretching", "yoga", "pilates"],
   "run_activities": [
     "running",
     "cycling",
@@ -47,6 +47,7 @@
     "padel",
     "gym",
     "stretching",
-    "yoga"
+    "yoga",
+    "pilates"
   ]
 }

@@ -1,6 +1,6 @@
 # TASK-700 — partite e registrazioni che si perdono
 
-**Stato**: In lavorazione — PR 1 aperta (#2563); poi PR 2, PR 3
+**Stato**: In lavorazione — PR 1 in `main` (#2563, c0609fd7, 2026-12-26); PR 2 aperta (#2574); poi PR 3
 **Fase**: 5 · **ADR**: ADR-0509 · numeri dal Coordinatore il 2026-12-25
 
 ## Obiettivo
@@ -33,6 +33,72 @@ e 3). Richiesta dell'utente: «sì, avvia TASK-700»; il 2026-12-25 anche
   partite al chiuso, chiusa, e si apre la loro fine (Save, Discard). Con una
   partita al chiuso già in corso non si cancella niente.
 
+## Dopo la rilettura di #2563 (2026-12-25)
+
+Nella PR 2, oltre al «Keep running»: `firstFixMs` riscritto quando cambia
+(la partita continua in una seconda registrazione); nessun minuto sbagliato
+dopo un primo punto in ritardo (`match/tapTimes.ts`: senza minuto i tocchi
+di un tempo tagliato di più di un minuto, quelli dopo un tempo lasciato
+fuori e, nel calcio, quelli del secondo tempo dopo un primo tagliato); una
+prova che passa da «Save»; la finestra presa dal file finisce adesso, non
+all'ultimo punto (un giro di golf iniziato dopo l'ultimo punto si ritrova
+all'app riaperta).
+
+«Record» sopra una registrazione finita e non salvata apre prima quella:
+la si salva o la si scarta, poi ne comincia una nuova
+(`navigation/recordNew.ts`). Scelta di Luca del 2026-12-25 («si va bene»).
+«Keep running», lo «Start» di un'uscita di gruppo e l'orologio non ci passano
+due volte; la riapertura dopo che il telefono ha chiuso l'app resta com'è.
+Dopo la rilettura di #2574 (`out/coordinatore/review-2574.md`): passano di
+lì tutti gli avvii senza percorso (Draw, «+» del Feed, sci, uscite e acqua,
+volo, «registra liberamente») e i tre con percorso (Explore, disegno,
+RouteOutcome), prima che il percorso cambi. La fine riporta in
+«Impostazioni» lo sport con cui era stata registrata (`stoppedWith`): una
+corsa non diventa una partita 0–0. Lo «Start» dell'uscita riparte dopo
+«Save», «Discard» o «Done»; un'altra pagina o «Keep running» lo lasciano
+andare. «Keep running» su un percorso segue il percorso della corsa, e
+riscrive nel file la corsa della scheda se non c'è più. «Save» e «Discard»
+valgono per la fine a schermo. Una corsa del telefono nascosta da un
+allenamento dell'orologio si legge dal file. Prova sull'app intera:
+`__tests__/AppRecordAfterEnd.test.tsx`.
+
+Caso noto, lasciato com'è: dopo una sosta di ore il tabellone della partita
+conta anche il tempo fermo (175').
+
+Nella PR 3 anche: «senza GPS» si decide sui punti presi dopo l'inizio della
+partita, non su `endFreeRun()` nullo; una scheda di fine che non trova la sua
+partita la comincia al primo punto; «Discard» e «Done» lasciano andare la
+partita della registrazione; **una partita mai toccata non si salva** (mai
+chiuso il foglio con «Done», nessun tempo, nessun tocco, 0–0; nel golf
+nessuna buca): la registrazione sì, come sempre. Uno 0–0 vero (orologio o
+tocchi usati, o foglio chiuso con «Done») si salva. Scelta di Luca del
+2026-12-25 («no no» al salvare lo 0–0 mai toccato). Confermata il 2026-12-26: «Sì, la partita mai toccata non va
+salvata».
+
+Dopo la rilettura della PR 3 (`out/coordinatore/review-700-3.md`): con la
+posizione negata dopo che la partita aveva già una traccia («Keep running»,
+app riaperta) i punti si contano dal file della registrazione, sempre da
+`startedMs`; la partita spostata al chiuso perde campo, mappa del calore e
+campo da gioco, che l'API rifiuta al chiuso.
+
+Restano aperti:
+- **app chiusa prima del primo punto** e «Start» di nuovo dopo più di 5
+  minuti: la partita è ancora scritta sopra a 0–0. Non si allarga la regola
+  prima della PR 3;
+- **prima della build 20 dell'iPhone**, una PR piccola: la partita preparata
+  dall'orologio con il suo `firstFixMs` (il primo punto che il telefono
+  tiene) e lo stesso confronto in `keeps()` (`watch/watchMatchSeed.ts`).
+
+## Caso noto (PR 3)
+
+Un solo posto per la partita al chiuso di ogni tipo (calcio e calcetto; basket,
+tennis e padel). Se è già occupato, «Stop» su una partita senza GPS non fa
+niente: la registrazione va avanti, niente si sposta né si cancella. Quella al
+chiuso è già sopra l'app; salvata o scartata, il «Stop» dopo porta questa alla
+sua fine, una volta sola. Succede solo mentre quella al chiuso è nascosta da
+«Sign up or log in». Deciso dal Coordinatore il 2026-12-25; prova in
+`match/endWithoutGps.test.ts`.
+
 ## Golf
 
 Il golf è nella PR 1 ma non nella PR 3: non ha una fine al chiuso. **Va
@@ -51,3 +117,21 @@ lascia il giro nel file, senza salvarlo né dirlo.
 ## Esito
 
 —
+
+## Testi di «corsa» nelle fini degli sport senza percorso (da scegliere con Luca)
+
+Visti nella prova al simulatore (2026-12-26), non cambiati qui: sono testi
+di oggi, il testo nuovo lo sceglie Luca.
+
+- Chiave `"Keep running"` («Continua a correre»), tasto della fine: le
+  partite `match/MatchEnd.tsx`, `match/BasketEnd.tsx`, `match/TennisEnd.tsx`,
+  `golf/GolfEnd.tsx`; al chiuso `match/IndoorMatchEnd.tsx`,
+  `match/CourtIndoorEnd.tsx`; l'acqua `water/WaterEnd.tsx`; il volo
+  `air/FlightFinishCard.tsx`; la neve `screens/SnowFinishCard.tsx`, lo
+  scialpinismo `screens/SkiTourFinishCard.tsx`; la corsa
+  `screens/FreeRunScreen.tsx` e `screens/FinishScreen.tsx` (qui è giusto).
+- Chiave `"Sign up or log in to keep your runs and share them as drawings."`
+  (`SIGN_IN_TO_KEEP_RUNS`, `activities/activitiesDoor.ts`), la riga sotto la
+  fine senza account: `activities/RunEnd.tsx` (sotto tutte le fini senza
+  percorso qui sopra, partite comprese), `match/IndoorMatchEnd.tsx`,
+  `match/CourtIndoorEnd.tsx`, `gym/GymEnd.tsx`, `pool/PoolSwimEnd.tsx`.

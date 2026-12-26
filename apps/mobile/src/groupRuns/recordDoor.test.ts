@@ -31,6 +31,7 @@ test("an outing's activity is recorded as its sport", () => {
   expect(sportOfActivity("gym")).toBeNull();
   expect(sportOfActivity("stretching")).toBeNull();
   expect(sportOfActivity("yoga")).toBeNull();
+  expect(sportOfActivity("pilates")).toBeNull();
   expect(sportOfActivity("curling")).toBeNull();
 });
 

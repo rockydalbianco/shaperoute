@@ -19,14 +19,15 @@ const listeners = new Set<() => void>();
 
 /** The sport an outing's activity is recorded as, or null for one this
  * app does not know or has no recording of (the gym, the stretching, the
- * yoga). */
+ * yoga, the pilates). */
 export function sportOfActivity(activity: string): Sport | null {
   const sport = ALL_SPORTS.find((one) => runActivityOf(one.id) === activity);
   if (
     sport === undefined ||
     sport.id === "gym" ||
     sport.id === "stretch" ||
-    sport.id === "yoga"
+    sport.id === "yoga" ||
+    sport.id === "pilates"
   ) {
     return null;
   }

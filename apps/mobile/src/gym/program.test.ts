@@ -58,6 +58,21 @@ test("more load each week, the last one lighter, the next cycle a step on", () =
   expect(itemInWeek(free, "load", 4, 2.5, 3, 0)).toEqual(free);
 });
 
+test("on a machine whose weight helps, a step on is less help", () => {
+  const helped: GymPlanItem = { ...BENCH, exercise: "assisted_pull_up", load_kg: 40 };
+  const kg = (item: GymPlanItem) => item.load_kg;
+  const weeks = [1, 2, 3, 4].map((week) => itemInWeek(helped, "load", 4, 2.5, week, 0));
+  expect(weeks.map(kg)).toEqual([40, 37.5, 35, 40]);
+  expect(kg(itemInWeek(helped, "reps", 4, 2.5, 4, 0))).toBe(37.5);
+  expect(kg(itemInWeek(helped, "alternate", 2, 2.5, 1, 2))).toBe(35);
+  // «Hard» gives help back, «Easy» takes more away.
+  expect(kg(itemInWeek(helped, "load", 4, 2.5, 2, 0, -1))).toBe(40);
+  expect(kg(itemInWeek(helped, "load", 4, 2.5, 2, 0, 1))).toBe(35);
+  // Never without help, nor more than what is written when it is little.
+  expect(kg(itemInWeek(helped, "load", 4, 2.5, 1, 40))).toBe(2.5);
+  expect(kg(itemInWeek({ ...helped, load_kg: 1 }, "load", 4, 2.5, 3, 0))).toBe(1);
+});
+
 test("more reps each week: 10, 11, 12, then heavier and 10 again", () => {
   const weeks = [1, 2, 3, 4].map((week) => itemInWeek(BENCH, "reps", 4, 2.5, week, 0));
   expect(weeks.map((item) => [item.reps, item.load_kg])).toEqual([

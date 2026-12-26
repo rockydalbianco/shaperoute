@@ -123,12 +123,11 @@ FIELD: tuple[str, ...] = (
 )
 
 # The sports the API saves before the contract of packages/shared-types has
-# them, as the water sports and yoga before (TASK-533 and TASK-531): pilates
-# (TASK-676 part A, ADR-0492), saved without a track, the last of the
-# activities. No app says it in X-MuW-Reads, so none receives a session. The
-# part of the contract (B) empties this; every test that holds the API to the
-# contract's lists reads them through `in_the_contract`.
-SERVER_FIRST: tuple[str, ...] = ("pilates",)
+# them, as the water sports, yoga and pilates before (TASK-533, TASK-531 and
+# TASK-676): none now. No app says one of these in X-MuW-Reads, so none
+# receives a run of it. The part of the contract empties this; every test that
+# holds the API to the contract's lists reads them through `in_the_contract`.
+SERVER_FIRST: tuple[str, ...] = ()
 
 
 def in_the_contract(names: Iterable[str]) -> list[str]:

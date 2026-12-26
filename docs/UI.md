@@ -2012,6 +2012,24 @@ have not blocked anyone.»; venti per volta, poi «Show more». Sbloccato,
 esce dall'elenco e torna in «Feed» alla lettura dopo; il follow non
 torna. Un profilo bloccato non si apre dall'elenco.
 
+**«Safety contacts»** (TASK-597 parte C1, ADR-0463; testi approvati
+dall'utente il 2026-12-25; spento, `SAFETY_CHECKIN_ON`). In «Settings»,
+sotto «Blocked people», una riga che apre una pagina a tutto schermo
+(`src/safetyCheckin/`). Dall'alto: chi chiede all'account di fargli da
+contatto, con «If {name} isn't back in time, MuW notifies you and shows you
+their last position.» e i tasti «Decline» e «Accept»; i propri contatti, al
+massimo dieci, ognuno con «Remove» (chiede «Remove this contact?»); **«Add a
+contact»**, un indirizzo e-mail oppure «From MuW» (le persone con cui si
+scrive, poi quelle che si seguono; mai la rubrica del telefono); infine
+«You're a safety contact for», con «Stop being a contact», che prima dice
+cosa cambia. Un contatto su cui oggi non si può contare ha il nome in
+grigio e una riga sotto: «Waiting for a yes», «No longer gets MuW emails»,
+«No longer your contact». Chi ha detto no resta «Waiting for a yes»: la
+pagina non lo rivela mai. Solo un indirizzo in attesa ha «Send the invite
+again», che diventa «Invite sent». La notifica «{name} asks you to be a
+safety contact» toccata, anche dalla campanella, apre «Settings» e questa
+pagina; l'avviso ai contatti e il «sta bene» aprono la vista dal vivo.
+
 **I messaggi privati** (TASK-319, ADR-0279; testi **da approvare**
 dall'utente). In «Profile», sopra «Settings», la riga **«✉️ Messages»** con
 un numero rosso (le conversazioni con novità più le richieste in attesa;
@@ -4237,6 +4255,27 @@ cui tiene i numeri.
   ancora un'ora. Partono solo i punti da quando c'è il link: il server non
   ne prende di più vecchi di 5 minuti. «Keep running» dopo la fine vuole
   un link nuovo. Mai acceso da solo.
+  **Senza rete alla fine, o a «Stop sharing»** (TASK-592 parte G1-8), la
+  live resterebbe aperta sul server fino a 24 ore, ferma all'ultimo punto
+  arrivato. Il telefono la tiene scritta finché il server non ne ha sentito
+  la fine (`liveEnds.ts`: l'id, l'account, due orari e gli ultimi numeri
+  senza il battito; mai una posizione) e la rimanda quando l'app si apre e
+  quando torna davanti; finché è aperta ci riprova da sola, sempre più di
+  rado, dieci volte in tutto (`useLiveEnds.ts`). Entro un'ora dalla fine
+  manda `finished` coi numeri di allora, più tardi ferma la live: com'è
+  adesso se la rete ci fosse stata. Solo con dentro l'account che l'ha
+  fatta, e per un giorno al più. Non si vede niente e non c'è nessun
+  testo. Il telefono non sa quando la rete torna: ad app chiusa la fine
+  parte solo alla prossima apertura.
+  **Una live che nessuno ha finito** (l'app chiusa a metà attività, o la
+  live respinta dal server) resta com'è finché l'attività va avanti, in
+  corso o in pausa: chi segue tiene l'ultimo punto visto. Si ferma quando
+  l'attività finisce, o all'apertura se non c'è niente da riprendere
+  (`activityGoesOn.ts`: la corsa entro le sue 2 ore, l'allenamento in
+  palestra, la nuotata in piscina); subito, se si accende una live nuova.
+  Prima il telefono chiede se ha un controllo di sicurezza ancora aperto,
+  che finirebbe con lei: allora non la tocca. La live non riparte da sola
+  con l'attività ripresa.
 - **«Share live» in piscina e in palestra** (TASK-424 parte B2): lo
   stesso pulsante, lo stesso foglio e la stessa etichetta, sotto
   l'orologio (piscina: sotto la vasca e il tempo; palestra: sotto tempo,

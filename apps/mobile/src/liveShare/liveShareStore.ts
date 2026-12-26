@@ -7,7 +7,15 @@ import type {
 } from "@shaperoute/shared-types";
 import { useSyncExternalStore } from "react";
 
+import { currentOwner } from "../account/currentOwner";
 import { emptyTrack, MAX_ACCURACY_M, type Track } from "../navigation/trackRecorder";
+import {
+  activityOver,
+  liveEndAsked,
+  liveEndHeard,
+  liveEndNotHeard,
+  liveMade,
+} from "./liveEnds";
 import {
   createLiveShare,
   createLiveShareMade,
@@ -32,7 +40,8 @@ import { rememberPlannedLive } from "./plannedPost";
  * the numbers (`observeLiveShare`) and the end (`finishLiveShare`); the
  * button starts and stops it. By itself only one starts, for who chose to
  * be on the Live map (TASK-592): a stand-in, that gives way to the first
- * one the person asks for and is theirs as soon as they use it.
+ * one the person asks for and is theirs as soon as they use it. Its end is
+ * kept on the phone until the server has it (`liveEnds.ts`).
  */
 
 export type LiveShareStatus =
@@ -61,6 +70,9 @@ const OFF: LiveShareStatus = { kind: "off" };
 
 let status: LiveShareStatus = OFF;
 let sharer: LiveSharer | null = null;
+/** The live it sends: with another on its way in its place, `status` is of
+ * that one. */
+let sentId: string | null = null;
 /** The requests of the share on: its link later, «Send in MuW». */
 let sharing: LiveApiOptions | null = null;
 let snapshot: LiveSnapshot = {
@@ -69,8 +81,9 @@ let snapshot: LiveSnapshot = {
   bpm: null,
   paused: false,
 };
-/** When the activity ended: the time stops there. */
-let endedAtMs: number | null = null;
+/** When the activity ended, and its numbers then: what comes on screen after
+ * it is another one's. */
+let ended: { atMs: number; stats: LiveStats } | null = null;
 /** The fixes of `snapshot.track` already handed to the link. */
 let fedFixes = 0;
 /** The activity ended while the link was being made. */
@@ -231,6 +244,8 @@ async function begin(
   make: () => Promise<LiveAnswer<{ id: string; url: string | null }>>,
   { forMap = false, over = false }: { forMap?: boolean; over?: boolean } = {},
 ): Promise<StartOutcome> {
+  // Before any wait: the live is of who asks for it, as `api` is.
+  const owner = currentOwner();
   if (use === "none" && status.kind === "starting") {
     await settledLiveShare();
     if (cancelled) {
@@ -255,7 +270,7 @@ async function begin(
     put(sharer === null ? OFF : before);
     return { kind: "failed" };
   }
-  return adopt(api, answer.value.id, answer.value.url);
+  return adopt(api, owner, answer.value.id, answer.value.url);
 }
 
 /** Makes the link of the activity under way and starts sending. */
@@ -318,16 +333,32 @@ export async function startPlannedLive(
   return outcome;
 }
 
-/** The share made, sent from now on; the activity ended meanwhile: it
- * stops before anyone has it. */
-function adopt(api: LiveApiOptions, id: string, url: string | null): StartOutcome {
+/** The numbers at `atMs`, or when the activity ended. */
+function statsAt(atMs: number): LiveStats {
+  return snapshot.numbers !== undefined
+    ? snapshot.numbers(atMs)
+    : liveStats(snapshot.track, atMs, snapshot.kcal, snapshot.bpm);
+}
+
+/** The share made for `owner`, the account signed in when it was asked for,
+ * sent from now on; the activity ended meanwhile: it stops before anyone has
+ * it. */
+function adopt(
+  api: LiveApiOptions,
+  owner: number | null,
+  id: string,
+  url: string | null,
+): StartOutcome {
+  const onTold = (heard: boolean) => (heard ? liveEndHeard(id) : liveEndNotHeard(id));
+  liveMade(owner, id);
   if (cancelled) {
     // The activity ended meanwhile: the link goes before anyone has it.
     put(OFF);
-    void stopLiveShareRequest(api, id);
+    liveEndAsked(id, { kind: "stopped" });
+    void stopLiveShareRequest(api, id).then((answer) => onTold(answer.kind === "ok"));
     return { kind: "failed" };
   }
-  endedAtMs = null;
+  ended = null;
   // The route from here on: the server takes no point much older.
   fedFixes = snapshot.track.fixes.length;
   const mine: LiveSharer = new LiveSharer({
@@ -339,17 +370,13 @@ function adopt(api: LiveApiOptions, id: string, url: string | null): StartOutcom
       return answer;
     },
     stop: () => stopLiveShareRequest(api, id),
-    stats: () => {
-      const atMs = endedAtMs ?? Date.now();
-      return snapshot.numbers !== undefined
-        ? snapshot.numbers(atMs)
-        : liveStats(snapshot.track, atMs, snapshot.kcal, snapshot.bpm);
-    },
+    stats: () => ended?.stats ?? statsAt(Date.now()),
     state: () => (snapshot.paused ? "paused" : "live"),
     now: () => Date.now(),
     onEnd: (_why: LiveEnd) => {
       if (sharer === mine) {
         sharer = null;
+        sentId = null;
         sharing = null;
         stopTimer();
         // The server stops it as it makes the one that takes its place: what
@@ -359,8 +386,10 @@ function adopt(api: LiveApiOptions, id: string, url: string | null): StartOutcom
         }
       }
     },
+    onTold,
   });
   sharer = mine;
+  sentId = id;
   sharing = api;
   put({ kind: "sharing", id, url });
   startTimer();
@@ -428,6 +457,9 @@ export async function sendLiveTo(publicIds: string[]): Promise<LiveShareSent | n
 /** «Stop sharing»: the link stops now, its points go on the server. */
 export async function stopLiveShare(): Promise<void> {
   cancelled = true;
+  if (sentId !== null) {
+    liveEndAsked(sentId, { kind: "stopped" });
+  }
   await sharer?.stop();
 }
 
@@ -488,9 +520,17 @@ export function finishLiveShare(): void {
   }
   const mine = sharer;
   if (mine === null) {
+    // After this turn, in which the recording says that it is over too.
+    void Promise.resolve().then(activityOver);
     return;
   }
-  endedAtMs ??= Date.now();
+  if (ended === null) {
+    const atMs = Date.now();
+    ended = { atMs, stats: statsAt(atMs) };
+  }
+  if (sentId !== null) {
+    liveEndAsked(sentId, { kind: "finished", ...ended });
+  }
   void mine.finish();
 }
 
@@ -498,10 +538,11 @@ export function finishLiveShare(): void {
 export function resetLiveShare(): void {
   stopTimer();
   sharer = null;
+  sentId = null;
   sharing = null;
   status = OFF;
   snapshot = { track: emptyTrack(), kcal: null, bpm: null, paused: false };
-  endedAtMs = null;
+  ended = null;
   fedFixes = 0;
   cancelled = false;
   forTheMap = false;

@@ -9,7 +9,8 @@ import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 import type { LiveUpdate } from "@shaperoute/shared-types";
 
-import { answers } from "../account/testing";
+import { setCurrentOwner } from "../account/currentOwner";
+import { answers, held } from "../account/testing";
 import { RUN_LOCATION_TASK, watchRunPosition } from "../navigation/runPosition";
 import {
   addFix,
@@ -17,6 +18,7 @@ import {
   pauseTrack,
   type Track,
 } from "../navigation/trackRecorder";
+import { livesToEnd, reopenLiveEnds } from "./liveEnds";
 import {
   finishLiveShare,
   liveShareStatus,
@@ -37,6 +39,7 @@ jest.mock("expo-location", () => ({
   stopLocationUpdatesAsync: jest.fn(async () => undefined),
   watchPositionAsync: jest.fn(),
 }));
+jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
 jest.mock("expo-task-manager", () => ({
   defineTask: jest.fn(),
   isAvailableAsync: jest.fn(async () => true),
@@ -262,6 +265,46 @@ test("the end of the activity sends `finished`, with the time it ended", async (
   expect(liveShareStatus()).toEqual({ kind: "off" });
 });
 
+test("the end sent again carries its own numbers, whatever is on screen since", async () => {
+  const fetchFn = answers(CREATED, LIVE, { status: 503, body: {} }, LIVE);
+  observeLiveShare({ track: trackTo(20), kcal: 5, bpm: 141, paused: false });
+  jest.setSystemTime(T0 + 20_000);
+  await startLiveShare(api(fetchFn), "running");
+  await wait(0);
+  finishLiveShare();
+  await wait(0);
+  // Another activity, with its own end, before the end above got through.
+  observeLiveNumbers(() => ({ duration_s: 2, kcal: 1 }), false);
+  finishLiveShare();
+  await wait(20_000);
+  const [, first, again] = updates(fetchFn);
+  expect(first).toMatchObject({
+    state: "finished",
+    stats: { duration_s: 20, kcal: 5 },
+  });
+  expect(again).toEqual(first);
+});
+
+test("the live after one that ended carries its own activity's numbers", async () => {
+  const fetchFn = answers(CREATED, LIVE, LIVE, CREATED, LIVE);
+  observeLiveShare({ track: trackTo(20), kcal: 5, bpm: null, paused: false });
+  jest.setSystemTime(T0 + 20_000);
+  await startLiveShare(api(fetchFn), "running");
+  await wait(0);
+  finishLiveShare();
+  await wait(0);
+  observeLiveNumbers(() => ({ duration_s: 2 }), false);
+  await startLiveShare(api(fetchFn), "gym");
+  await wait(0);
+  expect(
+    updates(fetchFn).map((update) => [update.state, update.stats.duration_s]),
+  ).toEqual([
+    ["live", 20],
+    ["finished", 20],
+    ["live", 2],
+  ]);
+});
+
 test("an end while the link is being made deletes it before anyone has it", async () => {
   let answer: (response: Response) => void = () => {};
   const fetchFn = jest.fn(
@@ -380,4 +423,84 @@ test("a run after a workout: its track's numbers again, not the workout's", asyn
     kcal: null,
     heart_bpm: null,
   });
+});
+
+/** The app's stand-in for the Live map (TASK-592) made at once, or when the
+ * test says; what comes after it with `next`. */
+function standIn(next: (url: string) => Promise<Response>, first = Promise.resolve()) {
+  const made = { ...CREATED.body, url: null };
+  let asked = 0;
+  const fetchFn = jest.fn(async (url: string, _init?: RequestInit) => {
+    asked += 1;
+    if (asked > 1) {
+      return next(url);
+    }
+    await first;
+    return Response.json(made, { status: 201 });
+  });
+  const mine = api(fetchFn as unknown as Fetch);
+  const choice = { link: false, audience: "followers", forMap: true } as const;
+  return { mine, started: startLiveShare(mine, "running", null, choice) };
+}
+
+test("ended while the person's own is on its way in its place, without network: its end is kept too", async () => {
+  for (const [how, kind] of [
+    [stopLiveShare, "stopped"],
+    [finishLiveShare, "finished"],
+  ] as const) {
+    setCurrentOwner(7);
+    const { mine, started } = standIn((url) =>
+      url.endsWith("/me/live-shares")
+        ? new Promise(() => {})
+        : Promise.reject(new Error("Network request failed")),
+    );
+    await started;
+    void startLiveShare(mine, "running");
+    await wait(0);
+    expect(liveShareStatus()).toEqual({ kind: "starting" });
+    void how();
+    await wait(120_000);
+    expect(livesToEnd(7)).toMatchObject([{ id: "s1", end: { kind } }]);
+    resetLiveShare();
+    reopenLiveEnds();
+  }
+  setCurrentOwner(null);
+});
+
+test("asked for while the stand-in was on its way: the live is of who asked, whoever is signed in after", async () => {
+  setCurrentOwner(7);
+  let go: () => void = () => {};
+  const first = new Promise<void>((resolve) => {
+    go = resolve;
+  });
+  const { mine, started } = standIn(async (url) => {
+    const [status, body] = url.endsWith("/me/live-shares")
+      ? [201, { ...CREATED.body, id: "s2" }]
+      : [200, LIVE.body];
+    return Response.json(body, { status: status as number });
+  }, first);
+  const theirs = startLiveShare(mine, "running");
+  setCurrentOwner(8);
+  go();
+  await started;
+  expect(await theirs).toMatchObject({ kind: "started" });
+  reopenLiveEnds();
+  expect(livesToEnd(7).map((live) => live.id)).toEqual(["s2"]);
+  expect(livesToEnd(8)).toEqual([]);
+  setCurrentOwner(null);
+});
+
+test("a live is of the account that asked for it, whoever is signed in when it is made", async () => {
+  // Its end is told with that account's token, or not at all (`liveEnds.ts`).
+  setCurrentOwner(7);
+  const waiting = held();
+  const made = startLiveShare(api(waiting.fetchFn as unknown as Fetch), "running");
+  setCurrentOwner(8);
+  waiting.answer(CREATED.status, CREATED.body);
+  await made;
+  // As the app opens again, with the live never ended.
+  reopenLiveEnds();
+  expect(livesToEnd(7).map((live) => live.id)).toEqual(["s1"]);
+  expect(livesToEnd(8)).toEqual([]);
+  setCurrentOwner(null);
 });

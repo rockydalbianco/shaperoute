@@ -34,10 +34,11 @@ test("an empty track gives the span of the stopped run the recorder goes on with
   run.onFix(fix(T0 + MIN), false);
   run.onFix(fix(T0 + 40 * MIN, 80), false);
   run.stop();
-  expect(runSpan(emptyTrack(), T0 + 41 * MIN)).toEqual([T0 + MIN, T0 + 40 * MIN]);
+  expect(runSpan(emptyTrack(), T0 + 41 * MIN)).toEqual([T0 + MIN, T0 + 41 * MIN]);
+  // From the file, the recording goes on until now.
   expect(runSpan(emptyTrack(), T0 + 40 * MIN + RESUME_WITHIN_MS)).toEqual([
     T0 + MIN,
-    T0 + 40 * MIN,
+    T0 + 40 * MIN + RESUME_WITHIN_MS,
   ]);
   // Later the recorder starts a new track: so does the match.
   expect(runSpan(emptyTrack(), T0 + 40 * MIN + RESUME_WITHIN_MS + 1)).toEqual([

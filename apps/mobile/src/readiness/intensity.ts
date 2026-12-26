@@ -5,7 +5,7 @@ import type { Intensity } from "./readinessScore";
  * ADR-0470), from what every sport has: time, distance and energy. No
  * question to the user and no heart rate read (part D may add it).
  *
- * - Calm sports (walking, yoga, stretching) are easy.
+ * - Calm sports (walking, yoga, pilates, stretching) are easy.
  * - A run with its distance, against the runner's 10 km pace (TASK-452):
  *   close to it is hard, up to 15% slower is moderate, slower than that is
  *   easy (the Coach's easy pace, Seiler 2010).
@@ -63,6 +63,7 @@ export function kindOfMuw(activity: string | undefined): ActivityKind {
       return "gym";
     case "walking":
     case "yoga":
+    case "pilates":
     case "stretching":
       return "calm";
     default:

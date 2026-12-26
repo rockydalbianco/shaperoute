@@ -20,6 +20,7 @@ import { MOUNTAIN_BIKING } from "./mountain_biking.ts";
 import { PADDLING } from "./paddling.ts";
 import { PADEL } from "./padel.ts";
 import { PARAGLIDING } from "./paragliding.ts";
+import { PILATES } from "./pilates.ts";
 import { RUNNING } from "./running.ts";
 import { SAILING } from "./sailing.ts";
 import { SKI_TOURING } from "./ski_touring.ts";
@@ -58,6 +59,7 @@ export {
   PADDLING,
   PADEL,
   PARAGLIDING,
+  PILATES,
   RUNNING,
   SAILING,
   SKI_TOURING,
@@ -105,4 +107,4 @@ export const RECORDED_SPORTS = [
   TENNIS,
   PADEL,
 ] as const;
-export const TRACKLESS_SPORTS = [GYM, STRETCHING, YOGA] as const;
+export const TRACKLESS_SPORTS = [GYM, STRETCHING, YOGA, PILATES] as const;

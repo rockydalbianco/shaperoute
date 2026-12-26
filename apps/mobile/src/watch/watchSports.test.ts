@@ -77,10 +77,14 @@ describe("the watch's sports", () => {
     // And a yoga session, as Apple's `.yoga` (TASK-531 part B2).
     const yoga = WATCH_SPORTS.find((sport) => sport.activity === "yoga");
     expect(yoga).toMatchObject({ appleWorkout: 57, gps: false, onWatch: false });
+    // And a pilates session, as Apple's `.pilates` (TASK-676 part B).
+    const pilates = WATCH_SPORTS.find((sport) => sport.activity === "pilates");
+    expect(pilates).toMatchObject({ appleWorkout: 66, gps: false, onWatch: false });
     expect(WATCH_SPORTS.filter((sport) => !sport.gps).map((s) => s.activity)).toEqual([
       "gym",
       "stretching",
       "yoga",
+      "pilates",
     ]);
   });
 

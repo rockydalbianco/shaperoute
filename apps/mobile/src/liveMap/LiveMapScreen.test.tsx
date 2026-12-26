@@ -5,7 +5,8 @@
  * there or on the map, opens their card and marks them on the map, a tap
  * elsewhere closes it; «Watch live» opens the live over the
  * map; the button at the top right opens the choice of who sees one;
- * «Invite» (part E4b) opens its form, whose map never starts at the other.
+ * «Invite» (part E4b) opens its form, whose map never starts at the other;
+ * Android's «back» closes what is open over the map before the map.
  */
 import messages from "@shaperoute/shared-types/fixtures/message-outing.json";
 import liveMap from "@shaperoute/shared-types/fixtures/live-map.json";
@@ -16,7 +17,7 @@ import { AccessibilityInfo } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { answers } from "../account/testing";
-import { capsuleText, LiveMapPage } from "./LiveMapScreen";
+import { capsuleText, LiveMapPage, LiveMapScreen } from "./LiveMapScreen";
 import { MOVE_GAP_MS, VIEW_EVERY_MS } from "./useLiveMap";
 
 jest.mock("expo-location", () => ({
@@ -26,6 +27,14 @@ jest.mock("expo-location", () => ({
   })),
 }));
 jest.mock("react-native-webview");
+jest.mock("react-native-safe-area-context", () => ({
+  ...jest.requireActual("react-native-safe-area-context"),
+  // What the phone knows of its screen before anything is drawn.
+  initialWindowMetrics: {
+    frame: { x: 0, y: 0, width: 390, height: 844 },
+    insets: { top: 47, left: 0, right: 0, bottom: 34 },
+  },
+}));
 jest.mock("../liveShare/LiveViewScreen", () => ({
   LiveViewScreen: ({
     shareId,
@@ -66,11 +75,13 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-async function show(fetchFn: jest.Mock, messages = true) {
+/** The page alone; `whole`, as the app opens it. */
+async function show(fetchFn: jest.Mock, messages = true, whole = false) {
   const taps = { close: jest.fn(), profile: jest.fn(), message: jest.fn() };
+  const Shown = whole ? LiveMapScreen : LiveMapPage;
   await render(
     <SafeAreaProvider initialMetrics={initialMetrics}>
-      <LiveMapPage
+      <Shown
         apiUrl={API}
         token={SESSION.token}
         account={{
@@ -88,14 +99,26 @@ async function show(fetchFn: jest.Mock, messages = true) {
   return taps;
 }
 
+/** What is due now, in a turn of its own. */
+function turn() {
+  return act(async () => {
+    await jest.advanceTimersByTimeAsync(0);
+  });
+}
+
+/** The next request of the map, half a minute later. */
+function round() {
+  return act(async () => {
+    await jest.advanceTimersByTimeAsync(VIEW_EVERY_MS);
+  });
+}
+
 async function tellMap(message: unknown) {
   const holder = screen.getByLabelText("Live map");
   await fireEvent(holder.children[0] as never, "message", {
     nativeEvent: { data: JSON.stringify(message) },
   });
-  await act(async () => {
-    await jest.advanceTimersByTimeAsync(0);
-  });
+  await turn();
 }
 
 function sent(call: string): string[] {
@@ -150,6 +173,8 @@ test("an empty box says that nobody is out", async () => {
 });
 
 test("a tap on who one follows opens their card and marks them; «Watch live» opens the live", async () => {
+  const focus = jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent");
+  focus.mockClear();
   const fetchFn = answers({ status: 200, body: VIEW });
   const taps = await show(fetchFn);
   await tellMap({ type: "ready" });
@@ -157,6 +182,8 @@ test("a tap on who one follows opens their card and marks them; «Watch live» o
   expect(screen.queryByTestId("live-map-card")).toBeNull();
   await tellMap({ type: "dot", id: ADA.person.public_id });
   expect(screen.getByRole("header", { name: "Ada_runs" })).toBeOnTheScreen();
+  // From the map a screen reader is taken nowhere.
+  expect(focus).not.toHaveBeenCalled();
   expect(sent("select").at(-1)).toContain(
     `window.liveMap.select("${ADA.person.public_id}")`,
   );
@@ -209,7 +236,7 @@ test("the capsule opens who is on the map; one of them opens their card", async 
   expect(screen.queryByLabelText(/Ada_runs|grace_h/)).toBeNull();
   await fireEvent.press(capsule());
   expect(capsule()).toBeExpanded();
-  // The people of the dots, in the order they came.
+  // The people of the dots.
   const rows = within(screen.getByTestId("live-map-list")).getAllByRole("button");
   expect(rows).toHaveLength(2);
   expect(rows[0]).toHaveAccessibleName(/^Ada_runs, /);
@@ -231,12 +258,21 @@ test("the capsule opens who is on the map; one of them opens their card", async 
   expect([lon, zoom]).toEqual([GRACE.lon, BOX.zoom]);
   expect(lat).toBeLessThan(GRACE.lat);
   expect(lat).toBeGreaterThan(GRACE.lat - (BOX.north - BOX.south) / 2);
-  // A screen reader goes on from the name: the row it was on is gone.
+  // A screen reader goes on from the name: the row it was on is gone. Not in
+  // the turn of the tap: the card is not on the phone's screen until its end.
+  expect(focus).not.toHaveBeenCalled();
+  await turn();
   expect(focus).toHaveBeenCalledTimes(1);
   expect(focus.mock.calls[0][1]).toBe("focus");
   // Not when the card is opened from the map.
   await tellMap({ type: "dot", id: ADA.person.public_id });
   expect(screen.getByRole("header", { name: "Ada_runs" })).toBeOnTheScreen();
+  expect(focus).toHaveBeenCalledTimes(1);
+  // A card gone in that same turn takes nobody anywhere.
+  await fireEvent.press(capsule());
+  await fireEvent.press(screen.getByRole("button", { name: /^grace_h, / }));
+  await fireEvent.press(capsule());
+  await turn();
   expect(focus).toHaveBeenCalledTimes(1);
 });
 
@@ -298,13 +334,10 @@ test("who leaves the map leaves the open list; with nobody the capsule opens not
       { status: 200, body: VIEW },
       { status: 200, body: { dots: [GRACE], more: false } },
       { status: 200, body: NOBODY },
+      { status: 200, body: VIEW },
     ),
     false,
   );
-  const round = () =>
-    act(async () => {
-      await jest.advanceTimersByTimeAsync(VIEW_EVERY_MS);
-    });
   await tellMap({ type: "ready" });
   await tellMap({ type: "box", ...BOX });
   await fireEvent.press(capsule());
@@ -318,26 +351,41 @@ test("who leaves the map leaves the open list; with nobody the capsule opens not
   expect(screen.queryByTestId("live-map-list")).toBeNull();
   expect(screen.getByText("Nobody is out right now")).toBeOnTheScreen();
   expect(screen.queryByRole("button", { name: "Nobody is out right now" })).toBeNull();
+  // People are back: it does not open again by itself.
+  await round();
+  expect(capsule()).toBeCollapsed();
+  expect(screen.queryByTestId("live-map-list")).toBeNull();
+  await fireEvent.press(capsule());
+  expect(screen.getByTestId("live-map-list")).toBeOnTheScreen();
 });
 
-test("somebody whose live ended leaves the map and their card closes", async () => {
+test("somebody whose live ended leaves the map and their card closes, for good", async () => {
+  const focus = jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent");
   const fetchFn = answers(
     { status: 200, body: VIEW },
     { status: 200, body: { dots: [GRACE], more: false } },
+    { status: 200, body: VIEW },
   );
   // Without messages: the only requests are the map's.
   await show(fetchFn, false);
   await tellMap({ type: "ready" });
   await tellMap({ type: "box", ...BOX });
-  await tellMap({ type: "dot", id: ADA.person.public_id });
+  await fireEvent.press(capsule());
+  await fireEvent.press(screen.getByRole("button", { name: /^Ada_runs, / }));
+  await turn();
   expect(screen.getByTestId("live-map-card")).toBeOnTheScreen();
-  await act(async () => {
-    await jest.advanceTimersByTimeAsync(VIEW_EVERY_MS);
-  });
+  focus.mockClear();
+  await round();
   expect(fetchFn).toHaveBeenCalledTimes(2);
   expect(screen.queryByTestId("live-map-card")).toBeNull();
   expect(screen.getByText("1 live now")).toBeOnTheScreen();
   expect(sent("select").at(-1)).toContain("window.liveMap.select(null)");
+  // She sets out again: her card waits for a tap, and so does the focus.
+  await round();
+  expect(screen.getByText("2 live now")).toBeOnTheScreen();
+  expect(screen.queryByTestId("live-map-card")).toBeNull();
+  expect(sent("select").at(-1)).toContain("window.liveMap.select(null)");
+  expect(focus).not.toHaveBeenCalled();
 });
 
 test("a map that moves asks its new box, not more often than the gap", async () => {
@@ -444,5 +492,35 @@ test("the form's map starts at this phone, not at who is invited", async () => {
 test("«Close» closes the map", async () => {
   const taps = await show(answers());
   await fireEvent.press(screen.getByRole("button", { name: "Close" }));
+  expect(taps.close).toHaveBeenCalledTimes(1);
+});
+
+test("Android's «back» closes what is open over the map, then the map", async () => {
+  const fetchFn = jest.fn(async (url: string, _init?: RequestInit) =>
+    url.endsWith("/me/live-map")
+      ? Response.json({ audience: "nobody", adult_confirmed: false })
+      : Response.json(VIEW),
+  );
+  const taps = await show(fetchFn, false, true);
+  const back = () => fireEvent(screen.getByTestId("live-map"), "requestClose");
+  await tellMap({ type: "ready" });
+  await tellMap({ type: "box", ...BOX });
+  const audience = "Who can see me on the Live map";
+  const opened: [() => Promise<unknown>, string][] = [
+    [() => fireEvent.press(capsule()), "live-map-list"],
+    [() => tellMap({ type: "dot", id: ADA.person.public_id }), "live-map-card"],
+    [
+      () => fireEvent.press(screen.getByRole("button", { name: audience })),
+      "live-map-choice",
+    ],
+  ];
+  for (const [open, what] of opened) {
+    await open();
+    expect(screen.getByTestId(what)).toBeOnTheScreen();
+    await back();
+    expect(screen.queryByTestId(what)).toBeNull();
+    expect(taps.close).not.toHaveBeenCalled();
+  }
+  await back();
   expect(taps.close).toHaveBeenCalledTimes(1);
 });

@@ -3749,6 +3749,9 @@ export const DE: Table = {
   "Everyone can follow you now.": "Alle können dir jetzt folgen.",
   "Start live": "Live starten",
   "Not this time": "Diesmal nicht",
+  // Over a live of one's own that is on (TASK-592)
+  "This stops the live you're sharing now.":
+    "Damit endet das Live, das du gerade teilst.",
   Plan: "Planen",
   "Couldn't plan the live. Try again.":
     "Das Live konnte nicht geplant werden. Versuch es noch einmal.",

@@ -3711,6 +3711,9 @@ export const IT: Table = {
   "Everyone can follow you now.": "Tutti possono seguirti adesso.",
   "Start live": "Avvia la live",
   "Not this time": "Non stavolta",
+  // Over a live of one's own that is on (TASK-592)
+  "This stops the live you're sharing now.":
+    "Così si ferma la live che stai condividendo adesso.",
   Plan: "Programma",
   "Couldn't plan the live. Try again.":
     "Non è stato possibile programmare la live. Riprova.",

@@ -3,8 +3,9 @@ import { LIVE_MAP_VIEWS_PER_MINUTE_MAX } from "@shaperoute/shared-types";
 import { act, renderHook } from "@testing-library/react-native";
 import { AppState, type AppStateStatus } from "react-native";
 
-import type { LiveMapApi, LiveMapBox } from "./liveMapApi";
+import { type LiveMapApi, type LiveMapBox, VIEW_TIMEOUT_MS } from "./liveMapApi";
 import {
+  DOTS_LAST_MS,
   FAILED_MOST,
   MOVE_GAP_MS,
   REST_MOST_MS,
@@ -248,6 +249,110 @@ test("a request gone wrong keeps the dots once, then takes them away", async () 
   await wait(VIEW_EVERY_MS);
   expect(result.current.stale).toBe(false);
   expect(result.current.dots).toHaveLength(2);
+});
+
+/** After the first answer the connection stays silent: a request ends only
+ * when it is cut. `silent` false gives the network back. */
+function silentAfterOne() {
+  const line = { silent: false };
+  const { fetchFn, options } = api();
+  const answered = fetchFn.getMockImplementation()!;
+  fetchFn.mockImplementation((input, init) =>
+    line.silent
+      ? new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("cut")));
+        })
+      : answered(input, init),
+  );
+  return { line, fetchFn, options };
+}
+
+/** «No connection»: nobody is shown any more. */
+const GONE = { dots: [], more: false, stale: true, answered: true };
+
+test("a connection that stays silent takes the dots away, as one that fails", async () => {
+  const { line, fetchFn, options } = silentAfterOne();
+  const { result } = await renderHook(() => useLiveMap(options, TRENTO, true));
+  await wait(0);
+  expect(result.current.dots).toHaveLength(2);
+
+  line.silent = true;
+  await wait(VIEW_EVERY_MS);
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  // Cut long before the next one leaves: it is known to have failed.
+  await wait(VIEW_TIMEOUT_MS);
+  expect(result.current.stale).toBe(true);
+  expect(result.current.dots).toHaveLength(2);
+  await wait(VIEW_EVERY_MS);
+  expect(result.current).toEqual(GONE);
+
+  line.silent = false;
+  await wait(VIEW_EVERY_MS);
+  expect(result.current.dots).toHaveLength(2);
+  expect(result.current.stale).toBe(false);
+});
+
+test("while answers come, slow as they may be, nobody goes between two of them", async () => {
+  const { fetchFn, options } = api();
+  const quick = fetchFn.getMockImplementation()!;
+  fetchFn.mockImplementation(async (input, init) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    return quick(input, init);
+  });
+  const { result } = await renderHook(() => useLiveMap(options, TRENTO, true));
+  await wait(1000);
+  for (let round = 1; round <= 6; round += 1) {
+    // Asked again, and not answered yet.
+    await wait(VIEW_EVERY_MS - 1000);
+    expect(fetchFn).toHaveBeenCalledTimes(round + 1);
+    expect(result.current.dots).toHaveLength(2);
+    await wait(1000);
+    expect(result.current.dots).toHaveLength(2);
+  }
+});
+
+test("a map that keeps moving on a silent connection does not keep old dots", async () => {
+  const { line, options } = silentAfterOne();
+  const map = await renderHook(
+    ({ box }: { box: LiveMapBox | null }) => useLiveMap(options, box, true),
+    { initialProps: { box: TRENTO as LiveMapBox | null } },
+  );
+  await wait(0);
+  expect(map.result.current.dots).toHaveLength(2);
+  line.silent = true;
+  // Every request gives way to the next before it is cut: none has failed.
+  for (let at = 0; at < DOTS_LAST_MS + VIEW_EVERY_MS; at += 5000) {
+    await map.rerender({ box: { ...TRENTO, east: TRENTO.east + at / 1e7 } });
+    await wait(5000);
+  }
+  expect(map.result.current).toEqual(GONE);
+});
+
+test("back after a long time behind another app nobody of then is shown", async () => {
+  const { line, fetchFn, options } = silentAfterOne();
+  const { result } = await renderHook(() => useLiveMap(options, TRENTO, true));
+  await wait(0);
+  // A short look at another app: the dots are still those of now.
+  await goTo("background");
+  await wait(DOTS_LAST_MS);
+  await goTo("active");
+  expect(result.current.dots).toHaveLength(2);
+
+  line.silent = true;
+  await goTo("background");
+  await wait(3 * 60 * 60 * 1000);
+  const asked = fetchFn.mock.calls.length;
+  await goTo("active");
+  // Asked at once; until it answers nothing is known, and nothing is wrong.
+  expect(fetchFn).toHaveBeenCalledTimes(asked + 1);
+  expect(result.current).toEqual({
+    dots: [],
+    more: false,
+    stale: false,
+    answered: false,
+  });
+  await wait(VIEW_TIMEOUT_MS);
+  expect(result.current).toEqual(GONE);
 });
 
 test("told to wait, the map asks nothing until then, whatever it does", async () => {

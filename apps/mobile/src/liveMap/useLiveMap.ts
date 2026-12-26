@@ -15,7 +15,8 @@ import { LIVE_MAP_ON } from "./liveMapOn";
  * many requests) nothing is asked until then, whatever the map does.
  *
  * What comes is held here while the map is open and nowhere else: nothing
- * on the phone's disk, nothing in a log. With the Live map off
+ * on the phone's disk, nothing in a log; and not for long, when no more
+ * comes (DOTS_LAST_MS). With the Live map off
  * (`LIVE_MAP_ON`) nothing is asked at all.
  */
 
@@ -27,6 +28,10 @@ export const MOVE_GAP_MS = 2500;
 /** After this many requests gone wrong in a row the dots are taken away:
  * where somebody was a minute ago is not where they are. */
 export const FAILED_MOST = 2;
+/** And so are dots that came longer ago than this, whatever became of the
+ * requests since: on a connection that stays silent none of them fails, or
+ * a later one takes its place. */
+export const DOTS_LAST_MS = 2 * VIEW_EVERY_MS;
 /** The longest wait taken from the API: a wrong header must not leave the
  * map silent for good. */
 export const REST_MOST_MS = 5 * 60 * 1000;
@@ -80,6 +85,9 @@ export function useLiveMap(
     let resting: ReturnType<typeof setTimeout> | null = null;
     let sent = 0;
     let failed = 0;
+    /** When the dots shown came; null with none. */
+    let cameAt: number | null = null;
+    const tooOld = () => cameAt !== null && Date.now() - cameAt > DOTS_LAST_MS;
 
     const round = async () => {
       const now = shown.current;
@@ -104,6 +112,7 @@ export function useLiveMap(
       }
       if (answer.kind === "ok") {
         failed = 0;
+        cameAt = Date.now();
         const { dots, more } = answer.value;
         setHeld({ dots, more, stale: false, of: api });
         return;
@@ -145,12 +154,24 @@ export function useLiveMap(
 
     ask.current = next;
     next();
-    const timer = setInterval(next, VIEW_EVERY_MS);
+    const timer = setInterval(() => {
+      // Here, not in `next`: that one may have to wait.
+      if (onScreen && tooOld()) {
+        cameAt = null;
+        setHeld({ dots: [], more: false, stale: true, of: api });
+      }
+      next();
+    }, VIEW_EVERY_MS);
     // Behind another app nobody sees the map: no request until it is back.
     const subscription = AppState.addEventListener("change", (to) => {
       const was = onScreen;
       onScreen = to === "active";
       if (onScreen && !was) {
+        if (tooOld()) {
+          // Nothing is known yet, and nothing has gone wrong.
+          cameAt = null;
+          setHeld(NOTHING);
+        }
         next();
       }
     });

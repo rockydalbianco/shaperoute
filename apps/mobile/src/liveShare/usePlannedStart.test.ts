@@ -1,13 +1,19 @@
-/** The start of a planned live with a recording (TASK-468 part B2b1). */
+/** The start of a planned live with a recording (TASK-468 part B2b1), over a
+ * live that is on already too (TASK-592). */
 import page from "@shaperoute/shared-types/fixtures/lives-page.json";
 import type { LiveItem, LivesPage } from "@shaperoute/shared-types";
 import { Alert, type AlertButton } from "react-native";
 
-import { askToStart, plannedNow } from "./usePlannedStart";
+import type { LiveApiOptions } from "./liveShareApi";
+import { liveShareStatus, resetLiveShare, startLiveShare } from "./liveShareStore";
+import { askToStart, plannedNow, startOwnPlanned } from "./usePlannedStart";
 
 const [, planned] = (page as LivesPage).lives as LiveItem[];
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+  resetLiveShare();
+  jest.restoreAllMocks();
+});
 
 test("only one's own planned live within its hours", () => {
   expect(plannedNow([planned])).toBeNull();
@@ -29,4 +35,92 @@ test("«Start live “…”?» says who can follow, and a no starts nothing", (
   expect(onStart).toHaveBeenCalled();
   askToStart({ ...planned, audience_feed: "followers" }, onStart);
   expect(alert.mock.calls[1][1]).toBe("Your followers can follow you now.");
+});
+
+/** A server that makes every live, with the id of what made it; and who asks
+ * it. */
+function server() {
+  const started: string[] = [];
+  const fetchFn = jest.fn(async (url: string) => {
+    const [, id = "by-hand"] = /planned-lives\/([^/]+)\/start$/.exec(url) ?? [];
+    if (url.endsWith("/updates")) {
+      return Response.json({ id: "any", status: "live", expires_at: "" });
+    }
+    started.push(id);
+    return Response.json({ id: `share-${id}`, url: null, expires_at: "" });
+  });
+  const api: LiveApiOptions = {
+    baseUrl: "http://api",
+    token: "tok",
+    fetchFn: fetchFn as unknown as typeof fetch,
+    key: null,
+  };
+  return { api, started };
+}
+
+/** What is under way gets as far as it can without anybody. */
+const turn = () => new Promise((resolve) => setTimeout(resolve, 0));
+/** One's own live, made by hand. */
+const byHand = (api: LiveApiOptions) =>
+  startLiveShare(api, "running", null, { link: false });
+const other: LiveItem = { ...planned, id: "b", planned_live_id: "b", title: null };
+
+test("over one's own live it asks: a yes puts the planned one in its place", async () => {
+  const { api, started } = server();
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  await byHand(api);
+  const answered = startOwnPlanned(api, planned);
+  await turn();
+  expect(alert).toHaveBeenCalledTimes(1);
+  const [title, message, buttons, options] = alert.mock.calls[0];
+  expect(title).toBe('Start live "Milano Marathon"?');
+  expect(message).toBe("This stops the live you're sharing now.");
+  // On Android a tap beside it would leave the question without an answer.
+  expect(options).toEqual({ cancelable: false });
+  const choices = buttons as AlertButton[];
+  expect(choices.map((b) => b.text)).toEqual(["Not this time", "Start live"]);
+  // Nothing was asked of the server yet.
+  expect(started).toEqual(["by-hand"]);
+  choices[1].onPress?.();
+  expect(await answered).toEqual({ kind: "started_without_link" });
+  expect(started).toEqual(["by-hand", planned.planned_live_id]);
+  expect(liveShareStatus()).toMatchObject({ id: `share-${planned.planned_live_id}` });
+
+  // Touched again before the row knows: it is on, and nothing is asked.
+  expect(await startOwnPlanned(api, planned)).toEqual({ kind: "busy" });
+  expect(alert).toHaveBeenCalledTimes(1);
+  // Another planned one asks, for the first is theirs.
+  void startOwnPlanned(api, other);
+  await turn();
+  expect(alert).toHaveBeenCalledTimes(2);
+  expect(started).toHaveLength(2);
+});
+
+test("over one's own live, a no leaves it as it is", async () => {
+  const { api, started } = server();
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  await byHand(api);
+  const answered = startOwnPlanned(api, planned);
+  await turn();
+  (alert.mock.calls[0][2] as AlertButton[])[0].onPress?.();
+  expect(await answered).toEqual({ kind: "busy" });
+  expect(started).toEqual(["by-hand"]);
+  expect(liveShareStatus()).toMatchObject({ kind: "sharing", id: "share-by-hand" });
+});
+
+test("nothing is asked over one the app made for the Live map, nor touched twice", async () => {
+  const { api, started } = server();
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  await startLiveShare(api, "running", null, { link: false, forMap: true });
+  const twice = [startOwnPlanned(api, planned), startOwnPlanned(api, planned)];
+  expect(await Promise.all(twice)).toEqual([
+    { kind: "started_without_link" },
+    { kind: "busy" },
+  ]);
+  expect(alert).not.toHaveBeenCalled();
+  expect(started).toEqual(["by-hand", planned.planned_live_id]);
+  // A live of somebody else, or one that was never planned.
+  expect(await startOwnPlanned(api, { ...planned, planned_live_id: null })).toEqual({
+    kind: "failed",
+  });
 });

@@ -160,9 +160,14 @@ export function takeLiveOffMap(
   );
 }
 
+/** How long GET /live-map may take before it counts as no network: well
+ * under the time between two of them (LIVE_MAP_VIEW_EVERY_S), so that one
+ * that stays silent is known to have failed before the next one leaves. */
+export const VIEW_TIMEOUT_MS = 10_000;
+
 /** GET /live-map: who is in `box`, as the one who asks may see them,
- * without who does a sport the app does not know. Null when `box` is no
- * box: nothing is asked. */
+ * without who does a sport the app does not know; cut after
+ * VIEW_TIMEOUT_MS. Null when `box` is no box: nothing is asked. */
 export function fetchLiveMap(
   api: LiveMapApi,
   box: LiveMapBox,
@@ -172,23 +177,32 @@ export function fetchLiveMap(
     return null;
   }
   const query = `south=${asked.south}&west=${asked.west}&north=${asked.north}&east=${asked.east}`;
+  const cut = new AbortController();
+  const timer = setTimeout(() => cut.abort(), VIEW_TIMEOUT_MS);
+  const { fetchFn = fetch } = api;
   return ask(
     api.baseUrl,
     `/live-map?${query}`,
     { method: "GET", token: api.token },
     isLiveMapAnswer,
-    options(api),
-  ).then((answer) =>
-    answer.kind === "ok"
-      ? {
-          kind: "ok",
-          value: {
-            dots: answer.value.dots.filter(isLiveMapDot),
-            more: answer.value.more,
-          },
-        }
-      : answer,
-  );
+    {
+      ...options(api),
+      // Sooner than the limit `ask` gives a request of the account.
+      fetchFn: (input, init) => fetchFn(input, { ...init, signal: cut.signal }),
+    },
+  )
+    .finally(() => clearTimeout(timer))
+    .then((answer) =>
+      answer.kind === "ok"
+        ? {
+            kind: "ok",
+            value: {
+              dots: answer.value.dots.filter(isLiveMapDot),
+              more: answer.value.more,
+            },
+          }
+        : answer,
+    );
 }
 
 function isNothing(body: unknown, status: number): body is null {

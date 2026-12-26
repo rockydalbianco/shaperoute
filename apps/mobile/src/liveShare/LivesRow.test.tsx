@@ -7,7 +7,7 @@ import page from "@shaperoute/shared-types/fixtures/lives-page.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { LiveItem, LivesPage, Session } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { Alert, type AlertButton, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import type { AccountState } from "../account/useAccount";
@@ -16,7 +16,14 @@ import { FollowsContext } from "../social/followsDoor";
 import { color, radius } from "../theme/tokens";
 import { distanceLabel } from "../units/format";
 import { isGoing, liveLine, LivesRow } from "./LivesRow";
+import { resetLiveShare, startLiveShare } from "./liveShareStore";
 
+// Whether a recording goes on, said by the test.
+let mockPhase = "idle";
+jest.mock("../navigation/runControl", () => ({
+  runControl: () => ({ phase: mockPhase }),
+  subscribeRunControl: () => () => {},
+}));
 jest.mock("./LiveViewScreen", () => ({
   LiveViewScreen: ({ shareId, name }: { shareId: string; name: string }) => {
     const { Text } = jest.requireActual("react-native");
@@ -155,9 +162,35 @@ test("«Start live» on one's own planned live only while a recording goes on", 
     can_start: true,
     reminded: false,
   };
-  await show(server([mine]));
+  const fetchFn = server([mine]);
+  await show(fetchFn);
   expect(screen.queryByTestId(`lives-start-${mine.id}`)).toBeNull();
   expect(screen.queryByTestId(`lives-remind-${mine.id}`)).toBeNull();
+
+  mockPhase = "running";
+  await show(fetchFn);
+  const asked = () => fetchFn.mock.calls.map(([url]) => url.replace(API, ""));
+  const start = `/me/planned-lives/${mine.planned_live_id}/start`;
+  const reads = asked().length;
+  // Over a live that is on it asks, never does nothing (TASK-592).
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  const made = async () => Response.json({ id: "s1", url: null, expires_at: "" });
+  const api = { baseUrl: API, token: "t", fetchFn: made as unknown as typeof fetch };
+  await act(
+    async () => void (await startLiveShare(api, "running", null, { link: false })),
+  );
+  await fireEvent.press(screen.getByTestId(`lives-start-${mine.id}`));
+  expect(alert.mock.calls.map(([title]) => title)).toEqual([
+    'Start live "Milano Marathon"?',
+  ]);
+  expect(asked()).not.toContain(start);
+  // A yes starts it, and the row is read again.
+  await act(async () => (alert.mock.calls[0][2] as AlertButton[])[1].onPress?.());
+  await act(async () => {});
+  expect(asked().slice(reads)).toEqual([start, "/lives"]);
+  mockPhase = "idle";
+  resetLiveShare();
+  alert.mockRestore();
 });
 
 test("no «Map» while the Live map is off (LIVE_MAP_ON)", async () => {

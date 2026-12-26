@@ -1,5 +1,12 @@
 import type { LiveMapDot, Person } from "@shaperoute/shared-types";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
   initialWindowMetrics,
@@ -50,10 +57,12 @@ import { useLiveMap } from "./useLiveMap";
  * is out; a tap on it opens the list of them (`LiveMapList`), the way to
  * each for a screen reader. A tap on somebody, there or on the map, opens
  * their card (`LiveMapCard`), with a ring that pulses around them on the
- * map. The button at the top right opens «Who can see me on the Live map»
- * (`LiveMapSetting`), the same choice as in «Settings». It starts where the
- * phone last was, when the app may already read the place; it never asks
- * for it, and tells the server nothing but the box.
+ * map. Who leaves the map takes their card with them, and the last one the
+ * list: neither opens again by itself. The button at the top right opens
+ * «Who can see me on the Live map» (`LiveMapSetting`), the same choice as in
+ * «Settings». It starts where the phone last was, when the app may already
+ * read the place; it never asks for it, and tells the server nothing but the
+ * box.
  */
 type Props = {
   apiUrl: string;
@@ -69,11 +78,17 @@ type Props = {
   apiKey?: string | null;
 };
 
+type Handle = {
+  /** Android's «back»: what is open over the map goes, then the map. */
+  back: () => void;
+};
+
 export function LiveMapScreen(props: Props) {
+  const map = useRef<Handle>(null);
   return (
-    <Modal visible animationType="slide" onRequestClose={props.onClose}>
+    <Modal visible animationType="slide" onRequestClose={() => map.current?.back()}>
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <LiveMapPage {...props} />
+        <LiveMapPage {...props} handle={map} />
       </SafeAreaProvider>
     </Modal>
   );
@@ -116,7 +131,8 @@ export function LiveMapPage({
   onMessage,
   fetchFn,
   apiKey,
-}: Props) {
+  handle,
+}: Props & { handle?: Ref<Handle> }) {
   const insets = useSafeAreaInsets();
   const language = useLanguage();
   const page = useMemo(
@@ -167,6 +183,14 @@ export function LiveMapPage({
     card === null
       ? null
       : (dots.find((one) => one.person.public_id === card.id) ?? null);
+  const listed = open?.what === "list";
+  // Closed, not hidden: it would open again by itself when they come back.
+  if ((listed && dots.length === 0) || (card !== null && dot === null)) {
+    setOpen(null);
+  }
+  useImperativeHandle(handle, () => ({
+    back: () => (open === null ? onClose() : setOpen(null)),
+  }));
   const marked = dot === null ? null : dot.person.public_id;
   useEffect(() => {
     if (ready) {
@@ -184,8 +208,6 @@ export function LiveMapPage({
     }
   };
 
-  // Nobody on the map, nobody to list.
-  const listed = open?.what === "list" && dots.length > 0;
   const choosing = open?.what === "choice";
   const capsule = capsuleText(dots.length, answered, stale, more);
   const said = (

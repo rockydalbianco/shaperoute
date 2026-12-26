@@ -11,6 +11,7 @@ import { emptyTrack, MAX_ACCURACY_M, type Track } from "../navigation/trackRecor
 import {
   createLiveShare,
   createLiveShareMade,
+  type LiveAnswer,
   type LiveApiOptions,
   makeLiveLink,
   sendLiveShareTo,
@@ -29,8 +30,9 @@ import { rememberPlannedLive } from "./plannedPost";
  * position task feeds it with the phone locked (`navigation/runPosition.ts`
  * calls `liveShareFix`): no task of its own. The recording screen tells it
  * the numbers (`observeLiveShare`) and the end (`finishLiveShare`); the
- * button starts and stops it. It starts only from the button, never by
- * itself.
+ * button starts and stops it. By itself only one starts, for who chose to
+ * be on the Live map (TASK-592): a stand-in, that gives way to the first
+ * one the person asks for and is theirs as soon as they use it.
  */
 
 export type LiveShareStatus =
@@ -73,13 +75,31 @@ let endedAtMs: number | null = null;
 let fedFixes = 0;
 /** The activity ended while the link was being made. */
 let cancelled = false;
+/** The app made the live that is on, or on its way, by itself for the Live
+ * map. */
+let forTheMap = false;
+/** What the person did with it. One they asked for is theirs at once. */
+let use: LiveShareUse = "theirs";
 let timer: ReturnType<typeof setInterval> | null = null;
 const listeners = new Set<() => void>();
+/** Who waits for `liveShareHeard`. */
+let waiting: (() => void)[] = [];
 
 function put(next: LiveShareStatus): void {
   status = next;
   for (const listener of listeners) {
     listener();
+  }
+  if (next.kind !== "starting") {
+    heard();
+  }
+}
+
+function heard(): void {
+  const all = waiting;
+  waiting = [];
+  for (const go of all) {
+    go();
   }
 }
 
@@ -110,6 +130,77 @@ export function useLiveShare(): LiveShareStatus {
   return useSyncExternalStore(subscribeLiveShare, liveShareStatus, liveShareStatus);
 }
 
+/** The live's state as soon as `holds` is true of it. */
+function liveShareWhen(
+  holds: (now: LiveShareStatus) => boolean,
+): Promise<LiveShareStatus> {
+  return new Promise((resolve) => {
+    if (holds(status)) {
+      resolve(status);
+      return;
+    }
+    const stop = subscribeLiveShare(() => {
+      if (holds(status)) {
+        stop();
+        resolve(status);
+      }
+    });
+  });
+}
+
+/** The live's state, waiting for one on its way. */
+export function settledLiveShare(): Promise<LiveShareStatus> {
+  return liveShareWhen((now) => now.kind !== "starting");
+}
+
+/** The live's state once `id` is on no more: off, or another that took its
+ * place. */
+export function liveShareAfter(id: string): Promise<LiveShareStatus> {
+  return liveShareWhen(
+    (now) => now.kind === "off" || (now.kind === "sharing" && now.id !== id),
+  );
+}
+
+/** When the server has taken the next update of the live that is on, so the
+ * network is there; or when that live is on no more, at once with none. No
+ * timer: with the phone locked the updates go with the position task. */
+export function liveShareHeard(): Promise<void> {
+  return new Promise((resolve) => {
+    if (status.kind === "off") {
+      resolve();
+    } else {
+      waiting.push(resolve);
+    }
+  });
+}
+
+/** Whether the app made the live that is on by itself, for the Live map:
+ * also once the person has used it. */
+export function liveShareMadeForMap(): boolean {
+  return forTheMap;
+}
+
+/** What the person did with the live that is on. */
+export type LiveShareUse =
+  /** Nothing: the app made it by itself, and it gives way to theirs. */
+  | "none"
+  /** It is theirs: asked for, sent, or its link taken. */
+  | "theirs"
+  /** And they chose who sees it in the Feed. */
+  | "feed_chosen";
+
+export function liveShareUse(): LiveShareUse {
+  return use;
+}
+
+/** The person counts on the live that is on, whoever made it: from here on
+ * only they stop it or put another in its place. */
+export function takeLiveShare(): void {
+  if (use === "none") {
+    use = "theirs";
+  }
+}
+
 export type StartOutcome =
   | { kind: "started"; url: string }
   /** Made for the chat only (TASK-468 part B1): no link yet. */
@@ -119,21 +210,59 @@ export type StartOutcome =
   /** A link is already on, or on its way. */
   | { kind: "busy" };
 
+/** A live made with `make`, sent from here on. The app's stand-in for the
+ * Live map gives way to it, once made if it is on its way; with `over`, so
+ * does any live that is on. The server stops the account's live before as it
+ * makes a new one, so the one before is left alone until then, and goes on
+ * when none could be made. */
+async function begin(
+  api: LiveApiOptions,
+  make: () => Promise<LiveAnswer<{ id: string; url: string | null }>>,
+  { forMap = false, over = false }: { forMap?: boolean; over?: boolean } = {},
+): Promise<StartOutcome> {
+  if (use === "none" && status.kind === "starting") {
+    await settledLiveShare();
+    if (cancelled) {
+      // The activity ended meanwhile: nothing more is made for it.
+      return { kind: "failed" };
+    }
+  }
+  const before = status;
+  const givesWay = over || use === "none";
+  if (before.kind === "starting" || (before.kind === "sharing" && !givesWay)) {
+    return { kind: "busy" };
+  }
+  const was = { forTheMap, use };
+  cancelled = false;
+  forTheMap = forMap;
+  use = forMap ? "none" : "theirs";
+  put({ kind: "starting" });
+  const answer = await make();
+  if (answer.kind !== "ok") {
+    // The one before, unless it ended meanwhile.
+    ({ forTheMap, use } = was);
+    put(sharer === null ? OFF : before);
+    return { kind: "failed" };
+  }
+  return adopt(api, answer.value.id, answer.value.url);
+}
+
 /** Makes the link of the activity under way and starts sending. */
-export async function startLiveShare(
+export function startLiveShare(
   api: LiveApiOptions,
   activity: RunActivity,
   /** A swim in a pool: its pool, and the page shows lengths (part B2). */
   poolLengthM: number | null = null,
   /** TASK-468 part B1: without its link, for the chat only; the heart rate
-   * to the viewers in the app (off unless turned on). */
-  choice: { link?: boolean; heartVisible?: boolean; audience?: LiveAudience } = {},
+   * to the viewers in the app (off unless turned on). `forMap`: nobody asked
+   * for it, it is the Live map's stand-in (TASK-592). */
+  choice: {
+    link?: boolean;
+    heartVisible?: boolean;
+    audience?: LiveAudience;
+    forMap?: boolean;
+  } = {},
 ): Promise<StartOutcome> {
-  if (status.kind !== "off") {
-    return { kind: "busy" };
-  }
-  cancelled = false;
-  put({ kind: "starting" });
   const request = {
     activity,
     ...(poolLengthM === null ? {} : { pool_length_m: poolLengthM }),
@@ -143,15 +272,14 @@ export async function startLiveShare(
       ? { audience_feed: choice.audience }
       : {}),
   };
-  const answer =
-    choice.link === false
-      ? await createLiveShareMade(api, request)
-      : await createLiveShare(api, request);
-  if (answer.kind !== "ok") {
-    put(OFF);
-    return { kind: "failed" };
-  }
-  return adopt(api, answer.value.id, answer.value.url);
+  return begin(
+    api,
+    () =>
+      choice.link === false
+        ? createLiveShareMade(api, request)
+        : createLiveShare(api, request),
+    { forMap: choice.forMap },
+  );
 }
 
 /** A planned live started now (TASK-468 part B2b1, the user's choice 3):
@@ -163,19 +291,16 @@ export async function startPlannedLive(
   poolLengthM: number | null = null,
   /** Its title and audience, for the post at the end (part B2b2). */
   planned?: { title: string; audience: PlannedLiveAudience },
+  /** In the place of any live that is on: the person said so. */
+  over = false,
 ): Promise<StartOutcome> {
-  if (status.kind !== "off") {
-    return { kind: "busy" };
-  }
-  cancelled = false;
-  put({ kind: "starting" });
-  const answer = await startPlannedLiveRequest(api, plannedLiveId, poolLengthM);
-  if (answer.kind !== "ok") {
-    put(OFF);
-    return { kind: "failed" };
-  }
-  const outcome = adopt(api, answer.value.id, answer.value.url);
-  if (outcome.kind !== "failed" && planned !== undefined) {
+  const outcome = await begin(
+    api,
+    () => startPlannedLiveRequest(api, plannedLiveId, poolLengthM),
+    { over },
+  );
+  const started = outcome.kind === "started" || outcome.kind === "started_without_link";
+  if (started && planned !== undefined) {
     // At the end, «Post it in the Feed?» (part B2b2).
     rememberPlannedLive({ plannedLiveId, ...planned });
   }
@@ -195,7 +320,13 @@ function adopt(api: LiveApiOptions, id: string, url: string | null): StartOutcom
   // The route from here on: the server takes no point much older.
   fedFixes = snapshot.track.fixes.length;
   const mine: LiveSharer = new LiveSharer({
-    update: (update) => sendLiveUpdate(api, id, update),
+    update: async (update) => {
+      const answer = await sendLiveUpdate(api, id, update);
+      if (answer.kind === "ok" && sharer === mine) {
+        heard();
+      }
+      return answer;
+    },
     stop: () => stopLiveShareRequest(api, id),
     stats: () => {
       const atMs = endedAtMs ?? Date.now();
@@ -210,7 +341,11 @@ function adopt(api: LiveApiOptions, id: string, url: string | null): StartOutcom
         sharer = null;
         sharing = null;
         stopTimer();
-        put(OFF);
+        // The server stops it as it makes the one that takes its place: what
+        // comes of that one says the state.
+        if (status.kind !== "starting") {
+          put(OFF);
+        }
       }
     },
   });
@@ -230,6 +365,7 @@ export async function liveShareLink(): Promise<string | null> {
   if (status.kind !== "sharing" || api === null) {
     return null;
   }
+  takeLiveShare();
   if (status.url !== null) {
     return status.url;
   }
@@ -244,7 +380,20 @@ export async function liveShareLink(): Promise<string | null> {
 
 /** «Live in the Feed» while a share is on (TASK-468 part B2a): who sees it
  * there; false when it could not be changed. */
-export async function liveInFeed(audience: LiveAudience): Promise<boolean> {
+export function liveInFeed(audience: LiveAudience): Promise<boolean> {
+  if (status.kind === "sharing") {
+    use = "feed_chosen";
+  }
+  return changeAudience(audience);
+}
+
+/** The live that is on seen by nobody in the Feed, from now on: the app's
+ * word, not the person's (TASK-592). */
+export function liveOutOfFeed(): Promise<boolean> {
+  return changeAudience("none");
+}
+
+async function changeAudience(audience: LiveAudience): Promise<boolean> {
   const api = sharing;
   if (status.kind !== "sharing" || api === null) {
     return false;
@@ -260,6 +409,7 @@ export async function sendLiveTo(publicIds: string[]): Promise<LiveShareSent | n
   if (status.kind !== "sharing" || api === null || publicIds.length === 0) {
     return null;
   }
+  takeLiveShare();
   const answer = await sendLiveShareTo(api, status.id, publicIds);
   return answer.kind === "ok" ? answer.value : null;
 }
@@ -343,5 +493,8 @@ export function resetLiveShare(): void {
   endedAtMs = null;
   fedFixes = 0;
   cancelled = false;
+  forTheMap = false;
+  use = "theirs";
+  waiting = [];
   listeners.clear();
 }

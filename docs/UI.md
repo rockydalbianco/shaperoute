@@ -4306,7 +4306,10 @@ cui tiene i numeri.
   sue ore, l'avviso «Start live "{title}"?» con «Your followers can follow
   you now.» o «Everyone can follow you now.», «Not this time» · «Start
   live» (scelta 3); mai da sola. Mentre si registra, la propria scheda
-  programmata nella fila ha «Start live». La push «… is live» toccata apre
+  programmata nella fila ha «Start live». Ne va avanti una sola: quella che
+  l'app ha acceso da sola per la mappa Live le lascia il posto senza
+  domande; con una propria già accesa lo stesso avviso dice «This stops the
+  live you're sharing now.» (TASK-592). La push «… is live» toccata apre
   la schermata dal vivo, col nome di chi la fa letto dalla programmata.
 - **La mappa Live** (TASK-592 parte D, ADR-0456; scelte 1, 2, 4, 6, 7 e
   14, testi e aspetto approvati l'8-12-2026). Tutto dietro `LIVE_MAP_ON`
@@ -4328,13 +4331,16 @@ cui tiene i numeri.
   «✕» (Close), la capsula «{count} live now» col puntino rosso («{count}+
   live now» se il server ne ha di più; «Nobody is out right now» se non
   c'è nessuno; «No connection. Try again when you are online.» senza
-  rete; niente prima della prima risposta) e il pulsante col segno della
-  mappa, che apre «Who can see me on the Live map» in un pannello in
-  basso. Con qualcuno fuori la capsula ha una freccetta e si tocca: apre in
-  basso l'**elenco di chi è sulla mappa** (scelta 29, del 25-12-2026), che
-  scorre e prende al più metà schermo. Sono le persone dei punti, prima chi
-  si segue, e chi esce dalla mappa esce anche dall'elenco aperto: foto, nome
-  e sport col pallino del suo colore; per chi si segue anche distanza e
+  rete; niente prima della prima risposta). Dopo più di un minuto senza una
+  risposta buona le persone vanno via, dalla mappa e dall'elenco; tornando
+  all'app dopo tanto si riparte da niente, finché il server non risponde.
+  Il terzo vetro è il pulsante col segno della mappa, che apre «Who can see
+  me on the Live map» in un pannello in basso. Con qualcuno fuori la capsula
+  ha una freccetta e si tocca: apre in basso l'**elenco di chi è sulla
+  mappa** (scelta 29, del 25-12-2026), che scorre e prende al più metà schermo. Sono le persone dei punti, prima chi
+  si segue, poi gli altri per nome (l'ordine del server direbbe chi è
+  partito dopo), e chi esce dalla mappa esce anche dall'elenco aperto: foto,
+  nome e sport col pallino del suo colore; per chi si segue anche distanza e
   tempo, o «Paused» e la distanza; per gli altri «Approximate position», mai
   un numero né la pausa. È la stessa regola della card, scritta in un posto
   solo (`shownOf` in `LiveMapCard`). Per VoiceOver e TalkBack la mappa è un
@@ -4343,7 +4349,9 @@ cui tiene i numeri.
   persona, e la mappa si sposta, senza cambiare zoom, per farla vedere sopra
   la card; un altro tocco sulla capsula, o uno sulla mappa, chiude l'elenco.
   Elenco, card e «Who can see me on the Live map» stanno aperti uno alla
-  volta.
+  volta; su Android «indietro» chiude quello, poi la mappa. Quando la
+  persona della card, o l'ultima dell'elenco, non c'è più si chiudono, e non
+  si riaprono da soli se torna.
   Un tocco su una persona apre la sua **card di vetro**: foto, nome, lo
   sport col pallino del suo colore («· Paused» in pausa),
   «Distance» e «Time» in due riquadri coi numeri grandi; chi si segue ha
@@ -4363,9 +4371,13 @@ cui tiene i numeri.
   your start or finish.»). «Everyone» chiede la prima volta «I am 18 or
   older» (lo tiene l'API). Con «Followers» o «Everyone», alla fine del
   conto alla rovescia di un'attività l'app apre da sola una live senza
-  link per chi segue e la mette sulla mappa; se la mappa non la prende, la
-  chiude subito (se intanto ne è stato preso il link resta accesa, ma esce
-  dal Feed di chi segue). Una live già aperta (il volo con «Share live at
+  link per chi segue e la mette sulla mappa. Se cade la rete la tiene, e
+  richiede la mappa quando il server risponde di nuovo: chiusa senza rete
+  resterebbe aperta sul server. Se la mappa la rifiuta la chiude subito; ma
+  se intanto la persona l'ha usata (link preso, o mandata in chat) resta
+  accesa ed esce solo dal Feed di chi segue, e se ha scelto lei chi la vede
+  nel Feed resta com'è. Una live programmata avviata dopo prende il suo
+  posto, anche sulla mappa. Una live già aperta (il volo con «Share live at
   start») va sulla mappa così com'è, col suo link, e non viene mai chiusa
   da qui (scelta 14). Il tifo, la campanella e «Invite» arrivano con la
   parte E.

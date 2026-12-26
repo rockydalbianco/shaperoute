@@ -4,21 +4,24 @@
  * «Everyone» (this one with «I am 18 or older» said), only at the end of a
  * countdown and with an account; never by default, never after «Nobody»,
  * never when the choice could not be read. A live this made and cannot
- * put on the map is stopped: none is left open unseen; with its link taken
- * meanwhile it leaves the followers' Feed, and goes on. A live already on
- * (a flight's «Share live at start») goes on the map as it is, and is
- * never stopped from here (the user's choice 14). The map is told which
- * live was made for it, and that one alone (the user's choice 28).
+ * put on the map is stopped: none is left open unseen; used by the person
+ * meanwhile, it leaves the followers' Feed and goes on. Without network it
+ * goes on, and the map is asked again when the server is heard. A live
+ * already on (a flight's «Share live at start»), or asked for in the place
+ * of the app's, goes on the map as it is, and is never stopped from here
+ * (the user's choice 14). The map is told which live was made for it, and
+ * that one alone (the user's choice 28). With the real store and both
+ * starts of an activity: `mapStandIn.test.tsx`.
  */
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { LiveMapPref, Session } from "@shaperoute/shared-types";
 import { act, render } from "@testing-library/react-native";
 
 import type { AccountOutcome } from "../api/accounts";
-import {
-  liveInFeed,
-  type LiveShareStatus,
-  type StartOutcome,
+import type {
+  LiveShareStatus,
+  LiveShareUse,
+  StartOutcome,
 } from "../liveShare/liveShareStore";
 import type { RunPhase } from "../navigation/runControl";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
@@ -26,9 +29,10 @@ import type { LiveMapApi } from "./liveMapApi";
 import { LIVE_MAP_ON } from "./liveMapOn";
 import {
   type AtStartDeps,
+  FEED_TRIES,
   goOnMapAtStart,
-  MAP_TRIES,
   useLiveMapAtStart,
+  WORDS_MOST,
 } from "./useLiveMapAtStart";
 
 // The run's phase, moved by the test.
@@ -43,37 +47,36 @@ jest.mock("../navigation/runControl", () => ({
 }));
 jest.mock("../settings/useSport", () => ({ useSport: () => "bike" }));
 // The real store is never reached: every test gives its own.
-jest.mock("../liveShare/liveShareStore", () => ({
-  liveShareStatus: jest.fn(() => {
+jest.mock("../liveShare/liveShareStore", () => {
+  const asked = () => {
     throw new Error("the real live share store was asked");
-  }),
-  subscribeLiveShare: jest.fn(() => {
-    throw new Error("the real live share store was asked");
-  }),
-  startLiveShare: jest.fn(() => {
-    throw new Error("the real live share store was asked");
-  }),
-  stopLiveShare: jest.fn(() => {
-    throw new Error("the real live share store was asked");
-  }),
-  // Who sees a live in the Feed is not chosen from here: only one made for
-  // the map, that the map did not get, leaves it.
-  liveInFeed: jest.fn(() => {
-    throw new Error("the real live share store was asked");
-  }),
-}));
+  };
+  return {
+    liveOutOfFeed: asked,
+    liveShareAfter: asked,
+    liveShareHeard: asked,
+    liveShareMadeForMap: asked,
+    liveShareUse: asked,
+    settledLiveShare: asked,
+    startLiveShare: asked,
+    stopLiveShare: asked,
+  };
+});
 
 const SHARE = "0b6f6d0e-6c1b-4f0e-9a51-7f3f0c9f2a11";
 const LINK = "https://getmuw.app/live/abc";
 const API: LiveMapApi = { baseUrl: "http://api", token: (session as Session).token };
 const OK: AccountOutcome<null> = { kind: "ok", value: null };
 const NO_NETWORK: AccountOutcome<null> = { kind: "unreachable", url: "http://api" };
-const REFUSED = {
-  kind: "api_error",
-  code: "invalid_request",
-  message: "…",
-  retryAfterS: null,
-} as unknown as AccountOutcome<null>;
+function says(code: string): AccountOutcome<null> {
+  return {
+    kind: "api_error",
+    code,
+    message: "…",
+    retryAfterS: null,
+  } as unknown as AccountOutcome<null>;
+}
+const REFUSED = says("invalid_request");
 
 function pref(
   audience: LiveMapPref["audience"],
@@ -83,16 +86,28 @@ function pref(
 }
 
 /** The app's side of a live, as the store keeps it: off, then the share
- * `start` made, until `stop`. */
+ * `start` made, until `stop`. The server is heard as soon as somebody waits
+ * for a word of it; nobody waits for the live after this one but in vain,
+ * until `set` puts it. */
 function deps(
   given: {
     on?: boolean;
     pref?: AccountOutcome<LiveMapPref>;
     started?: StartOutcome;
     map?: AccountOutcome<null>[];
+    use?: LiveShareUse;
   } = {},
 ) {
   let status: LiveShareStatus = { kind: "off" };
+  /** The one `start` made, for the map. */
+  let made: string | null = null;
+  let late: (() => void)[] = [];
+  const set = (next: LiveShareStatus) => {
+    status = next;
+    const all = late;
+    late = [];
+    all.forEach((look) => look());
+  };
   const map = [...(given.map ?? [OK])];
   const all = {
     on: given.on ?? true,
@@ -100,38 +115,42 @@ function deps(
     start: jest.fn(async (): Promise<StartOutcome> => {
       const outcome = given.started ?? { kind: "started_without_link" };
       if (outcome.kind === "started_without_link") {
-        status = { kind: "sharing", id: SHARE, url: null };
+        made = SHARE;
+        set({ kind: "sharing", id: SHARE, url: null });
       }
       return outcome;
     }),
     settled: jest.fn(async () => status),
-    shared: jest.fn(() => status),
-    putOnMap: jest.fn(async () => map.shift() ?? NO_NETWORK),
-    outOfFeed: jest.fn(async (): Promise<boolean> => true),
-    stop: jest.fn(async () => {
-      status = { kind: "off" };
+    madeForMap: jest.fn(() => status.kind === "sharing" && status.id === made),
+    putOnMap: jest.fn(async (_api: unknown, _id: string, _made?: boolean) => {
+      const answer = map.shift();
+      if (answer === undefined) {
+        throw new Error("the map was asked once too many");
+      }
+      return answer;
     }),
+    heard: jest.fn(async () => {}),
+    after: jest.fn(
+      (id: string) =>
+        new Promise<LiveShareStatus>((resolve) => {
+          const look = () => {
+            if (
+              status.kind === "off" ||
+              (status.kind === "sharing" && status.id !== id)
+            ) {
+              resolve(status);
+            } else {
+              late.push(look);
+            }
+          };
+          look();
+        }),
+    ),
+    use: jest.fn((): LiveShareUse => given.use ?? "none"),
+    outOfFeed: jest.fn(async (): Promise<boolean> => true),
+    stop: jest.fn(async () => set({ kind: "off" })),
   };
-  return {
-    ...all,
-    asDeps: all as unknown as AtStartDeps,
-    set: (next: LiveShareStatus) => {
-      status = next;
-    },
-    status: () => status,
-  };
-}
-
-/** «Share link» pressed while the map, that will not have the live, is
- * asked. */
-function linkedMeanwhile(answers: AccountOutcome<null>[] = [REFUSED]) {
-  const one = deps();
-  const left = [...answers];
-  one.putOnMap.mockImplementation(async () => {
-    one.set({ kind: "sharing", id: SHARE, url: LINK });
-    return left.shift() ?? NO_NETWORK;
-  });
-  return one;
+  return { ...all, asDeps: all as unknown as AtStartDeps, set, status: () => status };
 }
 
 function follows(signedIn: boolean): FollowsDoor {
@@ -186,7 +205,6 @@ test("the Live map is off in the app: a start asks nothing and opens nothing", a
     readPref: readers.readPref,
     start: readers.start,
     settled: readers.settled,
-    shared: readers.shared,
     putOnMap: readers.putOnMap,
     stop: readers.stop,
   } as unknown as Partial<AtStartDeps>);
@@ -224,7 +242,7 @@ test("on, with «Followers»: a live without a link at the end of the countdown,
     { baseUrl: "http://api", token: (session as Session).token },
     "cycling",
     null,
-    { link: false, audience: "followers" },
+    { link: false, audience: "followers", forMap: true },
   );
   expect(on.putOnMap).toHaveBeenCalledTimes(1);
   // Said to be made for the map: «Nobody» takes it back.
@@ -284,6 +302,7 @@ test("«Everyone» only with «I am 18 or older» said; «Followers» needs none
   expect(adult.start).toHaveBeenCalledWith(API, "running", null, {
     link: false,
     audience: "followers",
+    forMap: true,
   });
 
   const followers = deps({ pref: pref("followers", false) });
@@ -321,33 +340,33 @@ test("a live already on goes on the map as it is: its link stays, no new live", 
   expect(flight.stop).not.toHaveBeenCalled();
   expect(flight.status()).toEqual({ kind: "sharing", id: "the-flight", url: LINK });
   expect(flight.outOfFeed).not.toHaveBeenCalled();
-  expect(liveInFeed).not.toHaveBeenCalled();
   // And the hook has no way to show it to more people, or to take its link
   // away: what it may do to a live is this list.
   expect(Object.keys(flight.asDeps).sort()).toEqual([
+    "after",
+    "heard",
+    "madeForMap",
     "on",
     "outOfFeed",
     "putOnMap",
     "readPref",
     "settled",
-    "shared",
     "start",
     "stop",
+    "use",
   ]);
 });
 
-test("the person's own live is never stopped when the map does not take it", async () => {
-  for (const map of [[NO_NETWORK, NO_NETWORK], [REFUSED]]) {
-    const flight = deps({ map });
-    flight.set({ kind: "sharing", id: "the-flight", url: LINK });
-    expect(await goOnMapAtStart(API, "paragliding", going, flight.asDeps)).toBe(
-      "left_as_it_is",
-    );
-    expect(flight.putOnMap).toHaveBeenCalledTimes(map.length);
-    expect(flight.stop).not.toHaveBeenCalled();
-    expect(flight.outOfFeed).not.toHaveBeenCalled();
-    expect(flight.status()).toEqual({ kind: "sharing", id: "the-flight", url: LINK });
-  }
+test("the person's own live is never stopped when the map refuses it", async () => {
+  const flight = deps({ map: [REFUSED], use: "theirs" });
+  flight.set({ kind: "sharing", id: "the-flight", url: LINK });
+  expect(await goOnMapAtStart(API, "paragliding", going, flight.asDeps)).toBe(
+    "left_as_it_is",
+  );
+  expect(flight.putOnMap).toHaveBeenCalledTimes(1);
+  expect(flight.stop).not.toHaveBeenCalled();
+  expect(flight.outOfFeed).not.toHaveBeenCalled();
+  expect(flight.status()).toEqual({ kind: "sharing", id: "the-flight", url: LINK });
 });
 
 test("with «Nobody» a live already on stays off the map", async () => {
@@ -360,11 +379,21 @@ test("with «Nobody» a live already on stays off the map", async () => {
   expect(flight.putOnMap).not.toHaveBeenCalled();
 });
 
-test("a live made by something else in the same moment is left as it is", async () => {
-  const one = deps({ started: { kind: "busy" } });
-  expect(await goOnMapAtStart(API, "running", going, one.asDeps)).toBe("busy");
-  expect(one.putOnMap).not.toHaveBeenCalled();
-  expect(one.stop).not.toHaveBeenCalled();
+test("a live of the person's own that came first goes on the map as it is", async () => {
+  // Asked for while the app was making its own, or a moment before.
+  for (const kind of ["started_without_link", "busy"] as const) {
+    const one = deps({ map: [REFUSED] });
+    one.start.mockImplementation(async () => {
+      one.set({ kind: "sharing", id: "the-planned-one", url: null });
+      return { kind };
+    });
+    expect(await goOnMapAtStart(API, "running", going, one.asDeps)).toBe(
+      "left_as_it_is",
+    );
+    expect(one.putOnMap.mock.calls).toEqual([[API, "the-planned-one", false]]);
+    expect(one.stop).not.toHaveBeenCalled();
+    expect(one.outOfFeed).not.toHaveBeenCalled();
+  }
 });
 
 test("a live that could not be made shares nothing", async () => {
@@ -375,71 +404,112 @@ test("a live that could not be made shares nothing", async () => {
   expect(one.status()).toEqual({ kind: "off" });
 });
 
-test("no network for the map: tried again, then the live is stopped, not left open", async () => {
-  const again = deps({ map: [NO_NETWORK, OK] });
-  expect(await goOnMapAtStart(API, "running", going, again.asDeps)).toBe("on_map");
-  // The same words the second time: the first may have been heard.
-  expect(again.putOnMap.mock.calls).toEqual([
-    [API, SHARE, true],
-    [API, SHARE, true],
-  ]);
-  expect(again.stop).not.toHaveBeenCalled();
+test("no network for the map: the live goes on, and the map is asked when the server is heard", async () => {
+  // Also what the server says when the fault is its own refuses nothing.
+  const lost = [
+    NO_NETWORK,
+    { kind: "bad_answer", status: 502 } as AccountOutcome<null>,
+    says("engine_error"),
+    says("accounts_unavailable"),
+    says("too_many_requests"),
+  ];
+  for (const own of [false, true]) {
+    const one = deps({ map: [...lost, OK] });
+    if (own) {
+      one.set({ kind: "sharing", id: SHARE, url: LINK });
+    }
+    expect(await goOnMapAtStart(API, "running", going, one.asDeps)).toBe("on_map");
+    // The same words every time: one of them may have been heard.
+    expect(one.putOnMap.mock.calls).toEqual(
+      [...lost, OK].map(() => [API, SHARE, !own]),
+    );
+    // At the first word of the server, then at every second, fourth, eighth.
+    expect(one.heard).toHaveBeenCalledTimes(1 + 2 + 4 + WORDS_MOST + WORDS_MOST);
+    expect(one.stop).not.toHaveBeenCalled();
+    expect(one.outOfFeed).not.toHaveBeenCalled();
+  }
+});
 
-  const down = deps({ map: [NO_NETWORK, NO_NETWORK, OK] });
-  expect(await goOnMapAtStart(API, "running", going, down.asDeps)).toBe("taken_back");
-  expect(down.putOnMap).toHaveBeenCalledTimes(MAP_TRIES);
-  expect(down.stop).toHaveBeenCalledTimes(1);
-  expect(down.status()).toEqual({ kind: "off" });
+test("over before the map had it, or with another in its place: asked for it no more", async () => {
+  for (const next of [
+    { kind: "off" },
+    { kind: "sharing", id: "the-planned-one", url: null },
+  ] as LiveShareStatus[]) {
+    const one = deps({ map: [NO_NETWORK, OK] });
+    one.heard.mockImplementationOnce(async () => one.set(next));
+    expect(await goOnMapAtStart(API, "running", going, one.asDeps)).toBe("gone");
+    await act(async () => {});
+    expect(one.stop).not.toHaveBeenCalled();
+    // The one in its place goes on the map: the person's own.
+    expect(one.putOnMap.mock.calls.slice(1)).toEqual(
+      next.kind === "sharing" ? [[API, "the-planned-one", false]] : [],
+    );
+  }
+});
+
+test("a live the person asks for in the place of the app's goes on the map as theirs", async () => {
+  const one = deps({ map: [OK, NO_NETWORK, OK, OK] });
+  expect(await goOnMapAtStart(API, "running", going, one.asDeps)).toBe("on_map");
+  await act(async () => one.set({ kind: "sharing", id: "the-planned-one", url: null }));
+  await act(async () => one.set({ kind: "sharing", id: "the-last-one", url: LINK }));
+  expect(one.putOnMap.mock.calls).toEqual([
+    [API, SHARE, true],
+    [API, "the-planned-one", false],
+    [API, "the-planned-one", false],
+    [API, "the-last-one", false],
+  ]);
+  // «Stop sharing», then one started by hand: that is not in its place.
+  await act(async () => one.set({ kind: "off" }));
+  await act(async () => one.set({ kind: "sharing", id: "by-hand", url: LINK }));
+  expect(one.putOnMap).toHaveBeenCalledTimes(4);
+  expect(one.stop).not.toHaveBeenCalled();
 });
 
 test("the map says no (the choice went back to «Nobody»): stopped at once, not asked twice", async () => {
-  const one = deps({ map: [REFUSED, OK] });
+  const one = deps({ map: [REFUSED] });
   expect(await goOnMapAtStart(API, "running", going, one.asDeps)).toBe("taken_back");
   expect(one.putOnMap).toHaveBeenCalledTimes(1);
   expect(one.stop).toHaveBeenCalledTimes(1);
   expect(one.status()).toEqual({ kind: "off" });
 });
 
-test("«Share link» while the map is asked: still said to be made for the map", async () => {
-  const linked = deps();
-  linked.putOnMap.mockImplementation(async () => {
-    linked.set({ kind: "sharing", id: SHARE, url: LINK });
-    return OK;
-  });
-  expect(await goOnMapAtStart(API, "running", going, linked.asDeps)).toBe("on_map");
-  expect(linked.putOnMap.mock.calls).toEqual([[API, SHARE, true]]);
-  expect(linked.stop).not.toHaveBeenCalled();
-  // On the map it stays in the followers' Feed, as the setting says.
-  expect(linked.outOfFeed).not.toHaveBeenCalled();
+test("refused only once the network is back: stopped then", async () => {
+  const one = deps({ map: [NO_NETWORK, says("http_error")] });
+  expect(await goOnMapAtStart(API, "running", going, one.asDeps)).toBe("taken_back");
+  expect(one.stop).toHaveBeenCalledTimes(1);
 });
 
-test("its link taken while the map was asked: it goes on for the link, out of the Feed", async () => {
-  // «Nobody» came first, or the network failed: the map does not have it.
-  for (const answers of [[REFUSED], [NO_NETWORK, NO_NETWORK]]) {
-    const linked = linkedMeanwhile(answers);
-    expect(await goOnMapAtStart(API, "running", going, linked.asDeps)).toBe(
-      "taken_back",
-    );
-    expect(linked.putOnMap).toHaveBeenCalledTimes(answers.length);
-    expect(linked.outOfFeed).toHaveBeenCalledTimes(1);
-    expect(linked.stop).not.toHaveBeenCalled();
-    expect(linked.status()).toEqual({ kind: "sharing", id: SHARE, url: LINK });
-  }
+test("used by the person while the map was asked: it goes on, out of the Feed", async () => {
+  // Its link taken, or sent with «Send in MuW»: the map does not have it.
+  const used = deps({ map: [REFUSED], use: "theirs" });
+  expect(await goOnMapAtStart(API, "running", going, used.asDeps)).toBe("taken_back");
+  // Said to be made for the map all the same: that does not change.
+  expect(used.putOnMap.mock.calls).toEqual([[API, SHARE, true]]);
+  expect(used.outOfFeed).toHaveBeenCalledTimes(1);
+  expect(used.stop).not.toHaveBeenCalled();
+  expect(used.status()).toEqual({ kind: "sharing", id: SHARE, url: null });
+});
+
+test("who sees it in the Feed chosen by hand meanwhile: that choice stays", async () => {
+  const chosen = deps({ map: [REFUSED], use: "feed_chosen" });
+  expect(await goOnMapAtStart(API, "running", going, chosen.asDeps)).toBe("taken_back");
+  expect(chosen.outOfFeed).not.toHaveBeenCalled();
+  expect(chosen.stop).not.toHaveBeenCalled();
 });
 
 test("out of the Feed is asked again when it fails, while it is still that live", async () => {
-  const linked = linkedMeanwhile();
-  linked.outOfFeed.mockImplementation(async () => false);
-  expect(await goOnMapAtStart(API, "running", going, linked.asDeps)).toBe("taken_back");
-  expect(linked.outOfFeed).toHaveBeenCalledTimes(MAP_TRIES);
-  expect(linked.stop).not.toHaveBeenCalled();
+  const used = deps({ map: [REFUSED], use: "theirs" });
+  used.outOfFeed.mockImplementation(async () => false);
+  expect(await goOnMapAtStart(API, "running", going, used.asDeps)).toBe("taken_back");
+  expect(used.outOfFeed).toHaveBeenCalledTimes(FEED_TRIES);
+  expect(used.stop).not.toHaveBeenCalled();
 
   // Over at the second try, or another activity's: no longer this one's.
   for (const next of [
     { kind: "off" },
     { kind: "sharing", id: "the-next-one", url: LINK },
   ] as LiveShareStatus[]) {
-    const gone = linkedMeanwhile();
+    const gone = deps({ map: [REFUSED, OK], use: "theirs" });
     gone.outOfFeed.mockImplementation(async () => {
       gone.set(next);
       return false;
@@ -448,25 +518,6 @@ test("out of the Feed is asked again when it fails, while it is still that live"
     expect(gone.outOfFeed).toHaveBeenCalledTimes(1);
     expect(gone.stop).not.toHaveBeenCalled();
   }
-});
-
-test("as the app has it, out of the Feed is «nobody sees it there»", async () => {
-  jest.mocked(liveInFeed).mockImplementationOnce(async () => true);
-  const linked = linkedMeanwhile();
-  // All but `outOfFeed`, which is the app's own.
-  await appWith({
-    on: true,
-    readPref: linked.readPref,
-    start: linked.start,
-    settled: linked.settled,
-    shared: linked.shared,
-    putOnMap: linked.putOnMap,
-    stop: linked.stop,
-  } as unknown as Partial<AtStartDeps>);
-  await moveTo("countdown");
-  await moveTo("running");
-  expect(jest.mocked(liveInFeed).mock.calls).toEqual([["none"]]);
-  expect(linked.stop).not.toHaveBeenCalled();
 });
 
 test("an activity ended while the map was asked: its live is over already", async () => {

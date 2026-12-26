@@ -21,9 +21,9 @@ import { sportColour } from "./sportColour";
  * Who is on the Live map, one under the other (TASK-592 G1-7b, ADR-0456;
  * the user's choice 29 of 2026-12-25): what the capsule at the top opens,
  * in the place of the card. The people of the dots on the map and nobody
- * else, in the server's order: who one follows first. A screen reader sees
- * the map as one thing, so this is its way to each of them; and dots close
- * to each other are hard to tap for anybody.
+ * else, who one follows first (`inOrder`). A screen reader sees the map as
+ * one thing, so this is its way to each of them; and dots close to each
+ * other are hard to tap for anybody.
  *
  * A row says what the card says, by the same rule (`shownOf`), on one line;
  * in a pause «Paused» takes the place of the time, which stands still. A
@@ -41,6 +41,19 @@ const PHOTO_SIDE = 36;
 /** How much of the screen it takes at most: the map stays in sight. */
 const SCREEN_PART = 0.5;
 
+/** Who one follows as the server has them, the last to set out first; the
+ * others by name: in that order it would say which of them set out later,
+ * and nothing else says it. */
+function inOrder(dots: readonly LiveMapDot[]): LiveMapDot[] {
+  const byName = (dot: LiveMapDot) => dot.person.username.toLowerCase();
+  return [
+    ...dots.filter((dot) => dot.exact),
+    ...dots
+      .filter((dot) => !dot.exact)
+      .sort((a, b) => byName(a).localeCompare(byName(b))),
+  ];
+}
+
 export function LiveMapList({ dots, photoOf, onPick }: Props) {
   const { height } = useWindowDimensions();
   return (
@@ -50,7 +63,7 @@ export function LiveMapList({ dots, photoOf, onPick }: Props) {
         contentContainerStyle={styles.rows}
         // A few rows do not bounce: there is nothing more to see.
         alwaysBounceVertical={false}
-        data={dots}
+        data={inOrder(dots)}
         keyExtractor={(dot) => dot.person.public_id}
         testID="live-map-rows"
         ItemSeparatorComponent={Between}

@@ -88,9 +88,17 @@ export function LiveMapCard({
 }: Props) {
   const name = useRef<Text>(null);
   useEffect(() => {
-    if (fromList && name.current !== null) {
-      AccessibilityInfo.sendAccessibilityEvent(name.current, "focus");
+    if (!fromList) {
+      return;
     }
+    // In a turn of its own: sent from here it would leave before the card is
+    // on the screen, and find no name there.
+    const turn = setTimeout(() => {
+      if (name.current !== null) {
+        AccessibilityInfo.sendAccessibilityEvent(name.current, "focus");
+      }
+    }, 0);
+    return () => clearTimeout(turn);
   }, [fromList]);
   const colour = sportColour(color.liveMap, dot.activity);
   const { sport, paused, distance, time, approximate } = shownOf(dot);

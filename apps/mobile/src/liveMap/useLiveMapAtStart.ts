@@ -1,13 +1,15 @@
-import type { RunActivity } from "@shaperoute/shared-types";
+import type { ApiErrorCode, RunActivity } from "@shaperoute/shared-types";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
 import {
-  liveInFeed,
-  type LiveShareStatus,
-  liveShareStatus,
+  liveOutOfFeed,
+  liveShareAfter,
+  liveShareHeard,
+  liveShareMadeForMap,
+  liveShareUse,
+  settledLiveShare,
   startLiveShare,
   stopLiveShare,
-  subscribeLiveShare,
 } from "../liveShare/liveShareStore";
 import { runControl, subscribeRunControl } from "../navigation/runControl";
 import { runActivityOf } from "../settings/sport";
@@ -40,59 +42,60 @@ import { LIVE_MAP_ON } from "./liveMapOn";
  *   that one: «Nobody» during the activity takes it back (the user's
  *   choice 28, 2026-12-25). It is said here, where it is known: the
  *   person may take its link before the map has it;
- * - a live this made and could not put on the map is stopped at once: none
- *   stays open that the person did not ask for and cannot see on the map.
- *   With its link taken meanwhile it goes on for the link alone, out of the
- *   followers' Feed: that was the map's, and «Nobody» would not take it
- *   back later, for the map does not know of this live;
+ * - without network the live goes on and the map is asked again when the
+ *   server is heard again: stopped then, it would stay open on the server
+ *   with nobody left to end it;
+ * - one the map refuses is stopped at once, if nobody used it: none stays
+ *   open that the person did not ask for and cannot see on the map. One the
+ *   person used meanwhile (its link, «Send in MuW») goes on for that alone,
+ *   out of the followers' Feed: that was the map's, and «Nobody» would not
+ *   take it back later, for the map does not know of this live. A choice
+ *   made by hand of who sees it in the Feed stays as it is;
+ * - a live the person asks for in its place (a planned one) goes on the map
+ *   as their own; a live started after «Stop sharing» does not;
  * - it ends with the activity, as every live (the recording screen tells
  *   the end, `useLiveShareFeed`).
  */
 
-/** PUT …/map is tried this many times when the network fails, and so is
- * the way out of the Feed of a live the map did not get. */
-export const MAP_TRIES = 2;
+/** The way out of the Feed of a live the map refused is tried this many
+ * times. */
+export const FEED_TRIES = 2;
+/** The map is asked again at the first word of the server, then after two,
+ * four and so on up to this many: a word comes every 15 s. */
+export const WORDS_MOST = 8;
 
 export type AtStartDeps = {
   on: boolean;
   readPref: typeof fetchLiveMapPref;
   start: typeof startLiveShare;
   /** The live's state once one on its way is made, or has failed. */
-  settled: () => Promise<LiveShareStatus>;
-  shared: typeof liveShareStatus;
+  settled: typeof settledLiveShare;
+  /** Whether the live that is on was made here, for the map. */
+  madeForMap: typeof liveShareMadeForMap;
   putOnMap: typeof putLiveOnMap;
+  /** The next word of the server about the live that is on. */
+  heard: typeof liveShareHeard;
+  /** The live's state once this one is on no more. */
+  after: typeof liveShareAfter;
+  /** What the person did with the live that is on. */
+  use: typeof liveShareUse;
   /** The live that is on leaves the Feed, false when it could not: all
    * that a start may change of who sees it there. */
-  outOfFeed: () => Promise<boolean>;
+  outOfFeed: typeof liveOutOfFeed;
   stop: typeof stopLiveShare;
 };
-
-/** The live's state, waiting for one on its way. */
-function settledShare(): Promise<LiveShareStatus> {
-  return new Promise((resolve) => {
-    const now = liveShareStatus();
-    if (now.kind !== "starting") {
-      resolve(now);
-      return;
-    }
-    const stop = subscribeLiveShare(() => {
-      const next = liveShareStatus();
-      if (next.kind !== "starting") {
-        stop();
-        resolve(next);
-      }
-    });
-  });
-}
 
 const REAL: AtStartDeps = {
   on: LIVE_MAP_ON,
   readPref: fetchLiveMapPref,
   start: startLiveShare,
-  settled: settledShare,
-  shared: liveShareStatus,
+  settled: settledLiveShare,
+  madeForMap: liveShareMadeForMap,
   putOnMap: putLiveOnMap,
-  outOfFeed: () => liveInFeed("none"),
+  heard: liveShareHeard,
+  after: liveShareAfter,
+  use: liveShareUse,
+  outOfFeed: liveOutOfFeed,
   stop: stopLiveShare,
 };
 
@@ -103,62 +106,118 @@ export type AtStartOutcome =
   | "not_chosen"
   /** The activity ended while the choice was read. */
   | "over"
-  /** A live was made by something else meanwhile: left as it is. */
-  | "busy"
-  /** The person's own live, already on, could not go on the map: left as
-   * it is. */
+  /** The map refused the person's own live, already on: left as it is. */
   | "left_as_it_is"
   /** The live could not be made: nothing is shared. */
   | "failed"
   | "on_map"
-  /** Made, and not put on the map: stopped, or left to the link the person
-   * took meanwhile. */
+  /** The live was over, or another had taken its place, before the map had
+   * it. */
+  | "gone"
+  /** Made, and refused by the map: stopped, or left to what the person did
+   * with it meanwhile. */
   | "taken_back";
 
-/** The answer is worth a second try: no network, or the server's fault. */
+/** What the server says when the fault is its own: not a refusal. */
+const ITS_FAULT: readonly ApiErrorCode[] = [
+  "engine_error",
+  "accounts_unavailable",
+  "too_many_requests",
+];
+
+/** The answer refuses nothing: no network, or the server's fault. */
 function mayPass(answer: Awaited<ReturnType<typeof putLiveOnMap>>): boolean {
   return (
     answer.kind === "unreachable" ||
-    (answer.kind === "bad_answer" && answer.status >= 500)
+    (answer.kind === "bad_answer" && answer.status >= 500) ||
+    (answer.kind === "api_error" && ITS_FAULT.includes(answer.code))
   );
 }
 
-/** PUT …/map, again when the network failed. `madeForMap`: this has just
- * made the live, for the map. */
+/** PUT …/map, until the server says yes or no, as long as that live is on.
+ * `madeForMap`: the app made that live by itself, for the map. */
 async function onMap(
   api: LiveMapApi,
   shareId: string,
   madeForMap: boolean,
   deps: AtStartDeps,
-): Promise<boolean> {
-  for (let tried = 1; tried <= MAP_TRIES; tried += 1) {
+): Promise<"on_map" | "refused" | "gone"> {
+  for (let words = 1; ; words = Math.min(2 * words, WORDS_MOST)) {
     const answer = await deps.putOnMap(api, shareId, madeForMap);
     if (answer.kind === "ok") {
-      return true;
+      return "on_map";
     }
     if (!mayPass(answer)) {
-      break;
+      return "refused";
+    }
+    for (let heard = 0; ; heard += 1) {
+      const now = await deps.settled();
+      if (now.kind !== "sharing" || now.id !== shareId) {
+        return "gone";
+      }
+      if (heard === words) {
+        break;
+      }
+      await deps.heard();
     }
   }
-  return false;
 }
 
-/** The live made for the map, that the map did not get. It is stopped,
- * unless the person took its link meanwhile: then only the followers' Feed
- * loses it. Its state is read at each try: the activity may be over. */
+/** The live made for the map, that the map refused. It is stopped, unless
+ * the person used it meanwhile: then only the followers' Feed loses it, and
+ * not if who sees it there is their choice. Its state is read at each try:
+ * the activity may be over. */
 async function takeBack(madeId: string, deps: AtStartDeps): Promise<void> {
-  for (let tried = 1; tried <= MAP_TRIES; tried += 1) {
-    const now = deps.shared();
+  for (let tried = 1; tried <= FEED_TRIES; tried += 1) {
+    const now = await deps.settled();
     if (now.kind !== "sharing" || now.id !== madeId) {
       return;
     }
-    if (now.url === null) {
+    const use = deps.use();
+    if (use === "none") {
       await deps.stop();
       return;
     }
-    if (await deps.outOfFeed()) {
+    if (use === "feed_chosen" || (await deps.outOfFeed())) {
       return;
     }
+  }
+}
+
+/** The live that is on, `shareId`, on the map. Refused, one made for the map
+ * is taken back; the person's own is left alone. */
+async function place(
+  api: LiveMapApi,
+  shareId: string,
+  deps: AtStartDeps,
+): Promise<AtStartOutcome> {
+  const madeForMap = deps.madeForMap();
+  const answer = await onMap(api, shareId, madeForMap, deps);
+  if (answer !== "refused") {
+    return answer;
+  }
+  if (!madeForMap) {
+    return "left_as_it_is";
+  }
+  await takeBack(shareId, deps);
+  return "taken_back";
+}
+
+/** Every live that takes the place of `shareId` in the same activity, on the
+ * map too: the person asked for it. Until none is on. */
+async function followOn(
+  api: LiveMapApi,
+  shareId: string,
+  deps: AtStartDeps,
+): Promise<void> {
+  let last = shareId;
+  for (;;) {
+    const next = await deps.after(last);
+    if (next.kind !== "sharing") {
+      return;
+    }
+    last = next.id;
+    await place(api, last, deps);
   }
 }
 
@@ -186,30 +245,27 @@ export async function goOnMapAtStart(
   }
   // A live already on (a flight's «Share live at start») goes on the map
   // as it is: the person's own, never stopped from here.
-  const already = await deps.settled();
-  if (already.kind === "sharing") {
-    return (await onMap(api, already.id, false, deps)) ? "on_map" : "left_as_it_is";
+  let share = await deps.settled();
+  if (share.kind !== "sharing") {
+    if (!going()) {
+      return "over";
+    }
+    // Without a link, for the followers: the map decides who else sees it.
+    await deps.start(api, activity, null, {
+      link: false,
+      audience: "followers",
+      forMap: true,
+    });
+    // Whatever is on now: one the person asked for may have come first, or
+    // be taking its place already.
+    share = await deps.settled();
+    if (share.kind !== "sharing") {
+      return "failed";
+    }
   }
-  if (!going()) {
-    return "over";
-  }
-  // Without a link, for the followers: the map decides who else sees it.
-  const outcome = await deps.start(api, activity, null, {
-    link: false,
-    audience: "followers",
-  });
-  if (outcome.kind === "busy") {
-    return "busy";
-  }
-  const made = deps.shared();
-  if (outcome.kind === "failed" || made.kind !== "sharing") {
-    return "failed";
-  }
-  if (await onMap(api, made.id, true, deps)) {
-    return "on_map";
-  }
-  await takeBack(made.id, deps);
-  return "taken_back";
+  const outcome = await place(api, share.id, deps);
+  void followOn(api, share.id, deps);
+  return outcome;
 }
 
 /** Mounted once, where it lives as long as the app: it listens to the

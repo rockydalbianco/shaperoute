@@ -1,8 +1,8 @@
 /**
- * The list of who is on the Live map (TASK-592 G1-7b): everybody in the
- * order they come, what is said of who one follows and of anybody else, by
- * the card's own rule, to the eye and to a screen reader; and a tap that
- * tells who.
+ * The list of who is on the Live map (TASK-592 G1-7b): everybody, in an
+ * order that tells nothing of who one does not follow; what is said of who
+ * one follows and of anybody else, by the card's own rule, to the eye and to
+ * a screen reader; and a tap that tells who.
  */
 import liveMap from "@shaperoute/shared-types/fixtures/live-map.json";
 import type { LiveMapDot, LiveMapView } from "@shaperoute/shared-types";
@@ -42,9 +42,26 @@ test("who one follows with the numbers of now, anybody else approximately", asyn
   expect(within(grace).getByText("Approximate position")).toBeOnTheScreen();
 });
 
-test("the order is the one they come in", async () => {
-  await show([GRACE, ADA]);
-  expect(spoken().map((said) => said.split(",")[0])).toEqual(["grace_h", "Ada_runs"]);
+test("who one follows first, as they come; the others by name, never by who set out last", async () => {
+  const called = (dot: LiveMapDot, username: string): LiveMapDot => ({
+    ...dot,
+    person: { ...dot.person, username, public_id: username },
+  });
+  // As the server sends them: in each half the last to set out first.
+  await show([
+    called(ADA, "zoe"),
+    called(ADA, "ada"),
+    called(GRACE, "cleo"),
+    called(GRACE, "Dario"),
+    called(GRACE, "bea"),
+  ]);
+  expect(spoken().map((said) => said.split(",")[0])).toEqual([
+    "zoe",
+    "ada",
+    "bea",
+    "cleo",
+    "Dario",
+  ]);
 });
 
 test("nothing of how who one does not follow is doing, whatever comes: here as in the card", async () => {

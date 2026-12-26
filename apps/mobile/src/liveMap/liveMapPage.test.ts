@@ -359,6 +359,17 @@ test("who is on the map as the page draws them, the place as the server sent it"
   expect(dotsCollection([])).toEqual({ type: "FeatureCollection", features: [] });
 });
 
+test("a pause is drawn only of who one follows, whatever comes", () => {
+  const paused = (dot: (typeof VIEW.dots)[number]) =>
+    (
+      dotsCollection([{ ...dot, state: "paused" }]) as {
+        features: { properties: { paused: boolean } }[];
+      }
+    ).features[0].properties.paused;
+  expect(paused(ADA)).toBe(true);
+  expect(paused(GRACE)).toBe(false);
+});
+
 test("the dots go to the map by the person's id, the chosen one is marked", () => {
   const page = runPage();
   page.handlers.get("load")!();

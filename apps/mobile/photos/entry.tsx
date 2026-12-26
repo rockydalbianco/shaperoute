@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 
 import "../src/startupModules";
 import { color } from "../src/theme/tokens";
-import { scenes } from "./scenes";
+import * as photos from "./scenes";
 
 /**
  * Stands in for index.ts on the GitHub Mac only (TASK-698). It asks
@@ -15,8 +15,12 @@ import { scenes } from "./scenes";
  */
 const SERVER = "http://127.0.0.1:8081";
 const ASK_MS = 400;
-/** After the scene is laid out: pictures and fonts come in. */
+/** After the scene is laid out: pictures and fonts come in. A scene that
+ * needs longer (a map) says so in `settleMs` of its file. */
 const SETTLE_MS = 700;
+const { scenes } = photos;
+const settleMs: Readonly<Record<string, number>> =
+  "settleMs" in photos ? (photos.settleMs as Record<string, number>) : {};
 
 type Wanted = { n: number; scene: string };
 
@@ -41,9 +45,9 @@ class Guard extends Component<{ n: number; children: ReactNode }, { broken: bool
 
 function Shown({ wanted }: { wanted: Wanted }) {
   useEffect(() => {
-    const timer = setTimeout(() => tell("/shown", { n: wanted.n }), SETTLE_MS);
+    const timer = setTimeout(() => tell("/shown", { n: wanted.n }), settleMs[wanted.scene] ?? SETTLE_MS);
     return () => clearTimeout(timer);
-  }, [wanted.n]);
+  }, [wanted]);
   const Scene = scenes[wanted.scene];
   return Scene ? <Scene /> : null;
 }

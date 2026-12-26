@@ -5,8 +5,9 @@
 //   node simulator_photos.mjs <device> <export folder> <config json> <photos folder>
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { freemem } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
@@ -18,9 +19,33 @@ const PORT = 8081;
 const GO = "host.exp.Exponent";
 const base = `http://127.0.0.1:${PORT}`;
 const run = promisify(execFile);
+/** Gives up after `seconds` even when the command cannot be stopped: a Mac
+ * out of breath once kept one for 22 minutes. */
 const simctl = (seconds, ...args) =>
-  run("xcrun", ["simctl", ...args], { timeout: seconds * 1000, killSignal: "SIGKILL" });
+  Promise.race([
+    run("xcrun", ["simctl", ...args], { timeout: seconds * 1000, killSignal: "SIGKILL" }),
+    sleep(seconds * 1000 + 2000, null, { ref: false }).then(() => {
+      throw new Error("no answer");
+    }),
+  ]);
 const say = (text) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${text}`);
+
+async function memory() {
+  const { stdout } = await run("sysctl", ["-n", "vm.swapusage", "vm.loadavg"], {
+    timeout: 5000,
+  }).catch(() => ({ stdout: "?" }));
+  const swap = /used = (\S+)/.exec(stdout)?.[1];
+  return `free ${Math.round(freemem() / 1e6)} MB, swap ${swap}, load ${stdout.split("{")[1]?.trim().split(" ")[0]}`;
+}
+async function heaviest() {
+  const { stdout } = await run("ps", ["-Amo", "rss,comm"], { timeout: 10000 }).catch(() => ({
+    stdout: "",
+  }));
+  for (const line of stdout.split("\n").slice(1, 13)) {
+    const [, kb, name] = /^\s*(\d+) (.*)$/.exec(line) ?? [];
+    if (kb) say(`  ${Math.round(kb / 1024)} MB ${path.basename(name)}`);
+  }
+}
 
 // --- the server ---
 const { bundle, assets } = JSON.parse(
@@ -94,16 +119,20 @@ async function until(seconds, done) {
   return false;
 }
 
+/** This Mac is no use any more: the photos left are for another one. */
+class Lost extends Error {}
+const TRIES = 3;
+
 async function open() {
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 1; i <= TRIES; i++) {
     state.scenes = null;
     state.wanted = null;
     await simctl(30, "terminate", device, GO).catch(() => {});
     await simctl(60, "openurl", device, `exp://127.0.0.1:${PORT}`).catch(() => {});
     if (await until(60, () => state.scenes !== null)) return;
-    say(`the app did not open (${i} of 5)`);
+    say(`the app did not open (${i} of ${TRIES}), ${await memory()}`);
   }
-  throw new Error("the app does not open");
+  throw new Lost("the app does not open");
 }
 
 const LANGUAGES = ["en", "it", "de", "es", "fr"];
@@ -135,7 +164,7 @@ async function photograph(look, scene) {
     state.shown = 0;
     state.broken = null;
     state.wanted = { n: asked, scene };
-    if (!(await until(40, () => state.shown === asked || state.broken))) {
+    if (!(await until(90, () => state.shown === asked || state.broken))) {
       wrong = "the app did not answer";
     } else if (state.broken) {
       wrong = `the scene broke: ${state.broken.error}`;
@@ -152,11 +181,12 @@ async function photograph(look, scene) {
       rmSync(file, { force: true });
       if (wrong === null) {
         writeFileSync(path.join(out, `${look}-${scene}.png`), withoutStrip(bytes));
-        say(`${look} ${scene}`);
+        say(`${look} ${scene}, ${await memory()}`);
         return true;
       }
     }
-    say(`${look} ${scene}: ${wrong} (${i} of 3)`);
+    say(`${look} ${scene}: ${wrong} (${i} of 3), ${await memory()}`);
+    if (wrong === "no screenshot" || wrong === "the app did not answer") await heaviest();
     if (i < 3) await open();
   }
   if (bytes) writeFileSync(path.join(out, `WRONG-${look}-${scene}.png`), bytes);
@@ -174,12 +204,34 @@ mkdirSync(folder, { recursive: true });
 writeFileSync(path.join(folder, "tour-seen.json"), '{"seen":true}');
 
 const failed = [];
-for (const look of JSON.parse(readFileSync("apps/mobile/photos/looks.json", "utf8"))) {
-  await dress(look, folder);
-  await open();
-  for (const scene of [...state.scenes]) {
-    if (!(await photograph(look, scene))) failed.push(`${look} ${scene}`);
+let lost = false;
+// A look is a name, for every scene, or { look, scenes } for some of them.
+const items = JSON.parse(readFileSync("apps/mobile/photos/looks.json", "utf8"));
+try {
+  let all = null;
+  for (const item of items) {
+    const look = item.look ?? item;
+    // Taken already, by the Mac before this one.
+    const left = (names) =>
+      names.filter((scene) => !existsSync(path.join(out, `${look}-${scene}.png`)));
+    const known = item.scenes ?? all;
+    if (known && left(known).length === 0) continue;
+    await dress(look, folder);
+    await open();
+    all ??= [...state.scenes];
+    for (const scene of left(item.scenes ?? all)) {
+      if (!(await photograph(look, scene))) failed.push(`${look} ${scene}`);
+    }
   }
+} catch (error) {
+  lost = true;
+  say(`this Mac stops here: ${error.message}`);
+  await heaviest();
 }
-say(failed.length ? `WRONG: ${failed.join(", ")}` : "every photo is right");
-process.exit(failed.length ? 1 : 0);
+if (failed.length) say(`WRONG: ${failed.join(", ")}`);
+if (!failed.length && !lost) say("every photo is right");
+if (process.env.GITHUB_OUTPUT) {
+  appendFileSync(process.env.GITHUB_OUTPUT, `left=${lost ? "yes" : "no"}\n`);
+}
+// The last Mac has nobody to leave the rest to.
+process.exit(failed.length || (lost && process.env.LAST === "yes") ? 1 : 0);

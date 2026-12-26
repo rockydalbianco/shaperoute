@@ -222,11 +222,10 @@ export type ActivityRequest = {
    */
   utc_offset_min?: number;
   /**
-   * What it was (TASK-707). The API counts it as that sport while it saves it:
-   * a flight's highest point, the names of a day of skiing and the top speed
-   * on the water come a moment later, and the drawing, which said it alone
-   * before, later still. Added as the run is sent (`SaveOptions.sport`);
-   * without it the API takes a run.
+   * What it was (TASK-707): the API counts it as that sport as it saves it,
+   * with the names of a day of skiing and what «Play» makes of it. Before,
+   * only its drawing said it, a moment later. Added as the run is sent
+   * (`SaveOptions.sport`); without it the API takes a run.
    */
   activity?: RunActivity;
 };
@@ -442,12 +441,13 @@ export async function saveActivity(
       ? unsaid
       : withSport(unsaid, sport);
   let outcome = await put(sent);
-  // A run is what the API takes one that says nothing for: it knows that.
+  // Said or not, a run is a run: for that alone it is not sent again, unless
+  // the API is one that knows no sport at all.
   if (
     sport !== undefined &&
-    sport !== "running" &&
     sent !== unsaid &&
-    refused(outcome)
+    refused(outcome) &&
+    (sport !== "running" || refusesSport(outcome))
   ) {
     const without = await put(unsaid);
     const unknown = refusesSport(outcome);

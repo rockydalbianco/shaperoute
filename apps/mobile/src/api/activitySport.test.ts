@@ -145,8 +145,27 @@ test("a run refused costs no request more than before", async () => {
 });
 
 test("a sport unknown and something else wrong too: the rest is what is told", async () => {
-  const { outcome } = await send("surfing", [UNKNOWN, TOO_SHORT, TOO_SHORT]);
+  const { outcome, bodies } = await send("surfing", [UNKNOWN, TOO_SHORT, TOO_SHORT]);
   expect(outcome).toMatchObject({ message: TOO_SHORT.body.error.message });
+  // Never with that sport again.
+  expect(bodies).toEqual([{ ...told, activity: "surfing" }, told, plain]);
+});
+
+test("refused in other words, then taken without its sport: saved, and remembered", async () => {
+  // As for a sport the API saves only without a track, and the app with one.
+  const unknownSports = new Set<RunActivity>();
+  const other = refusal("body: Value error, a workout at the gym has no track");
+  const { outcome, bodies } = await send("surfing", [other, OK], { unknownSports });
+  expect(outcome).toEqual({ kind: "ok", value: saved });
+  expect(bodies).toEqual([{ ...told, activity: "surfing" }, told]);
+  expect([...unknownSports]).toEqual(["surfing"]);
+});
+
+test("an API that knows no sport at all still keeps a run", async () => {
+  const none = refusal("activity: Extra inputs are not permitted");
+  const { outcome, bodies } = await send("running", [none, OK]);
+  expect(outcome).toEqual({ kind: "ok", value: saved });
+  expect(bodies).toEqual([{ ...told, activity: "running" }, told]);
 });
 
 test("a flight that says its own sport is never sent as a run", async () => {

@@ -231,7 +231,7 @@ File: nuovi in `apps/mobile/src/fishing/` (`fish.ts`, `catches.ts`,
 ## Parte A2 — il bottone «Cattura» (via del Coordinatore, 2026-12-25)
 
 Spento e montato da nessuna parte. Branch `feat/TASK-693-a2-catch-button`,
-PR #2576, SHA ce9a8b54.
+PR #2576, SHA bfe8269c.
 
 - `watermarks/MarkButton.tsx`: il bottone generico, anche per TASK-687 A2.
 - `fishing/CatchButton.tsx` riceve la posizione da chi lo monta e non la

@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import {
   ANY_MATCH_BADGES,
   BASKETBALL_BADGES,
@@ -107,6 +108,10 @@ export function listedBadges(
   const anyEarned = (badges: readonly ProfileBadge[]): boolean =>
     badges.some((badge) => earned.has(badge));
   const shown = new Set<ProfileBadge>();
+  if (ROUTES_ONLY) {
+    // MuW for routes only records no match: the ones earned, no challenge.
+    return PROFILE_BADGES.filter((badge, i) => i < DRAWING_BADGES || earned.has(badge));
+  }
   if (matchSports === null) {
     if (playsMatches === true || anyEarned(MATCH_BADGES)) {
       MATCH_BADGES.forEach((badge) => shown.add(badge));

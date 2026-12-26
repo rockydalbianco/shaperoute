@@ -20,7 +20,10 @@ class SharedFilesTest {
         assertEquals("running", sports.first().activity)
         val offered = WatchSports.offered(sportsJson())
         assertTrue(offered.all { it.onWatch })
-        assertTrue(offered.any { !it.gps }, "a sport without GPS, the gym")
+        // MuW for routes only (TASK-726): four sports, a run alone without a route.
+        assertEquals(setOf("running", "walking", "cycling", "paddling"), offered.map { it.activity }.toSet())
+        assertEquals(listOf("running"), offered.filter { it.free }.map { it.activity })
+        assertTrue(sports.any { !it.gps }, "a sport without GPS, the gym")
     }
 
     @Test

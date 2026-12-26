@@ -139,18 +139,13 @@ describe("the watch's sports", () => {
     expect(WATCH_MATCH_SPORTS.filter((activity) => offered.includes(activity))).toEqual(
       [],
     );
-    expect(offered).toEqual([
-      "running",
-      "cycling",
-      "paddling",
-      "hiking",
-      "mountain_biking",
-      "inline_skating",
-      "snowshoeing",
-      "wheelchair",
-      "walking",
-      "gravel_biking",
-    ]);
+    expect(offered).toEqual(["running", "cycling", "paddling", "walking"]);
+    // Only a run starts without a route.
+    expect(
+      WATCH_SPORTS.filter((sport) => sport.onWatch && sport.free).map(
+        (s) => s.activity,
+      ),
+    ).toEqual(["running"]);
   });
 
   it("keep the version a watch built before the water sports reads", () => {
@@ -158,7 +153,7 @@ describe("the watch's sports", () => {
     // out the ones it does not know (WatchSports.swift).
     expect(WATCH_SPORTS_VERSION).toBe(1);
     const keys = Object.keys(WATCH_SPORTS[0]);
-    expect(keys.slice(-3)).toEqual(["speed", "nauticalMiles", "waves"]);
+    expect(keys.slice(-4)).toEqual(["speed", "nauticalMiles", "waves", "free"]);
   });
 
   it("take a sport the table does not name as outdoors, offered when it has routes", () => {

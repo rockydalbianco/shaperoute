@@ -9,7 +9,8 @@ import { File, Paths } from "expo-file-system";
 
 import { GOLF_ON } from "../golf/golfOn";
 import { t } from "../i18n";
-import { loadRun } from "../navigation/trackStore";
+import { goneSportOf, keepGoneSport } from "../routesOnly/goneSport";
+import { KEPT_ACTIVITIES } from "../routesOnly/routePosts";
 import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { profileOf } from "../sports";
 
@@ -297,6 +298,9 @@ export function activityOffered(
   activity: Activity,
   sports: readonly SportOption[] = ALL_SPORTS,
 ): boolean {
+  if (ROUTES_ONLY && !KEPT_ACTIVITIES.includes(activity)) {
+    return false;
+  }
   const sport = OFFERED_WHEN_READY[activity];
   return sport === undefined || sports.some((s) => s.id === sport && s.ready);
 }
@@ -332,10 +336,10 @@ export function shownSports(
   );
 }
 
-/** `sports` for MuW for routes only (`ROUTES_ONLY`): those the Route Engine
- * draws for. */
+/** `sports` for MuW for routes only (`ROUTES_ONLY`): a walk, a run, a bike
+ * ride and a paddle (`KEPT_ACTIVITIES`). */
 export function routeSports(sports: readonly SportOption[]): readonly SportOption[] {
-  return sports.filter(({ id }) => isPlanned(ACTIVITY[id]));
+  return sports.filter(({ id }) => KEPT_ACTIVITIES.includes(runActivityOf(id)));
 }
 
 /** Whether `sport` may be recorded without a route: any, or a run only in
@@ -364,13 +368,16 @@ export function canChoose(
 }
 
 /**
- * True for a sport MuW for routes only offers no more, while the phone still
- * holds a recording not saved yet: it was made with that sport, the only
- * place that says so, and must end as itself, never as a run. Once it is
- * saved or discarded the sport goes back to «Run» (`RoutesOnlyLayer`).
+ * What a recording of the phone was made with, when that is a sport MuW for
+ * routes only offers no more (`ROUTES_ONLY`, `routesOnly/goneSport.ts`):
+ * it ends as itself, over the sport of «Settings». Undefined for any other:
+ * its sport is the one of «Settings», as always.
  */
-function isStillRecorded(sport: unknown): sport is Sport {
-  return ROUTES_ONLY && canChoose(sport, ALL_SPORTS) && loadRun() !== null;
+export function recordedAs(
+  run: Parameters<typeof goneSportOf>[0],
+): RunActivity | undefined {
+  const gone = ROUTES_ONLY ? goneSportOf(run) : null;
+  return canChoose(gone, ALL_SPORTS) ? runActivityOf(gone) : undefined;
 }
 
 /**
@@ -386,7 +393,15 @@ export function loadSport(sports: readonly SportOption[] = SPORTS): Sport {
     const data: unknown = JSON.parse(file.textSync());
     const sport =
       typeof data === "object" && data !== null && "sport" in data ? data.sport : null;
-    return canChoose(sport, sports) || isStillRecorded(sport) ? sport : DEFAULT_SPORT;
+    if (canChoose(sport, sports)) {
+      return sport;
+    }
+    if (ROUTES_ONLY && canChoose(sport, ALL_SPORTS) && keepGoneSport(sport)) {
+      // Gone with MuW for routes only: «Run» from now on, in the file too, so
+      // no run to come takes it; what was recorded with it keeps it.
+      saveSport(DEFAULT_SPORT);
+    }
+    return DEFAULT_SPORT;
   } catch {
     return DEFAULT_SPORT;
   }

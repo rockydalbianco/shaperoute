@@ -6,7 +6,7 @@ import type {
   LatLon,
 } from "@shaperoute/shared-types";
 
-import { shownPosts } from "../routesOnly/routePosts";
+import { readOn } from "../routesOnly/routePosts";
 import { type AccountOutcome, ask } from "./accounts";
 import { isDrawing } from "./drawings";
 
@@ -66,18 +66,32 @@ export async function fetchFeed(
   query: FeedQuery = {},
   options: Options = {},
 ): Promise<AccountOutcome<FeedPage & Partial<FollowingFeedPage>>> {
-  const outcome = await ask(
-    baseUrl,
-    feedPath(query),
-    { method: "GET", token },
-    isFeedPage,
-    options,
+  return readOn(
+    (cursor) =>
+      ask(
+        baseUrl,
+        feedPath({ ...query, cursor }),
+        { method: "GET", token },
+        isFeedPage,
+        options,
+      ),
+    query.cursor ?? null,
+    pageOf,
+    withPosts,
   );
+}
+
+/** A page of posts, for `readOn`: the Feed's, the search's, a group's. */
+export function pageOf<V extends FeedPage>(outcome: AccountOutcome<V>): V | null {
+  return outcome.kind === "ok" ? outcome.value : null;
+}
+
+export function withPosts<V extends FeedPage>(
+  outcome: AccountOutcome<V>,
+  posts: FeedPost[],
+): AccountOutcome<V> {
   return outcome.kind === "ok"
-    ? {
-        ...outcome,
-        value: { ...outcome.value, posts: shownPosts(outcome.value.posts) },
-      }
+    ? { ...outcome, value: { ...outcome.value, posts } }
     : outcome;
 }
 

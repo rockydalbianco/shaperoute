@@ -224,6 +224,8 @@ import {
   activityOf,
   loadSport,
   mayGoWithoutRoute,
+  recordedAs,
+  runActivityOf,
   saveSport,
   type Sport,
   withoutRouteLabel,
@@ -370,6 +372,9 @@ type Finished = {
   sport?: RunActivity;
   /** That workout saved or discarded: it waits no more (TASK-702). */
   letGo?: () => void;
+  /** A recording of before MuW for routes only, made with a sport it offers
+   * no more: it ends as that sport (`recordedAs`). */
+  madeWith?: RunActivity;
   /** The sport of «Settings» when it ended (TASK-700): it comes back when
    * «Record» shows this end again, so its card, «Keep running» and «Save»
    * are of the sport it was recorded with. */
@@ -431,6 +436,7 @@ function finishedRun(run: ScorableRun, resumable: boolean): Finished {
     run,
     line: run.track.fixes.map((fix) => fix.point),
     resumable,
+    madeWith: recordedAs(run),
     stoppedWith: loadSport(),
   };
 }
@@ -458,6 +464,8 @@ type FreeFinished = {
   sport?: RunActivity;
   /** As for `Finished` (TASK-702). */
   letGo?: () => void;
+  /** As for `Finished`: a sport gone. */
+  madeWith?: RunActivity;
   /** The sport of «Settings» when it ended, as for `Finished` (TASK-700). */
   stoppedWith?: Sport;
 };
@@ -472,6 +480,7 @@ function freeFinishedRun(run: FreeRun, resumable: boolean): FreeFinished {
     resumable,
     lifts,
     liftLabels: lifts === null ? [] : skiDayLabels(line, snowParts(run.track)),
+    madeWith: recordedAs(run),
     stoppedWith: loadSport(),
   };
 }
@@ -1422,7 +1431,8 @@ function MuW() {
         ? recordRun(end.route.run, drawnBy(end.route.run.route))
         : end.free !== null && recordRun(end.free.run, null);
     if (kept) {
-      if (end.free !== null && sport === "ski") {
+      const skied = (end.free?.madeWith ?? runActivityOf(sport)) === "skiing";
+      if (end.free !== null && skied) {
         queueSkiDay(end.free.run);
       }
       onDiscardRun();
@@ -1942,7 +1952,7 @@ function MuW() {
           ) : finishing ? (
             <FinishBanner />
           ) : freeFinishing ? (
-            <FreeFinishBanner sport={freeFinished.sport} />
+            <FreeFinishBanner sport={freeFinished.sport ?? freeFinished.madeWith} />
           ) : running ? (
             <LiveFreeRunBanner />
           ) : navigating ? (
@@ -2118,7 +2128,7 @@ function MuW() {
           <FreeFinishCard
             key={`card-${freeFinished.key}`}
             run={freeFinished.run}
-            sport={freeFinished.sport}
+            sport={freeFinished.sport ?? freeFinished.madeWith}
             onResume={
               freeFinished.resumable
                 ? () => {
@@ -2322,7 +2332,7 @@ function MuW() {
             onSave={onSaveRun}
             onDiscard={onDiscardRun}
             saveRef={endSave}
-            sport={endedHere?.sport}
+            sport={endedHere?.sport ?? endedHere?.madeWith}
             watchRun={endedHere?.sport !== undefined ? endedHere.run : undefined}
           />
         )}
@@ -2334,14 +2344,7 @@ function MuW() {
           part D): never over a run. */}
       {ROUTES_ONLY ? (
         // MuW for routes only: no notification of what it offers no more.
-        <RoutesOnlyLayer
-          free={
-            finished === null &&
-            freeFinished === null &&
-            screen !== "run" &&
-            screen !== "navigate"
-          }
-        />
+        <RoutesOnlyLayer />
       ) : (
         <MorningStretchLayer
           blocked={stretching || screen === "run" || screen === "navigate"}

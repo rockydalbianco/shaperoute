@@ -1,3 +1,4 @@
+import { mayBePosted } from "../routesOnly/routePosts";
 import type { LatLon } from "@shaperoute/shared-types";
 import { useState } from "react";
 import { Keyboard, StyleSheet, Text, View } from "react-native";
@@ -115,7 +116,8 @@ export function ActivityPostChoice({ activity, inFeed, onClosed }: ChoiceProps) 
   // What the sheet is headed, as its row said when it was tapped: the
   // heading stays while the form changes who sees the activity.
   const [open, setOpen] = useState<{ inFeed: boolean } | null>(null);
-  if (account.state.status !== "signedIn") {
+  // One already in the Feed can always be changed or made private.
+  if (account.state.status !== "signedIn" || (!inFeed && !mayBePosted(activity))) {
     return null;
   }
   return (

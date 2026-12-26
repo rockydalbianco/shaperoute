@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import {
   GEAR_KINDS,
   GEAR_MAX_BRAND,
@@ -76,6 +77,33 @@ type Props = {
   /** The photo picker; the tests give their own. */
   pick?: typeof pickDrawingPhoto;
 };
+
+/** What serves only the sports MuW for routes only offers no more. */
+const GONE_KINDS: readonly GearKind[] = [
+  "skis",
+  "ski_boots",
+  "snowboard",
+  "climbing_shoes",
+  "harness",
+  "rope",
+  "crampons",
+  "ice_axe",
+  "snowshoes",
+  "inline_skates",
+  "sail",
+  "wetsuit",
+  "paraglider",
+];
+
+/** The kinds an item can be; its own always, whatever it is. */
+export function kindsOffered(
+  own: GearKind | null,
+  routesOnly: boolean = ROUTES_ONLY,
+): readonly GearKind[] {
+  return routesOnly
+    ? GEAR_KINDS.filter((kind) => kind === own || !GONE_KINDS.includes(kind))
+    : GEAR_KINDS;
+}
 
 /** The sports an item can start with: those «Settings» shows ready, in
  * their order, each once (a sport not out yet is not named). */
@@ -396,7 +424,7 @@ function Editor({
         )}
         <Field label={t("Kind")}>
           <View style={styles.chips}>
-            {GEAR_KINDS.map((each) => (
+            {kindsOffered(kind).map((each) => (
               <IconChip
                 key={each}
                 label={t(GEAR_LOOKS[each].name)}
@@ -515,7 +543,10 @@ function Editor({
         )}
         <Field label={t("Use by default for")}>
           <View style={styles.chips}>
-            {GEAR_SPORTS.map((sport) => {
+            {[
+              ...GEAR_SPORTS,
+              ...defaults.filter((sport) => !GEAR_SPORTS.includes(sport)),
+            ].map((sport) => {
               const profile = SPORT_PROFILES.find((each) => each.activity === sport);
               return (
                 <IconChip

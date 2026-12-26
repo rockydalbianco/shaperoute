@@ -80,7 +80,8 @@ fun SportListScreen(
 ) {
     Page {
         Text("MuW", style = MaterialTheme.typography.titleMedium)
-        for (sport in sports) {
+        // The others follow a route sent from the phone.
+        for (sport in sports.filter { it.free }) {
             Button(onClick = { onStart(sport, null) }, modifier = Modifier.fillMaxWidth()) {
                 Text("${sport.emoji}  ${texts.tr(sport.name)}")
             }

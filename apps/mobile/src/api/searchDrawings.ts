@@ -5,9 +5,9 @@ import type {
   DrawingSort,
 } from "@shaperoute/shared-types";
 
-import { shownPosts } from "../routesOnly/routePosts";
+import { readOn } from "../routesOnly/routePosts";
 import { type AccountOutcome, ask } from "./accounts";
-import { isFeedPage } from "./feed";
+import { isFeedPage, pageOf, withPosts } from "./feed";
 
 /**
  * The search of the drawings (TASK-344, ADR-0297): GET /search/drawings of
@@ -75,17 +75,17 @@ export async function searchDrawings(
   query: DrawingQuery,
   options: Options = {},
 ): Promise<AccountOutcome<DrawingSearchPage>> {
-  const outcome = await ask(
-    baseUrl,
-    searchDrawingsPath(query),
-    { method: "GET", token },
-    isFeedPage,
-    options,
+  return readOn(
+    (cursor) =>
+      ask(
+        baseUrl,
+        searchDrawingsPath({ ...query, cursor }),
+        { method: "GET", token },
+        isFeedPage,
+        options,
+      ),
+    query.cursor ?? null,
+    pageOf,
+    withPosts,
   );
-  return outcome.kind === "ok"
-    ? {
-        ...outcome,
-        value: { ...outcome.value, posts: shownPosts(outcome.value.posts) },
-      }
-    : outcome;
 }

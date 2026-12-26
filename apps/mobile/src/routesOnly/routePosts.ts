@@ -1,9 +1,12 @@
-import { ACTIVITIES } from "@shaperoute/shared-types";
+import { ACTIVITIES, RUN_SOURCES } from "@shaperoute/shared-types";
 
 import { ROUTES_ONLY } from "./routesOnly";
 
 /** What of a post says whether it is a run or draws something. */
 type PostLike = {
+  /** Where it comes from: a run's, or «photos», «sleep», a plan's…, which
+   * have no activity either. */
+  readonly source?: string | null;
   readonly activity?: string;
   readonly shape?: string | null;
   readonly word?: string | null;
@@ -12,7 +15,16 @@ type PostLike = {
   readonly rotation_deg?: number | null;
 };
 
-/** The activities a route is drawn for: a run among them. */
+/** The sports MuW for routes only offers: the user's four of 2026-12-27. */
+export const KEPT_ACTIVITIES: readonly string[] = [
+  "walking",
+  "running",
+  "cycling",
+  "paddling",
+];
+
+/** The activities a route may have been drawn for: a drawing stays a drawing,
+ * whatever it was followed with, before the four were the only ones. */
 const ROUTE_ACTIVITIES: readonly string[] = ACTIVITIES;
 
 /** Whether `activity` is one a route is drawn for. */
@@ -30,6 +42,10 @@ export function isRouteActivity(activity: string): boolean {
  * route, is told here.
  */
 export function isRoutePost(post: PostLike): boolean {
+  const source = post.source ?? null;
+  if (source !== null && !(RUN_SOURCES as readonly string[]).includes(source)) {
+    return false;
+  }
   if (post.activity === undefined || post.activity === "running") {
     return true;
   }
@@ -48,4 +64,53 @@ export function shownPosts<P extends PostLike>(
   routesOnly: boolean = ROUTES_ONLY,
 ): P[] {
   return routesOnly ? posts.filter(isRoutePost) : [...posts];
+}
+
+/**
+ * Whether one's own `activity` is offered for the Feed: any, or in MuW for
+ * routes only one the Feed would show. Posted, any other would be public for
+ * the apps of before and nowhere to be seen in this one. An activity calls
+ * `title` what a post calls `route_title`.
+ */
+export function mayBePosted(
+  activity: Omit<PostLike, "route_title"> & { readonly title: string | null },
+  routesOnly: boolean = ROUTES_ONLY,
+): boolean {
+  return !routesOnly || isRoutePost({ ...activity, route_title: activity.title });
+}
+
+/** How many pages are read, at most, to find something to show. */
+export const PAGES_READ_ON = 5;
+
+/**
+ * A page of a list with at least one post to show, or the last one: a page
+ * `keep` leaves empty is followed by the next, up to `PAGES_READ_ON`, so a
+ * list never says it is empty while the API has more. `ask` gets the cursor
+ * of the page; an answer that is no page is given back as it is.
+ */
+export async function readOn<O extends { kind: string }, P extends PostLike>(
+  ask: (cursor: string | null) => Promise<O>,
+  first: string | null,
+  page: (outcome: O) => { posts: readonly P[]; next: string | null } | null,
+  withPosts: (outcome: O, posts: P[]) => O,
+  keep: (posts: readonly P[]) => P[] = shownPosts,
+): Promise<O> {
+  let cursor = first;
+  for (let read = 1; ; read += 1) {
+    const outcome = await ask(cursor);
+    const got = page(outcome);
+    if (got === null) {
+      return outcome;
+    }
+    const posts = keep(got.posts);
+    if (posts.length > 0 || got.next === null || read >= PAGES_READ_ON) {
+      return withPosts(outcome, posts);
+    }
+    cursor = got.next;
+  }
+}
+
+/** The posts MuW for routes only keeps out of every list, for their owner. */
+export function otherPosts<P extends PostLike>(posts: readonly P[]): P[] {
+  return posts.filter((post) => !isRoutePost(post));
 }

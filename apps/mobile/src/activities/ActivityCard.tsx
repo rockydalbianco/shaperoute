@@ -1,3 +1,4 @@
+import { mayBePosted } from "../routesOnly/routePosts";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -230,7 +231,7 @@ export function ActivityCard({ activity, onDelete }: Props) {
             })}
           />
         </View>
-        {editable && (
+        {editable && (inFeed || mayBePosted(activity)) && (
           // In a half of its own, as «Share»: the two are as wide.
           <View style={styles.half}>
             <Tap

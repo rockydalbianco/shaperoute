@@ -1,6 +1,8 @@
 import type { FeedFilter, FeedPost } from "@shaperoute/shared-types";
 import { File, Paths } from "expo-file-system";
 
+import { shownPosts } from "../routesOnly/routePosts";
+
 /**
  * The first page of each tab of «Feed», kept in the app's cache for the
  * account signed in (TASK-502, the user's yes of 2026-12-01): the app opens
@@ -84,7 +86,9 @@ export function savedFeedOf(owner: number, filter: FeedFilter): SavedPage | null
   if (kept === null || kept.owner !== owner) {
     return null;
   }
-  return kept.pages[filter] ?? null;
+  const page = kept.pages[filter] ?? null;
+  // A page kept by the app of before may have posts this one shows no more.
+  return page === null ? null : { ...page, posts: shownPosts(page.posts) };
 }
 
 /** Keeps `page` as the first page of `filter` for `owner`; another

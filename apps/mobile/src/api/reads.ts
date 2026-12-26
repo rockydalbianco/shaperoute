@@ -142,10 +142,27 @@ export const ROUTE_READS: readonly string[] = [
   TRACKLESS,
 ];
 
-/** One's own activities and their calendar: every one is shown to its
- * owner, whatever its sport, in MuW for routes only too. */
-function isOwnActivities(path: string): boolean {
-  return path.startsWith("/me/activit");
+/**
+ * What is asked whole in MuW for routes only too, whatever its sport: one's
+ * own activities, their calendar and which of them are published, so nobody
+ * takes a public one for private; and one post or one group outing opened by
+ * itself, from a push, a link or the bell, so it can be read, answered,
+ * made private or cancelled. Only the lists leave the other sports out.
+ */
+const WHOLE = [
+  /^\/me\/activit/,
+  /^\/me\/drawings/,
+  /^\/drawings\/[^/?]/,
+  /^\/group-runs\/[^/?]/,
+];
+
+function isWhole(path: string): boolean {
+  return WHOLE.some((one) => one.test(path));
+}
+
+/** The header of everything the app can show, for `otherPosts` (drawings.ts). */
+export function readsEverything(): Record<string, string> {
+  return { [READS_HEADER]: [...reads(), ...says()].join(",") };
 }
 
 /** The header, for `ask` (accounts.ts), for a request to `path`. */
@@ -153,7 +170,7 @@ export function readsHeaders(
   path = "",
   routesOnly: boolean = ROUTES_ONLY,
 ): Record<string, string> {
-  const read = routesOnly && !isOwnActivities(path) ? ROUTE_READS : reads();
+  const read = routesOnly && !isWhole(path) ? ROUTE_READS : reads();
   return { [READS_HEADER]: [...read, ...says()].join(",") };
 }
 

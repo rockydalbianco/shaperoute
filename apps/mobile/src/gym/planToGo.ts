@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import type { GymPlan } from "@shaperoute/shared-types";
 
 import type { RouteProgress } from "../screens/RunPanel";
@@ -65,6 +66,7 @@ export function usePlanToGo(
   climbedM: number | null,
 ): RouteProgress | null {
   const plans = useKeptPlans();
-  const goal = dayGoal(plans, sport);
+  // MuW for routes only has no page to change a plan: it steers no run.
+  const goal = ROUTES_ONLY ? null : dayGoal(plans, sport);
   return goalProgress(goal, goal?.climb === true ? (climbedM ?? 0) : distanceM);
 }

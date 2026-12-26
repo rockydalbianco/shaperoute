@@ -23,10 +23,11 @@ import {
 
 import { accountProblem, SESSION_ENDED } from "../account/messages";
 import { t } from "../i18n";
-import { shownPosts } from "../routesOnly/routePosts";
+import { otherPosts, readOn, shownPosts } from "../routesOnly/routePosts";
 import { type AccountOutcome, ask, authHeaders } from "./accounts";
 import { apiKey, keyHeaders } from "./apiUrl";
 import { isRecord } from "./guards";
+import { readsEverything } from "./reads";
 
 /**
  * Drawings (TASK-117, ADR-0159; TASK-208, ADR-0170): the calls of
@@ -333,28 +334,74 @@ export async function fetchMyDrawings(
     : outcome;
 }
 
+function userDrawings(
+  baseUrl: string,
+  token: string,
+  publicId: string,
+  first: string | null,
+  options: Options,
+  keep: (drawings: readonly Drawing[]) => Drawing[],
+): Promise<AccountOutcome<DrawingsPage>> {
+  return readOn<AccountOutcome<DrawingsPage>, Drawing>(
+    (cursor) => {
+      const query = cursor === null ? "" : `?cursor=${encodeURIComponent(cursor)}`;
+      return ask(
+        baseUrl,
+        `/users/${encodeURIComponent(publicId)}/drawings${query}`,
+        { method: "GET", token },
+        isDrawingsPage,
+        options,
+      );
+    },
+    first,
+    (outcome) =>
+      outcome.kind === "ok"
+        ? { posts: outcome.value.drawings, next: outcome.value.next }
+        : null,
+    (outcome, drawings) =>
+      outcome.kind === "ok"
+        ? { ...outcome, value: { ...outcome.value, drawings } }
+        : outcome,
+    keep,
+  );
+}
+
 /** GET /users/{public_id}/drawings: a page, the first without a `cursor`. */
-export async function fetchUserDrawings(
+export function fetchUserDrawings(
   baseUrl: string,
   token: string,
   publicId: string,
   cursor: string | null = null,
   options: Options = {},
 ): Promise<AccountOutcome<DrawingsPage>> {
-  const query = cursor === null ? "" : `?cursor=${encodeURIComponent(cursor)}`;
-  const outcome = await ask(
-    baseUrl,
-    `/users/${encodeURIComponent(publicId)}/drawings${query}`,
-    { method: "GET", token },
-    isDrawingsPage,
-    options,
-  );
-  return outcome.kind === "ok"
-    ? {
-        ...outcome,
-        value: { ...outcome.value, drawings: shownPosts(outcome.value.drawings) },
-      }
-    : outcome;
+  return userDrawings(baseUrl, token, publicId, cursor, options, shownPosts);
+}
+
+/**
+ * The same page with the other posts: the ones MuW for routes only keeps out
+ * of every list (`otherPosts`), which their owner must still be able to see,
+ * make private and delete. Asked with everything the app can show.
+ */
+export function fetchOtherDrawings(
+  baseUrl: string,
+  token: string,
+  publicId: string,
+  cursor: string | null = null,
+  options: Options = {},
+): Promise<AccountOutcome<DrawingsPage>> {
+  const fetchFn = options.fetchFn ?? fetch;
+  const whole: Options = {
+    ...options,
+    fetchFn: (input, init) =>
+      fetchFn(input, {
+        ...init,
+        headers: {
+          ...(init?.headers as Record<string, string> | undefined),
+          ...readsEverything(),
+        },
+      }),
+  };
+  return userDrawings(baseUrl, token, publicId, cursor, whole, otherPosts);
 }
 
 /** GET /drawings/{id}: one drawing whole, as the others see it. */

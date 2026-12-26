@@ -6247,4 +6247,13 @@ export const ES: Table = {
   "{a} and {b} swapped": "{a} y {b} intercambiados",
   "{a} on, {b} off": "Entra {a}, sale {b}",
   // end of TASK-579 A1
+  // src/routesOnly (TASK-726)
+  "The Feed shows runs and drawings only. Other activities stay in My activities.":
+    "El Feed solo muestra carreras y dibujos. Las demás actividades se quedan en Mis actividades.",
+  "This file is not GPX, TCX or FIT.": "Este archivo no es GPX, TCX ni FIT.",
+  "GPX, TCX or FIT from Strava, Garmin, Komoot…":
+    "GPX, TCX o FIT de Strava, Garmin, Komoot…",
+  "Other posts": "Otras publicaciones",
+  "Posts the Feed no longer shows here. People with an older MuW can still see them: open one to delete it or make it private.":
+    "Publicaciones que el Feed ya no muestra aquí. Quien tiene una versión antigua de MuW todavía las ve: abre una para eliminarla o hacerla privada.",
 };

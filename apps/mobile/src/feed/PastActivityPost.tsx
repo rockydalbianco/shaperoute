@@ -1,3 +1,4 @@
+import { mayBePosted } from "../routesOnly/routePosts";
 import { useEffect } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -90,7 +91,10 @@ function PastActivityList({ onChoose }: { onChoose: (activity: Activity) => void
   }, [list, refreshMine]);
   // Written again when «Settings» changes the units.
   useUnits();
-  const left = list.filter((activity) => !publicKeys.has(activity.id));
+  // In MuW for routes only, those the Feed would show.
+  const left = list.filter(
+    (activity) => !publicKeys.has(activity.id) && mayBePosted(activity),
+  );
 
   if (list.length === 0) {
     if (activities.status === "loading") {

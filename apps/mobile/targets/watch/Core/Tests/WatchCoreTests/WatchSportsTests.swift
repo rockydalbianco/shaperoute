@@ -37,11 +37,21 @@ final class WatchSportsTests: XCTestCase {
         XCTAssertFalse(try WatchSports.offered().contains(swim))
     }
 
-    func testTheFieldSportsAreOfferedWithTheirMatch() throws {
-        // TASK-552 part F6: each opens the page of its match; golf waits.
-        let offered = Set(try WatchSports.offered().map(\.activity))
-        let match = WatchMatchSport.allCases.filter { offered.contains($0.rawValue) }
-        XCTAssertEqual(match, [.football, .futsal, .basketball, .tennis, .padel])
+    func testTheWatchOffersTheFourSportsOfRoutesOnly() throws {
+        // TASK-726: a walk, a run, a ride and a paddle, no match nor gym.
+        let offered = try WatchSports.offered()
+        XCTAssertEqual(
+            Set(offered.map(\.activity)), ["running", "walking", "cycling", "paddling"])
+        // Only a run starts without a route.
+        XCTAssertEqual(offered.filter(\.free).map(\.activity), ["running"])
+        XCTAssertTrue(offered.allSatisfy { $0.guided && $0.gps })
+    }
+
+    func testATableOfBeforeStartsEverySport() throws {
+        let data = Data(
+            #"{"version":1,"sports":[{"activity":"running","name":"Run","emoji":"","appleWorkout":37,"pace":"km","onWater":false,"guided":true,"gps":true,"onWatch":true}]}"#
+                .utf8)
+        XCTAssertEqual(try WatchSports.read(data).first?.free, true)
     }
 
     func testAnotherVersionIsRefused() {

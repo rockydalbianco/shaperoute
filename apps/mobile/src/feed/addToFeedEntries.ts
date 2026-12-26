@@ -1,3 +1,4 @@
+import { filesText } from "../imports/importFile";
 import type { ImageSourcePropType } from "react-native";
 
 import { t } from "../i18n";
@@ -113,7 +114,7 @@ export function addToFeedEntries({
       {
         id: "file",
         title: t("From a file"),
-        detail: t("GPX, TCX, FIT or IGC from Strava, Garmin, Komoot…"),
+        detail: filesText(),
       },
     ],
     [

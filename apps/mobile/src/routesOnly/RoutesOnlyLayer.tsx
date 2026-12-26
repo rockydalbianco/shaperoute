@@ -1,16 +1,12 @@
 import { useEffect } from "react";
 
+import { useGymPlans } from "../gym/plans";
 import { refreshPlanReminders } from "../gym/planReminder";
 import { nutritionShown, useAskedNutrition } from "../nutrition/nutritionDoor";
 import { phoneReminder, syncReadyNotice, THIS_PHONE } from "../readiness/morningReady";
-import { canChoose, DEFAULT_SPORT, saveSport } from "../settings/sport";
-import { useSport } from "../settings/useSport";
 import { appMorning, syncMorningNotices } from "../stretch/morning";
-
-type Props = {
-  /** No recording is on and no end waits for «Save» or «Discard». */
-  free: boolean;
-};
+import { useMyRoutines } from "../stretch/routineStore";
+import { closeYogaClasses, useAskedYogaClasses } from "../yoga/classes/yogaClassesDoor";
 
 /**
  * What MuW for routes only (`ROUTES_ONLY`) puts in order as it opens. Shows
@@ -19,10 +15,14 @@ type Props = {
  * The notifications the phone still has scheduled for what the app no longer
  * offers are taken back: the morning stretch, «Ready today?», the days of a
  * training plan; their settings are left as they were. A push that asked for
- * «Nutrition» opens the app where it was. And a sport gone, kept only for a
- * recording made with it (`loadSport`), goes back to «Run» once `free`.
+ * «Nutrition» or the yoga classes opens the app where it was. And the plans
+ * and routines changed with no network before the update still go to the API:
+ * the pages that sent them are gone, their hooks send them from here.
  */
-export function RoutesOnlyLayer({ free }: Props) {
+export function RoutesOnlyLayer() {
+  useGymPlans();
+  useMyRoutines();
+
   useEffect(() => {
     void refreshPlanReminders([]).catch(() => undefined);
     void syncMorningNotices({ ...appMorning(), on: false });
@@ -36,11 +36,11 @@ export function RoutesOnlyLayer({ free }: Props) {
     }
   }, [nutritionAsked]);
 
-  const sport = useSport();
+  const classesAsked = useAskedYogaClasses() !== null;
   useEffect(() => {
-    if (free && !canChoose(sport)) {
-      saveSport(DEFAULT_SPORT);
+    if (classesAsked) {
+      closeYogaClasses();
     }
-  }, [free, sport]);
+  }, [classesAsked]);
   return null;
 }

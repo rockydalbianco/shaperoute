@@ -34,6 +34,10 @@ data class WatchSport(
     val gps: Boolean,
     /** Offered on the watch. */
     val onWatch: Boolean,
+    /** It may start without a route; false, only along one sent from the
+     * phone (MuW for routes only, TASK-726). Missing in a table of before:
+     * it may. */
+    val free: Boolean = true,
 )
 
 /** The sport table of the watch. */
@@ -58,6 +62,7 @@ object WatchSports {
                 guided = row["guided"] as Boolean,
                 gps = row["gps"] as Boolean,
                 onWatch = row["onWatch"] as Boolean,
+                free = row["free"] as? Boolean ?: true,
             )
         }
     }

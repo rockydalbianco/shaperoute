@@ -45,16 +45,19 @@ public struct WatchSport: Codable, Equatable, Sendable {
     public let nauticalMiles: Bool
     /// It counts its waves while it is recorded: surfing.
     public let waves: Bool
+    /// It may start on the watch without a route; false, only along one sent
+    /// from the phone (MuW for routes only, TASK-726).
+    public let free: Bool
 
     private enum CodingKeys: String, CodingKey {
         case activity, name, emoji, appleWorkout, pace, onWater, guided, gps, onWatch
-        case speed, nauticalMiles, waves
+        case speed, nauticalMiles, waves, free
     }
 
     public init(
         activity: String, name: String, emoji: String, appleWorkout: Int, pace: WatchPace,
         onWater: Bool, guided: Bool, gps: Bool, onWatch: Bool, speed: WatchSpeed? = nil,
-        nauticalMiles: Bool = false, waves: Bool = false
+        nauticalMiles: Bool = false, waves: Bool = false, free: Bool = true
     ) {
         self.activity = activity
         self.name = name
@@ -68,10 +71,12 @@ public struct WatchSport: Codable, Equatable, Sendable {
         self.speed = speed
         self.nauticalMiles = nauticalMiles
         self.waves = waves
+        self.free = free
     }
 
-    /// The three keys of the water sports may be missing, as in a
-    /// sports.json written before them: then a pace, kilometres, no waves.
+    /// The three keys of the water sports, and `free`, may be missing, as in
+    /// a sports.json written before them: then a pace, kilometres, no waves,
+    /// and a start of its own.
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
@@ -86,7 +91,8 @@ public struct WatchSport: Codable, Equatable, Sendable {
             onWatch: try values.decode(Bool.self, forKey: .onWatch),
             speed: try values.decodeIfPresent(WatchSpeed.self, forKey: .speed),
             nauticalMiles: try values.decodeIfPresent(Bool.self, forKey: .nauticalMiles) ?? false,
-            waves: try values.decodeIfPresent(Bool.self, forKey: .waves) ?? false)
+            waves: try values.decodeIfPresent(Bool.self, forKey: .waves) ?? false,
+            free: try values.decodeIfPresent(Bool.self, forKey: .free) ?? true)
     }
 }
 

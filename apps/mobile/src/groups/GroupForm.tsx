@@ -31,7 +31,7 @@ import { sessionEnded } from "../account/messages";
 import { t, tLater } from "../i18n";
 import { PlaceSearch } from "../places/PlaceSearch";
 import { type PickedPhoto, pickPhoto } from "../profile/pickPhoto";
-import { runActivityOf, SPORTS, type SportOption } from "../settings/sport";
+import { ALL_SPORTS, runActivityOf, SPORTS, type SportOption } from "../settings/sport";
 import { useFollowsDoor } from "../social/followsDoor";
 import { SportLine } from "../sportSigns/SportIcon";
 import {
@@ -83,6 +83,20 @@ export function sportChoices(sports: readonly SportOption[] = SPORTS): SportChoi
     }
   }
   return choices;
+}
+
+/** `choices`, and the sports of `own` that are not among them. */
+export function withOwnSports(
+  choices: SportChoice[],
+  own: readonly string[],
+): SportChoice[] {
+  const offered = new Set<string>(choices.map(({ activity }) => activity));
+  return [
+    ...choices,
+    ...sportChoices(ALL_SPORTS.map((option) => ({ ...option, ready: true }))).filter(
+      ({ activity }) => own.includes(activity) && !offered.has(activity),
+    ),
+  ];
 }
 
 /** What still keeps «Create» or «Publish» off, by the names of its fields (TASK-537,
@@ -153,7 +167,11 @@ function Form({
   const { state } = account;
   const token = state.status === "signedIn" ? state.session.token : null;
   const was = mode.kind === "change" ? mode.group : null;
-  const choices = useMemo(() => sportChoices(), []);
+  // A sport the group has and the app offers no more stays, to be taken off.
+  const choices = useMemo(
+    () => withOwnSports(sportChoices(), was?.sports ?? []),
+    [was],
+  );
   const [name, setName] = useState(was?.name ?? "");
   const [description, setDescription] = useState(was?.description ?? "");
   const [sports, setSports] = useState<string[]>(was?.sports ?? []);

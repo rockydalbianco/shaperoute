@@ -323,7 +323,10 @@ export function ActivityChips({
       ? [value]
       : isSnowActivity(value)
         ? SNOW_ACTIVITIES
-        : ACTIVITIES_SHOWN;
+        : (ACTIVITIES_SHOWN as readonly RunActivity[]).includes(value)
+          ? ACTIVITIES_SHOWN
+          : // An activity of before, no longer offered, keeps its own.
+            [value, ...ACTIVITIES_SHOWN];
   return (
     <Chips
       label={t("Activity")}

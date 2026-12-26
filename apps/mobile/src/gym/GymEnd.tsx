@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { type GymPlanFeel, SLEEP_SHOWN_DEFAULT } from "@shaperoute/shared-types";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -349,7 +350,7 @@ export function GymEnd({
                 {t("+ Exercise")}
               </Text>
             </Pressable>
-            {signedIn && adaptDay !== null && (
+            {signedIn && adaptDay !== null && !ROUTES_ONLY && (
               <AdaptQuestion
                 program={adaptDay.program}
                 session={adaptDay.session}
@@ -371,17 +372,27 @@ export function GymEnd({
             {phone !== null && signedIn && (
               <HealthRunEnd store={phone.store} health={healthState} />
             )}
-            <SleepRunEnd night={night} shown={sleepShown} onShown={setSleepShown} />
-            <NutritionInvite kcal={energy} />
+            {/* A workout left open by the update ends as before, with no way
+                into what MuW for routes only has no more. */}
+            {!ROUTES_ONLY && (
+              <>
+                <SleepRunEnd night={night} shown={sleepShown} onShown={setSleepShown} />
+                <NutritionInvite kcal={energy} />
+              </>
+            )}
             {/* «Save as plan» over «Discard / Save», a free workout only
                 (TASK-638). */}
-            {SAVE_AS_PLAN_ON && signedIn && owner !== null && workout.plan == null && (
-              <SaveAsPlanRow
-                owner={owner}
-                sets={workout.sets}
-                startedMs={workout.startedMs}
-              />
-            )}
+            {SAVE_AS_PLAN_ON &&
+              !ROUTES_ONLY &&
+              signedIn &&
+              owner !== null &&
+              workout.plan == null && (
+                <SaveAsPlanRow
+                  owner={owner}
+                  sets={workout.sets}
+                  startedMs={workout.startedMs}
+                />
+              )}
           </>
         )}
         {problem && (

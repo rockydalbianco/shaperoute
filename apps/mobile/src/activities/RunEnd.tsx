@@ -234,7 +234,10 @@ export function RunEnd({
   // never for an activity from a file (an old one). On until turned off
   // (the user's choice); shown, and sent, only with a post others see.
   const [beganMs] = useState(() => ended?.track.fixes[0]?.timeMs ?? Date.now());
-  const lastNight = useLastNight(imported === undefined ? phoneSleep : null, beganMs);
+  const lastNight = useLastNight(
+    imported === undefined && !ROUTES_ONLY ? phoneSleep : null,
+    beganMs,
+  );
   const [sleepShown, setSleepShown] = useState(SLEEP_SHOWN_DEFAULT);
   const night = isSeen(choice.visibility) ? lastNight : null;
   // «Gear» (TASK-486 part C): the sport's defaults, until a tap; none for
@@ -244,7 +247,9 @@ export function RunEnd({
   // recorded, never one from a file; kept with «Save».
   const plans = useKeptPlans();
   const [adaptDay] = useState(() =>
-    imported === undefined ? adaptDayOf(plans, new Date(beganMs), "run") : null,
+    imported === undefined && !ROUTES_ONLY
+      ? adaptDayOf(plans, new Date(beganMs), "run")
+      : null,
   );
   const [feel, setFeel] = useState<GymPlanFeel | null>(null);
   const asking = signedIn && adaptDay !== null && choice.activity === "running";
@@ -487,7 +492,9 @@ export function RunEnd({
             <HealthRunEnd store={health.store} health={healthState} />
           )}
           <CheersRunEnd fetchFn={fetchFn} />
-          <SleepRunEnd night={night} shown={sleepShown} onShown={setSleepShown} />
+          {!ROUTES_ONLY && (
+            <SleepRunEnd night={night} shown={sleepShown} onShown={setSleepShown} />
+          )}
           {!ROUTES_ONLY && <NutritionInvite />}
         </View>
       </FormScroll>

@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../../routesOnly/routesOnly";
 import { Modal, ScrollView, StyleSheet, View } from "react-native";
 import {
   initialWindowMetrics,
@@ -26,7 +27,7 @@ type Props = {
  * under it is there again.
  */
 export function YogaClassesFromPushHost({ fetchFn }: Props) {
-  const open = useAskedYogaClasses() !== null && YOGA_CLASSES_ON;
+  const open = useAskedYogaClasses() !== null && YOGA_CLASSES_ON && !ROUTES_ONLY;
   return (
     <Modal
       visible={open}

@@ -1,6 +1,6 @@
 import type { RunActivity } from "@shaperoute/shared-types";
 
-import { isRouteActivity } from "../routesOnly/routePosts";
+import { KEPT_ACTIVITIES } from "../routesOnly/routePosts";
 import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { SPORT_PROFILES, type SportProfile } from "../sports";
 import {
@@ -60,6 +60,9 @@ export interface WatchSport {
   nauticalMiles: boolean;
   /** It counts its waves, from the watch's own GPS (the user's choice 3). */
   waves: boolean;
+  /** It may start on the watch without a route: any, or a run only in MuW
+   * for routes only (TASK-726). New too, and last: missing, it may. */
+  free: boolean;
 }
 
 /** What the registry does not say: the sports done indoors, with no GPS. */
@@ -105,10 +108,10 @@ export function watchSportOf(profile: SportProfile): WatchSport {
     onWater: profile.onWater === true,
     guided: profile.drawKm !== undefined,
     gps: !INDOORS.has(profile.activity),
-    // MuW for routes only: the sports a route is drawn for, no other.
+    // MuW for routes only: its four sports, no other.
     onWatch:
       !NOT_ON_WATCH.has(profile.activity) &&
-      (!ROUTES_ONLY || isRouteActivity(profile.activity)),
+      (!ROUTES_ONLY || KEPT_ACTIVITIES.includes(profile.activity)),
     speed: !isWaterSport(profile.activity)
       ? null
       : inKnots(profile.activity)
@@ -116,6 +119,7 @@ export function watchSportOf(profile: SportProfile): WatchSport {
         : "units",
     nauticalMiles: inNauticalMiles(profile.activity),
     waves: countsWaves(profile.activity),
+    free: !ROUTES_ONLY || profile.activity === "running",
   };
 }
 

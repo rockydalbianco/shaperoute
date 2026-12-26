@@ -84,6 +84,7 @@ giri con l'app chiusa a ogni scrittura. Da lì, prima della build 1.3.0:
 - **Ogni fine corsa ha la sua scheda e il suo modulo** (`key` da
   `navigation/endKey.ts`): «Open» con un'altra fine ancora montata usava il
   modulo di quella, e salvava con il suo sport, il suo titolo e le sue foto.
+  Prova sull'app intera: senza le chiavi una partita si salvava come corsa.
 - **Oltre i dieci in attesa** se ne vanno prima gli allenamenti senza linea,
   dal più vecchio, poi gli altri: dieci palestre aperte e lasciate non
   spingono fuori una corsa mai vista. Se i dieci hanno tutti la linea e

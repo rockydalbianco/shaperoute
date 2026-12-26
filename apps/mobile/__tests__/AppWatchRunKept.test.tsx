@@ -272,6 +272,7 @@ test("«Discard» at its end, sure: gone, also at the next opening", async () =>
 });
 
 test("opened over another end still there: its own form, not that one's", async () => {
+  const problems = jest.spyOn(console, "error");
   // The end of a run of the phone, not saved, its form half filled.
   saveRun({
     version: 1,
@@ -305,6 +306,9 @@ test("opened over another end still there: its own form, not that one's", async 
   expect(kept.drawing?.title ?? null).toBeNull();
   // And the run of the phone waits for its own end.
   expect(loadRun()?.track.distanceM).toBe(1112);
+  // Card and form side by side, each with a key of its own.
+  expect(problems.mock.calls.flat().join(" ")).not.toContain("same key");
+  problems.mockRestore();
 });
 
 test("another account signs in with its end on screen: the end goes, the workout waits", async () => {

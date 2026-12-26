@@ -2112,7 +2112,7 @@ function MuW() {
           />
         ) : freeFinishing ? (
           <FreeFinishCard
-            key={freeFinished.key}
+            key={`card-${freeFinished.key}`}
             run={freeFinished.run}
             sport={freeFinished.sport}
             onResume={
@@ -2192,7 +2192,7 @@ function MuW() {
           />
         ) : finishing ? (
           <FinishCard
-            key={finished.key}
+            key={`card-${finished.key}`}
             run={finished.run}
             onDone={signedIn ? undefined : onFinishDone}
             onResume={
@@ -2314,7 +2314,7 @@ function MuW() {
             account (TASK-172). */}
         {(finishing || freeFinishing) && (
           <RunEnd
-            key={endedHere?.key}
+            key={`form-${endedHere?.key}`}
             onSave={onSaveRun}
             onDiscard={onDiscardRun}
             saveRef={endSave}

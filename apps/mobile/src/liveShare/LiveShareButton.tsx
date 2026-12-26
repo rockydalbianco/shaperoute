@@ -271,7 +271,8 @@ export function LiveShareButton({
       { link, heartVisible: heart, audience },
       () => here.current,
     );
-    if (outcome.kind === "busy") {
+    // With the check-ins off, as before: nothing.
+    if (outcome.kind === "busy" && safetyOn) {
       outcome = await shareOneOn(link, heart, audience);
     }
     if (outcome.kind === "started" || outcome.kind === "started_without_link") {

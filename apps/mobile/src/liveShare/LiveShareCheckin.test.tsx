@@ -234,3 +234,25 @@ test("a live of one's own started with the sheet up is the one shared, check-in 
   });
   expect(share).toHaveBeenCalledTimes(1);
 });
+
+test("switched off, a live that started with the sheet up is left as it is", async () => {
+  const on = { id: SHARE, url: null, expires_at: "2026-12-09T07:00:00Z" };
+  const fetchFn = await show({ [START]: { status: 201, body: on } }, SAFETY_CHECKIN_ON);
+  await act(async () => {
+    await startLiveShare(
+      {
+        baseUrl: API,
+        token: "tok",
+        fetchFn: fetchFn as unknown as typeof fetch,
+        key: null,
+      },
+      "running",
+      null,
+      { link: false },
+    );
+  });
+  const before = sent(fetchFn).length;
+  await fireEvent.press(screen.getByTestId("live-share-confirm"));
+  await settle();
+  expect(sent(fetchFn)).toHaveLength(before);
+});

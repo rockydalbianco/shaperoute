@@ -14,7 +14,11 @@ import { setCurrentOwner } from "../src/account/currentOwner";
 import { apiError, type MemorySecureStore } from "../src/account/testing";
 import { loadOutbox, MAX_WAITING, saveOutbox } from "../src/activities/outbox";
 import { clearRun, loadRun, saveRun } from "../src/navigation/trackStore";
-import { WATCH_RUNS_FILE } from "../src/watch/watchRuns";
+import {
+  openWatchRun,
+  pendingWatchRuns,
+  WATCH_RUNS_FILE,
+} from "../src/watch/watchRuns";
 
 jest.setTimeout(30_000);
 
@@ -265,6 +269,46 @@ test("«Discard» at its end, sure: gone, also at the next opening", async () =>
   await openActivities();
   expect(cards()).toHaveLength(0);
   expect(loadOutbox()).toEqual([]);
+});
+
+test("opened over another end still there: its own form, not that one's", async () => {
+  const problems = jest.spyOn(console, "error");
+  // The end of a run of the phone, not saved, its form half filled.
+  saveRun({
+    version: 1,
+    route: [],
+    owner: OWNER,
+    track: {
+      fixes: [
+        { point: [46.06, 11.12], timeMs: T0 - 90 * MIN, accuracyM: 5 },
+        { point: [46.07, 11.12], timeMs: T0 - 60 * MIN, accuracyM: 5 },
+      ],
+      distanceM: 1112,
+    },
+    status: "stopped",
+  });
+  online = false;
+  waiting({
+    id: "w1",
+    owner: OWNER,
+    file: { ...workout(T0, 5000), activity: "football" },
+  });
+  await render(<App />);
+  expect(await screen.findByText("Your run")).toBeOnTheScreen();
+  await fireEvent.changeText(await screen.findByLabelText("Title"), "The other one");
+  // «Open» from «My activities» over it: that end was never taken down.
+  await act(async () => openWatchRun(pendingWatchRuns()[0]));
+  expect(screen.getByText("Final score")).toBeOnTheScreen();
+  await save();
+  const [kept] = loadOutbox();
+  expect(kept.request.track[0].time_ms).toBe(T0 + 5_000);
+  expect(kept.drawing?.activity).toBe("football");
+  expect(kept.drawing?.title ?? null).toBeNull();
+  // And the run of the phone waits for its own end.
+  expect(loadRun()?.track.distanceM).toBe(1112);
+  // Card and form side by side, each with a key of its own.
+  expect(problems.mock.calls.flat().join(" ")).not.toContain("same key");
+  problems.mockRestore();
 });
 
 test("another account signs in with its end on screen: the end goes, the workout waits", async () => {

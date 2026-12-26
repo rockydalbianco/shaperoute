@@ -95,7 +95,8 @@ test("on: the time, the contacts, the phone's hours and the app's language go", 
   const { fetchFn } = await out();
   expect(bodyOf(fetchFn, `PUT ${CHECKIN}`)).toEqual({
     back_by: "2026-12-08T17:30:00.000Z",
-    utc_offset_min: -new Date().getTimezoneOffset(),
+    // Never «-0», as in the hours of UTC.
+    utc_offset_min: 0 - new Date().getTimezoneOffset(),
     language: "en",
     contacts: ["a", "b"],
   });

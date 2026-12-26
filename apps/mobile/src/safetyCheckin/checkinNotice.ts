@@ -95,28 +95,24 @@ function askOnScreen(api: SafetyApi, shareId: string, checkin: SafetyCheckin): v
   if (checkin.state === "ok" || checkin.state === "ended") {
     return;
   }
-  const alerted = checkin.state === "alerted";
-  Alert.alert(
-    t(CHECKIN_TITLE),
-    alerted
-      ? t(WARNED)
-      : t("Check-in on · back by {time}", {
-          time: timeOfDay(Date.parse(checkin.back_by)),
-        }),
-    [
+  const ok = {
+    text: t("I'm OK"),
+    onPress: () => void sendOrAsk(() => sayOk(api, shareId)),
+  };
+  if (checkin.state === "alerted") {
+    Alert.alert(t(CHECKIN_TITLE), t(WARNED), [
       { text: t("Not now"), style: "cancel" },
-      ...(alerted
-        ? []
-        : [
-            {
-              text: t("I've arrived"),
-              onPress: () => void sendOrAsk(() => sayArrived(api, shareId)),
-            },
-          ]),
-      {
-        text: t("I'm OK"),
-        onPress: () => void sendOrAsk(() => sayOk(api, shareId)),
-      },
-    ],
-  );
+      ok,
+    ]);
+    return;
+  }
+  const time = timeOfDay(Date.parse(checkin.back_by));
+  Alert.alert(t(CHECKIN_TITLE), t("Check-in on · back by {time}", { time }), [
+    { text: t("Not now"), style: "cancel" },
+    {
+      text: t("I've arrived"),
+      onPress: () => void sendOrAsk(() => sayArrived(api, shareId)),
+    },
+    ok,
+  ]);
 }

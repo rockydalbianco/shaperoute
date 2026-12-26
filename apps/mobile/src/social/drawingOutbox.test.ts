@@ -270,15 +270,18 @@ test("without a network the choices wait on", async () => {
 
 test("a run too short to publish keeps the rest of its choice, for its owner only", async () => {
   keepForDrawing(HEART);
-  const fetchFn = answers(
-    {
-      status: 422,
-      body: apiError("invalid_request", "This run is too short to publish."),
-    },
-    { status: 200, body: { ...myDrawing, public: false } },
-  );
+  const short = {
+    status: 422,
+    body: apiError("invalid_request", "This run is too short to publish."),
+  };
+  // Nor without its tag, which may have been what the API refused.
+  const fetchFn = answers(short, short, {
+    status: 200,
+    body: { ...myDrawing, public: false },
+  });
   await sendWaitingDrawings(URL, TOKEN, 1, options(fetchFn));
-  expect(bodyOf(fetchFn, 1)).toEqual({
+  expect(bodyOf(fetchFn, 1)).toMatchObject({ visibility: "everyone", tags: [] });
+  expect(bodyOf(fetchFn, 2)).toEqual({
     title: "Heart",
     visibility: "only_me",
     description: "Heavy legs.",
@@ -549,7 +552,7 @@ describe("what is not a «no» of the API (TASK-705)", () => {
       { status: 401, body: apiError("session_expired") },
     ]) {
       keepForDrawing(HEART);
-      await send(answers(short, later));
+      await send(answers(short, short, later));
       expect(loadDrawingOutbox()).toEqual([HEART]);
     }
   });
@@ -725,6 +728,37 @@ describe("a choice made while others go (TASK-705)", () => {
     keepForDrawing(hide);
     await sendWhile(() => said(422, "invalid_request"));
     expect(loadDrawingOutbox()).toEqual([hide]);
+  });
+
+  test("one narrowed or published with a tag of an account since deleted goes without it", async () => {
+    for (const visibility of ["followers", "everyone"] as const) {
+      keepForDrawing({ ...HEART, visibility });
+      const calls = await sendWhile(({ body }) =>
+        (body.tags as string[]).length > 0 ? said(422, "invalid_request") : undefined,
+      );
+      // Let go, a public run would stay open to everyone.
+      expect(calls.map(({ body }) => [body.visibility, body.title, body.tags])).toEqual(
+        [
+          [visibility, "Heart", ["adam-id"]],
+          [visibility, "Heart", []],
+        ],
+      );
+      expect(loadDrawingOutbox()).toEqual([]);
+    }
+
+    // Too short to publish as well: for its owner only, without the tag.
+    keepForDrawing(HEART);
+    const calls = await sendWhile(({ body }) =>
+      body.visibility === "everyone" || (body.tags as string[]).length > 0
+        ? said(422, "invalid_request")
+        : undefined,
+    );
+    expect(calls.at(-1)?.body).toMatchObject({
+      visibility: "only_me",
+      title: "Heart",
+      tags: [],
+    });
+    expect(loadDrawingOutbox()).toEqual([]);
   });
 
   test("first the runs to hide, then to narrow, then a photo to take off", async () => {

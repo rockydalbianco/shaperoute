@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { oneRoundAtATime } from "../api/oneRoundAtATime";
+import { useSendOnReturn } from "../api/useSendOnReturn";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   type CourtIndoor,
@@ -11,6 +12,7 @@ import {
 import {
   type CourtIndoorKept,
   keepCourtIndoorWaiting,
+  loadCourtIndoorOutbox,
   sendCourtIndoorWaiting,
 } from "./courtIndoorOut";
 import type { IndoorHeartSent } from "./indoorMatch";
@@ -66,6 +68,10 @@ export function useCourtIndoorOutbox(fetchFn?: typeof fetch): {
   useEffect(() => {
     void send();
   }, [send, token, owner]);
+  useSendOnReturn(
+    () => void send(),
+    () => loadCourtIndoorOutbox().length > 0,
+  );
 
   const save = useCallback(
     (

@@ -8,6 +8,7 @@ import example from "@shaperoute/shared-types/fixtures/court-match-request-baske
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import type { ReactNode } from "react";
+import { AppState, type AppStateStatus } from "react-native";
 
 import { setCurrentOwner } from "../account/currentOwner";
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
@@ -167,4 +168,42 @@ test("signed out, or not ended: nothing is kept", async () => {
   });
   expect(signed.result.current.save(going, null)).toBe("nothing");
   expect(loadCourtIndoorOutbox()).toEqual([]);
+});
+
+test("kept without a network, a match goes on the app's return (TASK-705)", async () => {
+  let listener: (next: AppStateStatus) => void = () => {};
+  const remove = jest.fn();
+  const listen = jest
+    .spyOn(AppState, "addEventListener")
+    .mockImplementation((_type, on) => {
+      listener = on as (next: AppStateStatus) => void;
+      return { remove } as unknown as ReturnType<typeof AppState.addEventListener>;
+    });
+  const fake = api({
+    run: ["offline", { status: 201, body: RUN_SAVED }],
+    match: [{ status: 201, body: MATCH_SAVED }],
+  });
+  const { result, unmount } = await renderHook(
+    () => useCourtIndoorOutbox(fake.fetchFn),
+    { wrapper: door(OWNER) },
+  );
+  // Nothing waits: the return asks nothing.
+  await act(async () => listener("active"));
+  expect(fake.calls).toEqual([]);
+  await act(async () => {
+    result.current.save(played("k1"), null);
+  });
+  await waitFor(() => expect(fake.calls).toHaveLength(1));
+  await act(async () => listener("background"));
+  expect(fake.calls).toHaveLength(1);
+  await act(async () => listener("active"));
+  await waitFor(() => expect(loadCourtIndoorOutbox()).toEqual([]));
+  expect(fake.calls).toEqual([
+    "PUT /me/indoor-court-matches/k1",
+    "PUT /me/indoor-court-matches/k1",
+    "PUT /me/court-matches/k1",
+  ]);
+  await unmount();
+  expect(remove).toHaveBeenCalled();
+  listen.mockRestore();
 });

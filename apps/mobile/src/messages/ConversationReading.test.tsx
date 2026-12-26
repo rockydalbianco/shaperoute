@@ -9,7 +9,7 @@ import type {
 } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Profiler } from "react";
-import { AppState, type AppStateStatus } from "react-native";
+import { AppState, type AppStateStatus, FlatList } from "react-native";
 
 import type { AccountState } from "../account/useAccount";
 import { ConversationScreen } from "./ConversationScreen";
@@ -110,19 +110,25 @@ const door: MessagesDoor = {
 };
 
 async function open(fetchFn: typeof fetch, drawn: jest.Mock = jest.fn()) {
-  await render(
+  const conversation = (person: Person) => (
     <MessagesContext.Provider value={door}>
       <Profiler id="conversation" onRender={drawn}>
         <ConversationScreen
-          person={ada}
+          person={person}
           onBack={jest.fn()}
           fetchFn={fetchFn}
           apiKey={null}
         />
       </Profiler>
-    </MessagesContext.Provider>,
+    </MessagesContext.Provider>
   );
+  const { rerender } = await render(conversation(ada));
   await act(async () => {});
+  /** The conversation asked for again, as the door gives it. */
+  return async (person: Person) => {
+    await rerender(conversation(person));
+    await act(async () => {});
+  };
 }
 
 /** The clock moves on, a question's time at once: each answer comes. */
@@ -317,4 +323,339 @@ test("a page answered to the question for the news is read as a page", async () 
   await pass(5);
   expect(screen.getByText("Message 1")).toBeOnTheScreen();
   expect(server.asked).toBe("P");
+});
+
+// More messages than a page while the phone is away (TASK-703): nothing in
+// between is lost, nothing twice, and who is reading the older ones is left
+// where it is.
+
+const PAGE_OF = 20;
+
+/** The «n»th message ever written, one a second. */
+function nth(n: number, mine = false): Message {
+  return {
+    id: `e3b1c0d2-0000-4000-8000-${String(n).padStart(12, "0")}`,
+    text: `Message ${n}`,
+    created_at: new Date(Date.UTC(2026, 11, 26, 9) + n * 1000).toISOString(),
+    mine,
+    attachment: null,
+  };
+}
+
+/** The API of a chat, with its pages of twenty and its places. */
+function pagedApi(written: number) {
+  const place = (m: Message) =>
+    `${Date.parse(m.created_at) * 1000}-${m.id.replaceAll("-", "")}`;
+  const at = (cursor: string) => Number(cursor.split("-")[0]);
+  const server = {
+    /** The latest first. */
+    all: [] as Message[],
+    asked: [] as string[],
+    reads: 0,
+    /** The older pages get lost on the way. */
+    lost: false,
+    /** The pages answered wait here, as they were when asked. */
+    held: null as (() => void)[] | null,
+    arrive(count: number, mine = false) {
+      for (let i = 0; i < count; i += 1) {
+        const last = server.all[0];
+        const n = last === undefined ? 1 : Number(last.id.slice(-12)) + 1;
+        server.all = [nth(n, mine), ...server.all];
+      }
+    },
+    remove(n: number) {
+      server.all = server.all.filter((m) => m.id !== nth(n).id);
+    },
+    ids: () => server.all.map((m) => m.text),
+  };
+  server.arrive(written);
+  const fetchFn = jest.fn(async (input: string, init?: RequestInit) => {
+    if (init?.method === "PUT") {
+      server.reads += 1;
+      return new Response(null, { status: 204 });
+    }
+    if (init?.method === "POST") {
+      server.arrive(1, true);
+      return Response.json(server.all[0], { status: 201 });
+    }
+    const query = new URL(input).searchParams;
+    const [cursor, after] = [query.get("cursor"), query.get("after")];
+    server.asked.push(cursor !== null ? "older" : after !== null ? "news" : "page");
+    const rows = server.all.filter(
+      (m) =>
+        (cursor === null || at(place(m)) < at(cursor)) &&
+        (after === null || at(place(m)) > at(after)),
+    );
+    const messages = rows.slice(0, PAGE_OF);
+    const more = rows.length > PAGE_OF;
+    const latest =
+      messages.length > 0 ? place(messages[0]) : (after ?? "0-" + "0".repeat(32));
+    if (after !== null) {
+      return Response.json({ state: first.state, messages, more, latest });
+    }
+    const body = {
+      ...first,
+      messages,
+      next: more ? place(messages[messages.length - 1]) : null,
+      latest: cursor === null ? latest : null,
+    };
+    if (cursor !== null) {
+      if (server.lost) {
+        throw new TypeError("Network request failed");
+      }
+    }
+    const waiting = server.held;
+    if (waiting !== null) {
+      await new Promise<void>((resolve) => waiting.push(resolve));
+    }
+    return Response.json(body);
+  });
+  return { server, fetchFn: fetchFn as unknown as typeof fetch };
+}
+
+const list = () => screen.getByTestId("conversation-messages");
+
+/** The messages the list has, the latest first, on screen or not. */
+function listed(): string[] {
+  return (list().props.data as Message[]).map((m) => m.text);
+}
+
+/** The list at `y` from the bottom, far from its other end. */
+async function scrollTo(y: number) {
+  await fireEvent.scroll(list(), {
+    nativeEvent: {
+      contentOffset: { x: 0, y },
+      contentSize: { width: 390, height: 100_000 },
+      layoutMeasurement: { width: 390, height: 600 },
+    },
+  });
+  await act(async () => {});
+}
+
+/** The end of the list reached: the page of before is asked. */
+async function older() {
+  await act(async () => {
+    list().props.onEndReached({ distanceFromEnd: 0 });
+  });
+}
+
+/** All the older pages, to the first message ever. */
+async function readAll(pages = 20) {
+  for (let i = 0; i < pages; i += 1) {
+    await older();
+  }
+}
+
+/** The phone locked while `happens`, then the chat on screen again. */
+async function away(happens: () => void) {
+  await goTo("background");
+  happens();
+  await goTo("active");
+}
+
+test.each([19, 20, 21, 35, 45, 200])(
+  "%i messages come while the phone is away: each is there, once, in order",
+  async (count) => {
+    const { server, fetchFn } = pagedApi(50);
+    await open(fetchFn);
+    await older();
+    expect(listed()).toHaveLength(40);
+    await away(() => server.arrive(count));
+    // What is there is a run without holes, from the newest one.
+    expect(listed()).toEqual(server.ids().slice(0, listed().length));
+    expect(listed().length).toBeGreaterThanOrEqual(PAGE_OF);
+    await readAll();
+    expect(listed()).toEqual(server.ids());
+    expect(listed()).toHaveLength(50 + count);
+  },
+);
+
+test("a few messages come: the older pages read stay", async () => {
+  const { server, fetchFn } = pagedApi(50);
+  await open(fetchFn);
+  await older();
+  await away(() => server.arrive(19));
+  expect(listed()).toEqual(server.ids().slice(0, 59));
+  // And again, with nothing new.
+  await away(() => {});
+  expect(listed()).toEqual(server.ids().slice(0, 59));
+});
+
+test("what came as news counts: a page over it leaves no gap", async () => {
+  const { server, fetchFn } = pagedApi(50);
+  await open(fetchFn);
+  await older();
+  server.arrive(15);
+  await act(async () => {
+    jest.advanceTimersByTime(5_000);
+  });
+  expect(server.asked).toEqual(["page", "older", "news"]);
+  expect(listed()).toEqual(server.ids().slice(0, 55));
+  await away(() => server.arrive(10));
+  expect(listed()).toEqual(server.ids().slice(0, 65));
+});
+
+test("more news than fit, with the chat on screen, lose nothing either", async () => {
+  const { server, fetchFn } = pagedApi(50);
+  await open(fetchFn);
+  server.arrive(35);
+  await act(async () => {
+    jest.advanceTimersByTime(5_000);
+  });
+  expect(server.asked).toEqual(["page", "news", "page"]);
+  await readAll();
+  expect(listed()).toEqual(server.ids());
+});
+
+test("the chat read again after a gap is marked read once, as when it opens", async () => {
+  const { server, fetchFn } = pagedApi(30);
+  await open(fetchFn);
+  expect(server.reads).toBe(1);
+  await away(() => server.arrive(35));
+  expect(server.reads).toBe(2);
+  await readAll();
+  expect(server.reads).toBe(2);
+});
+
+test("one's own message sent at once on coming back hides no gap", async () => {
+  const { server, fetchFn } = pagedApi(30);
+  await open(fetchFn);
+  await goTo("background");
+  server.arrive(35);
+  // Sent before anything is read again: it stands on the old ones.
+  await fireEvent.changeText(screen.getByLabelText("Message"), "Here I am");
+  await fireEvent.press(screen.getByRole("button", { name: "Send" }));
+  await act(async () => {});
+  expect(listed().slice(0, 2)).toEqual(["Message 66", "Message 30"]);
+  await goTo("active");
+  expect(listed()).toEqual(server.ids().slice(0, PAGE_OF));
+  await readAll();
+  expect(listed()).toEqual(server.ids());
+});
+
+test("an older page on its way when the chat begins again goes under nothing", async () => {
+  const { server, fetchFn } = pagedApi(50);
+  await open(fetchFn);
+  server.held = [];
+  await older();
+  const [answer] = server.held;
+  server.held = null;
+  await away(() => server.arrive(35));
+  await act(async () => answer());
+  expect(listed()).toEqual(server.ids().slice(0, PAGE_OF));
+  await readAll();
+  expect(listed()).toEqual(server.ids());
+});
+
+test("an older page lost in the middle of the gap is asked again", async () => {
+  const { server, fetchFn } = pagedApi(30);
+  await open(fetchFn);
+  await away(() => server.arrive(45));
+  await older();
+  server.lost = true;
+  await older();
+  expect(listed()).toEqual(server.ids().slice(0, 40));
+  server.lost = false;
+  await older();
+  expect(listed()).toEqual(server.ids().slice(0, 60));
+  await readAll();
+  expect(listed()).toEqual(server.ids());
+});
+
+test("messages deleted meanwhile, held or in the gap, are not there", async () => {
+  const { server, fetchFn } = pagedApi(30);
+  await open(fetchFn);
+  await away(() => {
+    server.arrive(35);
+    // The newest one held, one in the gap, one of the newest page.
+    [30, 40, 60].forEach(server.remove);
+  });
+  await readAll();
+  expect(listed()).toEqual(server.ids());
+  expect(listed()).toHaveLength(62);
+});
+
+test("who reads the older messages stays there, until the bottom", async () => {
+  const { server, fetchFn } = pagedApi(50);
+  await open(fetchFn);
+  await older();
+  const before = listed();
+  await scrollTo(1_500);
+  await away(() => server.arrive(35));
+  // Nothing moves, and what is not shown is not marked read.
+  expect(listed()).toEqual(before);
+  expect(server.reads).toBe(1);
+  // The older ones still come.
+  await older();
+  expect(listed()).toEqual([...before, ...server.ids().slice(-10)]);
+  await scrollTo(0);
+  expect(listed()).toEqual(server.ids().slice(0, PAGE_OF));
+  expect(server.reads).toBe(2);
+  await readAll();
+  expect(listed()).toEqual(server.ids());
+});
+
+/** The time of one question goes by. */
+async function tick() {
+  await act(async () => {
+    jest.advanceTimersByTime(5_000);
+  });
+}
+
+async function send(text: string) {
+  await fireEvent.changeText(screen.getByLabelText("Message"), text);
+  await fireEvent.press(screen.getByRole("button", { name: "Send" }));
+  await act(async () => {});
+}
+
+test("writing while the chat waits for the bottom goes there, and it asks on", async () => {
+  const toOffset = jest.spyOn(FlatList.prototype, "scrollToOffset");
+  const { server, fetchFn } = pagedApi(50);
+  await open(fetchFn);
+  // A little up: the last bubble is still on screen.
+  await scrollTo(60);
+  await away(() => server.arrive(35));
+  expect(listed()[0]).toBe("Message 50");
+  expect(toOffset).not.toHaveBeenCalledWith({ offset: 0, animated: false });
+  await send("Where are you?");
+  expect(toOffset).toHaveBeenCalledWith({ offset: 0, animated: false });
+  expect(listed()).toEqual(server.ids().slice(0, PAGE_OF));
+  expect(server.reads).toBe(2);
+  // The answer comes with the next question.
+  server.arrive(1);
+  await tick();
+  expect(listed()).toEqual(server.ids().slice(0, PAGE_OF + 1));
+  await readAll();
+  expect(listed()).toEqual(server.ids());
+});
+
+test("a message sent before the page of the return comes freezes nothing", async () => {
+  const { server, fetchFn } = pagedApi(50);
+  await open(fetchFn);
+  await scrollTo(60);
+  const waiting: (() => void)[] = [];
+  server.held = waiting;
+  await away(() => server.arrive(35));
+  server.held = null;
+  expect(waiting).toHaveLength(1);
+  await send("On my way");
+  // Older than the message sent: left.
+  await act(async () => waiting[0]());
+  expect(listed().slice(0, 2)).toEqual(["Message 86", "Message 50"]);
+  await tick();
+  expect(listed()).toEqual(server.ids().slice(0, PAGE_OF));
+  server.arrive(1);
+  await tick();
+  expect(listed()).toEqual(server.ids().slice(0, PAGE_OF + 1));
+});
+
+test("the open chat asked for again, by its push, goes to the newest messages", async () => {
+  const { server, fetchFn } = pagedApi(50);
+  const show = await open(fetchFn);
+  await scrollTo(1_500);
+  await away(() => server.arrive(35));
+  expect(listed()[0]).toBe("Message 50");
+  await show({ ...ada });
+  expect(listed()).toEqual(server.ids().slice(0, PAGE_OF));
+  expect(server.reads).toBe(2);
 });

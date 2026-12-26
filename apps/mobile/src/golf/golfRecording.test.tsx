@@ -10,7 +10,7 @@ import { liveRun, useLiveRun } from "../navigation/liveRun";
 import { pauseRun, runControl, skipCountdown } from "../navigation/runControl";
 import { clearRun, interruptedRun, loadRun } from "../navigation/trackStore";
 import { trackOf } from "../navigation/useFreeRun";
-import { type Sport, saveSport } from "../settings/sport";
+import { saveSport } from "../settings/sport";
 import { GolfLive } from "./GolfLive";
 import { keepGolfRoundOfRun, loadGolfOutbox } from "./golfOut";
 import { golfStroke, newGolfRound, setGolfPar } from "./golfState";
@@ -127,7 +127,7 @@ function save(): boolean {
 beforeEach(() => {
   files.clear();
   setCurrentOwner(OWNER);
-  saveSport("golf" as Sport);
+  saveSport("golf");
   nowMs = T0;
   listening = null;
   changes = [];
@@ -230,7 +230,7 @@ test("the position refused, then allowed in Settings: the recording begins and t
 
 test("a run refused the position waits for no Settings: golf alone begins again", async () => {
   allowed(false);
-  saveSport("running");
+  saveSport("run");
   await render(<FreeRunDriver active />);
   expect(liveRun().free.status).toBe("denied");
   allowed(true);

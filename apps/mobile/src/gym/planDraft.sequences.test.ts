@@ -42,6 +42,7 @@ import {
   isTargetDay,
   longDayOf,
   measureOf,
+  raceOf,
   weeksNeeded,
 } from "./targetWeeks";
 
@@ -227,6 +228,10 @@ type Now = {
   /** Made by an app of before in «Weeks A / B»: until its weeks are counted
    * again they do not lead to its race, and may be too few after that. */
   turns?: boolean;
+  /** Its race was changed by hand: a little shorter, or in minutes. */
+  retouched?: boolean;
+  /** Another run of some week was made a long one by hand. */
+  second?: boolean;
 };
 
 const come = (now: Now): SettledPlan => settled(now.draft, now.opened, now.today);
@@ -341,7 +346,8 @@ function step(now: Now, roll: Dice): Now {
   const comes = come(now);
   switch (roll.below(11)) {
     case 0: {
-      const day = roll.of([today, mondayAfter(today), opened.program.starts_on]);
+      // Those of the page: the one it has now is always there.
+      const day = roll.of([today, mondayAfter(today), comes.program.starts_on]);
       return canStartOn(draft.program, day, opened, today)
         ? did(`start ${day}`, { ...draft, startsOn: day })
         : now;
@@ -429,9 +435,26 @@ function step(now: Now, roll: Dice): Now {
         roll.below(3) === 0 &&
         (sessions[which].run?.distance_m ?? 0) <= lead &&
         (week > 1 || sessions[which].day < leads);
+      const race =
+        week === comes.program.weeks && comes.program.mode !== "alternate"
+          ? raceOf(sessions, comes.program)
+          : undefined;
+      const retouched =
+        race?.run?.distance_m !== undefined &&
+        sessions[which] === race &&
+        roll.below(2) === 0;
+      const inMinutes = roll.below(2) === 0;
       const changed = sessions.map((one, i): GymPlanSession => {
         if (i !== which) {
           return one;
+        }
+        if (retouched && one.run?.distance_m !== undefined) {
+          return {
+            ...one,
+            run: inMinutes
+              ? { kind: "long", duration_s: 7200 }
+              : { ...one.run, distance_m: one.run.distance_m - 500 },
+          };
         }
         if (one.items.length > 0) {
           return { ...one, items: [{ ...one.items[0], reps: 5 }] };
@@ -448,6 +471,8 @@ function step(now: Now, roll: Dice): Now {
       const next = withWeek(draft, comes, week, changed);
       return {
         ...did(`week ${week} by hand${asLong ? ", as long" : ""}`, next),
+        retouched: now.retouched === true || retouched,
+        second: now.second === true || asLong,
         gone: heavierIn(comes, settled(next, opened, today), sessions[which].day),
       };
     }
@@ -573,6 +598,18 @@ function refusedBy(program: GymProgram): string | null {
     : null;
 }
 
+/** The long day of the first week in metres, or the target's. */
+function metresOf(program: GymProgram, target = false): number {
+  const toward = program.target;
+  const long = longDayOf(program);
+  if (toward === undefined || long === null) {
+    return 0;
+  }
+  return target
+    ? (toward.climb_m ?? toward.distance_m ?? 0)
+    : (measureOf((long.run ?? long.outing)!, toward) ?? 0);
+}
+
 /** What is wrong with what is saved; null when nothing is. */
 function wrongWith(now: Now): string | null {
   const { program, short, skipped } = come(now);
@@ -600,6 +637,22 @@ function wrongWith(now: Now): string | null {
       : null;
   }
   const week = Array.from({ length: weeks }, (_, i) => sessionsOfWeek(program, i + 1));
+  if (now.retouched) {
+    // Its owner's race, whatever it measures: one, never the guide's too.
+    const inLast = week[weeks - 1].filter((one) => {
+      const day = one.run ?? one.outing;
+      const metres = day === undefined ? null : measureOf(day, target);
+      return (
+        isLongDay(one, target) &&
+        (metres === null || metres > 0.9 * (target.climb_m ?? target.distance_m ?? 0))
+      );
+    });
+    return now.second !== true &&
+      inLast.length > 1 &&
+      metresOf(program) < metresOf(program, true) * 0.8
+      ? "the race twice, one of them by hand"
+      : null;
+  }
   const longs = week.map((sessions) =>
     sessions.filter((one) => isLongDay(one, target)),
   );

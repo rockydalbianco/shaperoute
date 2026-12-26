@@ -1,14 +1,13 @@
-import type { GymPlanSession, GymPlanWeek, GymProgram } from "@shaperoute/shared-types";
+import type {
+  GymPlanSession,
+  GymPlanTarget,
+  GymPlanWeek,
+  GymProgram,
+} from "@shaperoute/shared-types";
 
 import { sessionsOfWeek } from "./program";
 import { dateOf, weekdayOf, weeksUntil } from "./targetPlan";
-import {
-  goingToTarget,
-  isLongDay,
-  isTargetDay,
-  longDayOf,
-  raceOf,
-} from "./targetWeeks";
+import { isLongDay, isTargetDay, longDayOf, measureOf, raceOf } from "./targetWeeks";
 
 /**
  * The week of the race (TASK-704, the user's choice of 2026-12-25): in the
@@ -169,6 +168,19 @@ export function placedByHand(program: GymProgram): {
   return moved ? { program: { ...program, custom }, leftOut } : { program, leftOut };
 }
 
+/** Whether a long workout of the last week can be the race, changed by hand:
+ * in minutes, or going further than most of the target. */
+function isRaceByHand(one: GymPlanSession, target: GymPlanTarget): boolean {
+  const day = one.run ?? one.outing;
+  if (day === undefined || !isLongDay(one, target)) {
+    return false;
+  }
+  const metres = measureOf(day, target);
+  return metres === null
+    ? day.duration_s !== undefined
+    : metres > 0.8 * (target.climb_m ?? target.distance_m ?? 0);
+}
+
 /** `program` whose last week, by hand, lost its race: an app of before took
  * out of it what was on a day of no other week. The program itself when its
  * race is there, or something else is on its day. */
@@ -182,7 +194,7 @@ export function withLostRace(program: GymProgram): GymProgram {
     last === undefined ||
     // Week B is no race's week.
     program.mode === "alternate" ||
-    goingToTarget(last.sessions, target).length > 0
+    last.sessions.some((one) => isRaceByHand(one, target))
   ) {
     return program;
   }

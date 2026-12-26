@@ -475,6 +475,21 @@ export function weekToChange(now: SettledPlan, week: number): GymPlanSession[] {
   );
 }
 
+/** Whether a week written by hand in `now` ends the «Weeks A / B» its draft
+ * still has. */
+export function endsTurns(draft: PlanDraft, now: SettledPlan): boolean {
+  return draft.program.mode === "alternate" && now.program.mode !== "alternate";
+}
+
+/** The number in the draft of `week` of `now`, once it is written by hand. */
+export function numberInDraft(
+  draft: PlanDraft,
+  now: SettledPlan,
+  week: number,
+): number {
+  return endsTurns(draft, now) ? week : week - now.shift;
+}
+
 /** The draft with `week` of `now`, what it came to, written by hand. The
  * first week is the plan itself: the others are worked out from it. */
 export function withWeek(
@@ -486,13 +501,21 @@ export function withWeek(
   if (week === 1) {
     return { ...draft, program: { ...draft.program, sessions } };
   }
-  const own = week - now.shift;
-  // Written in a plan whose A and B are over, they are over for good: B
-  // would have the number of the race's week.
-  const program =
-    now.program.mode === "alternate" ? draft.program : withoutTurns(draft.program);
+  // Written in a plan whose A and B are over, they are over for good, and the
+  // draft has the weeks and the first day on screen: B would have the number
+  // of the race's week.
+  const ends = endsTurns(draft, now);
+  const own = numberInDraft(draft, now, week);
+  const program = ends
+    ? {
+        ...withoutTurns(draft.program),
+        weeks: now.program.weeks,
+        starts_on: now.program.starts_on,
+      }
+    : draft.program;
   return {
     ...draft,
+    startsOn: ends ? now.program.starts_on : draft.startsOn,
     program: {
       ...program,
       custom: [

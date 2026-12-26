@@ -349,6 +349,32 @@ describe("one race in the last week, whoever kept the plan", () => {
     expect(races(openedPlan(copy.opened.asKept, false).asKept)).toHaveLength(1);
   });
 
+  test.each([
+    ["half a kilometre less", { kind: "long", distance_m: 20_500 }],
+    ["in minutes", { kind: "long", duration_s: 7500 }],
+  ] as const)("the race changed by hand, %s, then a copy: still one", (_, race) => {
+    const program = half({
+      sessions: [gym(1), run(4, "long", 8), run(6, "easy", 4)],
+    });
+    const { opened, draft } = open(program);
+    const now = come(draft, opened);
+    const sessions = sessionsOfWeek(now.program, 14).map((one) =>
+      one.day === 7 ? { ...one, run: { ...race } } : one,
+    );
+    const kept = come(withWeek(draft, now, 14, sessions), opened).program;
+    const posted = postedPlan({
+      name: "Half",
+      days: programDays(kept),
+      items: [],
+      program: kept,
+    });
+    const copy = open(planFromPosted(posted, new Date(2026, 11, 25)).program!, true);
+    const last = sessionsOfWeek(come(copy.draft, copy.opened).program, 14);
+    expect(last.filter((one) => one.run !== undefined)).toEqual([
+      expect.objectContaining({ day: 7, run: race }),
+    ]);
+  });
+
   test("«Weeks A / B» opened and saved gets no race of its own", () => {
     const sessions = [gym(1), run(2, "easy", 4), run(6, "long", 8)];
     const turns = half({

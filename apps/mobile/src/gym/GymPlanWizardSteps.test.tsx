@@ -10,6 +10,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { GymPlanWizard, type WizardDraft } from "./GymPlanWizard";
 import { sessionsOfWeek } from "./program";
+import { withCycle } from "./proposal";
 
 jest.mock("expo-file-system", () => {
   class File {
@@ -195,6 +196,61 @@ test("a race plan in «Weeks A / B» not touched stays as it was", async () => {
   const { saved } = await opened(TURNS, "plan");
   await save();
   expect(saved()).toEqual(TURNS);
+});
+
+test("«Weeks A / B» started again, then a week by hand: both hold", async () => {
+  onDay(2027, 1, 30);
+  const { saved } = await opened(TURNS, "plan");
+  await onTo("plan-name");
+  await press("wizard-start-2027-02-01");
+  await backTo("wizard-week-5");
+  await press("wizard-week-5");
+  await press("session-item-0");
+  await press("session-sets-more-0");
+  await onTo("plan-name");
+  expect(screen.getByTestId("wizard-start-2027-02-01")).toBeChecked();
+  await press("wizard-next");
+  expect(saved()).toMatchObject({ starts_on: "2027-02-01", weeks: 9, mode: "load" });
+  expect(sessionsOfWeek(saved(), 5)[0].items[0].sets).toBe(5);
+  expect(lastWeek(saved()).at(-1)).toEqual([7, 21_000]);
+});
+
+test("one's own week B gone with the turns is still said after another week by hand", async () => {
+  const own = { ...TURNS, custom: [{ week: 2, sessions: [gym(1, "Mine")] }] };
+  const { saved } = await opened(own, "plan");
+  const lost = () => screen.queryByTestId("plan-weeks-lost");
+  await press("wizard-tab-2");
+  await press("run-more");
+  await onTo("plan-name");
+  expect(lost()).toHaveTextContent(/^1 week you wrote by hand/);
+  await backTo("wizard-week-5");
+  await press("wizard-week-5");
+  await press("session-item-0");
+  await press("session-sets-more-0");
+  await onTo("plan-name");
+  expect(lost()).toHaveTextContent(/^1 week you wrote by hand/);
+  await press("wizard-next");
+  expect(saved().custom.map((one) => one.week)).toContain(5);
+});
+
+test("the guide's week B, a gym day added: nobody wrote it by hand", async () => {
+  const naming = { t: (text: string) => text, language: "en" as const };
+  const { target, ...plain } = half({ sessions: [gym(1), run(6, "long", 8)] });
+  const turns = { ...withCycle(plain, "alternate", 4, naming), target };
+  const first = await opened(turns, "plan");
+  await backTo("wizard-day-1");
+  await press("wizard-count-gym-2");
+  await save();
+  const program = first.saved();
+  expect(program.mode).toBe("alternate");
+  await first.unmount();
+  await opened(program, "plan");
+  await press(
+    `wizard-tab-${program.sessions.findIndex((one) => one.run !== undefined)}`,
+  );
+  await press("run-more");
+  await onTo("plan-name");
+  expect(screen.queryByTestId("plan-weeks-lost")).toBeNull();
 });
 
 describe("«no longer fits» only of what is not saved", () => {

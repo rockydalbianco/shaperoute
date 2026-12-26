@@ -399,23 +399,26 @@ export function placedOn(
   return placed;
 }
 
-/** Whether week 2 of «Weeks A / B in turn» has the exercises the guide gives
- * it for `program`. Its runs and days out are those of week 1 when it was
- * made, which can be others now. */
+/** Whether week 2 of «Weeks A / B in turn» has only workouts the guide gives
+ * a week B, for as many days as it had when it was made: the days of week 1,
+ * its runs and its days out can be others now. */
 export function isGuidesTurn(program: GymProgram): boolean {
   const week = program.custom.find((one) => one.week === 2);
-  const items = (sessions: readonly GymPlanSession[]) =>
-    JSON.stringify(
-      [...sessions]
-        .filter((one) => one.items.length > 0)
-        .sort(byDay)
-        .map((one) => one.items.map((item) => [item.exercise, item.sets, item.reps])),
-    );
+  const goal = program.goal ?? "muscle";
   const naming: Naming = { t: (text) => text, language: "en" };
-  return (
-    week === undefined ||
-    items(week.sessions) ===
-      items(turnOf(program.sessions, program.goal ?? "muscle", naming))
+  const equipment = equipmentOf({ sessions: week?.sessions ?? [] });
+  const itemsOf = (one: GymPlanSession) =>
+    JSON.stringify(one.items.map((item) => [item.exercise, item.sets, item.reps]));
+  const guides = new Set(
+    [
+      ...Object.values(TURNS)
+        .flat()
+        .map((workout) => sessionOf(workout, 1, goal, naming)),
+      ...[0, 1].map((turn) => bodyweightSession(turn, 1, goal, equipment, naming.t)),
+    ].map(itemsOf),
+  );
+  return (week?.sessions ?? []).every(
+    (one) => one.items.length === 0 || guides.has(itemsOf(one)),
   );
 }
 

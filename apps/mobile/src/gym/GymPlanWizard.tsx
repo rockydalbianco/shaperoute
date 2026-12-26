@@ -55,6 +55,8 @@ import {
 import {
   canStartOn,
   draftOf,
+  endsTurns,
+  numberInDraft,
   openedPlan,
   type OpenedPlan,
   type PlanDraft,
@@ -75,6 +77,7 @@ import {
   withEdits,
 } from "./planWizardDays";
 import {
+  isGuidesTurn,
   cycleWeeks,
   dayLetter,
   emptyProgram,
@@ -276,6 +279,9 @@ function withRunsFitted(
         ),
       };
 }
+
+/** Week B once it is gone, among the numbers of the weeks by hand. */
+const WEEK_B = 0;
 
 /** «rest 90 s», «rest 3 min». */
 function restLabel(seconds: number): string {
@@ -714,6 +720,7 @@ export function GymPlanWizard({
 
   function change(next: PlanDraft) {
     setProgram(next.program);
+    setStartsOn(next.startsOn);
     setWrittenFor(next.writtenFor);
   }
 
@@ -1812,9 +1819,14 @@ export function GymPlanWizard({
       const next = sessions.map((one, i) => (i === shown ? { ...one, ...patch } : one));
       change(withWeek(made, comesTo, number, next));
       if (number > 1) {
-        const own = number - comesTo.shift;
-        setByHand([...byHand.filter((one) => one !== own), own]);
-        setFallen(fallen.filter((one) => one !== own));
+        const own = numberInDraft(made, comesTo, number);
+        const ends = endsTurns(made, comesTo);
+        setByHand(ends ? [own] : [...byHand.filter((one) => one !== own), own]);
+        setFallen([
+          ...fallen.filter((one) => one !== own),
+          // One's own week B went with the turns: no week has its number now.
+          ...(ends && !isGuidesTurn(made.program) ? [WEEK_B] : []),
+        ]);
       }
     }
     return (

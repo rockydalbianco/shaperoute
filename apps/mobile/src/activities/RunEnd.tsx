@@ -20,6 +20,7 @@ import { SleepRunEnd } from "../health/SleepRunEnd";
 import type { SleepReader } from "../health/sleepSamples";
 import { useLastNight } from "../health/useLastNight";
 import { saveToHealth, useHealth } from "../health/useHealth";
+import { askMissingPars } from "../golf/golfMissingPars";
 import { adaptDayOf, answered } from "../gym/adapt";
 import { AdaptQuestion } from "../gym/AdaptQuestion";
 import { keepPlan, useKeptPlans } from "../gym/plans";
@@ -249,6 +250,15 @@ export function RunEnd({
   const asking = signedIn && adaptDay !== null && choice.activity === "running";
 
   function save() {
+    // A round of golf with strokes on holes without a par asks first: they
+    // cannot be saved (TASK-552 part C11).
+    const golf = imported === undefined && choice.activity === "golf";
+    if (!golf || !askMissingPars(watchRun ?? loadRun(), saveNow)) {
+      saveNow();
+    }
+  }
+
+  function saveNow() {
     const sending =
       imported === undefined &&
       strava.status.available &&

@@ -3,12 +3,10 @@ import {
   GOLF_PAR_MAX,
   GOLF_PAR_MIN,
   type GolfCourse,
-  type GolfHoleCount,
 } from "@shaperoute/shared-types/src/golf";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { currentOwner } from "../account/currentOwner";
 import { t } from "../i18n";
 import { Chip } from "../match/MatchStart";
 import type { Track } from "../navigation/trackRecorder";
@@ -23,23 +21,24 @@ import {
   space,
 } from "../theme/tokens";
 import { useUnits } from "../units/useUnits";
-import { GolfStart, useGolfCoursesNear } from "./GolfStart";
-import { greenDistances, greenOf, parsOf } from "./greenDistance";
+import { useGolfCourse } from "./golfCourseSearch";
+import { GolfStart } from "./GolfStart";
+import { greenDistances, greenOf } from "./greenDistance";
 import {
   currentHole,
   golfBelongsToRun,
   golfFairway,
+  golfMarked,
   golfPutt,
   golfStroke,
   golfUndo,
   type GolfUnderWay,
   goToHole,
-  newGolfRound,
   setGolfPar,
 } from "./golfState";
 import { loadGolfRound, saveGolfRound } from "./golfStore";
+import { askGolfWithoutGps } from "./golfWithoutGps";
 import { fairwayText, greenDistanceText, holeText, parText } from "./golfText";
-import { rememberedPars } from "./parMemory";
 import { useWatchGolf } from "../watch/useWatchLiveMatch";
 
 /**
@@ -61,10 +60,17 @@ type Update = (change: (round: GolfUnderWay) => GolfUnderWay) => void;
 
 /** The round of this recording, kept at each change: the one in the file
  * when it is this recording's (back from the end with «Keep running», it
- * goes on), else none until the player starts it. */
+ * goes on), else none until the player starts it.
+ *
+ * One left by another recording that had no line (the app closed in the
+ * middle without GPS), with anything marked on it, is offered as the
+ * screen opens: taken up here, or discarded, never written over by the
+ * next one in silence. `offers` is false at the end of a run, which starts
+ * no round. */
 export function useGolfUnderWay(
   track: Track,
   now: () => number = Date.now,
+  offers = true,
 ): [GolfUnderWay | null, Update, (round: GolfUnderWay) => void] {
   const [round, setRound] = useState<GolfUnderWay | null>(() => {
     const kept = loadGolfRound();
@@ -92,27 +98,21 @@ export function useGolfUnderWay(
     saveGolfRound(fresh);
     setRound(fresh);
   }, []);
+  const [left] = useState<GolfUnderWay | null>(() => {
+    const kept = offers && round === null ? loadGolfRound() : null;
+    return kept !== null && golfMarked(kept) ? kept : null;
+  });
+  useEffect(() => {
+    if (left !== null) {
+      askGolfWithoutGps(
+        () => saveGolfRound(null),
+        // Its first fix is then this recording's (useFirstFixKept).
+        () => start({ ...left, endedMs: null }),
+      );
+    }
+  }, [left, start]);
   useFirstFixKept(track, round, update);
   return [round, update, start];
-}
-
-/** The round started with `holesCount` holes on `course`: its pars from the
- * map, and those the player set before on the same course where the map
- * has none. */
-export function startedRound(
-  startedMs: number,
-  holesCount: GolfHoleCount,
-  course: GolfCourse | null,
-): GolfUnderWay {
-  const owner = currentOwner();
-  const remembered =
-    owner === null || course === null ? {} : rememberedPars(owner, course.id);
-  return newGolfRound(
-    startedMs,
-    holesCount,
-    { osm: course?.id ?? null, name: course?.name ?? null },
-    { ...remembered, ...parsOf(course) },
-  );
 }
 
 type Props = { track: Track; now?: () => number; fetchFn?: typeof fetch };
@@ -122,25 +122,16 @@ export function GolfLive({ track, now = Date.now, fetchFn }: Props) {
   // The buttons on the wrist (TASK-552 part F4).
   useWatchGolf(round, update);
   const position = positionOf(track);
-  const [chosen, setChosen] = useState<GolfCourse | null>(null);
-  // Back in the app with a round on a course: the course again, for its
-  // greens (only its id and name are kept).
-  const again = useGolfCoursesNear(
-    round !== null && round.course.osm !== null && chosen === null ? position : null,
+  const { course, search, onDone } = useGolfCourse(
+    round,
+    update,
+    start,
+    position,
+    now,
     fetchFn,
   );
-  const course = chosen ?? again?.find((one) => one.id === round?.course.osm) ?? null;
   if (round === null) {
-    return (
-      <GolfStart
-        position={position}
-        fetchFn={fetchFn}
-        onDone={(holesCount, picked) => {
-          setChosen(picked);
-          start(startedRound(now(), holesCount, picked));
-        }}
-      />
-    );
+    return <GolfStart search={search} onDone={onDone} />;
   }
   return (
     <GolfBoard round={round} update={update} course={course} position={position} />

@@ -14,9 +14,18 @@ import { metresBetween } from "../map/coordinates";
 
 export type GreenDistances = { front: number; middle: number; back: number };
 
-/** The green of hole `number` on `course`; null when the map has none. */
+/** Whether the map has `course` whole with nine holes, 1 to 9: one with a
+ * few of its holes on the map says nothing of how many it has. */
+export function isNineHoles(course: GolfCourse | null): boolean {
+  const numbers = new Set(course?.holes.map((hole) => hole.number));
+  return numbers.size === 9 && [...numbers].every((one) => one >= 1 && one <= 9);
+}
+
+/** The green of hole `number` on `course`; null when the map has none. On a
+ * course of nine holes gone round twice, hole 10 is the first again. */
 export function greenOf(course: GolfCourse | null, number: number): GolfGreen | null {
-  return course?.holes.find((hole) => hole.number === number)?.green ?? null;
+  const played = number > 9 && isNineHoles(course) ? number - 9 : number;
+  return course?.holes.find((hole) => hole.number === played)?.green ?? null;
 }
 
 /** The distances from `position` to `green`. */
@@ -34,11 +43,16 @@ export function greenDistances(
   };
 }
 
-/** The pars the map gives, hole number → par (golfState.newGolfRound). */
+/** The pars the map gives, hole number → par (golfState.newGolfRound); on
+ * a course of nine holes, for the second time round too. */
 export function parsOf(course: GolfCourse | null): Record<number, number> {
   const pars: Record<number, number> = {};
+  const twice = isNineHoles(course);
   for (const hole of course?.holes ?? []) {
     pars[hole.number] = hole.par;
+    if (twice) {
+      pars[hole.number + 9] = hole.par;
+    }
   }
   return pars;
 }

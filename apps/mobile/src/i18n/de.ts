@@ -5925,6 +5925,19 @@ export const DE: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Veröffentliche eine ganze Runde mit 18 Löchern in weniger als 90 Schlägen.",
   // end of TASK-552 G5
+  // TASK-552 C10: «Stop» on a round of golf without GPS (approved 2026-12-26)
+  "Without GPS this round can't be saved. Resume and wait for the signal, or discard it.":
+    "Ohne GPS kann diese Runde nicht gespeichert werden. Mach weiter und warte auf das Signal oder verwirf sie.",
+  // end of TASK-552 C10
+  // TASK-552 C11: golf ready for everybody
+  "Precise Location is off. Turn it on for MuW in Settings to record your round.":
+    "Der genaue Standort ist aus. Schalte ihn für MuW in den Einstellungen ein, um deine Runde aufzuzeichnen.",
+  "Some holes have no par: without it their strokes can't be saved.":
+    "Bei einigen Löchern fehlt das Par: Ohne Par können ihre Schläge nicht gespeichert werden.",
+  "Save anyway": "Trotzdem speichern",
+  "Not finished": "Nicht beendet",
+  "Count this hole": "Dieses Loch zählen",
+  // end of TASK-552 C11
   // TASK-638 A: «Save as plan» at the end of a free workout (approved 2026-12-22)
   "Save as plan": "Als Plan speichern",
   "Workout {date}": "Training vom {date}",

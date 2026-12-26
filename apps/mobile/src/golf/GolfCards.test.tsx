@@ -136,13 +136,11 @@ test("before the first stroke: 9 or 18 holes and the course found near", async (
   expect(fetchFn).toHaveBeenCalledTimes(1);
 });
 
-test("signed out, or no answer: no course, the round starts all the same", async () => {
+test("signed out: nothing is searched, and the round starts all the same", async () => {
   mockGolfOn = true;
   await render(<GolfLive track={at(GREEN.middle)} now={() => START_MS} />);
   await act(async () => {});
-  expect(screen.getByTestId("golf-no-course")).toHaveTextContent(
-    "No course found nearby",
-  );
+  expect(screen.queryByTestId("golf-no-course")).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: "Done" }));
   expect(loadGolfRound()?.holesCount).toBe(18);
   expect(loadGolfRound()?.course).toEqual({ osm: null, name: null });
@@ -215,7 +213,7 @@ test("the end: the scorecard with + / −, the total against the par, the counts
   const track = trackOf([{ mps: 1, seconds: 120 * 60 }]);
   let round = newGolfRound(START_MS + MIN, 9, {}, { 1: 4, 2: 3 });
   round = golfPutt(golfStroke(golfStroke(round)));
-  round = golfStroke(golfStroke(goToHole(round, 2)));
+  round = golfPutt(golfStroke(goToHole(round, 2)));
   saveGolfRound(round);
   await render(
     <GolfEnd

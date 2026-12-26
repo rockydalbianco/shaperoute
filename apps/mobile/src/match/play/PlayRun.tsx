@@ -1,5 +1,4 @@
 import type { MatchSport } from "@shaperoute/shared-types";
-import type { GolfCourse } from "@shaperoute/shared-types/src/golf";
 import { type ReactNode, useContext, useEffect, useState } from "react";
 import { Modal, StyleSheet, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
@@ -7,13 +6,10 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { sportName } from "../../activities/calendarText";
 import { CheersLine } from "../../cheers/CheersLine";
 import { useCheersDuring } from "../../cheers/useCheersDuring";
-import {
-  GolfBoard,
-  positionOf,
-  startedRound,
-  useGolfUnderWay,
-} from "../../golf/GolfLive";
-import { GolfStart, useGolfCoursesNear } from "../../golf/GolfStart";
+import { useGolfCourse } from "../../golf/golfCourseSearch";
+import { GolfBoard, positionOf, useGolfUnderWay } from "../../golf/GolfLive";
+import { GolfSignal } from "../../golf/GolfSignal";
+import { GolfStart } from "../../golf/GolfStart";
 import { t } from "../../i18n";
 import { LiveShareButton } from "../../liveShare/LiveShareButton";
 import { useLiveShareFeed } from "../../liveShare/useLiveShareFeed";
@@ -187,25 +183,14 @@ function GolfRun(props: RunProps<"golf">) {
   const [round, update, start] = useGolfUnderWay(track, now);
   useWatchGolf(round, update);
   const position = positionOf(track);
-  const [chosen, setChosen] = useState<GolfCourse | null>(null);
-  // Opened again in the middle: the course again, for its greens.
-  const again = useGolfCoursesNear(
-    round !== null && round.course.osm !== null && chosen === null ? position : null,
-  );
-  const course = chosen ?? again?.find((one) => one.id === round?.course.osm) ?? null;
+  const { course, search, onDone } = useGolfCourse(round, update, start, position, now);
   return (
     <MatchRun
       {...props}
       set={round !== null}
       before={
         round === null ? (
-          <GolfStart
-            position={position}
-            onDone={(holesCount, picked) => {
-              setChosen(picked);
-              start(startedRound(now(), holesCount, picked));
-            }}
-          />
+          <GolfStart search={search} onDone={onDone} />
         ) : (
           <GolfBoard
             round={round}
@@ -217,13 +202,16 @@ function GolfRun(props: RunProps<"golf">) {
       }
       middle={(paused) =>
         round !== null && (
-          <GolfPlay
-            round={round}
-            update={update}
-            course={course}
-            position={live ? position : null}
-            paused={paused}
-          />
+          <>
+            {live && !paused && <GolfSignal track={track} />}
+            <GolfPlay
+              round={round}
+              update={update}
+              course={course}
+              position={live ? position : null}
+              paused={paused}
+            />
+          </>
         )
       }
     />

@@ -5904,6 +5904,19 @@ export const FR: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Publie un parcours complet de 18 trous en moins de 90 coups.",
   // end of TASK-552 G5
+  // TASK-552 C10: «Stop» on a round of golf without GPS (approved 2026-12-26)
+  "Without GPS this round can't be saved. Resume and wait for the signal, or discard it.":
+    "Sans GPS, ce parcours ne peut pas être enregistré. Reprends et attends le signal, ou ignore-le.",
+  // end of TASK-552 C10
+  // TASK-552 C11: golf ready for everybody
+  "Precise Location is off. Turn it on for MuW in Settings to record your round.":
+    "La position exacte est désactivée. Active-la pour MuW dans Réglages pour enregistrer ton parcours.",
+  "Some holes have no par: without it their strokes can't be saved.":
+    "Certains trous n'ont pas de par : sans lui, leurs coups ne peuvent pas être enregistrés.",
+  "Save anyway": "Enregistrer quand même",
+  "Not finished": "Pas terminé",
+  "Count this hole": "Compter ce trou",
+  // end of TASK-552 C11
   // TASK-638 A: «Save as plan» at the end of a free workout (approved 2026-12-22)
   "Save as plan": "Enregistrer comme programme",
   "Workout {date}": "Séance du {date}",

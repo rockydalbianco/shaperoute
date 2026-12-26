@@ -166,3 +166,16 @@ settimana si applicano **sopra**, gara compresa.
   toccano, icone, interruttore dentro «Modifica». Dopo che le quattro PR di
   TASK-704 sono in `main`, al «tocca a te».
 - **C3** (app): «Sposta», «Cambia», «Salta», dopo il passo 56.
+- **Prima il server, poi l'app** (rilettura di #2571, 2026-12-26): il passo
+  56 con la migrazione 0143 va in linea prima di ogni OTA con la C3. Un
+  server di prima rifiuta l'intero piano (`422`) e l'app non può accorgersi
+  della differenza. **Dopo la C3 pubblica il server non torna più indietro
+  oltre #2571**; con la sola C2 tornare indietro è sicuro.
+- Per la C3, dal server: `skipped` dice quali allenamenti mancano
+  (`plan_days`, i giorni nel piano) solo quando la scheda ha cambi quella
+  settimana; `weekDone.ts` deve usarlo, se no «2 di 3» conta come fatto un
+  allenamento spostato. Le app già pubblicate, con un piano cambiato da
+  un'app nuova, contano ancora così. I casi da passare sono in
+  `fixtures/gym-week-changes.json`, che allora esce dall'elenco di
+  `fixtureContract.test.ts`; «Save as plan» non deve copiare i cambi: una
+  prova.

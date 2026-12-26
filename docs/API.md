@@ -1677,7 +1677,8 @@ Tipi e esempi in `shared-types` (`SignUpRequest`, `SignInRequest`,
   (`runs/<id>.gpx`), le foto (`photos/…`), foto e video mandati nei
   messaggi (`messages/…`) e `manifest.json` (conteggi, `left_out`). Degli
   altri solo testo, data e nome utente dei messaggi delle proprie
-  conversazioni e chat; mai password, sessioni, token o chiavi. Oltre
+  conversazioni e, delle chat dei gruppi, di quelli che la chat mostra adesso
+  all'account; mai password, sessioni, token o chiavi. Oltre
   `SHAPEROUTE_DATA_COPY_MAX_GB` le foto e i video rimasti restano fuori,
   nominati in `left_out`. Senza la cartella dei media (`--media-dir`) le tre
   rotte danno `404`.

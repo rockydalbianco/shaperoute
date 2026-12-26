@@ -765,6 +765,7 @@ lasciando le righe d'indice.
 - ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 - ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 - ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
+- ADR-0447, precisazione (TASK-706) — La copia dei propri dati arriva anche a chi ha una foto: il JSON di una tabella aspetta in un file accanto allo ZIP mentre entrano le foto; le righe con una foto o un percorso si leggono 5 alla volta; dei messaggi di gruppo degli altri entrano solo quelli che la chat mostra adesso (`GRUPPI.md` §15); una prova su tutti i tipi di colonna copiati · 2026-12-26 · Attiva
 
 ## Voci nuove
 
@@ -3871,6 +3872,27 @@ in una finestra propria (porta `yogaClassesDoor.ts`, come quella di
 l'account dell'insegnante cancellato la lezione non c'è più, e l'API non
 elenca le lezioni annullate. Scartato: portare l'app sulla scheda «Pratica»
 della modalità Yoga, che c'è solo con lo sport Yoga scelto.
+
+**Precisazione del 2026-12-26 (TASK-706, deciso dall'agente su delega
+dell'utente).** Fino a qui la copia si fermava alla prima foto e non arrivava.
+
+- **Il JSON aspetta accanto.** Uno ZIP ha un solo file aperto alla volta: il
+  JSON di ogni tabella si scrive in un file senza nome nella cartella della
+  copia ed entra nello ZIP quando le sue foto sono dentro. Vale anche per le
+  tabelle senza foto: una strada sola, percorsa da ogni copia.
+- **Le righe pesanti, 5 alla volta.** Le tabelle con una colonna che può
+  tenere una foto o un percorso (`bytea`, `geometry`, `geography`, `jsonb`)
+  si leggono a blocchi di 5 righe, non di 500 (corregge il punto 5): un
+  blocco sta in memoria tutto insieme e il server non ha swap. Misurate 500
+  corse da 10 km: da +168 MB a +4 MB.
+- **Dei messaggi di gruppo degli altri, quelli che la chat mostra adesso**
+  (corregge il punto 2; scelta dell'utente del 2026-12-02, `GRUPPI.md` §15):
+  `group_chat.seen_media_sql`, cioè dall'ingresso, non nascosti, non di chi è
+  separato da un blocco, nessuno di un gruppo con l'admin bloccato. I propri
+  restano sempre, anche dei gruppi lasciati.
+- **I tipi delle colonne hanno una prova.** Un tipo che il JSON non conosce
+  ferma la copia di chi ha quella riga: lo faceva `time`, nelle uscite di
+  gruppo che si ripetono. La prova passa in rassegna tutti i tipi copiati.
 
 ## ADR-0448 — La vela disegna forme sull'acqua
 

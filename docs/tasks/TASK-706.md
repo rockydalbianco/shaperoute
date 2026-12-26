@@ -1,7 +1,7 @@
 # TASK-706 — «Download my data» anche per chi ha una foto
 
-**Stato**: codice scritto; arriva alle persone col passo 55 del server
-(sì dell'utente, lo chiede il Coordinatore)
+**Stato**: Done (2026-12-26, #2584) · arriva alle persone col passo 55 del
+server (sì dell'utente, lo chiede il Coordinatore)
 **Fase**: correzione · **Branch**: `fix/TASK-706-data-copy-photos` · numero
 dal Coordinatore (fork 7), 2026-12-25 · solo server, nessuna migrazione,
 nessun testo nuovo
@@ -83,8 +83,6 @@ branch parte da un `main` che la contiene.
 
 ## Fuori scope
 
-- `docs/API.md` e ADR-0447 dicono «i messaggi delle proprie conversazioni e
-  chat»: la precisazione va nel giro dei documenti.
 - Cose di prima, trovate rileggendo:
   - la copia mostra all'autore `hidden_at`, la data in cui un suo post, un
     commento, un messaggio di gruppo o il profilo è stato nascosto dopo una
@@ -96,3 +94,12 @@ branch parte da un `main` che la contiene.
   - degli oggetti taggati sulle foto dei post (`drawing_outfit_tags`) entrano
     solo quelli legati a un attrezzo (`gear_id`). Quelli scritti a mano no: la
     chiave verso la foto è su due colonne, e la copia segue le chiavi su una.
+
+## Esito
+
+In `main` con la #2584 (`60fa3ef4`), CI verde. La copia si scrive anche con le
+foto di profilo, post, attrezzi e gruppi, e per chi ha creato un'uscita che si
+ripete; dei messaggi di gruppo degli altri ha solo quelli che la chat mostra.
+Sei prove nuove, che sul codice di prima falliscono tutte. Precisazione in
+ADR-0447 e in `docs/API.md`. Restano il passo 55 con la prova qui sopra e le
+tre cose di prima in «Fuori scope», ancora senza numero.

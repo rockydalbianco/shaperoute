@@ -65,6 +65,7 @@ import { OverAppPages, OverAppProvider, useOverAppState } from "./overAppContext
 import { PeopleScreen } from "./PeopleScreen";
 import { type ProfilePage, ProfileScreen } from "./ProfileScreen";
 import { LiveViewHost, openLiveView } from "../liveShare/liveViewDoor";
+import { onWatchRunOpened } from "../watch/watchRuns";
 import { YogaClassesFromPushHost } from "../yoga/classes/YogaClassesFromPush";
 
 /** «Find friends» (TASK-215): on screen, or behind a drawing opened from it. */
@@ -245,6 +246,9 @@ export function ProfileLayer({ apiUrl, children }: Props) {
     [showOwnPage],
   );
   const activities = useActivitiesOf(apiUrl, account, activityDoors);
+  // A workout of the watch opened from its card there (TASK-702): the same,
+  // for the end of a run, which would stay out of sight under the list.
+  useEffect(() => onWatchRunOpened(() => setPage(null)), []);
   // The picture of the account (TASK-178): changed in «Settings», shown
   // here and in «Profile».
   const photo = useProfilePhotoOf(apiUrl, account);

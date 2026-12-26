@@ -2012,6 +2012,24 @@ have not blocked anyone.»; venti per volta, poi «Show more». Sbloccato,
 esce dall'elenco e torna in «Feed» alla lettura dopo; il follow non
 torna. Un profilo bloccato non si apre dall'elenco.
 
+**«Safety contacts»** (TASK-597 parte C1, ADR-0463; testi approvati
+dall'utente il 2026-12-25; spento, `SAFETY_CHECKIN_ON`). In «Settings»,
+sotto «Blocked people», una riga che apre una pagina a tutto schermo
+(`src/safetyCheckin/`). Dall'alto: chi chiede all'account di fargli da
+contatto, con «If {name} isn't back in time, MuW notifies you and shows you
+their last position.» e i tasti «Decline» e «Accept»; i propri contatti, al
+massimo dieci, ognuno con «Remove» (chiede «Remove this contact?»); **«Add a
+contact»**, un indirizzo e-mail oppure «From MuW» (le persone con cui si
+scrive, poi quelle che si seguono; mai la rubrica del telefono); infine
+«You're a safety contact for», con «Stop being a contact», che prima dice
+cosa cambia. Un contatto su cui oggi non si può contare ha il nome in
+grigio e una riga sotto: «Waiting for a yes», «No longer gets MuW emails»,
+«No longer your contact». Chi ha detto no resta «Waiting for a yes»: la
+pagina non lo rivela mai. Solo un indirizzo in attesa ha «Send the invite
+again», che diventa «Invite sent». La notifica «{name} asks you to be a
+safety contact» toccata, anche dalla campanella, apre «Settings» e questa
+pagina; l'avviso ai contatti e il «sta bene» aprono la vista dal vivo.
+
 **I messaggi privati** (TASK-319, ADR-0279; testi **da approvare**
 dall'utente). In «Profile», sopra «Settings», la riga **«✉️ Messages»** con
 un numero rosso (le conversazioni con novità più le richieste in attesa;

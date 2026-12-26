@@ -74,7 +74,8 @@ test("the most often first, over the groups, each with its name", async () => {
     "recent-back_squat",
     "recent-name:tyre flip",
   ]);
-  expect(row.getByText("Bench press")).toBeOnTheScreen();
+  // In as many lines as the grid's, so that names alike stay apart.
+  expect(row.getByText("Bench press").props.numberOfLines).toBe(3);
   expect(row.getByText("Tyre flip")).toBeOnTheScreen();
   const drawn = JSON.stringify(screen.toJSON());
   expect(drawn.indexOf('"recent-exercises"')).toBeLessThan(

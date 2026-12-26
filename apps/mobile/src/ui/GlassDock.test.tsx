@@ -12,10 +12,13 @@ import { useReduceMotion } from "./useReduceMotion";
 // The dock of what is being recorded and its «Stop» with the ring
 // (TASK-690, ADR-0441).
 
-const mockCopy = { channel: "production" as string | null };
+// The channel this copy of the app takes its updates from. It is read
+// first as the theme loads, by the switch of the black-and-yellow look
+// (TASK-666), before the line below has run: then there is none yet.
+let mockChannel: string | null = "production";
 jest.mock("expo-updates", () => ({
   get channel() {
-    return mockCopy.channel;
+    return mockChannel;
   },
 }));
 jest.mock("./useReduceMotion", () => ({ useReduceMotion: jest.fn() }));
@@ -39,7 +42,7 @@ test("the glass is on in the testers' preview, and nowhere else yet", () => {
     ["production", false],
     [null, false],
   ] as const) {
-    mockCopy.channel = channel;
+    mockChannel = channel;
     expect(glassDockOn()).toBe(on);
   }
 });

@@ -1,12 +1,10 @@
-import { exercisesWith, PILATES_EXERCISES } from "./exercises";
+import { PILATES_EXERCISES } from "./exercises";
 import { MOTIONS } from "./motions";
 
 // TASK-676 part C: each exercise and its moving figure.
 
-test("every exercise but the reformer's has its figure, each its own", () => {
-  for (const { key } of exercisesWith(["ring", "ball", "band"])) {
-    expect(MOTIONS[key]).toBeDefined();
-  }
+test("each of the 27 exercises has its figure, each its own", () => {
+  expect(Object.keys(MOTIONS)).toEqual(PILATES_EXERCISES.map(({ key }) => key));
   const ids = Object.values(MOTIONS).map(({ id }) => id);
   expect(new Set(ids).size).toBe(ids.length);
 });

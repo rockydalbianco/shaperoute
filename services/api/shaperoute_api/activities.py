@@ -103,6 +103,7 @@ from shaperoute_api.schemas import (
 )
 from shaperoute_api.ski_names import names_json, ski_names_from
 from shaperoute_api.sports import API_SPORTS
+from shaperoute_api.track_speeds import max_speed_mps
 
 # Years of a run a day, and one account cannot fill the database.
 MAX_ACTIVITIES = 2_000
@@ -698,7 +699,9 @@ def recorded(body: ActivityRequestBody, now: datetime) -> RecordedRun:
     heights = {
         id(point): fix.altitude_m for point, fix in zip(fixes, body.track, strict=True)
     }
-    track = clean_track(fixes)
+    # Up to the most its sport goes (track_speeds.py, TASK-707).
+    fastest_mps = max_speed_mps(body.activity)
+    track = clean_track(fixes, fastest_mps)
     if len(track) < 2:
         raise AccountError(
             422,
@@ -744,7 +747,9 @@ def recorded(body: ActivityRequestBody, now: datetime) -> RecordedRun:
         try:
             # A word with the pen up is judged on its letters alone, as POST
             # /track-scores judges it (TASK-199).
-            scored = score_track(fixes, body.points, body.similarity, body.walks)
+            scored = score_track(
+                fixes, body.points, body.similarity, body.walks, fastest_mps
+            )
         except TrackNotScorableError:
             # Too short to judge against its route: kept, without a score.
             pass

@@ -31,8 +31,18 @@ from route_engine.pen_up import Walk, drawn_pieces, walks_problem
 TRACK_TOLERANCE_M = 40.0
 # A position less sure than this says nothing about where the runner was.
 MAX_ACCURACY_M = 40.0
-# No runner is faster: a position that asks for more is a GPS jump.
+# No runner is faster: a position that asks for more is a GPS jump. A faster
+# sport says its own limit (`clean_track`, TASK-707).
 MAX_SPEED_MPS = 12.0
+# Under the limit of a faster sport, a position no runner reaches is either the
+# sport's speed or a jump of the GPS (`_is_jump`). The track comes back from a
+# jump: going by it is over JUMP_DETOUR times as long as going straight on, and
+# turning back there would take over 1 g (JUMP_MPS2). No rider, skier or sailor
+# turns like that; a glider in a steep spiral does, and loses a few positions.
+JUMP_DETOUR = 1.5
+JUMP_MPS2 = 9.81
+# The positions looked at after it: ten seconds of a phone's GPS.
+JUMP_LOOK_AHEAD = 10
 # Positions closer than this to the one before add nothing.
 MIN_STEP_M = 1.0
 # Spacing of the samples along route and track, in metres.
@@ -73,14 +83,54 @@ class TrackScore:
     distance_m: float
 
 
-def clean_track(track: Sequence[TrackPoint]) -> list[TrackPoint]:
-    """`track` without the positions that are not where the runner was:
-    too uncertain, repeated, or a jump no runner makes."""
-    kept: list[TrackPoint] = []
-    for point in track:
-        if not (math.isfinite(point.lat) and math.isfinite(point.lon)):
+def _believed(point: TrackPoint) -> bool:
+    """Whether the GPS says where `point` is, and is sure enough of it."""
+    uncertain = point.accuracy_m is not None and point.accuracy_m > MAX_ACCURACY_M
+    return math.isfinite(point.lat) and math.isfinite(point.lon) and not uncertain
+
+
+def _is_jump(last: TrackPoint, point: TrackPoint, after: Sequence[TrackPoint]) -> bool:
+    """Whether `point`, reached from `last` faster than a runner, is a jump of
+    the GPS: at one of the positions `after` it the track is back, by a way too
+    long and a turn too hard for a body to have gone by `point`."""
+    if last.time_s is None or point.time_s is None:
+        return False
+    out_m = haversine_m(last.latlon, point.latlon)
+    out_s = point.time_s - last.time_s
+    later = [
+        (p.latlon, p.time_s - point.time_s)
+        for p in after
+        if _believed(p) and p.time_s is not None and p.time_s > point.time_s
+    ]
+    for i, (back, back_s) in enumerate(later):
+        back_m = haversine_m(point.latlon, back)
+        # From the speed out to the speed back, between the middles of the two.
+        turn_mps2 = (out_m / out_s + back_m / back_s) / ((out_s + back_s) / 2)
+        straight_m = haversine_m(last.latlon, back)
+        if turn_mps2 <= JUMP_MPS2 or out_m + back_m <= JUMP_DETOUR * straight_m:
             continue
-        if point.accuracy_m is not None and point.accuracy_m > MAX_ACCURACY_M:
+        if i + 1 == len(later):
+            return True
+        # `point` or `back` is out of place: the one the way on is shorter without.
+        then = later[i + 1][0]
+        without_m = straight_m + haversine_m(back, then)
+        if without_m < out_m + haversine_m(point.latlon, then):
+            return True
+    return False
+
+
+def clean_track(
+    track: Sequence[TrackPoint], max_speed_mps: float = MAX_SPEED_MPS
+) -> list[TrackPoint]:
+    """`track` without the positions that are not where the runner was:
+    too uncertain, repeated, or a jump no runner makes.
+
+    `max_speed_mps` is the most the sport goes, a runner's unless said
+    (TASK-707). In a faster sport a position no runner reaches is kept up to
+    it, unless it is a jump of the GPS all the same (`_is_jump`)."""
+    kept: list[TrackPoint] = []
+    for i, point in enumerate(track):
+        if not _believed(point):
             continue
         if kept:
             last = kept[-1]
@@ -89,7 +139,11 @@ def clean_track(track: Sequence[TrackPoint]) -> list[TrackPoint]:
                 continue
             if point.time_s is not None and last.time_s is not None:
                 elapsed_s = point.time_s - last.time_s
-                if elapsed_s <= 0 or step_m / elapsed_s > MAX_SPEED_MPS:
+                if elapsed_s <= 0 or step_m / elapsed_s > max_speed_mps:
+                    continue
+                if step_m / elapsed_s > MAX_SPEED_MPS and _is_jump(
+                    last, point, track[i + 1 : i + 1 + JUMP_LOOK_AHEAD]
+                ):
                     continue
         kept.append(point)
     return kept
@@ -129,11 +183,13 @@ def score_track(
     route: Sequence[LatLon],
     similarity: float,
     walks: Sequence[Walk] = (),
+    max_speed_mps: float = MAX_SPEED_MPS,
 ) -> TrackScore:
     """Score the `track` run along the planned `route`, whose similarity to
     its shape is `similarity` (RouteResult.points and .similarity); with the
     `walks` of a word with the pen up (RouteResult.walks), against its
-    letters alone.
+    letters alone. The track is cleaned first, with the most the sport goes
+    (`clean_track`).
 
     Raises TrackNotScorableError when there is too little track to judge.
     """
@@ -144,7 +200,7 @@ def score_track(
     problem = walks_problem(walks, len(route))
     if problem is not None:
         raise ValueError(problem)
-    clean = clean_track(track)
+    clean = clean_track(track, max_speed_mps)
     if len(clean) < 2:
         raise TrackNotScorableError(
             f"the track has {len(clean)} usable positions, 2 are needed"

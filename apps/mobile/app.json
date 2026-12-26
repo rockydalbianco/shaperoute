@@ -61,6 +61,7 @@
       ]
     },
     "plugins": [
+      "./plugins/withBackupRules.js",
       [
         "expo-splash-screen",
         {

@@ -11,9 +11,13 @@
 // Android fingerprint only: taken out of the config, and added to the list
 // of Android's native modules, which only the Android fingerprint reads.
 
+const { readFileSync } = require("fs");
+const { join } = require("path");
+
 /** The settings, by where they are in the config: `android` keys, the
- * options of a plugin, and the Android permissions those options add to the
- * config. Only what an iPhone build never reads goes here. */
+ * options of a plugin, the Android permissions those options add to the
+ * config, and whole plugins of ours that change the Android project alone
+ * (TASK-714). Only what an iPhone build never reads goes here. */
 const ANDROID_ONLY = {
   android: ["package"],
   plugins: {
@@ -26,6 +30,7 @@ const ANDROID_ONLY = {
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_LOCATION",
   ],
+  wholePlugins: ["./plugins/withBackupRules.js"],
 };
 
 /** The source only the Android fingerprint has. */
@@ -106,9 +111,19 @@ function pluginOptions(plugins, name) {
   return options !== null && typeof options === "object" ? options : null;
 }
 
-/** `config` without the Android settings, and the settings taken out. */
+/** `config` without the Android settings, and the settings taken out. A
+ * whole plugin is taken out with the text of its file, which counts in
+ * neither fingerprint by itself (`ignorePaths`). */
 function splitAndroidOnly(config) {
   const taken = { android: {}, plugins: {}, permissions: [] };
+  const isWhole = (plugin) => ANDROID_ONLY.wholePlugins.includes(pluginName(plugin));
+  const whole = (config.plugins ?? []).filter(isWhole).map(pluginName);
+  if (whole.length > 0) {
+    config.plugins = config.plugins.filter((plugin) => !isWhole(plugin));
+    taken.wholePlugins = Object.fromEntries(
+      whole.map((name) => [name, readFileSync(join(__dirname, name), "utf8")]),
+    );
+  }
   for (const key of ANDROID_ONLY.android) {
     if (config.android !== undefined && key in config.android) {
       taken.android[key] = config.android[key];
@@ -217,7 +232,11 @@ function fileHookTransform(source, chunk) {
 /** @type {import('expo/fingerprint').Config} */
 const config = {
   sourceSkips: ["ExpoConfigVersions", "PackageJsonAndroidAndIosScriptsIfNotContainRun"],
-  ignorePaths: ["eas.json", ...WATCH_BUILD_PATHS],
+  ignorePaths: [
+    "eas.json",
+    ...WATCH_BUILD_PATHS,
+    ...ANDROID_ONLY.wholePlugins.map((name) => name.replace("./", "")),
+  ],
   fileHookTransform,
 };
 

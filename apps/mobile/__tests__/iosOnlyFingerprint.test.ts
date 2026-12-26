@@ -79,7 +79,8 @@ it("the config both fingerprints read has none of the watch", () => {
   );
   // The rest of the config is as it was.
   expect(read.extra.eas.projectId).toBe(config.extra.eas.projectId);
-  expect(read.plugins).toHaveLength(config.plugins.length - 2);
+  // Without the watch's two and Android's one (androidFingerprint.test.ts).
+  expect(read.plugins).toHaveLength(config.plugins.length - 3);
 });
 
 it("the iPhone fingerprint keeps the watch", () => {

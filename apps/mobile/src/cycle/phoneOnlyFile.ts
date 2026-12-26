@@ -3,12 +3,13 @@ import { Directory, File, Paths } from "expo-file-system";
 import { currentOwner, ownerFile } from "../account/currentOwner";
 import { COPY_SUFFIX } from "../storage/keptList";
 import { type KeptValue, keptValue } from "../storage/keptValue";
+import { keepOutOfBackup } from "../storage/outOfBackup";
 
 /**
  * The folder of what stays on this phone and nowhere else (TASK-673,
  * ADR-0491, the user's choice 10 «Sì, fuori dal backup»). A folder of its
- * own, so that the native piece of part A5 keeps it out of the phone's
- * backup with one rule; nothing else of the app is written here.
+ * own, kept out of the phone's backup whole (TASK-714,
+ * `storage/outOfBackup.ts`); nothing else of the app is written here.
  *
  * Its name and the names of its files say nothing of what they hold (the
  * Coordinatore's condition 5): an error of the phone that names a path
@@ -49,10 +50,15 @@ export function phoneOnlyKept(name: string): KeptValue {
       }
       if (value !== null && value !== undefined) {
         try {
-          new Directory(Paths.document, PHONE_ONLY_FOLDER).create({
-            idempotent: true,
-            intermediates: true,
-          });
+          const folder = new Directory(Paths.document, PHONE_ONLY_FOLDER);
+          folder.create({ idempotent: true, intermediates: true });
+          // Before anything is written in it, and again at each write: the
+          // mark is of this folder, not of its name. An iPhone that does not
+          // take it keeps nothing: the page says that this is not in the
+          // backup, and shows a save that was refused.
+          if (keepOutOfBackup(folder) === "refused") {
+            return false;
+          }
         } catch {
           return false;
         }

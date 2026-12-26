@@ -11,6 +11,7 @@ import { authHeaders } from "../api/accounts";
 import { apiKey as configuredKey, keyHeaders } from "../api/apiUrl";
 import { nearParams } from "../places/photon";
 import { type Network, tableOf } from "../sports";
+import { keepOutOfBackup } from "../storage/outOfBackup";
 import type { PageZone } from "./page";
 import {
   PHONE_HEADER,
@@ -28,6 +29,12 @@ import {
  * size and last use. Beyond SPACE_LIMIT_BYTES, the zones used longest ago
  * are deleted; those of the places the user keeps (TASK-334) never are, nor
  * count in it.
+ *
+ * The folder is out of the phone's backup (TASK-714), the index and the
+ * places are in it: on a phone restored from one, the index names zones that
+ * are not there, which count as never saved. The next opening with the
+ * position and the network downloads the one around the phone and those of
+ * the places kept; the others come when the phone is there again.
  */
 
 /** The user's choice of 2026-10-03: up to 2 GB of zones on the phone. */
@@ -73,6 +80,17 @@ const ZONE_NAME = new RegExp(
 
 export function zonesDirectory(): Directory {
   return new Directory(Paths.document, ENGINE_DIRECTORY, "zones");
+}
+
+/** The folder of the zones, made if it is not there, and out of the phone's
+ * backup (TASK-714). Nobody makes it another way: «Delete» takes the folder
+ * away with its mark, and the next one starts without. A phone that refuses
+ * the mark gets its maps all the same. */
+export function makeZonesDirectory(): Directory {
+  const folder = zonesDirectory();
+  folder.create({ idempotent: true, intermediates: true });
+  keepOutOfBackup(folder);
+  return folder;
 }
 
 /** The network and area of a zone file, null when `name` is not one. */
@@ -391,8 +409,7 @@ export async function downloadZone(
         return { kind: "later", retryAt: paused };
       }
     }
-    const folder = zonesDirectory();
-    folder.create({ idempotent: true, intermediates: true });
+    const folder = makeZonesDirectory();
     const zones = savedZones();
     // All the zones held there: the server may give any of them (part E).
     // The smallest one's ETag goes in If-None-Match, as before part E, and

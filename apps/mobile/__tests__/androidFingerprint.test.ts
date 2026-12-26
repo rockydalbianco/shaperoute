@@ -1,6 +1,7 @@
 // The fingerprint's own way of writing the app config, to compare with.
 import { stringifyJsonSorted } from "@expo/fingerprint/build/sourcer/Utils";
 import { getConfig } from "expo/config";
+import { readFileSync } from "fs";
 import path from "path";
 
 /**
@@ -19,6 +20,7 @@ type FingerprintConfig = {
     isEndOfFile: boolean,
     encoding: string,
   ): string | null;
+  ignorePaths: string[];
 };
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -63,6 +65,9 @@ it("the iPhone fingerprint reads the config without the Android settings", () =>
     "android.permission.WRITE_CONTACTS",
   ]);
   expect(read.android.package).toBeUndefined();
+  // The backup rules (TASK-714) are a plugin of Android's alone.
+  expect(config.plugins).toContain("./plugins/withBackupRules.js");
+  expect(read.plugins).not.toContain("./plugins/withBackupRules.js");
   // Written as the fingerprint writes a config that never had them.
   expect(transform("expoConfig", stringifyJsonSorted(config))).toBe(
     stringifyJsonSorted(read),
@@ -80,9 +85,11 @@ it("a config without the Android settings is read as it is", () => {
   // Nor the watch's (TASK-370, iosOnlyFingerprint.test.ts).
   config.plugins = config.plugins.filter(
     (plugin: unknown) =>
-      !["./plugins/withWatchCore.js", "@bacons/apple-targets"].includes(
-        (Array.isArray(plugin) ? plugin[0] : plugin) as string,
-      ),
+      ![
+        "./plugins/withBackupRules.js",
+        "./plugins/withWatchCore.js",
+        "@bacons/apple-targets",
+      ].includes((Array.isArray(plugin) ? plugin[0] : plugin) as string),
   );
   delete config.extra.eas.build;
   // Nor the Live Activity's key (TASK-401 B, the 1.1).
@@ -104,6 +111,14 @@ it("the Android fingerprint keeps the Android settings", () => {
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_LOCATION",
   ]);
+  // With the text of the plugin: other rules, another Android runtime.
+  expect(settings.wholePlugins).toEqual({
+    "./plugins/withBackupRules.js": readFileSync(
+      path.join(APP, "plugins/withBackupRules.js"),
+      "utf8",
+    ),
+  });
+  expect(fingerprint.ignorePaths).toContain("plugins/withBackupRules.js");
 });
 
 it("every other source is read as it is", () => {

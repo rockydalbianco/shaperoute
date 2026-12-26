@@ -16,7 +16,10 @@ both; and
 and `pool`; `indoor` for a match indoors (TASK-552 part B6a), a run of
 football, five-a-side, basketball, tennis or padel without a track, which
 needs its sport, `trackless` and `indoor`, and one of basketball, tennis or
-padel also `indoor_court` (TASK-552 part D1b); and `photos`
+padel also `indoor_court` (TASK-552 part D1b); `indoor_run` for a run, a
+walk or a ride indoors added from Apple Health (TASK-672 part S2), a run
+of its sport without a track, which needs its sport, `trackless` and
+`indoor_run`; and `photos`
 for a post of photos only, a drawing without a run (TASK-312 part C,
 photo_posts.py), which has no activity; `sleep`, `plans`, `routines` and
 `recipes` for the other posts without a run, each said below; and
@@ -116,6 +119,13 @@ INDOOR_ACTIVITIES: tuple[str, ...] = (
 # one, as before.
 INDOOR_COURT = "indoor_court"
 INDOOR_COURT_ACTIVITIES: tuple[str, ...] = ("basketball", "tennis", "padel")
+# A run, a walk or a ride indoors added from Apple Health (TASK-672 part S2,
+# ADR-0489, indoor_runs.py): a run of one of these sports without a track.
+# Every app reads a run and a ride, and the apps out today say `trackless`:
+# they would show one as a run with an empty line that does not open. So it
+# needs `indoor_run`, which only an app that shows it says.
+INDOOR_RUN = "indoor_run"
+INDOOR_RUN_ACTIVITIES: tuple[str, ...] = ("running", "walking", "cycling")
 # A post of photos only (TASK-312 part C): no run, so no activity, no line.
 PHOTOS = "photos"
 # A night of sleep as a post of its own (TASK-467 part E): a drawing without
@@ -154,6 +164,7 @@ KINDS: tuple[str, ...] = (
     POOL,
     INDOOR,
     INDOOR_COURT,
+    INDOOR_RUN,
     PHOTOS,
     SLEEP,
     PLANS,
@@ -168,7 +179,7 @@ KINDS: tuple[str, ...] = (
 class Reads:
     """The activities an app shows, whether it shows what has no track,
     whether a swim in a pool, whether a match indoors, whether one of
-    basketball, tennis or padel, whether a post of
+    basketball, tennis or padel, whether a run indoors, whether a post of
     photos only, whether the post of a night of sleep, whether a gym plan
     posted, whether a stretching routine posted, whether a recipe posted,
     whether a route under sail, and whether a «Prevention» routine posted."""
@@ -178,6 +189,7 @@ class Reads:
     pool: bool = False
     indoor: bool = False
     indoor_court: bool = False
+    indoor_run: bool = False
     photos: bool = False
     sleep: bool = False
     plans: bool = False
@@ -199,6 +211,8 @@ class Reads:
             and not self.indoor_court
         ):
             return False
+        if activity in INDOOR_RUN_ACTIVITIES and not tracked and not self.indoor_run:
+            return False
         return activity in self.activities and (tracked or self.trackless)
 
     def sql(self, activity: str, tracked: str | None = None) -> str:
@@ -207,7 +221,8 @@ class Reads:
         (as "r.track IS NOT NULL"); None for what always has a line. A swim
         without a track, which is in a pool, also needs `pool`; a match
         without one, which is indoors, `indoor`, and of basketball, tennis
-        or padel `indoor_court` too."""
+        or padel `indoor_court` too; a run, a walk or a ride without one,
+        which is indoors, `indoor_run`."""
         listed = ", ".join(f"'{name}'" for name in self.activities)
         condition = f"{activity} IN ({listed})"
         if tracked is not None and not self.trackless:
@@ -217,6 +232,7 @@ class Reads:
                 *([] if self.pool else [POOL_ACTIVITY]),
                 *(() if self.indoor else INDOOR_ACTIVITIES),
                 *(() if self.indoor and self.indoor_court else INDOOR_COURT_ACTIVITIES),
+                *(() if self.indoor_run else INDOOR_RUN_ACTIVITIES),
             ]
             # Once each, in the order of the kinds.
             tracked_only = list(dict.fromkeys(tracked_only))
@@ -287,6 +303,7 @@ EVERYTHING = Reads(
     pool=True,
     indoor=True,
     indoor_court=True,
+    indoor_run=True,
     photos=True,
     sleep=True,
     plans=True,
@@ -307,6 +324,7 @@ def reads_from(lines: Iterable[str]) -> Reads:
         pool=POOL in said,
         indoor=INDOOR in said,
         indoor_court=INDOOR_COURT in said,
+        indoor_run=INDOOR_RUN in said,
         photos=PHOTOS in said,
         sleep=SLEEP in said,
         plans=PLANS in said,

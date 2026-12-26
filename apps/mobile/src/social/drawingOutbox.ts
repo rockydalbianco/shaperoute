@@ -11,6 +11,7 @@ import {
 import { sendEntry } from "../contest/sendEntry";
 import { tiePlannedPost } from "../liveShare/plannedPost";
 import { keptList } from "../storage/keptList";
+import { nextTurn } from "./drawingCounts";
 import { syncOrder } from "./drawingOrder";
 import { syncPhotos } from "./drawingPhotos";
 
@@ -139,6 +140,41 @@ export function forgetDrawingsOf(owner: number): void {
   }
 }
 
+type Listener = () => void;
+const listeners = new Set<Listener>();
+
+/**
+ * Called once the API has taken a drawing others see (TASK-679), new or
+ * changed: chosen now (`DrawingsDoor.choose`, which tells of one hidden from
+ * them too) or sent from the file, as a run saved at its end is. «Feed» then
+ * reads again, as after a post of photos (`onPhotoPostsSent`). Returns the
+ * way to stop.
+ */
+export function onDrawingsPublished(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+// The turn of the last one told, for a «Feed» not built then: a run at its
+// end has the screen for itself.
+let lastPublished = 0;
+
+/** Tells who listens to `onDrawingsPublished`. */
+export function tellDrawingsPublished(): void {
+  lastPublished = nextTurn();
+  for (const listener of [...listeners]) {
+    listener();
+  }
+}
+
+/** Whether a drawing was told after `turn` (drawingCounts.ts): a page of
+ * «Feed» asked then may not have it. */
+export function publishedSince(turn: number): boolean {
+  return lastPublished > turn;
+}
+
 type Options = { fetchFn?: typeof fetch; key?: string | null };
 
 /**
@@ -150,13 +186,38 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
  * sending it again would change nothing; so does an entry refused, the
  * drawing stays published. A run too short to publish keeps the rest of its
  * choice, for its owner only (ADR-0159, point 4). "session_ended" when the
- * token opens no session any more.
+ * token opens no session any more. A round in which the API took a drawing
+ * others see is told once, at its end (`onDrawingsPublished`); one left in the
+ * file for its photos is not told again until they have gone.
  */
 export async function sendWaitingDrawings(
   baseUrl: string,
   token: string,
   owner: number,
   options: Options = {},
+): Promise<"done" | "session_ended"> {
+  let published = false;
+  const round = await sendRound(baseUrl, token, owner, options, () => {
+    published = true;
+  });
+  if (published && round === "done") {
+    tellDrawingsPublished();
+  }
+  return round;
+}
+
+/** The choice the API took and a round could not finish: its photos, their
+ * order or its entry wait (TASK-679). Each return to the app sends it again,
+ * and that alone changes nothing others see. */
+let unfinished: DrawingWaiting | null = null;
+
+/** The round; `onSeen` for each drawing others see that the API took. */
+async function sendRound(
+  baseUrl: string,
+  token: string,
+  owner: number,
+  options: Options,
+  onSeen: () => void,
 ): Promise<"done" | "session_ended"> {
   for (const choice of loadDrawingOutbox().filter((item) => item.owner === owner)) {
     const outcome = await saveDrawing(baseUrl, token, choice.key, choice, options);
@@ -167,6 +228,14 @@ export async function sendWaitingDrawings(
       break;
     }
     if (outcome.kind === "ok") {
+      const again =
+        unfinished !== null &&
+        sameRun(unfinished, owner, choice.key) &&
+        sameChoice(unfinished, choice);
+      unfinished = choice;
+      if (isSeen(choice.visibility) && !again) {
+        onSeen();
+      }
       // A planned live that was to become this post (TASK-468 part B2b2).
       void tiePlannedPost(
         { baseUrl, token, ...options },
@@ -208,6 +277,11 @@ export async function sendWaitingDrawings(
       }
       if (entry.kind === "waits") {
         break;
+      }
+      unfinished = null;
+      if (again) {
+        // What it waited for is there too now.
+        onSeen();
       }
     } else if (
       outcome.kind === "api_error" &&

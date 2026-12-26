@@ -14,6 +14,7 @@ import { WEIGH_INS_FILE } from "../body/weighIns";
 import { forgetCycleOf } from "../cycle/cycleData";
 import { forgetMapPictures } from "../feed/mapPictureFiles";
 import { forgetSavedFeedOf } from "../feed/savedFeed";
+import { CATCHES_FILE } from "../fishing/catchStore";
 import { EXERCISE_SETUP_FILE } from "../gym/exerciseSetup";
 import { forgetGymOf } from "../gym/gymOutbox";
 import { forgetHistoriesOf } from "../gym/gymHistoryCache";
@@ -56,6 +57,7 @@ import { forgetRoutinesOf } from "../stretch/routineStore";
 import { forgetStretchOf } from "../stretchSport/stretchOutbox";
 import { MY_TAKEOFFS_FILE } from "../takeoffs/myTakeoffs";
 import { forgetWatchRunsOf } from "../watch/watchRuns";
+import { MARKS_FILE } from "../watermarks/marksStore";
 import { PROGRESS_FILE } from "../yoga/courseProgress";
 import { forgetOwnedFile } from "./currentOwner";
 
@@ -187,6 +189,11 @@ export function forgetPhoneDataOf(owner: number): void {
     LINEUP_FILE,
     // The pilates tools it has (TASK-676).
     PILATES_EQUIPMENT_FILE,
+    // Its catches (TASK-693).
+    CATCHES_FILE,
+    // The places it marked on the map, of every sport (TASK-687): where its
+    // catches were, too.
+    MARKS_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);

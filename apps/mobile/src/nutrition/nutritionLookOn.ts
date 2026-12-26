@@ -1,9 +1,7 @@
-import { isPreview } from "../updates/channel";
-
 /**
- * The new look of «Nutrition» (TASK-694, ADR-0502): on only in the testers'
- * preview, for the user's trial on the phone; off for everybody else until
- * the user's yes (part A3). Off, the page is the one of before, with
- * `DiaryView`, so an update of the app changes nothing on the screen.
+ * The new look of «Nutrition» (TASK-694, ADR-0502): the new «Diary» with
+ * its «Add food». On for everybody since the user's yes of 2026-12-25.
+ * Off, the page is the one of before, with `DiaryView` and `AddFoodSheet`:
+ * this line is the way back, and both read the same data on the phone.
  */
-export const NUTRITION_LOOK_ON: boolean = isPreview();
+export const NUTRITION_LOOK_ON: boolean = true;

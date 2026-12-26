@@ -407,6 +407,17 @@ describe.each(GAMES)("$sport", (game) => {
     expect(game.sent()).toBe(3);
   });
 
+  test("opened without a tap, then sent again with them: they are there", async () => {
+    await comes("w", game, T0 - 5 * HOUR, { taps: [] });
+    await render(<Phone />);
+    await open();
+    game.shows(0);
+    await leave();
+    await act(() => comes("again", game, T0 - 5 * HOUR));
+    await open();
+    game.shows(game.wrist);
+  });
+
   test("a workout stopped at once, then the right one: each has its own taps", async () => {
     await comes("wrong", game, T0 - 5 * HOUR, { taps: [...game.taps, ...game.taps] });
     await comes("right", game, T0 - 5 * HOUR + 3 * MIN);
@@ -435,8 +446,7 @@ describe.each(GAMES)("$sport", (game) => {
       await leave();
       const atMs = clock + hours * HOUR;
       clock = Math.max(clock, atMs + 45 * MIN);
-      await comes("played", game, atMs);
-      await leave();
+      await act(() => comes("played", game, atMs));
       await open();
       game.shows(game.wrist);
     },

@@ -6,8 +6,8 @@ import { loadCourtMatch, saveCourtMatch } from "../match/courtStore";
 import { countOf, newMatch, tap, whistle } from "../match/matchState";
 import { keepMatchOfRun } from "../match/matchOut";
 import { loadMatch, saveMatch } from "../match/matchStore";
-import { newTennis, tennisCountOf } from "../match/tennisState";
-import { loadTennisMatch } from "../match/tennisStore";
+import { newTennis, tennisCountOf, tennisTap } from "../match/tennisState";
+import { loadTennisMatch, saveTennisMatch } from "../match/tennisStore";
 import { FREE_ROUTE } from "../navigation/freeRun";
 import { clearRun, startRun } from "../navigation/trackStore";
 import { matchOfWatchTrack, seedWatchMatch } from "./watchMatchSeed";
@@ -208,13 +208,19 @@ describe("seedWatchMatch", () => {
     expect(loadMatch()).toEqual(phone);
   });
 
-  it("five-a-side on the phone is no football of the watch", () => {
+  it("another sport of the same file is not this one's", () => {
     phoneRun(T0);
-    const phone = tap(newMatch("futsal", T0 + 1000), "goal", T0 + 9000);
-    saveMatch(phone);
+    const futsal = tap(newMatch("futsal", T0 + 1000), "goal", T0 + 9000);
+    saveMatch(futsal);
     expect(seedWatchMatch(workout("football", taps("goal")), ON)).toBe(true);
     expect(loadMatch()?.sport).toBe("football");
-    expect(loadMatch((one) => one.sport === "futsal")).toEqual(phone);
+    expect(loadMatch((one) => one.sport === "futsal")).toEqual(futsal);
+
+    const padel = tennisTap(newTennis("padel", T0 + 1000), "ace", T0 + 9000);
+    saveTennisMatch(padel);
+    expect(seedWatchMatch(workout("tennis", taps("us")), ON)).toBe(true);
+    expect(loadTennisMatch()?.sport).toBe("tennis");
+    expect(loadTennisMatch((one) => one.sport === "padel")).toEqual(padel);
   });
 
   it("writes basketball and tennis to their own files", () => {

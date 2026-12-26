@@ -6,6 +6,9 @@ import { DEFAULT_TONE } from "../theme/tone";
 import { BodyFigure } from "./BodyFigure";
 import { BRIDGE_BALL } from "./bridgeBall";
 import { BRIDGE_RING } from "./bridgeRing";
+import { FOOTWORK } from "./footwork";
+import { LEG_CIRCLES_STRAPS } from "./legCirclesStraps";
+import { type Motion, tracksOf } from "./motion";
 import { ROLL_UP } from "./rollUp";
 import { SEATED_ROW } from "./seatedRow";
 
@@ -42,4 +45,13 @@ test("a tool is never the yellow of what works, in light and in dark", () => {
     expect(colours.tool).not.toBe(colours.work);
     expect(colours.tool).not.toBe(colours.mat);
   }
+});
+
+test("the straps are two, one for each foot, and only with their post", async () => {
+  await render(<BodyFigure pose={LEG_CIRCLES_STRAPS} height={360} />);
+  expect(screen.getAllByTestId("figure-band", HIDDEN)).toHaveLength(2);
+  const held = (motion: Motion) => tracksOf(motion).bands.length > 0;
+  expect(held(LEG_CIRCLES_STRAPS)).toBe(LEG_CIRCLES_STRAPS.straps);
+  expect(FOOTWORK.straps).toBeUndefined();
+  expect(held(FOOTWORK)).toBe(false);
 });

@@ -117,3 +117,21 @@ lascia il giro nel file, senza salvarlo né dirlo.
 ## Esito
 
 —
+
+## Testi di «corsa» nelle fini degli sport senza percorso (da scegliere con Luca)
+
+Visti nella prova al simulatore (2026-12-26), non cambiati qui: sono testi
+di oggi, il testo nuovo lo sceglie Luca.
+
+- Chiave `"Keep running"` («Continua a correre»), tasto della fine: le
+  partite `match/MatchEnd.tsx`, `match/BasketEnd.tsx`, `match/TennisEnd.tsx`,
+  `golf/GolfEnd.tsx`; al chiuso `match/IndoorMatchEnd.tsx`,
+  `match/CourtIndoorEnd.tsx`; l'acqua `water/WaterEnd.tsx`; il volo
+  `air/FlightFinishCard.tsx`; la neve `screens/SnowFinishCard.tsx`, lo
+  scialpinismo `screens/SkiTourFinishCard.tsx`; la corsa
+  `screens/FreeRunScreen.tsx` e `screens/FinishScreen.tsx` (qui è giusto).
+- Chiave `"Sign up or log in to keep your runs and share them as drawings."`
+  (`SIGN_IN_TO_KEEP_RUNS`, `activities/activitiesDoor.ts`), la riga sotto la
+  fine senza account: `activities/RunEnd.tsx` (sotto tutte le fini senza
+  percorso qui sopra, partite comprese), `match/IndoorMatchEnd.tsx`,
+  `match/CourtIndoorEnd.tsx`, `gym/GymEnd.tsx`, `pool/PoolSwimEnd.tsx`.

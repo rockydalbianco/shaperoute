@@ -39,6 +39,7 @@ object Exercises {
         "football", "futsal" -> ExerciseType.SOCCER
         "basketball" -> ExerciseType.BASKETBALL
         "tennis", "padel" -> ExerciseType.TENNIS
+        "golf" -> ExerciseType.GOLF
         else -> ExerciseType.WORKOUT
     }
 }

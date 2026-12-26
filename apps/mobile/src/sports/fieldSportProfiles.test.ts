@@ -224,11 +224,11 @@ test("their energy is the Compendium's, whatever the speed", () => {
   }
 });
 
-test("the watch offers them since part F6, golf not yet", () => {
+test("the watch offers them since part F6", () => {
   for (const { activity } of FIELD) {
     const watch = WATCH_SPORTS.find((sport) => sport.activity === activity);
     expect(watch).toMatchObject({
-      onWatch: activity !== "golf",
+      onWatch: true,
       gps: true,
       guided: false,
       onWater: false,

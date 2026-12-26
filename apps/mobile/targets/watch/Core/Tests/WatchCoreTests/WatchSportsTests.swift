@@ -38,10 +38,10 @@ final class WatchSportsTests: XCTestCase {
     }
 
     func testTheFieldSportsAreOfferedWithTheirMatch() throws {
-        // TASK-552 part F6: each opens the page of its match; golf waits.
+        // TASK-552 part F6: each opens the page of its match.
         let offered = Set(try WatchSports.offered().map(\.activity))
         let match = WatchMatchSport.allCases.filter { offered.contains($0.rawValue) }
-        XCTAssertEqual(match, [.football, .futsal, .basketball, .tennis, .padel])
+        XCTAssertEqual(match, WatchMatchSport.allCases)
     }
 
     func testAnotherVersionIsRefused() {

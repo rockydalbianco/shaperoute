@@ -4,9 +4,9 @@ import { fromPhoneBuild } from "./phoneBuild";
 
 /**
  * The first iPhone build whose Apple Watch app offers football, futsal,
- * basketball, tennis and padel, each with the page of its match (TASK-552
- * part F, ADR-0436): the EAS build number of 1.3.0 (1.2.2 is build 19). It
- * goes up if a build 20 is made without them.
+ * basketball, tennis, padel and golf, each with the page of its match
+ * (TASK-552 part F, ADR-0436): the EAS build number of 1.3.0 (1.2.2 is
+ * build 19). It goes up if a build 20 is made without them.
  */
 export const MIN_PHONE_BUILD_FOR_MATCH = 20;
 

@@ -13,7 +13,7 @@ import {
 import { distanceLabel } from "../units/format";
 import { usePendingWatchRuns } from "./useWatchRuns";
 import {
-  forgetWatchRun,
+  letGoOfWatchRun,
   openWatchRun,
   type PendingWatchRun,
   PHONE_WATCH_RUN_DOORS,
@@ -23,7 +23,7 @@ import {
 /**
  * The workouts of the Apple Watch on top of «My activities» (TASK-370 part
  * B3c2, the user's choice «Avviso e scheda»): one card each, until it is
- * opened to the end of a run of always, with «Save», or discarded.
+ * saved, from the end of a run of always that «Open» shows, or discarded.
  */
 export function WatchRunCard({
   doors = PHONE_WATCH_RUN_DOORS,
@@ -43,7 +43,7 @@ export function WatchRunCard({
           <View style={styles.buttons}>
             <Pressable
               style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-              onPress={() => openWatchRun(run, doors)}
+              onPress={() => openWatchRun(run)}
               accessibilityRole="button"
               accessibilityLabel={`${t("Open")}, ${detailOf(run)}`}
             >
@@ -51,7 +51,7 @@ export function WatchRunCard({
             </Pressable>
             <Pressable
               style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-              onPress={() => forgetWatchRun(run.id, doors)}
+              onPress={() => letGoOfWatchRun(run, doors)}
               accessibilityRole="button"
               accessibilityLabel={`${t("Discard")}, ${detailOf(run)}`}
             >

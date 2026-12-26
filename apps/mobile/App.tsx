@@ -362,6 +362,8 @@ type Finished = {
   /** The sport a workout of the watch came with, over «Settings» at its
    * «Save» (TASK-533 part F1b); absent for a run of the phone. */
   sport?: RunActivity;
+  /** That workout saved or discarded: it waits no more (TASK-702). */
+  letGo?: () => void;
   /** The sport of «Settings» when it ended (TASK-700): it comes back when
    * «Record» shows this end again, so its card, «Keep running» and «Save»
    * are of the sport it was recorded with. */
@@ -445,6 +447,8 @@ type FreeFinished = {
   /** The sport a workout of the watch came with, over «Settings» at its end
    * (TASK-533 part F); absent for a run of the phone. */
   sport?: RunActivity;
+  /** As for `Finished` (TASK-702). */
+  letGo?: () => void;
   /** The sport of «Settings» when it ended, as for `Finished` (TASK-700). */
   stoppedWith?: Sport;
 };
@@ -1288,17 +1292,19 @@ function MuW() {
 
   // A workout of the Apple Watch, opened from its card on top of «My
   // activities» (TASK-370 part B3c2): the end of a run of always.
-  useWatchRuns((watch) => {
+  useWatchRuns((watch, letGo) => {
     if (watch.kind === "route") {
       setFinished({
         ...finishedRun(watch.run, false),
         sport: (watch.run.activity ?? "running") as RunActivity,
+        letGo,
       });
       setScreen("finish");
     } else {
       setFreeFinished({
         ...freeFinishedRun(watch.run, false),
         sport: (watch.run.activity ?? "running") as RunActivity,
+        letGo,
       });
       setScreen("runFinish");
     }
@@ -1359,10 +1365,13 @@ function MuW() {
   }
 
   /** «Done», with nobody signed in: with no score to wait for, the run
-   * leaves the phone at once. */
+   * leaves the phone at once. A workout of the watch goes on waiting, and
+   * the phone's run in the file stays (TASK-702). */
   function onFreeDone() {
-    forgetMatchOfRunInFile();
-    clearRun();
+    if (clearsPhoneRun(freeFinished)) {
+      forgetMatchOfRunInFile();
+      clearRun();
+    }
     leaveFreeFinish();
   }
 
@@ -1384,10 +1393,12 @@ function MuW() {
   }
 
   /** «Done», with nobody signed in: with no score to wait for (TASK-241),
-   * the run leaves the phone at once. */
+   * the run leaves the phone at once; a workout of the watch as above. */
   function onFinishDone() {
-    forgetMatchOfRunInFile();
-    clearRun();
+    if (clearsPhoneRun(finished)) {
+      forgetMatchOfRunInFile();
+      clearRun();
+    }
     leaveFinish();
   }
 
@@ -1441,10 +1452,14 @@ function MuW() {
     const end = endOnScreen();
     // A workout of the watch was never in the file: a run of the phone left
     // there stays (TASK-533 part F1b).
-    if (clearsPhoneRun(end.route ?? end.free)) {
+    const shown = end.route ?? end.free;
+    if (clearsPhoneRun(shown)) {
       // Its match goes with it (TASK-700).
       forgetMatchOfRunInFile();
       clearRun();
+    } else {
+      // The workout leaves the ones waiting only now (TASK-702).
+      shown?.letGo?.();
     }
     if (end.route !== null) {
       leaveFinish();

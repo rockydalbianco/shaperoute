@@ -617,13 +617,30 @@ Coordinatore.
   configurazione nuovo; Android: regole di backup). Nuovi in JS:
   `cycle/healthPeriod.ts` (modello `health/appleSleep.ts`),
   `cycle/sectionLock.ts`, `cycle/LockedSection.tsx`; `i18n/*` (righe
-  41–48).
+  41–48). **L'esclusione dal backup è uscita da qui il 2026-12-26: è
+  TASK-714, nel taglio 1.3.0** (Coordinatore). Qui restano la frase di
+  Salute e il blocco.
 - **A6 — privacy e accensione.** `about/content/{en,it,de,fr,es}.ts` al
   turno privacy (P1–P5, con la data); foto al simulatore → sì
   dell'utente → `CYCLE_ON = true` in una PR a parte, solo sulla build
   nativa che ha A5 e dopo la prova sul telefono che i file restano
   fuori dal backup. `FERTILE_DAYS_ON` solo con la risposta del
   consulente e un altro sì dell'utente.
+  **La prova del backup** (Coordinatore, 2026-12-27): un backup vero
+  dell'iPhone dell'utente sul Mac, non cifrato, con date inventate e una
+  build di prova che ha il modulo di TASK-714. Si guardano solo i nomi
+  dei file di MuW, mai il contenuto: deve esserci
+  `Documents/engine/zones.json`, e nessun nome sotto
+  `Documents/phone-only/`. Poi si cancellano la copia dell'elenco e, se
+  l'utente non lo vuole, il backup. I passi uno per uno, col comando,
+  sono in `TASK-714.md`, «La prova col backup vero». Finché non è fatta,
+  la frase «not in your phone's backup» resta solo nell'app di prova.
+  **Se andasse male, il piano di riserva**: Apple chiama quel segno
+  un'indicazione, non una garanzia. I file si possono cifrare con una
+  chiave del portachiavi che non lascia il telefono
+  (`…ThisDeviceOnly`, che `expo-secure-store` offre già): anche in un
+  backup non si leggerebbero su un altro telefono. È nativo o una
+  dipendenza nuova per la cifratura: un lavoro a parte, col suo sì.
 
 ### Risposta del Coordinatore (2026-12-23): lista approvata, A1–A6
 

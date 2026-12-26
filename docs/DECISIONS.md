@@ -766,6 +766,7 @@ lasciando le righe d'indice.
 - ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 - ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
 - ADR-0491, precisazione A2 — La pagina di «My cycle» (TASK-673 A2): una finestra a tutto schermo aperta dalla sua riga nelle Impostazioni (l'app non ha un router), riga assente a interruttore spento e pagina importata solo da quella riga; «I understand» accende la sezione e registra l'avviso insieme; spegnere tiene i dati; scheda del giorno come bozza con «Save»; segni del calendario distinti per forma, coi colori già nei token; due righe in più, approvate dall'utente il 2026-12-25, per il telefono che rifiuta; accesa solo nell'app di prova col sì dell'utente (`cycle/cycleOn.ts`), giorni fertili spenti anche lì · 2026-12-25 · Attiva
+- ADR-0491, precisazione A5 — Fuori dal backup (TASK-714, con TASK-673 A5): due cartelle, `engine/zones` e `phone-only`; su iPhone un modulo nostro segna la cartella ogni volta che la si crea e a ogni avvio, e se l'iPhone rifiuta «My cycle» non salva; su Android un plugin scrive regole di sole esclusioni, e nel passaggio diretto a un telefono nuovo le mappe passano; Apple chiama il segno un'indicazione e non una garanzia, quindi un backup vero prima di accendere «My cycle» per tutti · 2026-12-27 · Attiva
 
 ## Voci nuove
 
@@ -16364,3 +16365,54 @@ true` e la voce esce da `previewOnly.test.ts`); i giorni fertili
 aspettano il parere. La
 riga 56 nomina i giorni fertili anche con `FERTILE_DAYS_ON` spento: è
 da decidere con l'utente prima dell'accensione (nel task file).
+
+## ADR-0491, precisazione A5 — Fuori dal backup: una cartella segnata su iPhone, le regole della build su Android
+
+**Stato**: Attiva · 2026-12-27 · TASK-714, insieme all'esclusione dal backup
+di TASK-673 A5. Che cosa sta fuori è dell'utente (scelta 10 di TASK-673, «Sì,
+fuori dal backup», 2026-12-23; voce 31 della revisione del codice, «Sì,
+passale», 2026-12-26); il come è deciso dall'agente su delega dell'utente.
+
+**Contesto**: le mappe scaricate (fino a 2 GB, si riscaricano) finivano nel
+backup di iCloud, che gratis è di 5 GB. I dati di «My cycle» devono restare
+sul telefono, e la pagina lo dice. Nel progetto non c'era nessuna esclusione;
+su Android `allowBackup` è acceso, il valore di Expo, senza regole.
+
+**Decisione**:
+- **Due cartelle, non i file**: `engine/zones` e `phone-only`. Un file salvato
+  di nuovo o sostituito perde il segno di iOS; la cartella lo tiene finché
+  esiste. Chi la crea la segna ogni volta, e ogni avvio dell'app segna quelle
+  che ci sono già, fatte da una build senza modulo.
+- **iPhone**: un modulo nostro (`modules/backup-exclusion`), facoltativo: senza,
+  l'app fa quello che faceva. Un iPhone che rifiuta il segno tiene comunque le
+  mappe; «My cycle» invece non salva e lo dice col testo già approvato, perché
+  la pagina promette che quei dati non sono nel backup.
+- **Android**: un plugin di configurazione scrive due file di regole, perché
+  Android 11 e Android 12 ne leggono uno diverso. Solo `<exclude>`: con un
+  `<include>` tutto il resto uscirebbe dal backup. Dal 12 la copia su Google
+  lascia fuori le due cartelle; il passaggio diretto a un telefono nuovo solo
+  `phone-only`, così le mappe passano come prima e non si riscaricano. Il
+  plugin è il primo in `app.json`: vede le regole di ogni altro e ferma la
+  build, perché Android legge un file solo.
+- **Il resto non cambia**: posti scelti, città, indice delle zone, pesate e
+  misure restano nel backup. Dopo un ripristino contano solo le mappe che ci
+  sono davvero: quella intorno al telefono e quelle dei posti tenuti si
+  riscaricano alla prima apertura con la rete e la posizione.
+
+**Che cosa si può promettere**: su Android una cartella esclusa non viene letta
+affatto. Su iPhone il segno è quello che Apple mette a disposizione, ma la sua
+documentazione lo chiama un'indicazione al sistema, non una garanzia. Prima di
+accendere «My cycle» per tutti serve un backup vero.
+
+**Alternative scartate**: segnare i singoli file; tutta `engine/` (ci sono i
+posti scelti dalla persona); le mappe in `Caches` (iOS le cancella quando manca
+spazio, anche quelle tenute per l'uso senza rete); le regole di
+`expo-secure-store` (tengono nel backup solo le preferenze). Tenuta pronta, se
+la prova andasse male: cifrare i file di «My cycle» con una chiave che resta su
+quel telefono.
+
+**Conseguenze**: il plugin conta solo nell'impronta Android
+(`fingerprint.config.js`): una cartella in più arriva su iPhone con un'OTA, su
+Android con una build. Su Android il backup può restare fermo lo stesso: Google
+non copia nulla di un'app sopra i 25 MB, e nella stessa cartella `expo-updates`
+tiene gli aggiornamenti scaricati e una cache fino a 50 MB (TASK-725).

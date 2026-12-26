@@ -67,6 +67,8 @@ const INDOORS: ReadonlySet<RunActivity> = new Set<RunActivity>([
   "stretching",
   // A yoga session (TASK-531).
   "yoga",
+  // A pilates session (TASK-676).
+  "pilates",
 ]);
 
 /** The sports the watch does not offer yet: the open-water swim until it is
@@ -82,6 +84,8 @@ const NOT_ON_WATCH: ReadonlySet<RunActivity> = new Set<RunActivity>([
   "stretching",
   // A yoga session: its poses are the phone's (TASK-531).
   "yoga",
+  // A pilates session: its exercises are the phone's (TASK-676).
+  "pilates",
   // The field sports, until a watch build knows them (TASK-552 part F).
   // Golf is the last: the other five are on since part F6, with their match.
   "golf",

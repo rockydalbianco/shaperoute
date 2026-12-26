@@ -119,6 +119,7 @@ const NOT_READ_BY_THE_APP = new Set([
   "gym-session-stretch",
   "pool-swim-heart",
   "yoga-session",
+  "pilates-session",
   // A run indoors added from Apple Health (TASK-672 part S2): sent by
   // part A2.
   "indoor-run",
@@ -140,9 +141,6 @@ const NOT_READ_BY_THE_APP = new Set([
   // No app screen shows the answers to a group's question yet (TASK-656
   // part B reads it).
   "group-askers",
-  // Nor does the app post a «Prevention» routine yet (TASK-634 part D reads
-  // it).
-  "my-prevention-post",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

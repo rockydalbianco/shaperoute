@@ -8,6 +8,7 @@ import { keptList } from "../storage/keptList";
 import { isMatchSport } from "./matchSport";
 import { belongsToRun, matchRequest } from "./matchState";
 import { loadMatch, saveMatch } from "./matchStore";
+import { untouchedMatch } from "./untouched";
 
 /**
  * The match of a run just saved (TASK-552 part B3, ADR-0436), in a file of
@@ -100,6 +101,11 @@ export function keepMatchOfRun(
     match.sport !== activity ||
     !belongsToRun(match, first, last, nowMs)
   ) {
+    return false;
+  }
+  if (untouchedMatch(match)) {
+    // Never touched: no 0–0 in the season, the run alone (TASK-700).
+    saveMatch(null);
     return false;
   }
   const kept = keepMatchFor(owner, key, matchRequest(match, first, last), nowMs);

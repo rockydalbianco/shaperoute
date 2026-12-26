@@ -17,6 +17,7 @@ import { fontWeight, shareColour, shareInk } from "../../theme/tokens";
 import { POST_RESULTS, type PostResult, type PostRun } from "../postRun";
 import { type Box, ownerName } from "../trackPhotoFrame";
 import { MAP_CREDIT } from "../videoMap";
+import { lookPalette } from "./lookMap";
 import {
   LOOK_COLOURS,
   LOOK_LINE,
@@ -91,7 +92,7 @@ export const LookPicture = forwardRef<View, Props>(function LookPicture(
   const numbers = lookNumbers(run, shown);
   const name = username === null ? null : ownerName(username);
   const title = look === "photo" ? null : run.title;
-  const mapped = look !== "photo" && map !== null;
+  const mapped = lookPalette(look) !== null && map !== null;
   const backed = mapped || (look === "photo" && photo !== null);
   const day = run.startedAt === undefined ? "" : dayLabel(run.startedAt);
   const caption = [numbers.map(({ value }) => value).join(" · "), day].filter(Boolean);
@@ -163,7 +164,7 @@ export const LookPicture = forwardRef<View, Props>(function LookPicture(
       </View>
       {look !== "print" && (
         <Row frame={frame} top={frame.headTop}>
-          <Mark width={width} ink={colours.ink} />
+          <Mark width={width} ink={colours.ink} turned={look === "yellow"} />
           {name !== null && (
             <Words
               style={[
@@ -195,7 +196,7 @@ export const LookPicture = forwardRef<View, Props>(function LookPicture(
           {title}
         </Words>
       )}
-      {look === "night" && (
+      {(look === "night" || look === "yellow") && (
         <Row frame={frame} top={frame.numbersTop}>
           {numbers.map(({ key, name: label, value }) => (
             <View key={key} style={styles.number} testID="look-number">
@@ -395,8 +396,19 @@ function LargeNumbers({
   );
 }
 
-/** The logo's heart on its yellow and «MuW». */
-function Mark({ width, ink }: { width: number; ink: string }) {
+/** The logo's heart on its yellow and «MuW»; `turned`, on the yellow ground,
+ * the heart yellow on black, or its square would not show. */
+function Mark({
+  width,
+  ink,
+  turned = false,
+}: {
+  width: number;
+  ink: string;
+  turned?: boolean;
+}) {
+  const under = turned ? shareInk.dark : shareColour.yellow.vivid;
+  const heart = turned ? shareColour.yellow.vivid : shareInk.dark;
   const size = width * LOOK_SIZE.mark;
   const heartWidth = size * LOGO.heart;
   const line = size * LOGO.line;
@@ -410,6 +422,7 @@ function Mark({ width, ink }: { width: number; ink: string }) {
         style={[
           styles.logo,
           { width: size, height: size, borderRadius: size * LOGO.corner },
+          { backgroundColor: under },
         ]}
         testID="look-logo"
       >
@@ -419,9 +432,9 @@ function Mark({ width, ink }: { width: number; ink: string }) {
               key={index}
               style={[
                 styles.absolute,
-                styles.logoInk,
                 { left: piece.left, top: piece.top, width: piece.width, height: line },
                 {
+                  backgroundColor: heart,
                   borderRadius: line / 2,
                   transform: [{ rotate: `${piece.angle}deg` }],
                 },
@@ -434,7 +447,7 @@ function Mark({ width, ink }: { width: number; ink: string }) {
               styles.logoDot,
               { left: startX * scale - dot / 2, top: startY * scale - dot / 2 },
               { width: dot, height: dot, borderRadius: dot / 2 },
-              { borderWidth: size * LOGO.ring },
+              { borderWidth: size * LOGO.ring, borderColor: heart },
             ]}
           />
         </View>
@@ -555,13 +568,8 @@ const styles = StyleSheet.create({
   logo: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: shareColour.yellow.vivid,
-  },
-  logoInk: {
-    backgroundColor: shareInk.dark,
   },
   logoDot: {
     backgroundColor: shareInk.light,
-    borderColor: shareInk.dark,
   },
 });

@@ -50,6 +50,16 @@ from shaperoute_api.prevention_posts import (
 from shaperoute_api.reads import READS_HEADER
 
 KEY = "pv4n8s2k7d1q"
+
+
+def _without_prevention(reads: str) -> str:
+    return ",".join(kind for kind in reads.split(",") if kind != "prevention")
+
+
+# The app says `prevention` since part D: here «today's app» is the one of
+# before, which does not.
+TODAY_APP = _without_prevention(TODAY_APP)
+PHOTOS_APP = _without_prevention(PHOTOS_APP)
 PREVENTION_APP = f"{TODAY_APP},prevention"
 # Every kind of post without a run but this one.
 EVERYTHING_ELSE = f"{PHOTOS_APP},sleep,plans,routines,recipes"

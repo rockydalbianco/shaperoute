@@ -92,6 +92,8 @@ export type Motion = {
   /** The mat, seen from its side or, lying on the side, from above. */
   mat?: { left: number; right: number; top: number; bottom: number };
   reformer?: boolean;
+  /** With the straps, which come from a post behind the head. */
+  straps?: boolean;
   /** Where the hand or the foot passes. */
   trail: readonly Point[];
   at: (t: number) => Body;

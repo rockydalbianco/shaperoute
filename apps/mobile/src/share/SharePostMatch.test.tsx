@@ -74,12 +74,12 @@ function WithDoor({ children }: { children: ReactNode }) {
   );
 }
 
-async function show(run: PostRun) {
+async function show(run: PostRun, from: { owner?: string; first?: "photo" } = {}) {
   await render(
     <SafeAreaProvider initialMetrics={METRICS}>
       <FollowsContext.Provider value={follows()}>
         <WithDoor>
-          <SharePost run={run} onClose={jest.fn()} />
+          <SharePost run={run} onClose={jest.fn()} {...from} />
         </WithDoor>
       </FollowsContext.Provider>
     </SafeAreaProvider>,
@@ -141,6 +141,21 @@ test("from the Feed without its match, the poster as before", async () => {
   await show({ ...RUN, key: null, drawingId: "d1" });
   expect(screen.queryByTestId("match-share-picture")).toBeNull();
   expect(screen.getByTestId("post-image")).toBeTruthy();
+});
+
+test("another member's match is a photo with its line, never its card", async () => {
+  const from = { owner: "ada", first: "photo" } as const;
+  await show({ ...RUN, key: null, drawingId: "d1" }, from);
+  expect(fetchSpy).not.toHaveBeenCalled();
+  expect(screen.queryByTestId("match-share-picture")).toBeNull();
+  expect(screen.getByTestId("share-format-photo")).toBeSelected();
+  expect(screen.getByTestId("track-photo-empty")).toBeTruthy();
+});
+
+test("nor when its match came with it", async () => {
+  await show({ ...RUN, match: MATCH }, { owner: "ada", first: "photo" });
+  expect(screen.queryByTestId("match-share-picture")).toBeNull();
+  expect(screen.getByTestId("track-photo-empty")).toBeTruthy();
 });
 
 test("another sport's post asks for no match", async () => {

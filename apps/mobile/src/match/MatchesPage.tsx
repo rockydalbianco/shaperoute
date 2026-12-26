@@ -196,6 +196,12 @@ type RowProps = {
   testID: string;
 };
 
+/** The line as it is drawn: a word joiner after the dash of a score, so
+ * «2–1» is never split over two lines. */
+export function scoresWhole(line: string): string {
+  return line.replace(/(\d[–-])(?=\d)/g, "$1\u2060");
+}
+
 export function Row({ label, detail, value, onPress, testID }: RowProps) {
   return (
     <Tap
@@ -207,9 +213,8 @@ export function Row({ label, detail, value, onPress, testID }: RowProps) {
       testID={testID}
     >
       <View style={styles.rowText}>
-        <Text style={styles.rowLabel} numberOfLines={1}>
-          {label}
-        </Text>
+        {/* As many lines as it needs: long names must not cut the score. */}
+        <Text style={styles.rowLabel}>{scoresWhole(label)}</Text>
         {detail !== null && (
           <Text style={styles.muted} numberOfLines={1}>
             {detail}

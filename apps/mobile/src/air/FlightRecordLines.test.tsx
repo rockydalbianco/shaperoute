@@ -11,8 +11,14 @@ import { Alert, View } from "react-native";
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
 import { activityKey } from "../activities/activityKey";
 import { saveOutbox } from "../activities/outbox";
+import { NOT_CHOSEN } from "../api/drawings";
 import type { FlightBest, FlightBests } from "../api/flightBests";
-import { addFix, emptyTrack, type Track } from "../navigation/trackRecorder";
+import {
+  addFix,
+  emptyTrack,
+  pauseTrack,
+  type Track,
+} from "../navigation/trackRecorder";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { saveUnitsChoice } from "../units/units";
 import { forgetFlightBests, seeFlightBests } from "./flightBestsSeen";
@@ -177,16 +183,19 @@ test("never against itself: once saved, the records are its own", async () => {
   expect(screen.queryByTestId("flight-record-farthest")).toBeNull();
 });
 
-test("two flights without a network: the second is measured on the first, if it was saved", async () => {
+test("the second flight of a day is measured on the first, sent or not", async () => {
+  seeFlightBests(OWNER, BEFORE);
+  await render(end(flight(0, 1900)));
+  expect(lines()[0]).toBe("Your highest flight, 2200 m");
+  // The first may have left the phone since: it counts all the same.
+  await render(end(flight(3_600_000)));
+  expect(lines()).toEqual([]);
+});
+
+test("nothing with a flight on the phone from before the app was opened again", async () => {
   seeFlightBests(OWNER, BEFORE);
   const morning = flight(0, 1900);
   const noon = flight(3_600_000);
-  await render(end(morning));
-  expect(lines()[0]).toBe("Your highest flight, 2200 m");
-  // Discarded: it was never a record, and the next one is.
-  await render(end(noon));
-  expect(lines()[0]).toBe("Your highest flight, 1800 m");
-  // Saved, and still on the phone: the records are its own.
   saveOutbox([
     {
       id: activityKey(morning.fixes[0]),
@@ -201,10 +210,59 @@ test("two flights without a network: the second is measured on the first, if it 
         style: null,
         title: null,
       },
+      drawing: { ...NOT_CHOSEN, activity: "paragliding" },
     },
   ]);
   await render(end(noon, { waiting: 1 }));
   expect(lines()).toEqual([]);
+});
+
+test("the card says one time, though «Pause» was touched later", async () => {
+  seeFlightBests(OWNER, BEFORE);
+  await render(end(pauseTrack(flight(), 465_000)));
+  expect(lines()).toContain("Your longest flight, 7:00");
+  expect(screen.getByLabelText("Flight time: 7:00")).toBeOnTheScreen();
+});
+
+test("no time and no distance that the API would count otherwise", async () => {
+  seeFlightBests(OWNER, BEFORE);
+  let track = flight();
+  // A glide at 14 m/s to the end: the API does not believe it.
+  for (let s = 422; s <= 480; s += 2) {
+    track = addFix(track, {
+      point: [START[0] + (4440 + 14 * (s - 420)) * METRE, START[1]],
+      timeMs: s * 1000,
+      accuracyM: 5,
+      altitudeM: 1600,
+    });
+  }
+  await render(end(track));
+  expect(screen.getByTestId("flight-record-highest")).toBeOnTheScreen();
+  expect(screen.queryByTestId("flight-record-longest")).toBeNull();
+  expect(screen.queryByTestId("flight-record-farthest")).toBeNull();
+});
+
+test("a card that tells the walk from the flight says neither its time nor its distance", async () => {
+  seeFlightBests(OWNER, BEFORE);
+  let track = emptyTrack();
+  // Five minutes on foot to the take-off, then the flight.
+  for (let s = 0; s < 300; s += 2) {
+    track = addFix(track, {
+      point: [START[0] + (1.4 * s - 420) * METRE, START[1]],
+      timeMs: s * 1000,
+      accuracyM: 5,
+      altitudeM: 1500,
+    });
+  }
+  for (const fix of flight(300_000).fixes) {
+    track = addFix(track, fix);
+  }
+  await render(end(track));
+  expect(screen.getByTestId("flight-split")).toBeOnTheScreen();
+  expect(lines()).toEqual([
+    "Your highest flight, 1800 m",
+    "Your fastest flight, 43.2 km/h",
+  ]);
 });
 
 test("the records come from the page with «Record your flight»", async () => {

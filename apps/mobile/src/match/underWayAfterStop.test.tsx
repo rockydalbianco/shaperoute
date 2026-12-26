@@ -151,3 +151,14 @@ test("golf goes on after «Stop» and «Keep running»", async () => {
   expect(view.result.current[0]?.startedMs).toBe(T0);
   expect(loadGolfRound()?.startedMs).toBe(T0);
 });
+
+test("golf: a round begun after the last fix kept is found when the app opens again", async () => {
+  // Fixes 10:00-10:02 on the tee, «Done» at 10:05, app closed, open at 10:08.
+  const run = startRun(FREE_ROUTE, T0);
+  run.onFix(fix(T0), false);
+  run.leave(T0 + 2 * MIN);
+  run.onFix(fix(T0 + 2 * MIN, 30), false);
+  saveGolfRound(newGolfRound(T0 + 5 * MIN, 9));
+  const view = await renderHook(() => useGolfUnderWay(emptyTrack(), at(T0 + 8 * MIN)));
+  expect(view.result.current[0]?.startedMs).toBe(T0 + 5 * MIN);
+});

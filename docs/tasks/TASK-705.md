@@ -1,7 +1,8 @@
 # TASK-705 — Le code di invio tengono ciò che il server non ha rifiutato
 
 **Stato**: In corso
-**Fase**: 3 · **Branch**: `fix/TASK-705-queues-wait-for-route` (PR 1), PR 2 dopo la #2552
+**Fase**: 3 · **Branch**: `fix/TASK-705-queues-wait-for-route` (PR 1, #2564,
+in `main` dal 2026-12-26), `fix/TASK-705-send-on-return` (PR C); PR 2 dopo la #2552
 
 ## Obiettivo
 
@@ -30,8 +31,9 @@ che manca. Tutto il resto dell'API è un no, anche un 404 con parole proprie.
 In un post di sole foto aspetta solo la foto che non è passata: le altre
 partono, l'ordine va per ultimo. Le cancellazioni partono prima di tutto.
 
-Nessun timer nuovo: ogni coda usa le occasioni che aveva già, che non sono le
-stesse per tutte (vedi «Seguito», punto 4). Le giornate di sci riprovano già
+Nessun timer nuovo: ogni coda usa le occasioni che aveva già. Dalla PR C anche
+palestra, piscina, stretching e partite al chiuso partono al ritorno in primo
+piano, se in quella coda aspetta qualcosa (`api/useSendOnReturn.ts`). Le giornate di sci riprovano già
 ogni minuto con l'app davanti, per 7 giorni al massimo: ora anche con la rotta
 che manca. Restano i limiti di prima: 20 elementi per conto (per Strava 20 sul
 telefono), o 30 giorni per partite, sonno e attrezzatura.
@@ -59,6 +61,8 @@ Perciò sempre prima il server, poi l'app.
       viene cancellato lo stesso, e prima delle foto degli altri.
 - [ ] Un allenamento con gli esercizi da nascondere non pubblica il post
       finché il server non li ha nascosti.
+- [ ] Palestra, piscina, stretching e partite al chiuso: ciò che aspetta parte
+      al ritorno in primo piano, una volta sola.
 - [ ] Nessun testo nuovo.
 
 ## File toccati
@@ -85,6 +89,18 @@ stretchSport/useStretchOutbox.test.tsx
 services/api/tests/test_missing_route_words.py (nuovo)
 ```
 
+PR C, in `apps/mobile/src`:
+
+```
+api/useSendOnReturn.ts (nuovo)
+api/useSendOnReturn.test.tsx (nuovo)
+gym/useGymOutbox.ts
+gym/GymByHand.tsx
+pool/usePoolOutbox.ts
+stretchSport/useStretchOutbox.ts
+match/useIndoorOutbox.ts
+```
+
 PR 2:
 
 ```
@@ -107,8 +123,18 @@ social/outfit/outfitKept.ts
 
 ## Seguito
 
-Dalla rilettura della #2564 (2026-12-25). Non sono in queste due PR; divisione
-e numeri li decide il Coordinatore.
+Dalla rilettura della #2564 (2026-12-25), tutto dentro TASK-705. Ordine del
+Coordinatore, una PR alla volta: PR 2 (disegni, dopo la #2552), PR C (punto 4),
+PR B (punto 3), PR A (punti 1 e 2). La C è passata avanti perché la #2552 non
+era ancora in `main`.
+
+Scelte di Luca per la PR A (2026-12-25 e 26):
+
+- gli allenamenti fermi per un errore del server ripartono da soli;
+- i vecchi post già segnati «rifiutati» non si pubblicano da soli: restano sul
+  telefono con «Try again» («sì, lasciali sul telefono con «Try again»») e non
+  contano nei 20. Dove si vedono e i testi, nelle cinque lingue, li approva
+  Luca prima che si scriva il codice.
 
 1. **Lo stato HTTP dentro `api_error`**: oggi l'app riconosce un 5xx dal
    codice, e uno con un codice che non conosce passa per un no. Con lo stato
@@ -124,7 +150,8 @@ e numeri li decide il Coordinatore.
    dispositivo. Tenere nel file la scelta che il server ha già preso, e non
    rimandarla se è la stessa.
 4. **Il ritorno in primo piano** per palestra, piscina, stretching e partite
-   al chiuso: oggi partono solo all'apertura, all'accesso o a un nuovo «Salva».
+   al chiuso, che partivano solo all'apertura, all'accesso o a un nuovo
+   «Salva». **Fatto nella PR C.**
 
 ## Esito
 

@@ -17,6 +17,7 @@ import { MOUNTAIN_BIKING } from "./mountain_biking";
 import { PADDLING } from "./paddling";
 import { PADEL } from "./padel";
 import { PARAGLIDING } from "./paragliding";
+import { PILATES } from "./pilates";
 import { RUNNING } from "./running";
 import { SAILING } from "./sailing";
 import { SKI_TOURING } from "./ski_touring";
@@ -69,6 +70,7 @@ export const SPORT_PROFILES: readonly SportProfile[] = [
   GYM,
   STRETCHING,
   YOGA,
+  PILATES,
 ];
 
 /** The activity a request without one is: its request keeps no field. */

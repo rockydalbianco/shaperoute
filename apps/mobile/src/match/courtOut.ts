@@ -9,6 +9,7 @@ import { keptList } from "../storage/keptList";
 import { basketBelongsToRun, basketRequest } from "./basketState";
 import { COURT_MATCHES_ON } from "./courtOn";
 import { loadCourtMatch, saveCourtMatch } from "./courtStore";
+import { untouchedBasket } from "./untouched";
 
 /**
  * The court match of a run just saved (TASK-552 part D2a, ADR-0436), in a
@@ -127,6 +128,11 @@ export function keepCourtMatchOfRun(
     match.sport !== activity ||
     !basketBelongsToRun(match, first, last, nowMs)
   ) {
+    return false;
+  }
+  if (untouchedBasket(match)) {
+    // Never touched: no 0–0 in the season, the run alone (TASK-700).
+    saveCourtMatch(null);
     return false;
   }
   const done = keepCourtMatchFor(owner, key, basketRequest(match, first, last), nowMs);

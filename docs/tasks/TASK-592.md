@@ -1730,8 +1730,8 @@ vale per uno sport di cui il server non ha il nome.
 
 - 2026-12-26: **seconda rilettura di #2501** (sul delta fino a 414f4232):
   nessun blocco, nessuno vede più di quanto la persona permette. Quattro
-  ritocchi, scritti **in locale** in 32be5f8e insieme all'unione con main
-  (c1cfc6cd): si carica una volta sola, quando ci sono le due frasi.
+  ritocchi, scritti in 32be5f8e dopo l'unione con main (c1cfc6cd); caricati
+  il 27-12 con 0e9950a0.
   - **Dopo «Stop sharing» la catena finisce**: una live fatta poi a mano per
     un amico poteva finire sulla mappa, se la richiesta di quella fermata era
     ancora aperta. Lo store conta quante volte non c'era più nessuna live
@@ -1747,15 +1747,15 @@ vale per uno sport di cui il server non ha il nome.
     l'orologio del telefono spostato indietro; il giro non scavalca una
     richiesta ancora in viaggio; il gesto di uscita di VoiceOver chiude
     elenco o scheda, poi la mappa.
-  - **Due frasi da approvare**, e valgono per l'app di tutti dal prossimo
-    aggiornamento: «Così si ferma la live che stai condividendo adesso.» e
+  - **Due frasi, approvate il 27-12** (scelta 30); valgono per l'app di tutti
+    dal prossimo aggiornamento: «Così si ferma la live che stai condividendo adesso.» e
     «La live programmata non è partita. Quella che stai condividendo adesso
     va avanti.»
   - 52 errori messi apposta, tutti presi.
 
 - 2026-12-26: **G1-8: una live finisce anche se manca la rete** (chiesta dal
-  Coordinatore, lista dei file approvata). **PR #2588** (cb8523bb), da main e
-  prima di #2501, per l'uscita pubblica. Prima, per ogni live e
+  Coordinatore, lista dei file approvata). **PR #2588**, in main
+  il 27-12 (e7b52fec), prima di #2501, per l'uscita pubblica. Prima, per ogni live e
   per tutti: se la rete manca alla fine o su «Smetti», il telefono ci prova
   per meno di un minuto e poi rinuncia. La live resta «LIVE» nel Feed e nel
   link fino a 24 ore, ferma all'ultimo punto arrivato.
@@ -1809,6 +1809,20 @@ vale per uno sport di cui il server non ha il nome.
     dice più «LIVE» (`planned_lives.SHARE_ON`). N è una scelta di prodotto.
   - **Una frase che oggi non è vera**: senza rete «Smetti» dice «Nessuno
     potrà più seguirti». Con la G1-8 lo diventa quando torna la rete.
+- 2026-12-27: **#2501 caricata sopra main con #2588 e #2592** (0e9950a0):
+  un'unione sola, un solo file in conflitto (`liveShareStore.ts`). Resta
+  bozza fino al passo 55.
+  - **Nuovo nell'unione**: mentre una live ne sostituisce un'altra lo stato è
+    «in partenza», ma quella di prima sta ancora trasmettendo. Lo store ora
+    ricorda quale (`sentId`): «Smetti» o la fine in quel momento, senza rete,
+    valgono anche per lei. L'account di una live nuova è quello di quando è
+    stata chiesta, anche se prima aspetta quella della mappa.
+  - **«Nessuno» con l'app riaperta a metà corsa**: la live fatta dalla mappa
+    la ferma il server (`made_for_map`, #2517); il telefono non ne sa più
+    niente e non serve.
+  - **Avvisi con più di tre pulsanti** (TASK-720): quelli della #2501 ne hanno
+    due, `ui/noLongAlert.test.ts` è verde.
+  - **Provato**: 1804 test veri sul Mac, tipi e stile; 102 errori messi apposta, tutti presi.
 - 2026-12-27: **da decidere (Luca): la live che riparte con la corsa.** Oggi,
   e anche dopo #2588, se il telefono chiude MuW a metà corsa la corsa si
   riapre e va avanti, ma la live resta ferma all'ultimo punto fino alla fine.

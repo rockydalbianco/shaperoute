@@ -307,8 +307,10 @@ final class WorkoutManager: NSObject, ObservableObject {
         // A watch left on the summary takes the phone's next workout
         // (TASK-713). Before the phone is heard: leaving the summary stops
         // the updates, and the start heard after it starts them anew.
-        if case let .start(_, .phone, at) = message, phase == .finished,
-            SummaryLeave.leaves(startAt: at, finishedAtMs: finishedAtMs)
+        // The workout on the summary is not touched: its record, session
+        // and builder left with `close`, and its track goes from `endings`.
+        if case let .start(_, .phone, at) = message,
+            SummaryLeave.leaves(phase, startAt: at, finishedAtMs: finishedAtMs)
         {
             done()
         }

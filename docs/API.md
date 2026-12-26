@@ -5298,7 +5298,10 @@ Nell'app tutto è dietro `LIVE_VIDEO_ON`, spento.
   sicurezza hanno il campo sempre `null`: il video sulla pagina è la parte
   D. **`GET /live-map` non lo porta mai**: a uno sconosciuto della mappa
   non arriva nemmeno l'id della live. Da `stopped` o `expired` non c'è
-  più; nell'ora dopo `finished` sì, e non se ne aggiunge uno nuovo.
+  più, e nemmeno da `finished`: l'aggiornamento che porta `finished` lo
+  svuota (come il `DELETE` di chi ha la live), così nell'ora in cui resta
+  il riepilogo non si vede più un video dimenticato acceso; non se ne
+  aggiunge uno nuovo.
 - **Segnalato** (`POST /reports` con `kind: "live_video"` e l'id della
   live, sotto in «Block and report»): solo da chi può aprire la live.
   «Hide» dell'email lo nasconde a tutti tranne a chi ha la live

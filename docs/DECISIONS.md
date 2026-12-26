@@ -770,7 +770,8 @@ lasciando le righe d'indice.
 
 ## ADR-0492 — Pilates come sport a sé, con attrezzi, sulla strada delle sessioni di stretching
 
-**Stato**: Accettata · 2026-12-23 · TASK-676. Numero dal Coordinatore
+**Stato**: Accettata · 2026-12-23 · TASK-676. **Dal 2026-12-27 non si accende
+in MuW**. Numero dal Coordinatore
 (fork 7). Scelte di prodotto dell'utente 1–13 e testi nelle cinque lingue
 approvati il 2026-12-23 (`tasks/TASK-676.md`); il resto deciso dall'agente
 su delega dell'utente.

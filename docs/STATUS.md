@@ -341,11 +341,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   telefono e fuori dal backup, 59 testi e privacy approvati, lista A1–A6
   approvata. In corso A1 (registro e stime, spenta); esce con la build
   nativa dopo la 1.3.0. File: — · `tasks/TASK-673.md`
-- **TASK-676 — Pilates come sport a sé** · ADR-0492; parte 0 chiusa il
-  2026-12-23: tappetino e quattro attrezzi, 27 esercizi, 10 sessioni. P (la
-  prova del disegno, tre figure) in `main` (#2493), nessuna schermata la apre.
-  Poi A–E; prima dell'accensione la prova su un Android vero e il sì
-  dell'utente. File: — · `tasks/TASK-676.md`
+- **TASK-676 — Pilates come sport a sé** · ADR-0492; **fermo**: golf e
+  pilates non si accendono in MuW, deciso il 2026-12-27. P, A, B, C, D in
+  `main`, spente; la 0137 va sul server col passo 55. File: — ·
+  `tasks/TASK-676.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

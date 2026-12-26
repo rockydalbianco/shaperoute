@@ -1,8 +1,8 @@
 # TASK-676 — Pilates
 
-**Stato**: parte 0 chiusa il 2026-12-23; parte P (#2493) approvata
-dall'utente e «pronta» il 2026-12-25; le parti A–E aspettano il via del
-Coordinatore
+**Stato**: Fermo in MuW dal 2026-12-27. Le parti P, A, B, C e D sono in
+`main`, spente; la parte E non si fa: golf e pilates non si accendono in MuW,
+deciso il 2026-12-27
 **Filone**: Allenamento
 **Branch**: `docs/TASK-676-part-0` (solo documenti, senza PR); poi una PR
 per parte
@@ -436,6 +436,43 @@ ripetizioni sono scelte dell'agente):
 - Ripetizioni e giri: da 4 a 25 per esercizio, sessioni in 1 o 2 giri coi
   minuti approvati.
 
+### Esito delle parti A, B e D (2026-12-27)
+
+**Golf e pilates non si accendono in MuW**, deciso il 2026-12-27. Il codice
+resta in `main`, spento.
+
+- **A, il server** (#2520): `pilates` fra le attività senza traccia, salvata
+  come le sessioni di stretching. La migrazione 0137 allarga
+  `runs_activity_check` e `runs_track_check` con vincoli `NOT VALID`, senza
+  rileggere `runs`; regge prima o dopo la 0135. **Non ancora sul server al
+  2026-12-27**: ci va col passo 55, col sì dell'utente; a sport spento non
+  cambia niente.
+- **B, contratto e registri** (#2537): Apple Salute 66, Health Connect 48,
+  2,8 MET (Compendium 2024, 02105), segno a V sul tappetino ed emoji 🤸
+  scelti dall'utente. Fuori dall'orologio. La pagina dei post del sito
+  conosce «Pilates»; la home no, con un'eccezione dichiarata (`NOT_ON_YET`
+  in `site/tests/guide.test.mjs`).
+- **D1, lo schermo** (#2550): prepararsi, esercizio, fine, come nello
+  schizzo approvato. Le ripetizioni seguono la figura; uscendo dall'app va in
+  pausa; una sessione senza un esercizio finito non si salva.
+- **D2, la modalità** (#2567): Feed · Today · Sessions · Explore · Profile,
+  dietro `PILATES_ON = false`. «Sessions» (Sessioni, Einheiten, Séances,
+  Sesiones) approvata dall'utente il 2026-12-25.
+- **Diverso dallo schizzo**: alla fine niente battito medio (il contratto lo
+  accetta solo per le sessioni di un'altra app); le ripetizioni si vedono ma
+  non si salvano.
+- **Cosa vede oggi una persona**: nelle build degli store niente; in Expo Go
+  e nell'app di prova la voce «Pilates · Soon», che non si può scegliere.
+
+**Accensione nella sola app di prova: scritta e NON pubblicata.** Ramo
+locale `feat/TASK-676-e1-try-out-switch` (fcded12a, cinque file, jest 174 su
+174), con una copia in `out/TASK-676/d/` (file `.patch`). Non si spinge senza
+una nuova scelta dell'utente.
+
+**Non provato**: nessuno ha ancora guardato lo schermo e la modalità su un
+telefono; restano da fare la fluidità su un Android vero e il controllo
+dell'insegnante. Guida per la prova: `out/TASK-676/d/PROVA-LUCA-PILATES.md`.
+
 ## Criteri di accettazione
 
 - [ ] La schiena si piega in modo continuo, senza scatti, su un iPhone e
@@ -468,10 +505,10 @@ ripetizioni sono scelte dell'agente):
 
 ## Dove si riparte
 
-Parte P, al via del Coordinatore: base in «Ordine e vincoli», movimenti in
-`out/TASK-676/schizzo-pilates.html` (checkout principale: le pose chiave
-sono in `RK`, `single` e `reformer`), schermo in
-`out/TASK-676/schizzo-schermo.html`.
+Niente da fare finché la scelta resta questa. Il codice è in
+`apps/mobile/src/pilates/` (dati, testi, schermo, modalità) e `src/figure/`
+(le figure); prima di un'accensione, i criteri di accettazione ancora aperti
+qui sopra.
 
 ## File toccati
 

@@ -1319,7 +1319,7 @@ function MuW() {
     // A match with no line from the GPS goes to its end indoors (TASK-700),
     // never lost in silence. With one indoors there already, nothing moves
     // and the recording goes on: that one is over the app, to finish first.
-    const show = (stop: FreeStop<FreeRun>) => {
+    const show = (stop: FreeStop<FreeRun>): void => {
       if (stop.kind === "stay") {
         return;
       }

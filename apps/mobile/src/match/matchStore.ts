@@ -9,15 +9,18 @@ import {
 import { currentOwner } from "../account/currentOwner";
 import { isFiniteNumber } from "../api/guards";
 import { keptList } from "../storage/keptList";
-import type { MatchUnderWay } from "./matchState";
+import { belongsToRun, type MatchUnderWay } from "./matchState";
+import { waitingAfter } from "./matchWaiting";
 import { isLiveScore, isRaisedOrAbsent } from "./play/liveScore";
+import { untouchedMatch } from "./untouched";
 
 /**
  * The match under way, in a file of the app's documents (TASK-552 part B3),
  * as a swim in a pool (pool/poolStore.ts): an app closed in the middle, or
  * killed by the phone, opens on it again, with its halves and its taps. At
- * «Save» the run takes it (activities/activitiesDoor.ts). A list of none or
- * one, with the account it belongs to (TASK-507).
+ * «Save» the run takes it (activities/activitiesDoor.ts). A list, each with
+ * the account it belongs to (TASK-507): none or one, and after it the match
+ * of a run of the phone not saved yet (matchWaiting.ts).
  */
 
 export const MATCH_FILE = "match.json";
@@ -122,21 +125,31 @@ function withoutOwner(item: Kept): MatchUnderWay {
   return match;
 }
 
-/** The match left under way (or ended and not saved yet); null when none. */
-export function loadMatch(): MatchUnderWay | null {
+/** The match left under way (or ended and not saved yet); with `of`, the
+ * first it says yes to, one that waits after it too. Null when none. */
+export function loadMatch(
+  of: (match: MatchUnderWay) => boolean = () => true,
+): MatchUnderWay | null {
   // Another account's waits in the file, hidden, until it signs in again.
-  const mine = kept.load().find(isMine);
-  return mine === undefined ? null : withoutOwner(mine);
+  return kept.load().filter(isMine).map(withoutOwner).find(of) ?? null;
 }
 
-/** Keeps `match`, or with null forgets it; false when the phone refuses. */
+/** Keeps `match` as the one under way, or with null forgets that one; false
+ * when the phone refuses. The match of a run of the phone not saved yet is
+ * never written over by another: it waits after it (matchWaiting.ts). */
 export function saveMatch(match: MatchUnderWay | null): boolean {
-  const others = kept.load().filter((one) => !isMine(one));
+  const list = kept.load();
+  const mine = list.filter(isMine);
+  const others = list.filter((one) => !isMine(one));
   if (match === null) {
-    return kept.save(others);
+    return kept.save([...others, ...mine.slice(1)]);
   }
   const owner = currentOwner();
-  return kept.save([...others, owner === null ? match : { ...match, owner }]);
+  return kept.save([
+    ...others,
+    owner === null ? match : { ...match, owner },
+    ...waitingAfter(match, mine, untouchedMatch, belongsToRun),
+  ]);
 }
 
 /** Deletes the match of `owner` left on the phone: the account is deleted,

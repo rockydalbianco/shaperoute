@@ -1,12 +1,15 @@
 import { setCurrentOwner } from "../account/currentOwner";
+import { newGolfRound } from "../golf/golfState";
 import { loadGolfRound, saveGolfRound } from "../golf/golfStore";
-import { basketPointsOf } from "../match/basketState";
+import { basketPointsOf, newBasket } from "../match/basketState";
 import { loadCourtMatch, saveCourtMatch } from "../match/courtStore";
 import { countOf, newMatch, tap, whistle } from "../match/matchState";
 import { keepMatchOfRun } from "../match/matchOut";
 import { loadMatch, saveMatch } from "../match/matchStore";
-import { tennisCountOf } from "../match/tennisState";
-import { loadTennisMatch } from "../match/tennisStore";
+import { newTennis, tennisCountOf, tennisTap } from "../match/tennisState";
+import { loadTennisMatch, saveTennisMatch } from "../match/tennisStore";
+import { FREE_ROUTE } from "../navigation/freeRun";
+import { clearRun, startRun } from "../navigation/trackStore";
 import { matchOfWatchTrack, seedWatchMatch } from "./watchMatchSeed";
 import { watchRunOf } from "./watchRun";
 import type { WatchTrack, WatchTrackTap } from "./watchTrack";
@@ -52,8 +55,25 @@ function taps(...keys: string[]): WatchTrackTap[] {
   return keys.map((key, i) => ({ id: `tap-${i}`, key, atMs: T0 + 60_000 * (i + 1) }));
 }
 
+/** A run of the phone from `atMs`, 40 minutes long, not saved yet. */
+function phoneRun(atMs: number): void {
+  const run = startRun(FREE_ROUTE, atMs);
+  for (const minute of [0, 20, 40]) {
+    run.onFix(
+      {
+        point: [46.01 + minute / 10_000, 11.29],
+        timeMs: atMs + minute * 60_000,
+        accuracyM: 5,
+      },
+      false,
+    );
+  }
+  run.stop();
+}
+
 beforeEach(() => {
   written.clear();
+  clearRun();
   setCurrentOwner(7);
 });
 
@@ -133,14 +153,74 @@ describe("seedWatchMatch", () => {
     expect(loadMatch()).toEqual(phone);
   });
 
-  it("keeps a newer match, and replaces one of another day", () => {
-    const newer = newMatch("football", T0 + 4_000_000);
-    saveMatch(newer);
-    expect(seedWatchMatch(workout("football", taps("goal")), ON)).toBe(false);
-    expect(loadMatch()).toEqual(newer);
-    saveMatch(newMatch("football", T0 - 86_400_000));
+  it.each([
+    ["newer", 4_000_000],
+    ["of another day", -86_400_000],
+    ["of this very workout", 10_000],
+  ])("one never touched, %s, hides no taps (part F6h)", (_, laterMs) => {
+    saveMatch(newMatch("football", T0 + laterMs));
     expect(seedWatchMatch(workout("football", taps("goal")), ON)).toBe(true);
+    const now = loadMatch();
+    expect(now?.startedMs).toBe(T0);
+    expect(now !== null && countOf(now, "goal")).toBe(1);
+  });
+
+  it.each([
+    ["newer", 4_000_000],
+    ["older", -86_400_000],
+  ])("one played on the phone, %s, waits until its run is saved", (_, laterMs) => {
+    const phone = tap(newMatch("football", T0 + laterMs), "goal", T0 + laterMs + 9000);
+    phoneRun(T0 + laterMs);
+    saveMatch(phone);
+    expect(seedWatchMatch(workout("football", taps("goal", "goal")), ON)).toBe(true);
     expect(loadMatch()?.startedMs).toBe(T0);
+    expect(loadMatch((one) => one.startedMs === T0 + laterMs)).toEqual(phone);
+    saveMatch(null);
+    // Its run gone, nobody asks for it any more: written over.
+    expect(loadMatch()).toEqual(phone);
+    clearRun();
+    expect(seedWatchMatch(workout("football", taps("goal")), ON)).toBe(true);
+    saveMatch(null);
+    expect(loadMatch()).toBeNull();
+  });
+
+  it("the match of a workout stopped just before is not this one's", () => {
+    const before = {
+      ...workout("football", taps("goal", "goal", "goal")),
+      startedAtMs: T0 - 180_000,
+      endedAtMs: T0 - 60_000,
+    };
+    const fixes = before.fixes.map((fix, i) => ({
+      ...fix,
+      timeMs: T0 - 170_000 + i * 60_000,
+    }));
+    expect(seedWatchMatch({ ...before, fixes }, ON)).toBe(true);
+    expect(seedWatchMatch(workout("football", taps("goal")), ON)).toBe(true);
+    const now = loadMatch();
+    expect(now !== null && countOf(now, "goal")).toBe(1);
+  });
+
+  it("keeps the phone's of the same match, its sheet open a little before", () => {
+    const phone = tap(newMatch("football", T0 - 120_000), "goal", T0 + 9000);
+    phoneRun(T0 - 120_000);
+    saveMatch(phone);
+    expect(seedWatchMatch(workout("football", taps("goal", "goal")), ON)).toBe(false);
+    expect(loadMatch()).toEqual(phone);
+  });
+
+  it("another sport of the same file is not this one's", () => {
+    phoneRun(T0);
+    const futsal = tap(newMatch("futsal", T0 + 1000), "goal", T0 + 9000);
+    saveMatch(futsal);
+    expect(seedWatchMatch(workout("football", taps("goal")), ON)).toBe(true);
+    expect(loadMatch()?.sport).toBe("football");
+    expect(loadMatch((one) => one.sport === "futsal")).toEqual(futsal);
+
+    const padel = tennisTap(newTennis("padel", T0 + 1000), "ace", T0 + 9000);
+    saveTennisMatch(padel);
+    expect(seedWatchMatch(workout("tennis", taps("us")), ON)).toBe(true);
+    expect(loadTennisMatch()?.sport).toBe("tennis");
+    expect(loadTennisMatch((one) => one.sport === "padel")).toEqual(padel);
   });
 
   it("writes basketball and tennis to their own files", () => {
@@ -157,6 +237,22 @@ describe("seedWatchMatch", () => {
     expect(seedWatchMatch(track, { ...ON, on: false })).toBe(false);
     expect(seedWatchMatch({ ...track, fixes: [] }, ON)).toBe(false);
     expect(loadMatch()).toBeNull();
+  });
+
+  it("without a position, begins with its own empty match over another (part F6h)", () => {
+    saveMatch(tap(newMatch("football", T0), "goal", T0 + 9000));
+    const none = { ...workout("football", taps("goal")), fixes: [] };
+    // Also with the matches of the wrist off, as on Android.
+    expect(seedWatchMatch(none, { ...ON, on: false })).toBe(false);
+    expect(loadMatch()).toEqual(newMatch("football", ON.nowMs));
+
+    expect(seedWatchMatch(workout("basketball", taps("two")), ON)).toBe(true);
+    seedWatchMatch({ ...workout("basketball"), fixes: [] }, ON);
+    expect(loadCourtMatch()).toEqual(newBasket(ON.nowMs));
+
+    expect(seedWatchMatch(workout("tennis", taps("us")), ON)).toBe(true);
+    seedWatchMatch({ ...workout("padel"), fixes: [] }, ON);
+    expect(loadTennisMatch()).toEqual(newTennis("padel", ON.nowMs));
   });
 });
 
@@ -196,6 +292,27 @@ describe("a round of golf of the watch alone (part F4)", () => {
     expect(seedWatchMatch(track, { ...ON, golfOn: true })).toBe(true);
     expect(loadGolfRound()?.holes[0].strokes).toBe(1);
     expect(seedWatchMatch(track, { ...ON, golfOn: true })).toBe(false);
+    saveGolfRound(null);
+  });
+
+  it("is never written over the phone's, not saved yet and with a stroke", () => {
+    const GOLF = { ...ON, golfOn: true };
+    const track = workout("golf", taps("stroke", "stroke"));
+    const empty = newGolfRound(T0 - 86_400_000, 9);
+    const [tee, ...rest] = empty.holes;
+    const played = { ...empty, holes: [{ ...tee, strokes: 1 }, ...rest] };
+    phoneRun(T0 - 86_400_000);
+    saveGolfRound(played);
+    expect(seedWatchMatch(track, GOLF)).toBe(false);
+    expect(loadGolfRound()).toEqual(played);
+    // Nothing marked on it, or its run gone: the wrist's is there.
+    saveGolfRound(empty);
+    expect(seedWatchMatch(track, GOLF)).toBe(true);
+    expect(loadGolfRound()?.holes[0].strokes).toBe(2);
+    clearRun();
+    saveGolfRound(played);
+    expect(seedWatchMatch(track, GOLF)).toBe(true);
+    expect(loadGolfRound()?.startedMs).toBe(T0);
     saveGolfRound(null);
   });
 });

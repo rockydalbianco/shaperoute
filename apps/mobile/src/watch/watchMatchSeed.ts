@@ -1,16 +1,23 @@
-import { newGolfRound } from "../golf/golfState";
+import { golfBelongsToRun, newGolfRound } from "../golf/golfState";
 import { isGolfRound } from "../golf/golfMode";
 import { GOLF_ON } from "../golf/golfOn";
 import { loadGolfRound, saveGolfRound } from "../golf/golfStore";
-import { newBasket, withBasketSetup } from "../match/basketState";
+import { basketBelongsToRun, newBasket, withBasketSetup } from "../match/basketState";
 import { COURT_MATCHES_ON } from "../match/courtOn";
 import { isBasketMatch, isTennisMatch } from "../match/courtSport";
 import { loadCourtMatch, saveCourtMatch } from "../match/courtStore";
 import { belongsToRun, newMatch, withSetup } from "../match/matchState";
 import { isMatchSport } from "../match/matchSport";
 import { loadMatch, saveMatch } from "../match/matchStore";
-import { newTennis, withTennisSetup } from "../match/tennisState";
+import { spanInFile } from "../match/matchWaiting";
+import { newTennis, tennisBelongsToRun, withTennisSetup } from "../match/tennisState";
 import { loadTennisMatch, saveTennisMatch } from "../match/tennisStore";
+import {
+  untouchedBasket,
+  untouchedGolf,
+  untouchedMatch,
+  untouchedTennis,
+} from "../match/untouched";
 import { applyWatchMessage, type LiveMatch, NO_LEDGER } from "./watchMatch";
 import { WATCH_MATCH_ON } from "./watchMatchOn";
 import { trackOf } from "./watchRun";
@@ -24,13 +31,16 @@ import type { WatchTrack } from "./watchTrack";
  * the phone. The result and the names are written there, as always; the
  * teams stay empty (the end has no field for them).
  *
- * Never a second match: when the phone already keeps one of this
- * recording (it recorded the match too, and the wrist's taps came to it
- * already) or a newer one, nothing changes; so a second call for the same
- * workout changes nothing either. Football and basketball taps come
- * without a minute (no half was whistled); tennis and padel begin their
- * first set with the workout; a round of golf (part F4) has its strokes on
- * the holes the wrist went to, its pars set at the end.
+ * Never a second match: when one of this workout is there and was played
+ * (the workout opened before, or the match recorded with the phone too, the
+ * wrist's taps come to it already), nothing changes; so a second call for
+ * the same workout changes nothing either. One never touched gives way to
+ * the taps. The match of a run of the phone not saved yet is never lost to
+ * the watch's: it waits in its file for the end of that run (part F6h,
+ * match/matchWaiting.ts). Football and basketball taps come without a
+ * minute (no half was whistled); tennis and padel begin their first set
+ * with the workout; a round of golf (part F4) has its strokes on the holes
+ * the wrist went to, its pars set at the end.
  */
 
 /** The sport of the match `track` is, as the end shows it, or null. */
@@ -138,37 +148,33 @@ function holesReached(taps: readonly { key: string }[]): number {
   return most;
 }
 
-type Kept = { startedMs: number; endedMs: number | null; firstFixMs?: number } | null;
-
-/** Whether `kept`, the match the phone keeps, stays: it is this
- * recording's, or newer than it. */
-function keeps(kept: Kept, track: WatchTrack, nowMs: number): boolean {
-  if (kept === null) {
-    return false;
+/**
+ * A workout without a position has no first fix to be known by: its end
+ * looks for a match of this very moment (match/runSpan.ts), and so would
+ * take for its own the one of a run of the phone just stopped. With any
+ * match in the file, it begins with one of its own, empty; its taps stay
+ * out, as before part F.
+ */
+function beginWithoutGps(activity: string, courtOn: boolean, nowMs: number): void {
+  if (isMatchSport(activity)) {
+    if (loadMatch() !== null) {
+      saveMatch(newMatch(activity, nowMs));
+    }
+  } else if (isBasketMatch(activity, courtOn)) {
+    if (loadCourtMatch() !== null) {
+      saveCourtMatch(newBasket(nowMs));
+    }
+  } else if (isTennisMatch(activity, courtOn) && loadTennisMatch() !== null) {
+    saveTennisMatch(newTennis(activity, nowMs));
   }
-  if (kept.startedMs > track.endedAtMs) {
-    return true;
-  }
-  // The fixes the end reads (watchRunOf), as for the stamp (TASK-700).
-  const { fixes } = trackOf(track);
-  const first = fixes[0]?.timeMs ?? null;
-  const last = fixes[fixes.length - 1]?.timeMs ?? null;
-  return belongsToRun(
-    {
-      ...newMatch("football", kept.startedMs),
-      endedMs: kept.endedMs,
-      ...(kept.firstFixMs !== undefined ? { firstFixMs: kept.firstFixMs } : {}),
-    },
-    first,
-    last,
-    nowMs,
-  );
 }
+
+type Belongs<M> = (match: M, firstMs: number, lastMs: number, nowMs: number) => boolean;
 
 /**
  * Before the workout `track` of the watch opens: its taps become the match
- * under way of its sport, unless the phone keeps one of this recording or
- * a newer one. True when a match was written.
+ * under way of its sport, unless one of this workout is there already,
+ * played. True when the watch's is there now.
  */
 export function seedWatchMatch(
   track: WatchTrack,
@@ -179,33 +185,66 @@ export function seedWatchMatch(
     nowMs = Date.now(),
   }: { on?: boolean; courtOn?: boolean; golfOn?: boolean; nowMs?: number } = {},
 ): boolean {
-  if (!on || track.fixes.length === 0) {
-    // Without a position the end does not find the match of the recording
-    // (belongsToRun): the taps stay out, as before part F.
+  // The fixes the end reads (watchRunOf).
+  const { fixes } = trackOf(track);
+  if (fixes.length === 0) {
+    beginWithoutGps(track.activity, courtOn, nowMs);
     return false;
   }
-  const live = matchOfWatchTrack(track, courtOn, golfOn);
+  const live = on ? matchOfWatchTrack(track, courtOn, golfOn) : null;
   if (live === null) {
     return false;
   }
-  // The first fix the phone keeps of the workout, the one its end reads
-  // (watchRunOf): with it the end finds the match when the watch's first
-  // fix came more than BEFORE_FIRST_FIX_MS after the start (TASK-700).
-  const first = trackOf(track).fixes[0]?.timeMs;
-  const stamp = <M extends object>(match: M): M =>
-    first === undefined ? match : { ...match, firstFixMs: first };
+  const first = fixes[0].timeMs;
+  const last = fixes[fixes.length - 1].timeMs;
+  const run = spanInFile();
+  /** Of the run of the phone in the file. */
+  const ofPhone = <M>(one: M, belongs: Belongs<M>) =>
+    run !== null && belongs(one, run[0], run[1], nowMs);
+  /** Of this workout: begun with it, or by the phone, whose sheet may open
+   * a few minutes before; never one of a workout stopped just before. */
+  const ofThis = <M extends { startedMs: number }>(one: M, belongs: Belongs<M>) =>
+    belongs(one, first, last, nowMs) &&
+    (one.startedMs >= track.startedAtMs || ofPhone(one, belongs));
+  // With the first fix the end finds the match also when it came more than
+  // BEFORE_FIRST_FIX_MS after the start (TASK-700).
+  const stamp = <M extends object>(match: M): M => ({ ...match, firstFixMs: first });
   switch (live.kind) {
-    case "football":
-      return !keeps(loadMatch(), track, nowMs) && saveMatch(stamp(live.match));
-    case "basketball":
-      return (
-        !keeps(loadCourtMatch(), track, nowMs) && saveCourtMatch(stamp(live.match))
+    case "football": {
+      const { match } = live;
+      const there = loadMatch(
+        (one) =>
+          one.sport === match.sport &&
+          !untouchedMatch(one) &&
+          ofThis(one, belongsToRun),
       );
-    case "tennis":
-      return (
-        !keeps(loadTennisMatch(), track, nowMs) && saveTennisMatch(stamp(live.match))
+      return there === null && saveMatch(stamp(match));
+    }
+    case "basketball": {
+      const there = loadCourtMatch(
+        (one) => !untouchedBasket(one) && ofThis(one, basketBelongsToRun),
       );
-    case "golf":
-      return !keeps(loadGolfRound(), track, nowMs) && saveGolfRound(stamp(live.match));
+      return there === null && saveCourtMatch(stamp(live.match));
+    }
+    case "tennis": {
+      const { match } = live;
+      const there = loadTennisMatch(
+        (one) =>
+          one.sport === match.sport &&
+          !untouchedTennis(one) &&
+          ofThis(one, tennisBelongsToRun),
+      );
+      return there === null && saveTennisMatch(stamp(match));
+    }
+    case "golf": {
+      // Its file keeps one round alone: the phone's not saved yet stays,
+      // and the wrist's strokes stay out. Golf is off in MuW.
+      const kept = loadGolfRound();
+      const stays =
+        kept !== null &&
+        !untouchedGolf(kept) &&
+        (ofThis(kept, golfBelongsToRun) || ofPhone(kept, golfBelongsToRun));
+      return !stays && saveGolfRound(stamp(live.match));
+    }
   }
 }

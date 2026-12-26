@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t, tLater } from "../i18n";
 import type { Track } from "../navigation/trackRecorder";
+import { matchOfRecording } from "./matchWaiting";
 import { freshStart, runSpan, useFirstFixKept } from "./runSpan";
 import {
   color,
@@ -73,23 +74,25 @@ export const WHISTLE: Partial<Record<MatchPhase, string>> = {
 };
 
 /** The match of this recording, kept at each change: the one in the file
- * when it is this recording's, else a new one. */
+ * that is this recording's, else a new one. `atEnd` (the end card) shows it
+ * as it was left: only the live screen opens it again. */
 export function useMatchUnderWay(
   sport: MatchSport,
   track: Track,
   now: () => number = Date.now,
+  atEnd = false,
 ): [MatchUnderWay, (change: (match: MatchUnderWay) => MatchUnderWay) => void] {
   const [match, setMatch] = useState<MatchUnderWay>(() => {
-    const kept = loadMatch();
     const [first, last] = runSpan(track, now());
-    if (
-      kept !== null &&
-      kept.sport === sport &&
-      belongsToRun(kept, first, last, now())
-    ) {
+    const kept = matchOfRecording(
+      loadMatch,
+      track,
+      (one) => one.sport === sport && belongsToRun(one, first, last, now()),
+    );
+    if (kept !== null) {
       // Back from the end with «Keep running»: it goes on, the half the
       // end closed with it (part B7).
-      const resumed = resumeMatch(kept);
+      const resumed = atEnd ? kept : resumeMatch(kept);
       saveMatch(resumed);
       return resumed;
     }

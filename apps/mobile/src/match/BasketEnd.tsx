@@ -65,7 +65,7 @@ export function BasketEnd({
 }: Props) {
   const { track } = run;
   const numbers = useRunNumbers(track, false, undefined, undefined, "basketball");
-  const [match, update] = useBasketUnderWay(track, now);
+  const [match, update] = useBasketUnderWay(track, now, true);
   // The recording stopped at its last fix: a quarter still on ends there.
   const lastMs = track.fixes[track.fixes.length - 1]?.timeMs;
   useEffect(() => {

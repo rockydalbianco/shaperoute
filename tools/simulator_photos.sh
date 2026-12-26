@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Photos of the app's first page in Expo Go, on a GitHub Mac (trial).
+# Photos of the scenes of apps/mobile/photos in Expo Go, on a GitHub Mac
+# (TASK-698; how to use it: docs/tasks/TASK-698.md).
 #   simulator_photos.sh boot     install Expo Go on a device and prepare it
-#   simulator_photos.sh fetch    download Expo Go (kept in the cache)
+#   simulator_photos.sh fetch    download Expo Go
 #   simulator_photos.sh bundle   make the app's code, with the simulator off
-#   simulator_photos.sh photos   serve it, open the app, take the photos
+#   simulator_photos.sh photos   take and check the photos
 set -euo pipefail
 
 DEVICE="iPhone 17"
 RUNTIME="${SIMULATOR_RUNTIME:-iOS-27-0}"
 SDK="57.0.0"
 GO="host.exp.Exponent"
-PORT=8081
 OUT="$PWD/out/simulator-photos"
 STATE="${RUNNER_TEMP:?only on a GitHub runner}/simulator-photos"
 GO_ARCHIVE="$PWD/.expo-go/expo-go.tar.gz"
@@ -20,9 +20,6 @@ say() {
   echo "[$(date +%H:%M:%S)] $* | load $(sysctl -n vm.loadavg) swap $(sysctl -n vm.swapusage | cut -d' ' -f4-7)" |
     tee -a "$OUT/times.txt"
 }
-
-# A command that may hang gets a limit in seconds.
-cap() { perl -e 'alarm shift; exec @ARGV or die "$!"' "$@"; }
 
 fetch() {
   [ -f "$GO_ARCHIVE" ] && return
@@ -68,6 +65,8 @@ boot() {
   for key in EXDevMenuIsOnboardingFinished ExpoGoOnboardingFinished; do
     plutil -replace "$key" -bool true "$prefs"
   done
+  # No round blue button over the app.
+  plutil -replace EXDevMenuShowFloatingActionButton -bool false "$prefs"
   say "boot 2 starts"
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid"
@@ -75,37 +74,12 @@ boot() {
   say "boot 2 done, Expo Go ready"
 }
 
-shot() {
-  if cap 60 xcrun simctl io "$udid" screenshot "$OUT/$1.png"; then
-    say "photo $1"
-  else
-    say "photo $1 FAILED"
-    return 1
-  fi
-}
-
-# Right after a boot the device is busy and may not answer: asked again.
-open_app() {
-  for _ in 1 2 3 4 5; do
-    cap 60 xcrun simctl openurl "$udid" "exp://127.0.0.1:$PORT" && return
-    say "the device did not open the address, again"
-    sleep 10
-  done
-  return 1
-}
-
-reopen() {
-  cap 30 xcrun simctl terminate "$udid" "$GO" || true
-  open_app
-  say "opened for $1"
-  sleep 30
-  shot "$1" || { sleep 15; shot "$1"; }
-}
-
 bundle() {
   export CI=1 EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1
   export EXPO_PUBLIC_API_URL=http://127.0.0.1:9
   say "bundle starts, memory $(sysctl -n hw.memsize), cores $(sysctl -n hw.ncpu)"
+  # The scenes instead of the app, in this copy only.
+  echo 'import "./photos/entry";' > apps/mobile/index.ts
   cd apps/mobile
   npx expo export --platform ios --no-bytecode --output-dir "$STATE/dist"
   npx expo config --json --type public > "$STATE/config.json"
@@ -114,31 +88,8 @@ bundle() {
 }
 
 photos() {
-  udid=$(cat "$STATE/udid")
-  node tools/simulator_serve.mjs "$STATE/dist" "$STATE/config.json" "$PORT" \
-    > "$OUT/server.log" 2>&1 < /dev/null &
-  server=$!
-  trap 'kill "$server" 2>/dev/null || true' EXIT
-  curl -fsS --retry 10 --retry-connrefused -o /dev/null "http://127.0.0.1:$PORT/" ||
-    { cat "$OUT/server.log"; exit 1; }
-
-  # The app's own folder, made before it first opens: the welcome tour is
-  # already seen, and each look is a file the app reads when it opens.
-  data=$(xcrun simctl get_app_container "$udid" "$GO" data)
-  docs="$data/Documents/ExponentExperienceData/@anonymous/shaperoute"
-  mkdir -p "$docs"
-  echo '{"seen":true}' > "$docs/tour-seen.json"
-
-  reopen normal
-  echo '{"tone":"light","dark":0,"light":4}' > "$docs/tone.json"
-  reopen light
-  rm "$docs/tone.json"
-  echo '{"language":"de"}' > "$docs/language.json"
-  reopen german
-  rm "$docs/language.json"
-  xcrun simctl ui "$udid" content_size accessibility-extra-large
-  reopen large-text
-  tail -30 "$OUT/server.log"
+  node tools/simulator_photos.mjs "$(cat "$STATE/udid")" "$STATE/dist" \
+    "$STATE/config.json" "$OUT" 2>&1 | tee -a "$OUT/times.txt"
 }
 
 case "${1:-}" in

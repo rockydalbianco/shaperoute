@@ -1,34 +1,27 @@
 name: Simulator photos
 
-# Trial: the app in an iOS simulator on a GitHub Mac instead of the user's own.
-# Standard macOS runners are free on public repositories. Only a push to the
-# trial branch starts it. No secrets and no server: the API address points
-# nowhere. Artifacts of a public repository can be downloaded by anyone with a
-# GitHub account, so the photos must show made-up data only.
+# Photos of the app in an iOS simulator on a GitHub Mac, not on the user's own
+# (TASK-698). Standard macOS runners are free on public repositories. Only a
+# push to a photos/ branch starts it, and such a branch never becomes a pull
+# request. No secrets and no server. Anyone with a GitHub account can download
+# the photos: made-up data only.
 
 on:
   push:
-    branches: [chore/github-mac-simulator-trial]
+    branches: ["photos/**"]
 
+# One Mac at a time, whatever the branch: the others wait their turn.
 concurrency:
-  group: simulator-photos-${{ github.ref }}
-  cancel-in-progress: true
+  group: simulator-photos
+  queue: max
 
 permissions:
   contents: read
 
 jobs:
   photos:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { runner: xcode-27, runtime: iOS-27-0 }
-          - { runner: macos-26, runtime: iOS-26- }
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
-    env:
-      SIMULATOR_RUNTIME: ${{ matrix.runtime }}
+    runs-on: xcode-27
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v7
 
@@ -36,67 +29,28 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - uses: actions/cache/restore@v6
-        id: packages
-        with:
-          path: |
-            node_modules
-            apps/mobile/node_modules
-            packages/shared-types/node_modules
-          key: simulator-packages-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'apps/mobile/scripts/patch-watch-connectivity.js') }}
-
-      - uses: actions/cache/restore@v6
-        id: expo-go
-        with:
-          path: .expo-go
-          key: simulator-expo-go-57.0.0
-
       - name: Packages
-        if: steps.packages.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Expo Go
         run: bash tools/simulator_photos.sh fetch
 
-      # Saved before the photos, so a failed photo does not lose them.
-      - uses: actions/cache/save@v6
-        if: steps.packages.outputs.cache-hit != 'true'
-        with:
-          path: |
-            node_modules
-            apps/mobile/node_modules
-            packages/shared-types/node_modules
-          key: ${{ steps.packages.outputs.cache-primary-key }}
-
-      - uses: actions/cache/save@v6
-        if: steps.expo-go.outputs.cache-hit != 'true'
-        with:
-          path: .expo-go
-          key: ${{ steps.expo-go.outputs.cache-primary-key }}
-
+      # Before the boot: a GitHub Mac has 7 GB, too little for both, it seems.
       - name: Bundle
         timeout-minutes: 10
         run: bash tools/simulator_photos.sh bundle
 
       - name: Boot
-        timeout-minutes: 14
+        timeout-minutes: 15
         run: bash tools/simulator_photos.sh boot
 
-      # Sent before the photos too: if the machine is lost, this stays.
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: before-${{ matrix.runner }}
-          path: out/simulator-photos
-          retention-days: 1
-
       - name: Photos
-        timeout-minutes: 14
+        timeout-minutes: 25
         run: bash tools/simulator_photos.sh photos
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: photos-${{ matrix.runner }}
+          name: photos
           path: out/simulator-photos
           retention-days: 1

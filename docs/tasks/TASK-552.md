@@ -2116,9 +2116,15 @@ tennis paddle», e per calcio, calcetto e basket «No, anche quelli».
   «Stop» e parte di «Accedi per condividere dal vivo», in tutti gli sport con
   questa schermata (`HoldButton.tsx`, `LiveShareButton.tsx`). Guardata nel
   simulatore il 2026-12-26 anche in corsa, palestra e piscina, it e de: bene.
-- **Piscina coi caratteri molto grandi**: il numero delle vasche esce a
-  sinistra e, in tedesco, anche l'icona. Correzione in una PR piccola su
-  `pool/PoolSwimScreen.tsx`, da guardare nel simulatore.
+- **#2582** (armata su 5e78b703), guardata nel simulatore il 2026-12-26, it e
+  de; foto in `out/task-552-n/foto-liste/`:
+  - piscina coi caratteri molto grandi: il numero delle vasche e l'icona non
+    escono più (`pool/PoolSwimScreen.tsx`);
+  - liste delle partite: coi nomi lunghi la riga va a capo, il punteggio resta
+    intero e non si spezza (U+2060 dopo il trattino, `Row` in
+    `match/MatchesPage.tsx`, usata da tutti gli sport e dai «Giri» del golf).
+- **Lasciato così per ora** (Coordinatore, 2026-12-26): coi caratteri molto
+  grandi il giorno e l'esito sotto una partita finiscono coi puntini.
 - **Corsa in pausa, da fare dopo #1798** (sono in `screens/RunDashboard.tsx`,
   che è di quella PR; li tiene il Coordinatore). Foto in
   `out/task-552-n/foto-pausa/`:

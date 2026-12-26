@@ -28,6 +28,12 @@ hidden when the owner changes the video, and when it takes it off and adds
 one again: only «Undo» shows it. Taking a video off empties its row and
 leaves it there, so that a «Hide» pressed after it finds the row too.
 
+A video keeps no share going. The live the app made for the Live map stops
+when its owner chooses «Nobody» there (live_map._take_back), with a video
+or without: what keeps it is a link, somebody it was sent to, everyone in
+the Feed or a safety check-in (live_map._KEPT_SQL), and then its video
+stays with it.
+
 The row goes with its share (KEEP_ROW after the end), and so with the
 account. The log never writes a link or an id.
 """
@@ -174,10 +180,11 @@ class LiveVideos:
         now = self.now()
         with self.database.connect() as conn:
             # Against the Live map's choice (live_map.choose, which takes
-            # this row FOR UPDATE): one made at the same moment waits, and
-            # does not write over the word. NO KEY: a share the account
-            # sends in a chat meanwhile only refers to its row, and must
-            # not wait here while this waits for the share.
+            # this row in the same way, FOR NO KEY UPDATE): one made at the
+            # same moment waits, and does not write over the word. NO KEY:
+            # a share the account sends in a chat meanwhile only refers to
+            # its row, and must not wait here while this waits for the
+            # share.
             conn.execute(
                 "SELECT 1 FROM users WHERE id = %s FOR NO KEY UPDATE", (user_id,)
             )

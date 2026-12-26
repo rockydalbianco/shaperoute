@@ -5924,6 +5924,25 @@ export const FR: Table = {
   "up to {altitude}": "jusqu'à {altitude}",
   "last {date}": "dernière {date}",
   // end of TASK-625 B
+  // TASK-597 C1: «Safety contacts», src/safetyCheckin/ (texts approved
+  // 2026-12-25)
+  "Safety contacts": "Contacts de sécurité",
+  "Add a contact": "Ajouter un contact",
+  "From MuW": "Depuis MuW",
+  "Email address": "Adresse e-mail",
+  "Waiting for a yes": "En attente d'un oui",
+  "No longer gets MuW emails": "Ne reçoit plus les e-mails de MuW",
+  "No longer your contact": "N'est plus ton contact",
+  "Send the invite again": "Renvoyer l'invitation",
+  "Invite sent": "Invitation envoyée",
+  "Remove this contact?": "Retirer ce contact ?",
+  "If {name} isn't back in time, MuW notifies you and shows you their last position.":
+    "Si {name} n'est pas de retour à temps, MuW te prévient et te montre sa dernière position.",
+  "You're a safety contact for": "Tu es contact de sécurité pour",
+  "Stop being a contact": "Ne plus être contact",
+  "You won't be warned if {name} isn't back in time. {name} will see you're no longer a contact.":
+    "MuW ne te préviendra pas si {name} n'est pas de retour à temps. {name} verra que tu n'es plus son contact.",
+  // end of TASK-597 C1
   // TASK-642 A: «Import several flights»
   "Import several flights": "Importer plusieurs vols",
   "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":

@@ -12,6 +12,7 @@ import WatchCore
 /// (TennisMatchView.swift), then «Undo», then the four taps.
 struct MatchView: View {
     @EnvironmentObject private var workouts: WorkoutManager
+    @Environment(\.dynamicTypeSize) private var textSize
     /// The tap whose text shows now; nil once its second is over.
     @State private var shown: MatchTapRecord?
 
@@ -99,10 +100,14 @@ struct MatchView: View {
             VStack(spacing: 0) {
                 Text(MatchWords.mark(key, count: count))
                     .font(.title3.monospacedDigit())
+                // Golf's words are pairs («Fairway missed»): on two lines, as
+                // every long one with the largest texts, so none is cut on
+                // the smallest watch.
                 Text(word)
                     .font(.caption2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(pad.sport == .golf || textSize.isAccessibilitySize ? 2 : 1)
+                    .minimumScaleFactor(0.5)
             }
             .frame(maxWidth: .infinity, minHeight: 44)
         }

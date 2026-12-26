@@ -2,11 +2,13 @@
 that holds the meeting time, at the meeting point rounded to about 1 km, in
 the 48 hours before the start; 401 without a session, the same 404 for one
 not seen and one not there, null and never a 500 when MET Norway fails, no
-coordinate in the logs. MET Norway here is a fake, never the network."""
+coordinate in the logs; an old answer up to 6 hours after MET Norway made it
+(N5). MET Norway here is a fake, never the network."""
 
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -15,6 +17,7 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 from route_engine.network import FileSource
+from test_group_outings import group_of, route_outing
 from test_group_runs import (
     DAY,
     FAST_HASHER,
@@ -41,12 +44,14 @@ from shaperoute_api.app import create_app
 from shaperoute_api.db import Database
 from shaperoute_api.group_runs import NO_GROUP_RUN
 from shaperoute_api.outing_weather import (
+    MAX_STALE,
     WINDOW,
     OutingWeatherAnswerBody,
     body_of,
     hour_at,
     in_window,
     install_outing_weather,
+    too_old,
 )
 from shaperoute_api.push import Pusher
 from shaperoute_api.resort_weather import (
@@ -63,10 +68,18 @@ Headers = dict[str, str]
 ROUNDED = (round(TRENTO[0], 2), round(TRENTO[1], 2))
 # MET Norway's hours from the one now in: 30 of them, one degree warmer each.
 HOURS = 30
+SECOND = timedelta(seconds=1)
 
 
 def answer_at(first: datetime, hours: int = HOURS) -> Answer:
     return Answer(True, compact(first, hours), first + HOUR, None)
+
+
+def answer_made(first: datetime, made: datetime) -> Answer:
+    """As answer_at, saying MET Norway made it at `made`."""
+    body = compact(first, HOURS)
+    body["properties"]["meta"]["updated_at"] = made.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return Answer(True, body, first + HOUR, None)
 
 
 def this_hour(when: datetime) -> datetime:
@@ -155,6 +168,16 @@ def test_what_the_card_shows_of_an_hour() -> None:
     assert OutingWeatherAnswerBody(weather=None).source == ATTRIBUTION
 
 
+def test_an_old_answer_is_shown_up_to_6_hours_after_it_was_made() -> None:
+    at = datetime(2026, 11, 7, 8, 0, tzinfo=UTC)
+    assert MAX_STALE == timedelta(hours=6)
+    assert not too_old(at, at + HOUR)
+    assert not too_old(at, at + MAX_STALE)
+    assert too_old(at, at + MAX_STALE + MINUTE)
+    # Without the time MET Norway made it, its age cannot be told.
+    assert too_old(None, at)
+
+
 def test_the_series_comes_from_the_same_cache_as_the_forecasts() -> None:
     met = FakeMet([answer_at(this_hour(NOW))])
     resort = ResortWeather(met, now=lambda: NOW)
@@ -188,11 +211,18 @@ def test_the_same_404_for_one_not_seen_and_one_not_there(
     ada, bob, cyd = (signed_up(client, n) for n in ("ada", "bob", "cyd"))
     followers = made(client, ada, visibility="followers")
     everyone = made(client, ada, starts_in=DAY + HOUR)
+    # An outing of a group one joins only when invited: bob is not a member.
+    private = route_outing(client, ada, group_of(client, ada, "invite"))
     block(client, ada, cyd)
     missing = client.get(f"/group-runs/{uuid4()}/weather", headers=bob)
     assert missing.status_code == 404
     assert missing.json()["error"]["message"] == NO_GROUP_RUN
-    for who, run in ((bob, followers), (cyd, everyone), (cyd, followers)):
+    for who, run in (
+        (bob, followers),
+        (bob, private),
+        (cyd, everyone),
+        (cyd, followers),
+    ):
         answer = client.get(f"/group-runs/{run['id']}/weather", headers=who)
         assert answer.status_code == 404
         assert answer.json() == missing.json()
@@ -286,7 +316,14 @@ def test_an_old_answer_when_met_norway_stops_answering(
     pusher: Pusher,  # noqa: F811
     wall: WallClock,  # noqa: F811
 ) -> None:
-    met = FakeMet([answer_at(this_hour(NOW)), WeatherUnavailable("timed out")])
+    made_at = NOW - HOUR
+    met = FakeMet(
+        [
+            answer_made(this_hour(NOW), made_at),
+            WeatherUnavailable("timed out"),
+            WeatherUnavailable("timed out"),
+        ]
+    )
     client = _app(database, pusher, wall, met)
     ada = signed_up(client, "ada")
     run = made(client, ada, starts_in=DAY)
@@ -297,17 +334,30 @@ def test_an_old_answer_when_met_norway_stops_answering(
     assert again["stale"] is True
     assert again["temperature_c"] == 34.0
     assert len(met.asked) == 2
+    # Half a minute on, the place is in its pause: the old answer, no call.
+    wall.t = NOW + HOUR + MINUTE + 30 * SECOND
+    assert weather(client, ada, run["id"])["stale"] is True
+    assert len(met.asked) == 2
+    # More than 6 hours after MET Norway made it: no weather (N5).
+    wall.t = made_at + MAX_STALE + MINUTE
+    assert weather(client, ada, run["id"]) is None
+    assert len(met.asked) == 3
 
 
-@pytest.mark.parametrize("met", [FakeMet([WeatherUnavailable("timed out")]), Broken()])
+def _silent() -> FakeMet:
+    return FakeMet([WeatherUnavailable("timed out")])
+
+
+# Each test builds its own transport (N3): a rerun starts from scratch.
+@pytest.mark.parametrize("make", [_silent, Broken])
 def test_null_and_never_a_500_without_a_place_in_the_logs(
     database: Database,  # noqa: F811
     pusher: Pusher,  # noqa: F811
     wall: WallClock,  # noqa: F811
-    met: Any,
+    make: Callable[[], Any],
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    client = _app(database, pusher, wall, met)
+    client = _app(database, pusher, wall, make())
     ada = signed_up(client, "ada")
     run = made(client, ada, starts_in=DAY)
     with caplog.at_level(logging.DEBUG):

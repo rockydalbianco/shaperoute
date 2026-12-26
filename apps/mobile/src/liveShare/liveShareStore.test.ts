@@ -265,6 +265,46 @@ test("the end of the activity sends `finished`, with the time it ended", async (
   expect(liveShareStatus()).toEqual({ kind: "off" });
 });
 
+test("the end sent again carries its own numbers, whatever is on screen since", async () => {
+  const fetchFn = answers(CREATED, LIVE, { status: 503, body: {} }, LIVE);
+  observeLiveShare({ track: trackTo(20), kcal: 5, bpm: 141, paused: false });
+  jest.setSystemTime(T0 + 20_000);
+  await startLiveShare(api(fetchFn), "running");
+  await wait(0);
+  finishLiveShare();
+  await wait(0);
+  // Another activity, with its own end, before the end above got through.
+  observeLiveNumbers(() => ({ duration_s: 2, kcal: 1 }), false);
+  finishLiveShare();
+  await wait(20_000);
+  const [, first, again] = updates(fetchFn);
+  expect(first).toMatchObject({
+    state: "finished",
+    stats: { duration_s: 20, kcal: 5 },
+  });
+  expect(again).toEqual(first);
+});
+
+test("the live after one that ended carries its own activity's numbers", async () => {
+  const fetchFn = answers(CREATED, LIVE, LIVE, CREATED, LIVE);
+  observeLiveShare({ track: trackTo(20), kcal: 5, bpm: null, paused: false });
+  jest.setSystemTime(T0 + 20_000);
+  await startLiveShare(api(fetchFn), "running");
+  await wait(0);
+  finishLiveShare();
+  await wait(0);
+  observeLiveNumbers(() => ({ duration_s: 2 }), false);
+  await startLiveShare(api(fetchFn), "gym");
+  await wait(0);
+  expect(
+    updates(fetchFn).map((update) => [update.state, update.stats.duration_s]),
+  ).toEqual([
+    ["live", 20],
+    ["finished", 20],
+    ["live", 2],
+  ]);
+});
+
 test("an end while the link is being made deletes it before anyone has it", async () => {
   let answer: (response: Response) => void = () => {};
   const fetchFn = jest.fn(

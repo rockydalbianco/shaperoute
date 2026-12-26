@@ -12,8 +12,8 @@ import { keptList } from "../storage/keptList";
  *
  * A live is written down as it is made and goes once the server has its end.
  * In between it is in the hands of who sends it (`liveSharer.ts`). What is
- * left when that gives up, or when the app was closed, `useLiveEnds` sends
- * again.
+ * left when that gives up, or when the app was closed, is seen to by
+ * `useLiveEnds`.
  *
  * - Each line is of the account that made the live, and is sent with that
  *   account signed in and no other.
@@ -44,8 +44,8 @@ export type KeptLive = {
   /** The live's id (LiveShare.id). */
   id: string;
   madeMs: number;
-  /** Null while it goes on; and after that, when the app was closed in the
-   * middle of it. */
+  /** Null while nobody ended it: it goes on, the app was closed in the
+   * middle of it, or the server turned it away. */
   end: LiveEndAsked | null;
 };
 
@@ -110,10 +110,18 @@ export function liveEndHeard(id: string): void {
 }
 
 /** Who sent it gives up, or the server said no more than «not here»: it is
- * told again from here, as over. */
+ * seen to from here, by the end asked for or as one nobody ended. */
 export function liveEndNotHeard(id: string): void {
   inHand.delete(id);
-  change(id, (before) => before ?? { kind: "stopped" });
+  sayToTell();
+}
+
+/** An activity ended: a live that nobody ended may have waited for it. */
+export function activityOver(): void {
+  sayToTell();
+}
+
+function sayToTell(): void {
   for (const listener of [...listeners]) {
     listener();
   }
@@ -131,8 +139,8 @@ function change(
   }
 }
 
-/** The lives of `owner` whose end is to be told, without those still in the
- * hands of who sends them. The ones of a day ago are over, and go. */
+/** The lives of `owner` that nobody sends any more and whose end the server
+ * may not have. The ones of a day ago are over, and go. */
 export function livesToEnd(owner: number): KeptLive[] {
   const list = kept.load();
   const lasting = list.filter((live) => Date.now() - live.madeMs < LIFE_MS);
@@ -142,7 +150,7 @@ export function livesToEnd(owner: number): KeptLive[] {
   return lasting.filter((live) => live.owner === owner && !inHand.has(live.id));
 }
 
-/** Calls `listener` each time an end is left to tell, until the returned
+/** Calls `listener` each time an end may be left to tell, until the returned
  * function is called. */
 export function onLiveToEnd(listener: () => void): () => void {
   listeners.add(listener);

@@ -9,7 +9,13 @@ import { useSyncExternalStore } from "react";
 
 import { currentOwner } from "../account/currentOwner";
 import { emptyTrack, MAX_ACCURACY_M, type Track } from "../navigation/trackRecorder";
-import { liveEndAsked, liveEndHeard, liveEndNotHeard, liveMade } from "./liveEnds";
+import {
+  activityOver,
+  liveEndAsked,
+  liveEndHeard,
+  liveEndNotHeard,
+  liveMade,
+} from "./liveEnds";
 import {
   createLiveShare,
   createLiveShareMade,
@@ -70,8 +76,9 @@ let snapshot: LiveSnapshot = {
   bpm: null,
   paused: false,
 };
-/** When the activity ended: the time stops there. */
-let endedAtMs: number | null = null;
+/** When the activity ended, and its numbers then: what comes on screen after
+ * it is another one's. */
+let ended: { atMs: number; stats: LiveStats } | null = null;
 /** The fixes of `snapshot.track` already handed to the link. */
 let fedFixes = 0;
 /** The activity ended while the link was being made. */
@@ -212,13 +219,13 @@ function adopt(
     void stopLiveShareRequest(api, id).then((answer) => onTold(answer.kind === "ok"));
     return { kind: "failed" };
   }
-  endedAtMs = null;
+  ended = null;
   // The route from here on: the server takes no point much older.
   fedFixes = snapshot.track.fixes.length;
   const mine: LiveSharer = new LiveSharer({
     update: (update) => sendLiveUpdate(api, id, update),
     stop: () => stopLiveShareRequest(api, id),
-    stats: () => statsAt(endedAtMs ?? Date.now()),
+    stats: () => ended?.stats ?? statsAt(Date.now()),
     state: () => (snapshot.paused ? "paused" : "live"),
     now: () => Date.now(),
     onEnd: (_why: LiveEnd) => {
@@ -347,12 +354,16 @@ export function finishLiveShare(): void {
   }
   const mine = sharer;
   if (mine === null) {
+    // After this turn, in which the recording says that it is over too.
+    void Promise.resolve().then(activityOver);
     return;
   }
-  endedAtMs ??= Date.now();
+  if (ended === null) {
+    const atMs = Date.now();
+    ended = { atMs, stats: statsAt(atMs) };
+  }
   if (status.kind === "sharing") {
-    const stats = statsAt(endedAtMs);
-    liveEndAsked(status.id, { kind: "finished", atMs: endedAtMs, stats });
+    liveEndAsked(status.id, { kind: "finished", ...ended });
   }
   void mine.finish();
 }
@@ -364,7 +375,7 @@ export function resetLiveShare(): void {
   sharing = null;
   status = OFF;
   snapshot = { track: emptyTrack(), kcal: null, bpm: null, paused: false };
-  endedAtMs = null;
+  ended = null;
   fedFixes = 0;
   cancelled = false;
   listeners.clear();

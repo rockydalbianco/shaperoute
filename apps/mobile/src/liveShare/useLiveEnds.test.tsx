@@ -11,6 +11,17 @@ import { act, render } from "@testing-library/react-native";
 import { AppState, type AppStateStatus } from "react-native";
 
 import { setCurrentOwner } from "../account/currentOwner";
+import { newWorkout } from "../gym/workout";
+import { saveWorkout } from "../gym/workoutStore";
+import {
+  controlRun,
+  runControl,
+  type RunSession,
+  skipCountdown,
+} from "../navigation/runControl";
+import { clearRun, startRun } from "../navigation/trackStore";
+import { newPoolSwim } from "../pool/poolSwim";
+import { savePoolSwim } from "../pool/poolStore";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { LIVE_ENDS_FILE, reopenLiveEnds } from "./liveEnds";
 import {
@@ -130,6 +141,13 @@ async function backInFront(): Promise<void> {
   await wait();
 }
 
+/** The app asleep for `ms`, and back in front: the phone's clock goes on
+ * without it. */
+async function asleep(ms: number): Promise<void> {
+  jest.setSystemTime(Date.now() + ms);
+  await backInFront();
+}
+
 /** The app open with `who` signed in; again for another account. */
 async function appOf(who: Session | null) {
   setCurrentOwner(who?.user.id ?? null);
@@ -173,6 +191,35 @@ async function share(who: Session): Promise<void> {
   expect(liveShareStatus().kind).toBe("sharing");
 }
 
+/** The controls of the last run: a test that stops halfway leaves none on. */
+let controls: RunSession | null = null;
+
+/** A run as the app records it, taken up from its file when there is one. */
+function record() {
+  const recorder = startRun([], Date.now());
+  const mine = controlRun(recorder, { onChange: () => {}, say: () => {} });
+  controls = mine;
+  skipCountdown();
+  return {
+    /** Moving, with a fix every 5 s. */
+    async go(ms: number) {
+      for (let done = 0; done < ms; done += 5000) {
+        await wait(5000);
+        const point: [number, number] = [46 + (Date.now() - T0) / 5e7, 11.1];
+        mine.onFix({ point, timeMs: Date.now(), accuracyM: 5 }, false);
+      }
+    },
+    /** Its screen goes first, and the rest in the same turn. */
+    over() {
+      finishLiveShare();
+      mine.end();
+      recorder.stop();
+    },
+    /** The app is closed: only its file is left. */
+    gone: () => mine.end(),
+  };
+}
+
 /** The activity ends, or «Stop sharing». */
 async function end(how: () => unknown): Promise<void> {
   await act(async () => void how());
@@ -197,6 +244,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  controls?.end();
   resetLiveShare();
   setCurrentOwner(null);
   jest.useRealTimers();
@@ -481,6 +529,214 @@ test("the app closed in the middle of a live: it ends, unless a safety check-in 
     await closed(again);
     files.clear();
   }
+});
+
+/** A live on in the middle of a run, and the app closed there for `ms`. */
+async function closedInARun(ms: number) {
+  const api = server();
+  const app = await appOf(ADA);
+  const run = record();
+  await run.go(MINUTE);
+  await share(ADA);
+  run.gone();
+  await closed(app);
+  await wait(ms);
+  api.asked.length = 0;
+  return api;
+}
+
+const ENDED = [
+  "ada's GET /me/live-shares/live-1/checkin",
+  "ada's DELETE /me/live-shares/live-1",
+];
+
+test("the app closed in the middle of a run that goes on: its live is left alone until the run ends", async () => {
+  for (const [away, phase, over] of [
+    // It goes on by itself; or in a pause, for as long as it stays there.
+    [9 * MINUTE, "running", () => {}],
+    [HOUR, "paused", () => {}],
+    // «Discard» at its end.
+    [HOUR, "paused", clearRun],
+  ] as const) {
+    const api = await closedInARun(away);
+    const app = await appOf(ADA);
+    const run = record();
+    expect(runControl().phase).toBe(phase);
+    await wait(MINUTE);
+    await asleep(2 * HOUR);
+    expect(api.asked).toEqual([]);
+    expect(api.lives["live-1"].is).toBe("on");
+    await end(() => {
+      run.over();
+      over();
+    });
+    expect(api.asked).toEqual(ENDED);
+    expect(api.lives["live-1"].is).toBe("stopped");
+    await closed(app);
+    files.clear();
+  }
+});
+
+test("the app updated in the middle of a run: opened again and again, the live is left alone", async () => {
+  const api = await closedInARun(0);
+  for (let times = 0; times < 3; times += 1) {
+    const app = await appOf(ADA);
+    const run = record();
+    await run.go(MINUTE);
+    run.gone();
+    await closed(app);
+  }
+  expect(api.asked).toEqual([]);
+  expect(api.lives["live-1"].is).toBe("on");
+  // From the version before this one nothing is known of a live: it stays.
+  for (const name of [...files.keys()].filter((one) => one.includes(LIVE_ENDS_FILE))) {
+    files.delete(name);
+  }
+  await appOf(ADA);
+  await end(record().over);
+  expect(api.asked).toEqual([]);
+});
+
+test("nothing to take up as the app opens: the live ends there", async () => {
+  // More than the two hours a run opens again in.
+  const api = await closedInARun(2 * HOUR + MINUTE);
+  await appOf(ADA);
+  expect(api.asked).toEqual(ENDED);
+  expect(api.lives["live-1"].is).toBe("stopped");
+});
+
+test("nothing to take up and no network: a new activity does not keep it waiting", async () => {
+  const api = await closedInARun(3 * HOUR);
+  api.up = false;
+  await appOf(ADA);
+  // «Discard» on the end the app opened on, and another run.
+  clearRun();
+  const run = record();
+  api.up = true;
+  await run.go(MINUTE);
+  expect(runControl().phase).toBe("running");
+  expect(api.lives["live-1"].is).toBe("stopped");
+  await end(run.over);
+});
+
+test("a workout and a swim in a pool opened again are waited for too", async () => {
+  for (const keep of [
+    (on: boolean) => saveWorkout(on ? newWorkout("w", T0) : null),
+    (on: boolean) => savePoolSwim(on ? newPoolSwim("s", 25, T0) : null),
+  ]) {
+    const api = server();
+    const app = await appOf(ADA);
+    keep(true);
+    await share(ADA);
+    await closed(app);
+    api.asked.length = 0;
+    const again = await appOf(ADA);
+    await wait(HOUR);
+    expect(api.asked).toEqual([]);
+    await end(() => {
+      keep(false);
+      finishLiveShare();
+    });
+    expect(api.asked).toEqual(ENDED);
+    await closed(again);
+  }
+});
+
+test("a new live in the run taken up again: the one before ends at once", async () => {
+  const api = await closedInARun(MINUTE);
+  await appOf(ADA);
+  const run = record();
+  await share(ADA);
+  expect(api.lives).toMatchObject({
+    "live-1": { is: "stopped" },
+    "live-2": { is: "on" },
+  });
+  await end(run.over);
+  await wait(HOUR);
+  expect(api.lives["live-2"].is).toBe("finished");
+  expect(api.asked.filter((request) => request.includes("live-1"))).toEqual([]);
+});
+
+test("an end asked for is told whatever goes on", async () => {
+  for (const [how, is] of [
+    [finishLiveShare, "finished"],
+    [stopLiveShare, "stopped"],
+  ] as const) {
+    const api = server();
+    const app = await appOf(ADA);
+    const run = record();
+    await run.go(MINUTE);
+    await share(ADA);
+    api.silent = true;
+    await end(how);
+    run.gone();
+    await closed(app);
+    api.silent = false;
+    // «Keep running», or the run opened again after «Stop sharing».
+    const again = await appOf(ADA);
+    expect(api.lives["live-1"].is).toBe(is);
+    await closed(again);
+    files.clear();
+  }
+});
+
+test("turned away by the server in the middle: seen to when the run ends, never over a safety check-in", async () => {
+  for (const [status, code] of [
+    [401, "session_expired"],
+    [404, "http_error"],
+    [410, "http_error"],
+  ] as const) {
+    const api = server();
+    const app = await appOf(ADA);
+    const run = record();
+    await share(ADA);
+    api.checkin = "armed";
+    api.says = (request) =>
+      request.endsWith("/updates")
+        ? Response.json(
+            {
+              error: {
+                code,
+                message: "…",
+                suggested_distance_m: null,
+                reason: null,
+              },
+            },
+            { status },
+          )
+        : null;
+    await run.go(MINUTE);
+    expect(liveShareStatus()).toEqual({ kind: "off" });
+    api.asked.length = 0;
+    await wait(MINUTE);
+    await asleep(HOUR);
+    expect(api.asked).toEqual([]);
+    await end(run.over);
+    // Asked first, and somebody counts on it: it stays.
+    expect(new Set(api.asked)).toEqual(
+      new Set(["ada's GET /me/live-shares/live-1/checkin"]),
+    );
+    expect(api.lives["live-1"].is).toBe("on");
+    api.checkin = "ok";
+    await backInFront();
+    expect(api.lives["live-1"].is).toBe("stopped");
+    await closed(app);
+    files.clear();
+  }
+});
+
+test("the end not told and the app only suspended, for hours: stopped, not «finished» for an hour more", async () => {
+  const api = server();
+  await appOf(ADA);
+  await share(ADA);
+  api.up = false;
+  await end(finishLiveShare);
+  api.up = true;
+  api.asked.length = 0;
+  await asleep(3 * HOUR);
+  await wait(MINUTE);
+  expect(api.asked).toEqual(["ada's DELETE /me/live-shares/live-1"]);
+  expect(api.lives["live-1"].is).toBe("stopped");
 });
 
 test("over while it was being made, without network: it does not stay open", async () => {

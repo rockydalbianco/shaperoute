@@ -5,6 +5,7 @@
  * sending it.
  */
 import {
+  activityOver,
   forgetLiveEndsOf,
   LIVE_ENDS_FILE,
   liveEndAsked,
@@ -87,10 +88,20 @@ test("«Stop sharing» counts more than the end of the activity, whichever comes
   }
 });
 
-test("over on the server without having been asked: it is asked to stop it, to be sure", () => {
+test("turned away by the server in the middle: to be seen to, and nobody ended it", () => {
   liveMade(ADA, "a");
   liveEndNotHeard("a");
-  expect(livesToEnd(ADA).map((live) => live.end)).toEqual([{ kind: "stopped" }]);
+  expect(livesToEnd(ADA)).toMatchObject([{ id: "a", end: null }]);
+});
+
+test("the end of an activity is said, for a live that waited for it", () => {
+  const told = jest.fn();
+  const stop = onLiveToEnd(told);
+  activityOver();
+  expect(told).toHaveBeenCalledTimes(1);
+  stop();
+  activityOver();
+  expect(told).toHaveBeenCalledTimes(1);
 });
 
 test("the app closed in the middle: its live is to be told of when it opens again", () => {

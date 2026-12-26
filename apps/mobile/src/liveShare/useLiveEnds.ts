@@ -7,6 +7,7 @@ import { isRecord } from "../api/guards";
 import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { sendWaitingRound } from "../api/sendWaitingRound";
 import { useFollowsDoor } from "../social/followsDoor";
+import { activityGoesOn } from "./activityGoesOn";
 import { type KeptLive, liveEndHeard, livesToEnd, onLiveToEnd } from "./liveEnds";
 
 /**
@@ -16,6 +17,11 @@ import { type KeptLive, liveEndHeard, livesToEnd, onLiveToEnd } from "./liveEnds
  * network it is tried again, each time later, MOST_TRIES times in all; then
  * nothing until the app comes back in front. The phone has no word of a
  * network that is back, and wakes nobody for it.
+ *
+ * A live nobody ended is left as it is while its activity goes on
+ * (`activityGoesOn.ts`): the app was closed in the middle, and who follows
+ * keeps the last place seen. It ends with the activity, or as the app opens
+ * when there is nothing to take up again.
  *
  * Mounted once, where it lives as long as the app.
  */
@@ -51,8 +57,8 @@ async function endLive(
 ): Promise<AccountOutcome<unknown>> {
   const path = `/me/live-shares/${encodeURIComponent(id)}`;
   if (end === null) {
-    // The app was closed in the middle of it. A safety check-in still open
-    // would end with the live without a word, and who is out counts on it.
+    // Nobody ended it. A safety check-in still open would end with the live
+    // without a word, and who is out counts on it.
     const checkin = await ask(
       baseUrl,
       `${path}/checkin`,
@@ -98,6 +104,18 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
       return;
     }
     let mounted = true;
+    /** The lives whose activity is over: one begun later is not theirs. */
+    const past = new Set<string>();
+    const waits = ({ id, end }: KeptLive) => {
+      if (end !== null || past.has(id)) {
+        return false;
+      }
+      if (activityGoesOn()) {
+        return true;
+      }
+      past.add(id);
+      return false;
+    };
     let tries = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const noTimer = () => {
@@ -118,7 +136,8 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
       const over = (live: KeptLive) => liveEndHeard(live.id);
       const { end } = await sendWaitingRound(
         lives,
-        (live) => endLive(apiUrl, token, live, { fetchFn, key }),
+        async (live) =>
+          waits(live) ? WAITS : endLive(apiUrl, token, live, { fetchFn, key }),
         { sent: over, refused: over },
       );
       const left = livesToEnd(owner).length > 0;

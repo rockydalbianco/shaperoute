@@ -1,4 +1,5 @@
 import {
+  LIVE_AFTER_FINISH_S,
   LIVE_PAUSED_UPDATE_EVERY_S,
   LIVE_POINT_EVERY_S,
   LIVE_POINTS_PER_UPDATE_MAX,
@@ -39,6 +40,9 @@ export const POINTS_PER_UPDATE = LIVE_POINTS_PER_UPDATE_MAX;
 export const QUEUE_MAX = 500;
 /** Times the end is sent before giving up: `useLiveEnds` goes on. */
 export const FINISH_TRIES = 4;
+/** The hour a live is seen after its end. Past it «finished» would show it
+ * for an hour more. */
+export const FINISH_WITHIN_MS = LIVE_AFTER_FINISH_S * 1000;
 /** A fix nearer than this to the last point kept, or than its own error
  * when that is larger, is not a move (TASK-592, review of #2317): a phone
  * standing still indoors keeps finding itself a few tens of metres away,
@@ -80,6 +84,7 @@ export class LiveSharer {
   private lastTryFull = false;
   private inFlight: Promise<void> | null = null;
   private finishing = false;
+  private finishedAtMs = 0;
   private finishTries = 0;
   private over: LiveEnd | null = null;
 
@@ -163,7 +168,10 @@ export class LiveSharer {
     if (this.over !== null) {
       return Promise.resolve();
     }
-    this.finishing = true;
+    if (!this.finishing) {
+      this.finishing = true;
+      this.finishedAtMs = this.deps.now();
+    }
     return (this.inFlight ?? Promise.resolve()).then(() => this.tick());
   }
 
@@ -192,6 +200,12 @@ export class LiveSharer {
 
   private async send(): Promise<void> {
     const state = this.stateNow();
+    if (this.finishing && this.deps.now() - this.finishedAtMs >= FINISH_WITHIN_MS) {
+      // The phone stopped the app in between: `useLiveEnds` stops the live.
+      this.end("finished");
+      this.deps.onTold(false);
+      return;
+    }
     const batch = this.queue.slice(0, POINTS_PER_UPDATE);
     this.lastTryMs = this.deps.now();
     this.lastTryState = state;

@@ -4246,11 +4246,18 @@ cui tiene i numeri.
   rado, dieci volte in tutto (`useLiveEnds.ts`). Entro un'ora dalla fine
   manda `finished` coi numeri di allora, più tardi ferma la live: com'è
   adesso se la rete ci fosse stata. Solo con dentro l'account che l'ha
-  fatta, e per un giorno al più. Se l'app si è chiusa a metà attività la
-  live si ferma alla riapertura, ma non se ha un controllo di sicurezza
-  ancora aperto, che finirebbe con lei. Non si vede niente e non c'è nessun
+  fatta, e per un giorno al più. Non si vede niente e non c'è nessun
   testo. Il telefono non sa quando la rete torna: ad app chiusa la fine
   parte solo alla prossima apertura.
+  **Una live che nessuno ha finito** (l'app chiusa a metà attività, o la
+  live respinta dal server) resta com'è finché l'attività va avanti, in
+  corso o in pausa: chi segue tiene l'ultimo punto visto. Si ferma quando
+  l'attività finisce, o all'apertura se non c'è niente da riprendere
+  (`activityGoesOn.ts`: la corsa entro le sue 2 ore, l'allenamento in
+  palestra, la nuotata in piscina); subito, se si accende una live nuova.
+  Prima il telefono chiede se ha un controllo di sicurezza ancora aperto,
+  che finirebbe con lei: allora non la tocca. La live non riparte da sola
+  con l'attività ripresa.
 - **«Share live» in piscina e in palestra** (TASK-424 parte B2): lo
   stesso pulsante, lo stesso foglio e la stessa etichetta, sotto
   l'orologio (piscina: sotto la vasca e il tempo; palestra: sotto tempo,

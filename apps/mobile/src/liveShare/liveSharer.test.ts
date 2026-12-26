@@ -8,6 +8,7 @@ import type { LiveShare, LiveUpdate } from "@shaperoute/shared-types";
 import type { LiveAnswer } from "./liveShareApi";
 import {
   FINISH_TRIES,
+  FINISH_WITHIN_MS,
   type LiveEnd,
   LiveSharer,
   POINTS_PER_UPDATE,
@@ -250,6 +251,25 @@ test("an end that cannot go is tried again every 15 s, a few times", async () =>
   expect(r.sent).toHaveLength(1 + FINISH_TRIES);
   expect(r.sent.slice(1).every((u) => u.state === "finished")).toBe(true);
   expect(r.ends).toEqual(["finished"]);
+});
+
+test("an end an hour old does not go as «finished»: it is given up, and that is said", async () => {
+  for (const [late, sent, heard] of [
+    [FINISH_WITHIN_MS - 1000, 3, true],
+    [FINISH_WITHIN_MS, 2, false],
+  ] as const) {
+    const r = rig();
+    await at(r, 0);
+    r.answers = [OFFLINE];
+    r.clock.now = T0 + 60_000;
+    await r.sharer.finish();
+    // Said once more, a little later: the end is the first one.
+    r.clock.now = T0 + 70_000;
+    await r.sharer.finish();
+    // The phone stops the app, and lets it go on after this long.
+    await at(r, (60_000 + late) / 1000);
+    expect([r.sent.length, r.ends, r.told]).toEqual([sent, ["finished"], [heard]]);
+  }
 });
 
 test("stop: over at once, the DELETE, and once more if the network was away", async () => {

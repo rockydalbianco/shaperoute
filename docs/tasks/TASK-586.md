@@ -255,10 +255,10 @@ arriva a #2434; se no esce con la build dopo. Codice su
     rimasta (`recoverActiveWorkoutSession`; senza, rende `nil`) e la chiude
     salvando l'allenamento, con la stessa fine della traccia: il telefono non
     scrive mai in Salute un allenamento dell'orologio (TASK-321). Una sessione
-    ferma al conto alla rovescia si scarta. watchOS la tiene per pochi minuti
-    (cinque, letto nel demone di Salute di watchOS 27: Apple non lo scrive),
-    poi la chiude e salva l'allenamento da solo. La linea in Salute non c'è
-    mai: il suo costruttore muore con l'app.
+    ferma al conto alla rovescia si scarta. watchOS 27 la tiene cinque minuti
+    (Apple non lo scrive, visto nel simulatore), poi la chiude e salva
+    l'allenamento da solo. La linea in Salute non c'è mai: il suo costruttore
+    muore con l'app.
 16. **GPS spento al chiuso** (sì del Coordinatore, 2026-12-27): il
     registratore accendeva il GPS per ogni sport; in palestra, yoga,
     stretching e pilates, col permesso già dato, consumava batteria e dava
@@ -267,6 +267,36 @@ arriva a #2434; se no esce con la build dopo. Codice su
 17. **Dopo, non ora**: riprendere l'allenamento
     (`handleActiveWorkoutRecovery`, la schermata della corsa che torna, la
     linea in Salute); Wear.
+
+**Dove si riparte (D, in pausa dal 2026-12-27).** PR #2610 in bozza. Il
+codice è finito e fermo a 4be8ecde, CI verde; dopo cambia solo questo file.
+
+- **Fatto**: due revisioni indipendenti; `swift test` 194 verdi; app
+  dell'orologio compilata a 4be8ecde (`BUILD SUCCEEDED`, nessun avviso nuovo;
+  tipi giusti anche unita a #2203). Sul Mac, col vero `PhoneLink.swift`: disco
+  pieno, diario illeggibile, 120 processi uccisi a caso, nessuna traccia persa
+  o doppia; 121 scritture e 280 KB per un'ora di corsa. Le tracce lette dal
+  codice del telefono dopo #2607: una scheda sola.
+- **Simulatore** (Apple Watch SE 3, watchOS 27.0, senza iPhone): app uccisa a
+  metà corsa, in pausa, nel conto alla rovescia, dopo dieci secondi, in una
+  partita coi tocchi; orologio spento e riacceso in palestra; corsa finita
+  bene. Ogni volta una traccia sola o, dove non c'era niente, nessuna; in
+  Salute l'allenamento finisce dove finisce la traccia; in palestra zero
+  posizioni.
+- **Cosa fa watchOS**, visto lì: non riapre l'app da solo dopo una chiusura a
+  forza. Tiene la sessione cinque minuti, poi salva l'allenamento in Salute
+  fino all'ultimo campione; riaprendo MuW dopo, la traccia parte lo stesso e
+  in Salute resta un allenamento solo (nel registro «Workout not saved»: lo
+  aveva già salvato watchOS). Dopo un riavvio la sessione non si riprende, e
+  l'allenamento lo salva il demone di Salute.
+- **Manca**, in quest'ordine: la prova al polso con l'utente (i quattro passi
+  di «Cosa va provato al polso», D), dove si vede anche l'arrivo sul telefono
+  vero; poi «#2610 pronta <sha>» al Coordinatore; dopo il merge, il testo
+  nuovo di ADR-0457 punto 6 su un branch docs
+  (`out/TASK-586/adr-0457-punto-6.md`, non in git).
+- **Strumenti** (non in git): `out/TASK-586/` nel checkout principale, coi
+  passi del simulatore (`TURNO-D.md`, `sim-d.sh`), la compilazione firmata e
+  le prove sul Mac (`prova-mac/`).
 
 ## Test da aggiungere (deterministici)
 

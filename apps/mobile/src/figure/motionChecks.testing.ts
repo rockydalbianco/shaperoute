@@ -35,6 +35,15 @@ export function pointsOf(body: Body): Point[] {
     ...body.spine,
     headOf(body),
     ...[body.armNear, body.armFar].flatMap((a) => [a.shoulder, a.elbow, a.hand]),
+    ...[body.ring, body.ball].flatMap((r) =>
+      r === undefined
+        ? []
+        : [
+            { x: r.at.x - r.wide, y: r.at.y - r.tall },
+            { x: r.at.x + r.wide, y: r.at.y + r.tall },
+          ],
+    ),
+    ...(body.bands ?? []).flatMap(({ from, to }) => [from, to]),
     ...legs.flatMap((l) => [l.knee, l.ankle, step(l.ankle, l.foot, LENGTH.foot)]),
   ];
 }
@@ -73,6 +82,24 @@ export function checkMotion(motion: Motion, outOfPlane = false): void {
       expect(awayFromArm(headOf(body), body.armNear)).toBeGreaterThan(
         HALF.headWide + 0.013,
       );
+    }
+  });
+
+  test("nothing it holds is before the neck or the face", () => {
+    for (const body of bodies) {
+      const parts = [...neckOf(body), headOf(body)];
+      for (const { from, to } of body.bands ?? []) {
+        for (const p of parts) {
+          expect(toSegment(p, from, to)).toBeGreaterThan(HALF.headTall + 0.006);
+        }
+      }
+      for (const { at, wide, tall } of [body.ring, body.ball].flatMap((r) =>
+        r === undefined ? [] : [r],
+      )) {
+        for (const p of parts) {
+          expect(distance(p, at)).toBeGreaterThan(Math.max(wide, tall) + HALF.neck);
+        }
+      }
     }
   });
 

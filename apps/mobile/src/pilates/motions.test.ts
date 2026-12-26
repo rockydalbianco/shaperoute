@@ -3,8 +3,8 @@ import { MOTIONS } from "./motions";
 
 // TASK-676 part C: each exercise and its moving figure.
 
-test("every exercise on the mat has its figure, each its own", () => {
-  for (const { key } of exercisesWith([])) {
+test("every exercise but the reformer's has its figure, each its own", () => {
+  for (const { key } of exercisesWith(["ring", "ball", "band"])) {
     expect(MOTIONS[key]).toBeDefined();
   }
   const ids = Object.values(MOTIONS).map(({ id }) => id);

@@ -1,0 +1,56 @@
+name: Simulator photos
+
+# Photos of the app in an iOS simulator on a GitHub Mac, not on the user's own
+# (TASK-698). Standard macOS runners are free on public repositories. Only a
+# push to a photos/ branch starts it, and such a branch never becomes a pull
+# request. No secrets and no server. Anyone with a GitHub account can download
+# the photos: made-up data only.
+
+on:
+  push:
+    branches: ["photos/**"]
+
+# One Mac at a time, whatever the branch: the others wait their turn.
+concurrency:
+  group: simulator-photos
+  queue: max
+
+permissions:
+  contents: read
+
+jobs:
+  photos:
+    runs-on: xcode-27
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Packages
+        run: npm ci
+
+      - name: Expo Go
+        run: bash tools/simulator_photos.sh fetch
+
+      # Before the boot: a GitHub Mac has 7 GB, too little for both, it seems.
+      - name: Bundle
+        timeout-minutes: 10
+        run: bash tools/simulator_photos.sh bundle
+
+      - name: Boot
+        timeout-minutes: 15
+        run: bash tools/simulator_photos.sh boot
+
+      - name: Photos
+        timeout-minutes: 25
+        run: bash tools/simulator_photos.sh photos
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: photos
+          path: out/simulator-photos
+          retention-days: 1

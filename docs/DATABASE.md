@@ -2188,6 +2188,26 @@ ADR-0456, `API.md` «Invite to an outing»; numero del Coordinatore):
   si ferma invece di aspettare, e l'API non parte; si riavvia e riprova.
 - L'API di prima ignora la colonna: tornare indietro non chiede pulizia.
 
+Migrazione `0137_pilates.sql` (TASK-676 parte A, ADR-0492; numero del
+Coordinatore). **Una sessione di pilates**:
+
+- `runs_activity_check` e `runs_track_check` prendono anche `'pilates'`,
+  letti e allargati come nella `0110`: gli sport di prima restano tutti,
+  nel loro ordine. La sessione fatta sta in `stretch_sessions` (`0079`),
+  come per yoga.
+- `group_runs_activity_check`, `favorites` e `run_bests` restano come sono:
+  nessuna uscita di gruppo, nessun percorso da rifare, nessun record.
+- Nessuna riga cambia. I due vincoli entrano `NOT VALID` in un solo `ALTER
+  TABLE`: PostgreSQL non rilegge `runs`, quindi il blocco non dura di più
+  con più corse. Le righe di prima li rispettano già (i vincoli si allargano
+  soltanto) e ogni riga nuova è controllata. Niente `VALIDATE` nello stesso
+  file: una migrazione è una transazione sola e il blocco durerebbe quanto
+  la lettura.
+- `SET LOCAL lock_timeout = '5s'`: se `runs` è occupata la migrazione si
+  ferma invece di aspettare, e l'API non parte; si riavvia e riprova.
+- L'API di prima non conosce `pilates`: tornando indietro, prima si
+  guarda se ne sono state salvate. Test in `test_pilates_api.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

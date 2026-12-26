@@ -6,6 +6,7 @@ import { fetchActivityCalendar } from "../api/activityCalendar";
 import { type FlightBests, fetchFlightBests } from "../api/flightBests";
 import { phoneTimeZone } from "../api/gymCalendar";
 import { useFollowsDoor } from "../social/followsDoor";
+import { seeFlightBests } from "./flightBestsSeen";
 
 /**
  * What the cards under «Record your flight» show (TASK-305 part R5b): this
@@ -24,6 +25,8 @@ export function useFlightData(fetchFn?: typeof fetch): FlightData | null {
   const { total } = useActivitiesDoor();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
+  const owner =
+    account.state.status === "signedIn" ? account.state.session.user.id : null;
   const [month, setMonth] = useState<ActivityCalendar | null>(null);
   const [bests, setBests] = useState<FlightBests | null>(null);
 
@@ -40,6 +43,10 @@ export function useFlightData(fetchFn?: typeof fetch): FlightData | null {
       }
     });
     void fetchFlightBests(apiUrl, token, { fetchFn }).then((outcome) => {
+      // For the end of the flight, where there may be no network (TASK-665).
+      if (outcome.kind === "ok" && owner !== null) {
+        seeFlightBests(owner, outcome.value);
+      }
       if (live) {
         setBests(outcome.kind === "ok" ? outcome.value : null);
       }
@@ -47,7 +54,7 @@ export function useFlightData(fetchFn?: typeof fetch): FlightData | null {
     return () => {
       live = false;
     };
-  }, [apiUrl, token, total, fetchFn]);
+  }, [apiUrl, token, owner, total, fetchFn]);
 
   return token === null || apiUrl === null ? null : { month, bests };
 }

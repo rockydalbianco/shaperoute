@@ -26,6 +26,18 @@ final class WatchWakeTests: XCTestCase {
             WatchWake.sport(appleWorkout: 13, outdoor: true, among: sports)?.activity, "cycling")
     }
 
+    func testAMatchWakesItsSport() throws {
+        // Futsal is Apple's football and padel its tennis: the phone's
+        // start, with the app's sport, says which.
+        let sports = try WatchSports.offered()
+        XCTAssertEqual(
+            WatchWake.sport(appleWorkout: 41, outdoor: true, among: sports)?.activity, "football")
+        XCTAssertEqual(
+            WatchWake.sport(appleWorkout: 6, outdoor: true, among: sports)?.activity, "basketball")
+        XCTAssertEqual(
+            WatchWake.sport(appleWorkout: 48, outdoor: true, among: sports)?.activity, "tennis")
+    }
+
     func testAFlightWakesTheFlight() throws {
         // Apple's `.other`, the paragliding flight's (TASK-305 part R4).
         let sports = try WatchSports.offered()

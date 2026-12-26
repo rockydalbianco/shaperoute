@@ -7,7 +7,14 @@
 import page from "@shaperoute/shared-types/fixtures/feed.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { Drawing, FeedPost, Session } from "@shaperoute/shared-types";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
 import type { AccountState } from "../account/useAccount";
@@ -17,6 +24,17 @@ import { forgetFeed } from "../feed/useFeed";
 import { DrawingsContext, useDrawingsDoor } from "../social/drawingsDoor";
 import { FollowsContext } from "../social/followsDoor";
 import { FeedScreen } from "./FeedScreen";
+
+/**
+ * A post with photos opens on the whole screen first (TASK-671): a tap on
+ * its activity there closes the viewer and opens the page of the post.
+ */
+async function fromTheViewerToThePage() {
+  const viewer = await screen.findByTestId("post-viewer");
+  const activity = within(viewer).getByTestId("post-viewer-activity-tap");
+  await fireEvent(activity, "pressIn", { nativeEvent: { pageX: 200, pageY: 400 } });
+  await fireEvent.press(activity, { nativeEvent: { pageX: 203, pageY: 402 } });
+}
 
 jest.mock(
   "react-native-safe-area-context",
@@ -155,8 +173,10 @@ test("a tap on a member's drawing opens its page, not a route of «Explore»", a
     </Around>,
   );
   await fireEvent.press(await screen.findByText("Sunday heart by the river"));
-  // The page of the post (TASK-410), over the feed; not the map. The tap
-  // waits to know it is alone (TASK-454 part B).
+  // The tap waits to know it is alone (TASK-454 part B); the post has a
+  // photo, so the viewer comes first. Then the page of the post
+  // (TASK-410), over the feed; not the map.
+  await fromTheViewerToThePage();
   expect(await screen.findByTestId("post-page")).toBeOnTheScreen();
   expect(open).not.toHaveBeenCalled();
   expect(onOpen).not.toHaveBeenCalled();

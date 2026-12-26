@@ -72,9 +72,13 @@ test("another member's drawing has the «…»", async () => {
   expect(screen.getByRole("button", { name: "Block adam.trento" })).toBeOnTheScreen();
 });
 
-test("one's own drawing, an example, or nobody signed in: no «…»", async () => {
+test("one's own drawing: its own «…», with no «Report»", async () => {
   await show(shownPost(OWN));
-  expect(menu()).toBeNull();
+  expect(screen.getByTestId("own-post-menu")).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Report" })).toBeNull();
+});
+
+test("an example, or nobody signed in: no «…»", async () => {
   await show(EXAMPLE);
   expect(menu()).toBeNull();
   await show(shownPost(OTHERS), { status: "signedOut", notice: null });

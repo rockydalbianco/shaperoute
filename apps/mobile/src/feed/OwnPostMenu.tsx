@@ -4,6 +4,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { sessionEnded } from "../account/messages";
+import { PostSheet } from "../activities/ActivityPost";
+import { type Activity, isImported } from "../api/activities";
 import type { AccountOutcome } from "../api/accounts";
 import {
   fetchDrawingGallery,
@@ -26,6 +28,7 @@ import { useGlassSheet } from "../ui/SheetGlass";
 import { SheetModal } from "../ui/SheetModal";
 import { Tap } from "../ui/Tap";
 import { useGlassMode } from "../ui/useGlassMode";
+import { findOwnActivity } from "./ownPostActivity";
 
 /** The texts of the post's «…», approved by the user on 2026-12-08
  * (TASK-596, «Testi visibili»); the place, the «…» of one's own posts, on
@@ -142,7 +145,9 @@ export function useOwnGallery(
 type Step =
   | { kind: "closed" }
   | { kind: "reading" }
-  | { kind: "state"; gallery: GalleryState | null }
+  // "off": «Public gallery» is off, the sheet has «Edit post» only.
+  | { kind: "state"; gallery: GalleryState | null | "off" }
+  | { kind: "finding" }
   | { kind: "sending" }
   | { kind: "said"; words: string };
 
@@ -151,8 +156,10 @@ type Props = {
   token: string;
   /** The id of the post's drawing. */
   drawingId: string;
+  /** When its run started: how «Edit post» finds the activity. */
+  startedAt: string;
   onSessionEnded: (token: string) => void;
-  /** GALLERY_ON; the tests turn it on. */
+  /** GALLERY_ON: the gallery's choices; the tests turn it on. */
   enabled?: boolean;
   /** The fake fetch of the tests. */
   fetchFn?: typeof fetch;
@@ -165,11 +172,17 @@ type Props = {
  * post stands and offers «Remove from gallery» or «Show in gallery»; a post
  * waiting to be looked at says so. One tap, no question: the island is not
  * needed, the sheet says what changed.
+ *
+ * «Edit post» first, always (TASK-621 part A, the user's «Sì, prepara» of
+ * 2026-12-17): the form of «My activities» (`PostSheet`) for the post's
+ * activity, so one's own post is edited from the Feed too. The «…» is
+ * there with the gallery off as well, with «Edit post» only.
  */
 export function OwnPostMenu({
   apiUrl,
   token,
   drawingId,
+  startedAt,
   onSessionEnded,
   enabled = GALLERY_ON,
   fetchFn,
@@ -178,9 +191,8 @@ export function OwnPostMenu({
   const api = { fetchFn, key: apiKey };
   const on = useOwnGallery(apiUrl, token, enabled, api);
   const [step, setStep] = useState<Step>({ kind: "closed" });
-  if (!on) {
-    return null;
-  }
+  // The activity whose post is being edited.
+  const [editing, setEditing] = useState<Activity | null>(null);
   const close = () => setStep({ kind: "closed" });
 
   function shown(outcome: AccountOutcome<{ gallery: GalleryState | null }>) {
@@ -195,8 +207,31 @@ export function OwnPostMenu({
   }
 
   function open() {
+    if (!on) {
+      setStep({ kind: "state", gallery: "off" });
+      return;
+    }
     setStep({ kind: "reading" });
     void fetchDrawingGallery(apiUrl, token, drawingId, api).then(shown);
+  }
+
+  function edit() {
+    setStep({ kind: "finding" });
+    void findOwnActivity(apiUrl, token, startedAt, api).then((found) => {
+      if (found.kind === "found") {
+        setStep({ kind: "closed" });
+        setEditing(found.activity);
+        return;
+      }
+      if (found.kind === "missing") {
+        setStep({ kind: "said", words: t("Something went wrong.") });
+        return;
+      }
+      setStep({ kind: "said", words: moderationProblem(found.outcome) });
+      if (sessionEnded(found.outcome)) {
+        onSessionEnded(token);
+      }
+    });
   }
 
   function keep(inGallery: boolean) {
@@ -225,12 +260,17 @@ export function OwnPostMenu({
           testID="own-post-backdrop"
         />
         <Sheet>
-          {step.kind === "reading" && (
+          {(step.kind === "reading" || step.kind === "finding") && (
             <Text style={styles.words} accessibilityLiveRegion="polite">
               {t("Loading…")}
             </Text>
           )}
-          {step.kind === "state" && <Choices gallery={step.gallery} keep={keep} />}
+          {step.kind === "state" && (
+            <>
+              <Choice label={t("Edit post")} onPress={edit} />
+              {step.gallery !== "off" && <Choices gallery={step.gallery} keep={keep} />}
+            </>
+          )}
           {step.kind === "sending" && (
             <Text style={styles.words} accessibilityLiveRegion="polite">
               {t("Sending…")}
@@ -247,6 +287,17 @@ export function OwnPostMenu({
           />
         </Sheet>
       </SheetModal>
+      {editing !== null && (
+        <PostSheet
+          visible
+          onClose={() => setEditing(null)}
+          activityKey={editing.id}
+          inFeed
+          imported={isImported(editing)}
+          track={editing.track_preview}
+          rotationDeg={editing.rotation_deg ?? null}
+        />
+      )}
     </>
   );
 }

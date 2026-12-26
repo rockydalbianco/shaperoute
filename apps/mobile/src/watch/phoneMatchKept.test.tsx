@@ -1,6 +1,6 @@
 import type { RunActivity } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { setCurrentOwner } from "../account/currentOwner";
 import { recordedRun } from "../activities/recordedRun";
@@ -215,8 +215,10 @@ let show: (next: End | null) => void = () => {};
  * with the sport it came with, and the phone's, read from its file. */
 function Phone() {
   const [shown, setShown] = useState<End | null>(null);
-  end = shown;
-  show = setShown;
+  useEffect(() => {
+    end = shown;
+    show = setShown;
+  }, [shown]);
   useWatchRuns(
     (watch, letGo) =>
       setShown({

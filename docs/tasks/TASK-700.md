@@ -1,6 +1,6 @@
 # TASK-700 — partite e registrazioni che si perdono
 
-**Stato**: In lavorazione — PR 1 in `main` (#2563, c0609fd7, 2026-12-26); PR 2 aperta (#2574); poi PR 3
+**Stato**: Done — 2026-12-27: tutto in `main` (#2563, #2574, #2589, #2595, #2598, #2601); resta l'OTA pubblico (sì dell'utente) e la prova sul telefono
 **Fase**: 5 · **ADR**: ADR-0509 · numeri dal Coordinatore il 2026-12-25
 
 ## Obiettivo
@@ -164,3 +164,17 @@ Da sapere (rilettura di #2598): un 422 su una partita fa sì che il telefono
 la cancelli senza dire niente (`matchOut.ts` sendWaitingMatches,
 `courtOut.ts` settled): punteggio compreso. Proposta al Coordinatore:
 rimandarla una volta senza tempi né minuti invece di cancellarla.
+
+## Esito
+
+Tutto in `main`, nell'aggiornamento pubblico che viene:
+- #2563 (PR 1): la partita riprende con «Keep running» dopo «Stop» e anche col GPS arrivato dopo 5 minuti;
+- #2574 (PR 2): «Keep running» oltre 30 minuti non butta la registrazione, e «Record» riapre prima la corsa non salvata;
+- #2589 (PR 3): «Stop» senza GPS non perde la partita, e la partita mai toccata non va salvata;
+- #2595: la partita dell'orologio col primo GPS tardivo, e i tocchi al polso prima di «Fatto»;
+- #2598 (punto 17): telefono fermo in borsa, la registrazione si chiude alla fine vera della partita;
+- #2601: una partita rifiutata per i tempi viene rimandata una volta senza tempi né minuti.
+
+Restano fuori: l'app chiusa dal telefono senza «Stop» (vedi sopra); una
+partita rifiutata per altri motivi si perde ancora senza avviso (manca un
+testo); le partite al chiuso non hanno la rete di sicurezza di #2601.

@@ -2,10 +2,11 @@ import type { LatLon } from "@shaperoute/shared-types";
 import * as Location from "expo-location";
 import * as Speech from "expo-speech";
 import { useEffect, useState } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 
 import { isFlight } from "../air/flight";
 import { seaLevelAltitudeM } from "../air/geoid";
+import { isGolfRound } from "../golf/golfMode";
 import { playsOnItsScreen } from "../match/play/playSports";
 import { loadSport, runActivityOf } from "../settings/sport";
 import { appUnits } from "../units/units";
@@ -44,6 +45,13 @@ export type FreeRunState =
  */
 export function useFreeRun(active: boolean): FreeRunState {
   const [state, setState] = useState<FreeRunState>({ status: "starting" });
+  // Counts the recordings begun again once the position was allowed.
+  const [again, setAgain] = useState(0);
+  const denied = active && state.status === "denied";
+  useEffect(
+    () => (denied ? whenAllowed(() => setAgain((count) => count + 1)) : undefined),
+    [denied],
+  );
 
   useEffect(() => {
     if (!active) {
@@ -183,9 +191,45 @@ export function useFreeRun(active: boolean): FreeRunState {
       endRunAudio();
       setState({ status: "starting" });
     };
-  }, [active]);
+  }, [active, again]);
 
   return state;
+}
+
+/**
+ * Calls `onAllowed` when the app comes back in front with the position
+ * allowed, after it was refused (TASK-552 part C10): a round of golf can
+ * be saved only with its line, and the player who opened Settings to allow
+ * it found the recording still off. Golf alone: a match goes on without
+ * the GPS on the phone's clock, to its end indoors (TASK-700).
+ */
+function whenAllowed(onAllowed: () => void): () => void {
+  if (!isGolfRound(runActivityOf(loadSport()))) {
+    return () => {};
+  }
+  let done = false;
+  const subscription = AppState.addEventListener("change", (next) => {
+    if (next !== "active") {
+      return;
+    }
+    void (async () => {
+      try {
+        // Nothing is asked of the player here; with the phone's location
+        // services off a new start would only be refused again.
+        const { granted } = await Location.getForegroundPermissionsAsync();
+        if (granted && (await Location.hasServicesEnabledAsync()) && !done) {
+          done = true;
+          onAllowed();
+        }
+      } catch {
+        // The phone does not say: the next return asks it again.
+      }
+    })();
+  });
+  return () => {
+    done = true;
+    subscription.remove();
+  };
 }
 
 /** The track so far, or an empty one: for the screens that show it. */

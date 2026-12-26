@@ -299,6 +299,12 @@ export function knownPars(round: GolfUnderWay): Record<number, number> {
   return pars;
 }
 
+/** Whether there is anything of the player's in `round`: a stroke, or a
+ * fairway marked. Such a round is never written over without asking. */
+export function golfMarked(round: GolfUnderWay): boolean {
+  return round.holes.some((hole) => hole.strokes > 0 || hole.fairwayHit !== null);
+}
+
 /** Whether `round` is that of the recording from `firstMs` to `lastMs` (as
  * basketBelongsToRun). */
 export function golfBelongsToRun(

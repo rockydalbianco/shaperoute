@@ -25,7 +25,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from route_engine.geo import LatLon
 
-from shaperoute_api.ski_names import NOTHING, SkiNames, ski_names_from
+from shaperoute_api.ski_names import NOTHING, SkiNames, ski_names_or_none
 
 PartKind = Literal["lift", "descent"]
 
@@ -127,7 +127,7 @@ def namer_of(cache_dir: Path | None) -> Namer:
     them (as in most tests) nothing is named."""
     if cache_dir is None:
         return lambda _points: NOTHING
-    return lambda points: ski_names_from(points, cache_dir)
+    return lambda points: ski_names_or_none(points, cache_dir) or NOTHING
 
 
 def day_parts(

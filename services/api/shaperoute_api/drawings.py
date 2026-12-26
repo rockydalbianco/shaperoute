@@ -105,6 +105,7 @@ from shaperoute_api.run_stats import (
 )
 from shaperoute_api.schemas import ErrorBody
 from shaperoute_api.sleep_seen import SEEN_SLEEP_SQL, SleepSummaryBody, seen_sleep
+from shaperoute_api.sport_corrected import sport_changed
 
 # A shorter track is a rounding of a fix, not a drawing.
 MIN_LEFT_M = 1.0
@@ -934,6 +935,15 @@ class Drawings:
             ).fetchall()
             return MyDrawingsBody(drawings=_mine(conn, rows))
 
+    def sport_of(self, user_id: int, key: str) -> str | None:
+        """What the run is now, before its drawing changes it; None: no run."""
+        with self.database.connect() as conn:
+            run = conn.execute(
+                "SELECT activity FROM runs WHERE user_id = %s AND key = %s",
+                (user_id, key),
+            ).fetchone()
+        return None if run is None else run["activity"]
+
     def keep(
         self, user_id: int, key: str, body: DrawingRequestBody
     ) -> MyDrawingBody | None:
@@ -1236,6 +1246,7 @@ def drawing_routes() -> APIRouter:
         background: BackgroundTasks,
     ) -> MyDrawingBody:
         before = tagged_before(request, user.id, key)
+        sport = None if body.activity is None else drawings.sport_of(user.id, key)
         kept = drawings.keep(user.id, key, body)
         if kept is None:
             raise HTTPException(404, UNKNOWN_ACTIVITY)
@@ -1251,6 +1262,11 @@ def drawing_routes() -> APIRouter:
                 user.id,
                 key,
                 body.activity,
+            )
+        # And what its first sport made of it: «Play», its bests.
+        if body.activity != sport:
+            background.add_task(
+                sport_changed, drawings.database, drawings.now, user.id, key
             )
         return kept
 

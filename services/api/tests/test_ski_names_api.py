@@ -35,7 +35,9 @@ from shaperoute_api.accounts import Accounts
 from shaperoute_api.activities import PlaceNames
 from shaperoute_api.app import create_app
 from shaperoute_api.db import Database
+from shaperoute_api.ski_day_parts import namer_of
 from shaperoute_api.ski_extract import SkiLine, write_tiles
+from shaperoute_api.ski_names import NOTHING
 from shaperoute_api.ski_names_api import SkiNamesBody, install_ski_names
 
 SKIING = {"X-MuW-Reads": "skiing"}
@@ -99,6 +101,28 @@ def test_a_day_of_skiing_keeps_its_names(
     assert kept["skiing"] == THE_DAY
     # Any other sport is not looked at.
     assert kept["running"] is None
+
+
+@pytest.mark.parametrize("text", ['{"version": 1, "lines": [', '{"version": 0}'])
+def test_a_broken_tile_leaves_the_day_without_names(
+    client: TestClient,
+    database: Database,  # noqa: F811
+    ski_dir: Path,
+    text: str,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # Cut short, or of another version (TASK-707): the day is saved all the same.
+    tiles = [path for path in ski_dir.rglob("*") if path.is_file()]
+    for tile in tiles:
+        tile.write_text(text)
+    me = signed_up(client, 1)
+    saved(client, me, KEYS[0], five_k(30, activity="skiing"))
+    assert tiles and _kept(database) == {"skiing": None}
+    assert "a day of skiing is without its names: " in caplog.text
+    # The tile would say where it was.
+    assert not any(tile.name in caplog.text for tile in tiles)
+    # And its parts are read, without a name.
+    assert namer_of(ski_dir)([_north(0), _north(1000)]) == NOTHING
 
 
 def test_the_post_gives_the_names_to_an_app_that_reads_skiing(

@@ -103,7 +103,7 @@ from shaperoute_api.schemas import (
     TrackFixBody,
     Walk,
 )
-from shaperoute_api.ski_names import names_json, ski_names_from
+from shaperoute_api.ski_names import names_json, ski_names_or_none
 from shaperoute_api.sports import API_SPORTS
 from shaperoute_api.track_speeds import FAST_SPORTS_MPS, max_speed_mps
 
@@ -797,7 +797,8 @@ def ski_names_of(
     (TASK-375 part D2): the post shows them (ski_names_api.py)."""
     if activity != "skiing" or ski_dir is None:
         return None
-    return Jsonb(names_json(ski_names_from([p.latlon for p in run.track], ski_dir)))
+    names = ski_names_or_none([point.latlon for point in run.track], ski_dir)
+    return None if names is None else Jsonb(names_json(names))
 
 
 # --- The runs in the database ---

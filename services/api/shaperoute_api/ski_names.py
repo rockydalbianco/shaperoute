@@ -20,6 +20,7 @@ times it was taken or skied.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,6 +31,8 @@ import shapely
 from route_engine.geo import LatLon, latlon_to_local_array
 
 from shaperoute_api.ski_extract import BBox, Kind, SkiLine, box_of, read_lines
+
+log = logging.getLogger(__name__)
 
 # How far the track may be from a lift's cable or a piste's line: GPS on
 # the snow, and a piste mapped down its middle, are 10–20 m off.
@@ -84,6 +87,18 @@ def ski_names_from(points: Sequence[LatLon], cache_dir: Path) -> SkiNames:
     if len(points) < 2:
         return NOTHING
     return ski_names(points, read_lines(cache_dir, _grown(box_of(points))))
+
+
+def ski_names_or_none(points: Sequence[LatLon], cache_dir: Path) -> SkiNames | None:
+    """As ski_names_from; none, and a line in the log, when it fails (a tile cut
+    short, or of another version): a day of skiing is saved and shown without
+    names, never refused (TASK-707). The kind alone is logged: a message could
+    say where."""
+    try:
+        return ski_names_from(points, cache_dir)
+    except Exception as exc:  # noqa: BLE001 - the names are extra
+        log.warning("a day of skiing is without its names: %s", type(exc).__name__)
+        return None
 
 
 def ski_names(points: Sequence[LatLon], lines: Sequence[SkiLine]) -> SkiNames:

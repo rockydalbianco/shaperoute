@@ -28,6 +28,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
       ).OUTING_WEATHER_ON,
   ],
   [
+    "the car rides for an outing (TASK-626)",
+    () =>
+      jest.requireActual<typeof import("../groupRuns/rides/ridesOn")>(
+        "../groupRuns/rides/ridesOn",
+      ).GROUP_RIDES_ON,
+  ],
+  [
     "the water in the diary (TASK-611)",
     () =>
       jest.requireActual<typeof import("../nutrition/waterOn")>("../nutrition/waterOn")
@@ -58,13 +65,6 @@ const SWITCHES: readonly [string, () => boolean][] = [
       jest.requireActual<typeof import("../gym/recentExercisesOn")>(
         "../gym/recentExercisesOn",
       ).RECENT_EXERCISES_ON,
-  ],
-  [
-    "«My takeoffs» (TASK-639)",
-    () =>
-      jest.requireActual<typeof import("../takeoffs/myTakeoffsSwitch")>(
-        "../takeoffs/myTakeoffsSwitch",
-      ).MY_TAKEOFFS_ON,
   ],
   [
     "the map under the import form's track (TASK-668)",

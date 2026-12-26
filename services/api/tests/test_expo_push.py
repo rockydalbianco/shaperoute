@@ -71,6 +71,24 @@ def test_a_message_goes_as_expo_documents_it() -> None:
     ]
 
 
+def test_a_category_goes_only_where_there_is_one() -> None:
+    wire = Wire(ok_tickets)
+    asked = Message(token(1), "Are you OK?", {}, "safety_check")
+    Expo(send=wire).push([asked, message(2)])
+    [[first, second]] = wire.bodies()
+    assert first["categoryId"] == "safety_check"
+    assert "categoryId" not in second
+
+
+def test_a_priority_goes_only_where_there_is_one() -> None:
+    wire = Wire(ok_tickets)
+    urgent = Message(token(1), "Check on ada", {}, priority="high")
+    Expo(send=wire).push([urgent, message(2)])
+    [[first, second]] = wire.bodies()
+    assert first["priority"] == "high"
+    assert "priority" not in second
+
+
 def test_messages_go_in_requests_of_a_hundred() -> None:
     wire = Wire(ok_tickets)
     tickets = Expo(send=wire).push([message(n) for n in range(MAX_MESSAGES + 1)])

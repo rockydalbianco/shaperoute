@@ -214,6 +214,7 @@ def test_the_contacts_of_one_s_safety_check_ins_are_in_the_copy(
     made(copies)
     rows = table(zipped(client, me), "safety_checkin_contacts")
     assert [row["email"] for row in rows] == ["anna@example.com"]
+    assert not {"bell_at", "ok_told_at"} & rows[0].keys()
 
 
 def test_the_gallery_consents_are_in_the_copy(
@@ -271,6 +272,81 @@ def test_a_cheer_in_the_copy_says_nothing_of_the_live_or_of_its_alert(
         assert cheer["created_at"] is not None
         assert "share_id" not in cheer and "alerted_at" not in cheer
         assert live.encode() not in everything(archive)
+
+
+def test_a_safety_contact_s_no_is_not_in_the_copy(
+    client: TestClient,
+    copies: DataCopies,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """TASK-597 part A5: who said no reads as not answered yet, here as in
+    the app, and one the owner took away is not there at all."""
+    me, _ = signed_up(client), other(client)
+
+    def copied() -> list[dict[str, Any]]:
+        assert client.post("/me/data-copy", headers=me).status_code == 202
+        made(copies)
+        return table(zipped(client, me), "safety_contacts")
+
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO safety_contacts"
+            " (owner_id, contact_user_id, created_at, declined_at)"
+            " SELECT o.id, c.id, %s, %s FROM users o, users c"
+            " WHERE o.email = %s AND c.email = %s",
+            (wall.t, wall.t, OWNER_EMAIL, OTHER_EMAIL),
+        )
+    (contact,) = copied()
+    assert contact["accepted_at"] is None
+    assert "declined_at" not in contact and "removed_at" not in contact
+    with database.connect() as conn:
+        conn.execute("UPDATE safety_contacts SET removed_at = %s", (wall.t,))
+    wall.t += timedelta(days=1, seconds=1)
+    assert copied() == []
+
+
+def test_a_safety_contact_s_no_does_not_change_the_order_of_the_copy(
+    client: TestClient,
+    copies: DataCopies,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """A no rewrites its row, which PostgreSQL then gives after the later
+    ones: the copy lists them as they were added, as the app does."""
+    me, _ = signed_up(client), other(client)
+    signed_up(client, email="eve@example.com", username="eve")
+    people = (OTHER_EMAIL, "eve@example.com")
+    with database.connect() as conn:
+        for n, email in enumerate(people):
+            conn.execute(
+                "INSERT INTO safety_contacts"
+                " (owner_id, contact_user_id, created_at)"
+                " SELECT o.id, c.id, %s FROM users o, users c"
+                " WHERE o.email = %s AND c.email = %s",
+                (wall.t + timedelta(minutes=n), OWNER_EMAIL, email),
+            )
+        conn.execute(
+            "UPDATE safety_contacts SET declined_at = %s"
+            " WHERE contact_user_id = (SELECT id FROM users WHERE email = %s)",
+            (wall.t + timedelta(minutes=5), OTHER_EMAIL),
+        )
+        # Known to be small, the table is read as it lies, not by its index:
+        # without the copy's own order, eve comes first.
+        conn.execute("ANALYZE safety_contacts")
+        plain = conn.execute(
+            "SELECT u.username FROM safety_contacts sc"
+            " JOIN users u ON u.id = sc.contact_user_id ORDER BY sc.ctid"
+        ).fetchall()
+        plan = conn.execute(
+            "EXPLAIN SELECT * FROM safety_contacts WHERE owner_id = 1"
+        ).fetchall()
+    assert [row["username"] for row in plain] == ["eve", "other_runner"]
+    assert "Seq Scan" in str(plan)
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    made(copies)
+    rows = table(zipped(client, me), "safety_contacts")
+    assert [row["contact_user_id"] for row in rows] == ["other_runner", "eve"]
 
 
 def test_one_copy_a_day(client: TestClient, wall: WallClock) -> None:  # noqa: F811

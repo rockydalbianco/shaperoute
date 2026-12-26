@@ -54,6 +54,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .SAVE_AS_PLAN_ON,
   ],
   [
+    "«My setup» of an exercise (TASK-630)",
+    () =>
+      jest.requireActual<typeof import("../gym/exerciseSetupOn")>(
+        "../gym/exerciseSetupOn",
+      ).EXERCISE_SETUP_ON,
+  ],
+  [
     "«For reps» (TASK-640)",
     () =>
       jest.requireActual<typeof import("../gym/repTableOn")>("../gym/repTableOn")

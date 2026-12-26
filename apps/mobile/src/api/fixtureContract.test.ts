@@ -141,9 +141,6 @@ const NOT_READ_BY_THE_APP = new Set([
   // No app screen shows the answers to a group's question yet (TASK-656
   // part B reads it).
   "group-askers",
-  // Nor does the app post a «Prevention» routine yet (TASK-634 part D reads
-  // it).
-  "my-prevention-post",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

@@ -18,6 +18,12 @@ export function routineOf(zone: Zone): Exercise[] {
     .filter((exercise): exercise is Exercise => exercise !== undefined);
 }
 
+/** The exercise with this key, this section's own or a stretch; none,
+ * when this version does not know it (a post from a newer app). */
+export function exerciseOf(key: string): Exercise | undefined {
+  return OWN.get(key) ?? exerciseByKey(key);
+}
+
 /** About how many minutes a zone's routine takes on the screen. */
 export function routineMinutes(zone: Zone): number {
   return Math.max(1, Math.round(sessionSeconds(routineOf(zone)) / 60));

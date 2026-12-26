@@ -60,3 +60,21 @@ export function doneLine(days: number | null): string {
   }
   return tPlural(days, "Done {count} day ago", "Done {count} days ago");
 }
+
+// The post of a routine done (TASK-634 part D; block 3, approved by the
+// user in the five languages on 2026-12-21).
+
+/** The title when a routine is finished. */
+export const DONE_TITLE = tLater("Routine done");
+/** Under «Post to Feed», on from the start (the user's choice of 2026-12-21). */
+export const POST_NOTE = tLater(
+  "People who see your posts will see the body area and the exercises.",
+);
+
+/** «Prevention · Shoulder · 8 min»: the line of the post. */
+export function postLine(zone: Zone, minutes: number): string {
+  return t("Prevention · {zone} · {min} min", {
+    zone: t(ZONE_NAMES[zone]),
+    min: minutes,
+  });
+}

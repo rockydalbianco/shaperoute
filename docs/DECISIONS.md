@@ -16288,7 +16288,8 @@ C chiede i contorni dei laghi, che l'app non ha: `lakes.json` ha solo punti.
 
 ## ADR-0505 — Hockey su ghiaccio, poi su prato e inline
 
-**Stato**: Attiva · 2026-12-25 · TASK-692 (parte 0, soli documenti). Numero
+**Stato**: Sospesa · 2026-12-25 · **non si accende in MuW, deciso il
+2026-12-27** · TASK-692 (parte 0, poi parte A ferma sul ramo). Numero
 dal Coordinatore (fork 7). Le nove scelte sono **dell'utente**
 (`tasks/TASK-692.md`, «Parte 0»); il codice aspetta TASK-579 A1, il sì
 dell'utente e un posto in coda.
@@ -16324,3 +16325,7 @@ dell'agente delle scelte 2 e 5).
 **Conseguenze**: serve una migrazione (numero dal Coordinatore). Penalità,
 turni e risultato per tempo non stanno in `COURT_RULES` di oggi: se
 allargarlo o fare rotte proprie si decide nella parte A.
+
+**Precisazione** (2026-12-27, deciso dall'agente su delega dell'utente): rotte
+e tabella proprie, `/me/ice-hockey-matches` e `run_ice_hockey_matches`; i
+dettagli in `tasks/TASK-692.md`, «Dove è arrivata la parte A».

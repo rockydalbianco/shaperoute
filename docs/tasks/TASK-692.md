@@ -1,8 +1,8 @@
 # TASK-692 — Hockey: prima quello su ghiaccio, poi prato e inline
 
-**Stato**: In corso · parte 0 (solo docs e domande all'utente) fatta il
-2026-12-25: le nove scelte hanno la risposta dell'utente; il codice non è
-partito
+**Stato**: Fermo · **non si accende in MuW, deciso il 2026-12-27**. Parte 0
+fatta il 2026-12-25; la parte A è ferma a un punto pulito, sul ramo, senza PR
+(«Dove è arrivata la parte A»). Le parti B–I non partono
 **Fase**: 5 · **Filone**: «Campo» (TASK-552), fuori dai tre filoni del
 2026-11-26: il codice va in coda dopo TASK-579 A1 e parte solo col sì
 dell'utente
@@ -215,6 +215,49 @@ Le schermate su misura sono in `apps/mobile/src/match/play/` (TASK-552 N).
   solo foglio (`MATCH_READ_TYPES`): per l'hockey solo il battito.
 - Il numero di Health Connect per l'hockey su ghiaccio; quello di Apple è
   `hockey` = 25.
+
+## Dove è arrivata la parte A (2026-12-27)
+
+Ramo `feat/TASK-692-a-ice-hockey`, mai unito, senza PR. La migrazione `0141`
+non è sul server e il numero resta di questo task.
+
+**Scritto e provato**
+
+- **Contratto**: `src/iceHockey.ts`, `src/sports/ice_hockey.ts`, tre esempi in
+  `fixtures/`, `test/iceHockey.test.ts`.
+- **Server**: `ice_hockey_matches.py`, `sports/ice_hockey.py`, la migrazione
+  `0141_ice_hockey.sql`, `tests/test_ice_hockey_api.py`, e lo sport nei
+  registri dell'API (`activities.py`, `reads.py`, `sport_words.py`,
+  `sports/__init__.py`, `app.py`).
+
+**Scritto e mai provato**: `apps/mobile/src/sports/ice_hockey.ts`,
+`iceHockeyProfile.test.ts`, `api/readsIceHockey.test.ts`. Non compilano finché
+lo sport non è nei registri del contratto e dell'app. L'icona (due mazze
+incrociate col disco) è in `assets/ui/sports/ice_hockey*.png`.
+
+**Non fatto**: i registri del contratto (`sports/index.ts`, `index.ts`,
+`reads.json`, `run-activities.json`) e dell'app, le liste «aggiunte da allora»
+dei test, i testi, l'orologio, `site/p/texts.js`, `docs/API.md`,
+`docs/DATABASE.md`, `engine.zip`. Finché mancano, i test che confrontano l'API
+col contratto falliscono su questo ramo: non va unito così.
+
+**Scelte tecniche** (decise dall'agente su delega dell'utente)
+
+- Rotte proprie, `/me/ice-hockey-matches`: corsa e partita in un solo invio.
+  `COURT_RULES` e le altre partite non cambiano.
+- Tabella propria, `run_ice_hockey_matches`, sullo stampo del golf (`0125`),
+  invece di colonne in `run_matches`.
+- Sport senza traccia, come yoga: serve `ice_hockey` **e** `trackless` in
+  `X-MuW-Reads`. Nessun campo per i metri, nessun nome di giocatore.
+- Bastano inizio, fine e risultato: cronometro effettivo, penalità e turni
+  sono facoltativi. Chi vince ai rigori ha un gol in più nel risultato.
+- Rimandata, la partita si sostituisce e la corsa resta; il battito si può
+  nascondere, non rimostrare.
+- Niente calorie calcolate dall'app: si sta quasi sempre in panchina.
+
+**Scelte dell'utente** (2026-12-25): nome «Ice hockey», «Hockey su ghiaccio»,
+«Eishockey», «Hockey sur glace», «Hockey sobre hielo» («Sì, così»); icona con le
+due mazze («Sì, la A»).
 
 ## Criteri di accettazione
 

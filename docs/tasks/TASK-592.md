@@ -1823,6 +1823,43 @@ vale per uno sport di cui il server non ha il nome.
   - **Avvisi con più di tre pulsanti** (TASK-720): quelli della #2501 ne hanno
     due, `ui/noLongAlert.test.ts` è verde.
   - **Provato**: 1804 test veri sul Mac, tipi e stile; 102 errori messi apposta, tutti presi.
+- 2026-12-27: **rilettura finale di #2501** (su 0e9950a0, due lettori;
+  `out/coordinatore/review-2501-final.md`): nessun blocco; con la mappa
+  spenta, 528 sequenze a caso identiche a main. Un giro solo di correzioni
+  (e2999776):
+  - **Per tutti.** Un sì a una programmata dato ad attività finita (la corsa
+    chiusa dall'orologio, la domanda ancora lì) non fa più partire niente:
+    prima apriva una live che nessuno chiudeva, e ci finivano le posizioni
+    dell'attività dopo. Una domanda per volta (due secondi, così una sparita
+    senza risposta non blocca niente) e, dopo il sì, si ricontrolla cosa è
+    acceso. «Quella che stai condividendo adesso va avanti» si dice solo
+    quando il server l'ha detto.
+  - **La live senza risposta** (`liveEnds.ts`, `useLiveEnds.ts`): il telefono
+    scrive che ne chiede una prima di chiederla. Se la risposta si perde la
+    cerca in `GET /lives` fra le proprie: accesa, mai aggiornata (nessun
+    telefono la conosce) e non sua. La programmata che la persona aspetta
+    ancora si riprende (`takeLostLive`), ogni altra si ferma; vale anche per
+    quella fatta dall'app per la mappa, e «Nessuno» la fa cercare subito.
+    Niente server. Una col solo link in quella fila non c'è: resta aperta lì
+    fino a 24 ore, ma quel link non l'ha mai avuto nessuno.
+  - **Mappa e inviti.** Il modulo non si chiude mentre l'invito parte;
+    gesto di uscita di VoiceOver nel modulo; una sessione finita esce
+    dall'account invece di dire «Nessuna connessione».
+  - **Provato**: 554 test veri sul Mac, tipi e stile; 33 errori nuovi messi apposta e i 102 di prima,
+    tutti presi.
+  - **Lasciati, piccoli** (nessuno mostra più del dovuto):
+    - un'attività iniziata entro 45 secondi dalla fine di un'altra senza
+      rete non va sulla mappa, e non si offre la programmata;
+    - account cambiato con una live ancora accesa: quella resta aperta sul
+      server finché l'app non si riapre col primo account, o 24 ore;
+    - «Chi mi segue» scelto a mano in «Live nel Feed»: con «Nessuno» il
+      server la ferma, il telefono la dice accesa fino al prossimo invio (15
+      secondi, un minuto in pausa). Servirebbe una regola sola;
+    - una programmata ripresa dopo una risposta persa non va sulla mappa da
+      sola, se nel frattempo il telefono ha saputo che quella di prima era
+      finita.
+  - **Dell'altra sessione**: il gesto di uscita in `LiveViewScreen.tsx` (file
+    di #2587, 667 B).
 - 2026-12-27: **da decidere (Luca): la live che riparte con la corsa.** Oggi,
   e anche dopo #2588, se il telefono chiude MuW a metà corsa la corsa si
   riapre e va avanti, ma la live resta ferma all'ultimo punto fino alla fine.
@@ -1843,11 +1880,55 @@ vale per uno sport di cui il server non ha il nome.
     server non sente più il telefono e dopo 20 minuti chiede «Tutto ok?».
   - **Senza percorso** (palestra, piscina) non c'è un primo punto: servirebbe
     la chiave dell'allenamento. Fuori dalla proposta.
-  - **Pronto in locale**: ramo `wip/TASK-592-live-goes-on-with-its-run`
-    (1d6a2a69, mai caricato), copia in `out/TASK-592/ripresa/`. Scritto sulla
+  - **Pronto a parte**: ramo `wip/TASK-592-live-goes-on-with-its-run`
+    (1d6a2a69, caricato senza PR), copia in `out/TASK-592/ripresa/`. Scritto sulla
     #2588 di prima della rilettura: va riportato, e manca il limite dei 10
     minuti. Da coprire con prove due punti: una live nuova che chiude quella
     lasciata, e l'attesa della corsa che non dura per sempre.
+
+- 2026-12-27: **la live è della registrazione in cui è stata accesa** (PR
+  **#2612**, 6bac9cf9, da main con #2569 dentro; difetto già nell'app
+  pubblica). Con un allenamento in palestra rimpicciolito (TASK-633) sotto una
+  corsa parlavano tutti e due per l'unica live: la palestra che si chiudeva da
+  sola chiudeva quella della corsa, e una corsa senza live mandava punti e
+  numeri sulla live della palestra. Ora ogni live sa di chi è
+  (`liveRecording.ts`: percorso, palestra, piscina): solo quella registrazione
+  le dà numeri e punti, solo la sua fine la chiude, solo la sua schermata dice
+  «Sharing live». Con accesa la live dell'altra il pulsante non c'è. Aspetta
+  la CI e la rilettura; sul Mac non sono stati fatti il giro intero di jest,
+  tipi e stile.
+- 2026-12-27: **IN PAUSA. Da dove si riprende**, in quest'ordine:
+  1. **#2612** se non è ancora in main.
+  2. **#2501** (bozza, e2999776): i punti 1–6 della rilettura finale sono
+     dentro. Va unita a main con #2569 e #2612; i conflitti sono in
+     `liveShareStore.ts`, `useLiveEnds.ts`, `usePlannedStart.ts`,
+     `useLiveMapAtStart.ts`, `LivesRow.tsx` e nelle loro prove. Da tenere a
+     mente:
+     - in `begin()` la registrazione della live cambia solo quando quella
+       nuova è fatta (`adopt`): fino ad allora trasmette ancora la vecchia; e
+       `cancelled` lo mette solo la fine della registrazione nuova;
+     - gli avvii passano da `startLiveAsking` e `startPlannedAsking`
+       (`safetyCheckin/openCheckinAsk.ts`), che chiedono del controllo
+       ancora aperto; il motivo «risposta persa» deve attraversarli;
+     - con accesa la live della palestra la mappa non deve prendere quella, né
+       chiuderla da sola;
+     - «Condividi live» sulla corsa con accesa quella della palestra: ora il
+       pulsante non c'è; si può rimettere con la domanda della scelta 30.
+  3. **Una scelta di Luca, già chiesta e senza risposta**: chi parte con
+     «Nessuno» e a metà attività sceglie «Chi mi segue» o «Tutti» compare
+     subito sulla mappa, o dall'attività dopo? Proposta: subito, senza testi
+     nuovi. È pronta e provata nel ramo `wip/TASK-592-join-map-halfway`
+     (70268e51), da portare nella #2501 solo col suo sì; col no servono parole
+     nuove in cinque lingue.
+  4. Il passo 55 del server; poi **un** giro di simulatore (foto di «Invita»,
+     dell'elenco e della domanda), l'app di prova e la prova sul telefono.
+  5. Dopo: la live che riparte con la corsa (qui sotto, «da decidere»), codice
+     nel ramo `wip/TASK-592-live-goes-on-with-its-run` (1d6a2a69). Una live
+     scritta senza la sua registrazione non riparte mai.
+  - Per 597: in `checkinStore.ts`, `activityEnded` dovrebbe chiedere
+    `activityGoesOn("track")` e guardare se la live accesa è la sua, non se ce
+    n'è una: una palestra piccola che va avanti terrebbe aperto il controllo
+    di una corsa finita. Spento per tutti, quindi non urgente.
 
 ## Esito
 

@@ -92,15 +92,17 @@ export function PhotoPostSettings({
         setFound({ kind: "failed" });
         return;
       }
-      // A change still on the phone is the one to start from.
+      // A change still on the phone is the one to start from; not one the API
+      // has, with photos left to send: another phone may have changed it since.
       const waiting = owner === null ? null : waitingPost(owner, mine.key);
       setFound({ kind: "found", key: mine.key, tags: mine.tags });
       setTags(mine.tags);
-      if (waiting !== null) {
-        setTitle(waiting.choice.title ?? "");
-        setDescription(waiting.choice.description ?? "");
-        setVisibility(waiting.choice.visibility);
-      }
+      // The post as the page got it may be older than both: narrowed since, it
+      // would show «Everyone», and the next «Save» would make it so.
+      const now = waiting !== null && waiting.taken !== true ? waiting.choice : mine;
+      setTitle(now.title ?? "");
+      setDescription(now.description ?? "");
+      setVisibility(now.visibility);
     });
     return () => {
       live = false;

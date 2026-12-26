@@ -3,7 +3,7 @@ import { OUTFIT_TAG_REASONS } from "@shaperoute/shared-types";
 
 import { sessionEnded } from "../../account/messages";
 import { isSeen } from "../../api/drawings";
-import { notNow } from "../../api/notNow";
+import { isOwnRefusal, notNow } from "../../api/notNow";
 import { saveOutfitTags } from "../../api/outfitTags";
 import { keptList } from "../../storage/keptList";
 import type { Synced } from "../drawingPhotos";
@@ -145,6 +145,16 @@ export function outfitToSendAgain(owner: number, key: string, n: number): void {
   }
 }
 
+/** Whether items of the run are still to go; not those the API refused. */
+export function hasOutfitsToSend(owner: number, key: string): boolean {
+  return loadOutfits().some(
+    (item) =>
+      same(item, owner, key) &&
+      !item.sent &&
+      (item.refused === undefined || item.refused === null),
+  );
+}
+
 /** The photo `n` is gone: its items with it. */
 export function forgetOutfit(owner: number, key: string, n: number): void {
   const list = loadOutfits();
@@ -171,6 +181,14 @@ export function forgetAllOutfitsOf(owner: number): void {
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
 
+/** What the API says with a 409 of a run only its owner sees (drawings.py,
+ * PHOTOS_ON_THE_PHONE): an answer does not carry its status, and a photo not
+ * there has the same code. services/api/tests/test_missing_route_words.py
+ * holds the words. */
+const ONLY_YOURS =
+  "Photos stay on the phone while only you see this run: choose Everyone or" +
+  " Followers first.";
+
 /**
  * Sends the items of the photos of the run `key` that the API does not have,
  * right after its photos went with `visibility`. With "only_me" the API
@@ -187,6 +205,7 @@ export async function syncOutfits(
   key: string,
   visibility: Visibility,
   options: Options = {},
+  isCurrent: () => boolean = () => true,
 ): Promise<Synced> {
   const mine = loadOutfits()
     .filter((item) => same(item, owner, key))
@@ -209,20 +228,32 @@ export async function syncOutfits(
     if (item.sent || (item.refused !== undefined && item.refused !== null)) {
       continue;
     }
-    const outcome = await saveOutfitTags(
-      baseUrl,
-      token,
-      key,
-      item.n,
-      item.tags.map(requestOf),
-      options,
-    );
+    if (!isCurrent()) {
+      return "this_waits";
+    }
+    const send = (tags: OutfitDraft[]) =>
+      saveOutfitTags(baseUrl, token, key, item.n, tags.map(requestOf), options);
+    let outcome = await send(item.tags);
+    if (
+      outcome.kind === "api_error" &&
+      outcome.code === "invalid_request" &&
+      item.tags.some((tag) => tag.id !== null)
+    ) {
+      // The API let them go with the photo, as with «Only me»: they are new
+      // ones there. Not without its word, or they would lose their counts.
+      outcome = await send(item.tags.map((tag) => ({ ...tag, id: null })));
+    }
     if (outcome.kind === "ok") {
       // With the ids of the new ones: sent again, they keep their counts. A
       // list changed meanwhile goes with the next round.
       const list = loadOutfits();
       const now = list.find((other) => same(other, owner, key, item.n));
-      if (now !== undefined && JSON.stringify(now.tags) === JSON.stringify(item.tags)) {
+      if (
+        now !== undefined &&
+        JSON.stringify(now.tags) === JSON.stringify(item.tags) &&
+        // Hidden meanwhile, the API has let them go.
+        isCurrent()
+      ) {
         kept.save(
           withEntry(list, {
             ...now,
@@ -248,6 +279,14 @@ export async function syncOutfits(
       const reason = isReason(outcome.reason) ? outcome.reason : "blocked";
       kept.save(withEntry(loadOutfits(), { ...item, refused: reason }));
       continue;
+    }
+    if (
+      outcome.kind === "api_error" &&
+      isOwnRefusal(outcome) &&
+      outcome.message === ONLY_YOURS
+    ) {
+      // Hidden from another phone: the items stay, to go when it is shown.
+      return "not_seen";
     }
     // Never taken as it is (no photo there any more, an id not of it): the
     // API keeps what it had.

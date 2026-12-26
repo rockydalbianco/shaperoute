@@ -69,6 +69,11 @@ export function orderOnPhone(owner: number, key: string): string[] | null {
   return loadDrawingOrders().find((item) => same(item, owner, key))?.order ?? null;
 }
 
+/** Whether the order chosen here for the run `key` is still to go. */
+export function hasOrderToSend(owner: number, key: string): boolean {
+  return loadDrawingOrders().some((item) => same(item, owner, key) && !item.sent);
+}
+
 /** The run is gone: its order goes with it. */
 export function forgetOrderOf(owner: number, key: string): void {
   const list = loadDrawingOrders();
@@ -100,6 +105,7 @@ export async function syncOrder(
   key: string,
   visibility: Visibility,
   options: Options = {},
+  isCurrent: () => boolean = () => true,
 ): Promise<Synced> {
   const mine = loadDrawingOrders().find((item) => same(item, owner, key));
   if (mine === undefined) {
@@ -114,12 +120,16 @@ export async function syncOrder(
   if (mine.sent) {
     return "done";
   }
+  if (!isCurrent()) {
+    return "this_waits";
+  }
   const outcome = await saveDrawingOrder(baseUrl, token, key, mine.order, options);
   const now = orderOnPhone(owner, key);
   const unchanged = JSON.stringify(now) === JSON.stringify(mine.order);
   if (outcome.kind === "ok") {
-    if (!unchanged) {
-      // Another chosen while this one went: that one is to go.
+    if (!unchanged || !isCurrent()) {
+      // Another chosen while this one went: that one is to go. Or the run was
+      // hidden, and the API let this one go.
       return now === null ? "done" : "this_waits";
     }
     const list = loadDrawingOrders().filter((item) => !same(item, owner, key));

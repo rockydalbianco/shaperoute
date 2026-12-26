@@ -401,8 +401,8 @@ describe("what is not a «no» of the API (TASK-705)", () => {
       expect(waitingPhoto(1, KEY, 1)).toBe("AAA");
       const { calls, fetchFn } = api();
       await send(fetchFn);
+      // The API has the post: only what is left of it.
       expect(calls.map((call) => `${call.method} ${call.path}`)).toEqual([
-        `PUT /me/photo-posts/${KEY}`,
         `PUT /me/photo-posts/${KEY}/photos/1`,
         `PUT /me/photo-posts/${KEY}/order`,
       ]);
@@ -522,5 +522,119 @@ describe("what is not a «no» of the API (TASK-705)", () => {
     await send(fetchFn);
     expect(loadPhotoPostOutbox()).toEqual([]);
     expect(photoFiles()).toEqual([]);
+  });
+});
+
+describe("a post the API has is not sent whole again (TASK-705)", () => {
+  const POST = `/me/photo-posts/${KEY}`;
+  const said = (status: number, code: string, message = "No.") =>
+    Response.json({ error: { code, message } }, { status });
+
+  /** Sends what waits: `meanwhile` runs inside each answer, before it. */
+  async function sendWhile(meanwhile: (call: string) => Response | void) {
+    const calls: string[] = [];
+    const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+      const call = `${init?.method} ${url.slice(API.length)}`;
+      calls.push(call);
+      const answer = meanwhile(call) as Response | undefined;
+      return (
+        answer ??
+        (init?.method === "DELETE"
+          ? new Response(null, { status: 204 })
+          : Response.json(myPhotoPost))
+      );
+    }) as unknown as typeof fetch;
+    await sendWaitingPhotoPosts(API, "token", 1, { fetchFn });
+    return calls;
+  }
+  const keep = (key: string, choice: typeof CHOICE, photos: [number, string][] = []) =>
+    keepPhotoPost({
+      owner: 1,
+      key,
+      choice,
+      added: photos.map(([n, base64]) => ({ n, base64 })),
+      removed: [],
+      order: null,
+    });
+  const failing = (call: string) =>
+    call.endsWith("/photos/2") ? said(500, "engine_error") : undefined;
+
+  test("changed or deleted from another phone since, it is not as it was here", async () => {
+    keep(KEY, CHOICE, [
+      [1, "AAA"],
+      [2, "BBB"],
+    ]);
+    await sendWhile(failing);
+    expect(waitingPost(1, KEY)).toMatchObject({ photos: [2], taken: true });
+    expect(await sendWhile(failing)).toEqual([`PUT ${POST}/photos/2`]);
+    // Deleted there: it is not made again, and nothing of it is left here.
+    const gone = await sendWhile(() =>
+      said(404, "http_error", "No post of photos with this key."),
+    );
+    expect(gone).toEqual([`PUT ${POST}/photos/2`]);
+    expect(loadPhotoPostOutbox()).toEqual([]);
+    expect(photoFiles()).toEqual([]);
+  });
+
+  test("changed here, it goes whole", async () => {
+    keep(KEY, CHOICE, [[2, "BBB"]]);
+    await sendWhile(failing);
+    keep(KEY, { ...CHOICE, title: "Lake at dawn" });
+    expect(await sendWhile(() => {})).toEqual([`PUT ${POST}`, `PUT ${POST}/photos/2`]);
+    expect(loadPhotoPostOutbox()).toEqual([]);
+  });
+
+  test("one deleted while the photo of another goes is not made again", async () => {
+    keep("p0first", CHOICE, [[1, "AAA"]]);
+    keep(KEY, { ...CHOICE, title: "Lake at dawn" });
+    const calls = await sendWhile((call) => {
+      if (call.endsWith("/photos/1")) {
+        keepPhotoPostDeleted(1, KEY);
+      }
+    });
+    expect(calls).toEqual([
+      "PUT /me/photo-posts/p0first",
+      "PUT /me/photo-posts/p0first/photos/1",
+      `DELETE ${POST}`,
+    ]);
+    expect(loadPhotoPostOutbox()).toEqual([]);
+  });
+
+  test("a photo changed while it goes is sent again, as it is now", async () => {
+    keep(KEY, CHOICE, [[1, "OLD"]]);
+    await sendWhile((call) => {
+      if (call.endsWith("/photos/1")) {
+        keep(KEY, CHOICE, [[1, "NEW"]]);
+      }
+    });
+    expect(waitingPhoto(1, KEY, 1)).toBe("NEW");
+    expect(await sendWhile(() => {})).toContain(`PUT ${POST}/photos/1`);
+    expect(photoFiles()).toEqual([]);
+  });
+
+  test("a key of another post is refused once, not asked for ever", async () => {
+    keep(KEY, CHOICE);
+    const taken = "This key is of another post, not of photos only.";
+    expect(await sendWhile(() => said(409, "http_error", taken))).toHaveLength(1);
+    expect(waitingPost(1, KEY)?.refused?.message).toBe(taken);
+    expect(await sendWhile(() => {})).toEqual([]);
+  });
+
+  test("a pasted tab, or a tag of an account since deleted, stops no post", async () => {
+    const bodies: { title: string; tags: string[] }[] = [];
+    const fetchFn = jest.fn(async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body));
+      bodies.push(body);
+      return body.tags.length > 0
+        ? said(422, "invalid_request")
+        : Response.json(myPhotoPost);
+    }) as unknown as typeof fetch;
+    keep(KEY, { ...CHOICE, title: "Lake\tmorning", tags: ["gone-id"] as never[] });
+    await sendWaitingPhotoPosts(API, "token", 1, { fetchFn });
+    expect(bodies.map(({ title, tags }) => [title, tags])).toEqual([
+      ["Lake morning", ["gone-id"]],
+      ["Lake morning", []],
+    ]);
+    expect(loadPhotoPostOutbox()).toEqual([]);
   });
 });

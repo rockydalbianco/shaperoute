@@ -8,9 +8,11 @@ import { toDrawingOf, type Waiting } from "../activities/outbox";
 import { nextTurn } from "./drawingCounts";
 import {
   DRAWING_OUTBOX_FILE,
+  type DrawingKept,
   dropForDrawing,
   forgetForDrawing,
   keepForDrawing,
+  keptDrawing,
   loadDrawingOutbox,
   MAX_DRAWINGS_WAITING,
   onDrawingsPublished,
@@ -20,6 +22,7 @@ import {
 } from "./drawingOutbox";
 import { keepOrder } from "./drawingOrder";
 import { keepPhoto, loadDrawingPhotos, removePhoto } from "./drawingPhotos";
+import { keepOutfit } from "./outfit/outfitKept";
 
 // The phone's documents folder, in memory.
 jest.mock("expo-file-system", () => {
@@ -86,13 +89,26 @@ test("only the latest choice for a run waits, for its account", () => {
   expect(waitingDrawing(1, "b")).toBeNull();
 });
 
+/** The item in the file for the run `key`, with its mark and its stamp. */
+function kept(key: string): DrawingKept {
+  const item = keptDrawing(1, key);
+  if (item === null) {
+    throw new Error(`nothing kept for ${key}`);
+  }
+  return item;
+}
+
 test("a choice leaves the file only if no newer one took its place", () => {
   keepForDrawing(HEART);
-  dropForDrawing({ ...HEART, visibility: "only_me" });
+  const first = kept("a");
+  keepForDrawing({ ...HEART, visibility: "only_me" });
+  dropForDrawing(first);
+  expect(loadDrawingOutbox()).toEqual([{ ...HEART, visibility: "only_me" }]);
+  // Made again, it is not the first (TASK-705).
+  keepForDrawing(HEART);
+  dropForDrawing(first);
   expect(loadDrawingOutbox()).toEqual([HEART]);
-  dropForDrawing({ ...HEART, tags: [] });
-  expect(loadDrawingOutbox()).toEqual([HEART]);
-  dropForDrawing(HEART);
+  dropForDrawing(kept("a"));
   expect(files.has(URI)).toBe(false);
 });
 
@@ -522,7 +538,7 @@ describe("what is not a «no» of the API (TASK-705)", () => {
     keepPhoto(1, "a", 1, "AAAA");
     await send(answers(OK, LATER[1]));
     keepForDrawing(B);
-    dropForDrawing(B);
+    dropForDrawing(kept("b"));
     const again = answers(OK);
     await send(again);
     expect(paths(again)).toEqual(["a/drawing/photos/1"]);
@@ -782,6 +798,160 @@ describe("a choice made while others go (TASK-705)", () => {
       "DELETE b/drawing/photos/2",
       "PUT b/drawing/photos/1",
     ]);
+  });
+
+  test("hidden, with no answer or from another phone, its photos go again when shown", async () => {
+    for (const hidden of [
+      // Taken by the API, its answer lost; then shown again from the form.
+      async () => {
+        keepForDrawing({ ...HEART, visibility: "only_me" });
+        await sendWhile(() => {
+          throw new TypeError("Network request failed");
+        });
+      },
+      // Hidden there while a photo waited here.
+      async () => {
+        keepForDrawing(HEART, { id: myDrawing.id });
+        keepPhoto(1, "a", 3, "CCCC");
+        await sendWhile(() => said(409, "http_error"));
+        expect(loadDrawingOutbox()).toEqual([]);
+        keepPhoto(1, "a", 3, "CCCC");
+        removePhoto(1, "a", 3);
+      },
+    ]) {
+      files.clear();
+      keepForDrawing(HEART);
+      keepPhoto(1, "a", 1, "AAAA");
+      keepPhoto(1, "a", 2, "BBBB");
+      keepOrder(1, "a", ["photo:1", "drawing"]);
+      await sendWhile(() => {});
+      expect(loadDrawingPhotos().every((item) => item.sent)).toBe(true);
+      removePhoto(1, "a", 2);
+      await hidden();
+      keepForDrawing(HEART);
+      const calls = (await sendWhile(() => {})).map(({ path }) => path);
+      expect(calls).toContain("PUT a/drawing/photos/1");
+      expect(calls).toContain("PUT a/drawing/order");
+      // One taken off meanwhile does not come back.
+      expect(calls).not.toContain("PUT a/drawing/photos/2");
+    }
+  });
+
+  test("chosen, changed and chosen again while one answer is slow, it is not the first", async () => {
+    for (const visibility of ["only_me", "followers"] as const) {
+      const again = { ...HEART, visibility };
+      keepForDrawing(again);
+      let first = true;
+      const calls = await sendWhile(() => {
+        if (first) {
+          first = false;
+          // «Everyone» taken from the form, then this one kept, the API away.
+          forgetForDrawing(1, "a");
+          keepForDrawing(again);
+        }
+      });
+      expect(drawings(calls)).toEqual([
+        `PUT a/drawing ${visibility}`,
+        `PUT a/drawing ${visibility}`,
+      ]);
+      expect(loadDrawingOutbox()).toEqual([]);
+    }
+  });
+
+  test("items tagged during the last call of a round still go", async () => {
+    keepForDrawing(HEART, { id: myDrawing.id });
+    keepOrder(1, "a", ["photo:1", "drawing"]);
+    keepPhoto(1, "a", 1, "AAAA");
+    await sendWhile(({ path }) => {
+      if (path === "PUT a/drawing/order") {
+        keepOutfit(1, "a", 1, []);
+      }
+    });
+    expect(loadDrawingOutbox()).toEqual([HEART]);
+    const calls = await sendWhile(({ path }) =>
+      path.endsWith("/tags") ? Response.json({ tags: [] }) : undefined,
+    );
+    expect(calls.map(({ path }) => path)).toEqual(["PUT a/drawing/photos/1/tags"]);
+    expect(loadDrawingOutbox()).toEqual([]);
+  });
+
+  test("a photo taken off during the last call of a round still goes", async () => {
+    keepForDrawing(HEART, { id: myDrawing.id });
+    keepOrder(1, "a", ["photo:1", "drawing"]);
+    await sendWhile(({ path }) => {
+      if (path === "PUT a/drawing/order") {
+        // From the form, whose own «Save» found the API away.
+        removePhoto(1, "a", 1);
+      }
+    });
+    expect(loadDrawingOutbox()).toEqual([HEART]);
+    const calls = await sendWhile(() => {});
+    expect(calls.map(({ path }) => path)).toEqual(["DELETE a/drawing/photos/1"]);
+    expect(loadDrawingOutbox()).toEqual([]);
+  });
+
+  test("the photos of a post for followers hold no run to narrow, nor a photo to take off", async () => {
+    const followers = { ...HEART, visibility: "followers" as const };
+    keepForDrawing({ ...followers, key: "sent" }, { id: myDrawing.id });
+    keepPhoto(1, "sent", 1, "AAAA");
+    keepForDrawing({ ...followers, key: "new" });
+    keepPhoto(1, "new", 1, "AAAA");
+    keepForDrawing({ ...followers, key: "narrowed" });
+    keepForDrawing({ ...HEART, key: "emptied" }, { id: myDrawing.id });
+    removePhoto(1, "emptied", 1);
+    // No upload gets through.
+    const calls = await sendWhile(({ path }) =>
+      path.startsWith("PUT") && path.includes("/photos/")
+        ? said(429, "too_many_requests")
+        : undefined,
+    );
+    expect(calls.map(({ path }) => path)).toEqual([
+      "PUT new/drawing",
+      "PUT narrowed/drawing",
+      "DELETE emptied/drawing/photos/1",
+      "PUT sent/drawing/photos/1",
+    ]);
+  });
+
+  test("hidden, shown and hidden again in one round, it ends hidden", async () => {
+    const hide = { ...HEART, visibility: "only_me" as const };
+    keepForDrawing(hide);
+    const next = [HEART, hide];
+    const calls = await sendWhile(() => {
+      const chosen = next.shift();
+      if (chosen !== undefined) {
+        keepForDrawing(chosen);
+      }
+    });
+    expect(drawings(calls)).toEqual([
+      "PUT a/drawing only_me",
+      "PUT a/drawing everyone",
+      "PUT a/drawing only_me",
+    ]);
+    expect(loadDrawingOutbox()).toEqual([]);
+  });
+
+  test("a choice changed at every answer does not keep the round going", async () => {
+    keepForDrawing(HEART);
+    let title = 0;
+    const calls = await sendWhile(() => {
+      title += 1;
+      keepForDrawing({ ...HEART, title: `${title}` });
+    });
+    expect(calls).toHaveLength(6);
+    expect(loadDrawingOutbox()).toHaveLength(1);
+  });
+
+  test("past the limit, one to narrow or with a photo to take off goes last", () => {
+    keepForDrawing({ ...HEART, key: "narrow", visibility: "followers" });
+    keepForDrawing({ ...HEART, key: "emptied" });
+    removePhoto(1, "emptied", 1);
+    for (let i = 0; i <= MAX_DRAWINGS_WAITING; i += 1) {
+      keepForDrawing({ ...HEART, key: `run-${i}` });
+    }
+    const keys = loadDrawingOutbox().map((item) => item.key);
+    expect(keys).toHaveLength(MAX_DRAWINGS_WAITING);
+    expect(keys.slice(0, 3)).toEqual(["narrow", "emptied", "run-3"]);
   });
 
   test("more than the phone holds never lets go of a run to hide", () => {

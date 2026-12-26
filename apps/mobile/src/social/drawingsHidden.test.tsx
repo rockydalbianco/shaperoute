@@ -7,7 +7,7 @@ import { apiError } from "../account/testing";
 import type { Account } from "../account/useAccount";
 import { type DrawingChoice, NOT_CHOSEN } from "../api/drawings";
 import { loadDrawingOutbox, sendWaitingDrawings } from "./drawingOutbox";
-import { keepPhoto, removePhoto } from "./drawingPhotos";
+import { keepPhoto, photosOnPhone, removePhoto } from "./drawingPhotos";
 import { useDrawingsOf } from "./drawingsDoor";
 
 /**
@@ -71,11 +71,17 @@ function drawn(seed: number): () => number {
 /** An API that keeps who sees each run; what it is asked counts at once. */
 function api() {
   const seen = new Map<string, Visibility>(KEYS.map((key) => [key, "everyone"]));
+  const photos = new Map<string, Map<string, string>>(
+    KEYS.map((key) => [key, new Map<string, string>()]),
+  );
   function take(method: string, path: string, body: string): Response {
-    const [key, , part] = path.split("/");
+    const [key, , part, n] = path.split("/");
     if (part === undefined) {
       const { visibility } = JSON.parse(body) as { visibility: Visibility };
       seen.set(key, visibility);
+      if (visibility === "only_me") {
+        photos.get(key)?.clear();
+      }
       return Response.json({
         ...myDrawing,
         key,
@@ -86,13 +92,18 @@ function api() {
       });
     }
     if (method === "DELETE") {
+      photos.get(key)?.delete(n);
       return new Response(null, { status: 204 });
     }
-    return seen.get(key) === "only_me"
-      ? Response.json(apiError("http_error", "Only you see it."), { status: 409 })
-      : Response.json({ ...myDrawing, key });
+    if (seen.get(key) === "only_me") {
+      return Response.json(apiError("http_error", "Only you see it."), { status: 409 });
+    }
+    if (part === "photos") {
+      photos.get(key)?.set(n, (JSON.parse(body) as { image: string }).image);
+    }
+    return Response.json({ ...myDrawing, key });
   }
-  return { seen, take };
+  return { seen, photos, take };
 }
 
 /** One game; what each run ended as, and what its owner chose last. */
@@ -100,8 +111,10 @@ async function game(seed: number) {
   files.clear();
   const next = drawn(seed);
   const pick = <T,>(list: readonly T[]): T => list[Math.floor(next() * list.length)];
-  const { seen, take } = api();
+  const { seen, photos, take } = api();
   const chosen = new Map<string, Visibility>(seen);
+  const shown: DrawingChoice = { ...NOT_CHOSEN, visibility: "everyone" };
+  const last = new Map<string, DrawingChoice>();
   const calls: string[] = [];
   const going: Promise<unknown>[] = [];
   let trouble = true;
@@ -149,14 +162,23 @@ async function game(seed: number) {
       title += 1;
       const choice: DrawingChoice = { ...NOT_CHOSEN, title: `${title}`, visibility };
       chosen.set(key, visibility);
+      last.set(key, choice);
       calls.push(`  chosen ${key} ${visibility}`);
       going.push(result.current.choose(key, choice));
     } else if (what < 0.75) {
       going.push(round());
-    } else if (what < 0.9) {
-      keepPhoto(OWNER, key, pick([1, 2, 3]), `${title}`);
     } else {
-      removePhoto(OWNER, key, pick([1, 2, 3]));
+      title += 1;
+      if (what < 0.9) {
+        keepPhoto(OWNER, key, pick([1, 2, 3]), `${title}`);
+      } else {
+        removePhoto(OWNER, key, pick([1, 2, 3]));
+      }
+      calls.push(`  photos of ${key} changed`);
+      // As the form does, while others see the run (PublicRow.tsx).
+      if (chosen.get(key) !== "only_me") {
+        going.push(result.current.choose(key, last.get(key) ?? shown));
+      }
     }
   }
 
@@ -174,17 +196,27 @@ async function game(seed: number) {
     await round();
   });
   await unmount();
-  return { seen, chosen, calls, left: loadDrawingOutbox() };
+  return { seen, photos, chosen, calls, left: loadDrawingOutbox() };
 }
 
 test("no run ends seen by more than its owner chose last", async () => {
   for (let seed = 1; seed <= GAMES; seed += 1) {
-    const { seen, chosen, calls, left } = await game(seed);
+    const { seen, photos, chosen, calls, left } = await game(seed);
     for (const key of KEYS) {
       const [is, was] = [seen.get(key), chosen.get(key)];
       if (is !== was) {
         throw new Error(
           [`seed ${seed}: ${key} is ${is}, chosen ${was}`, ...calls].join("\n"),
+        );
+      }
+      // Of one others see, the photos are those of the phone.
+      const there = [...(photos.get(key) ?? [])].sort().join(" ");
+      const here = photosOnPhone(OWNER, key).map(({ n, base64 }) => `${n},${base64}`);
+      if (is !== "only_me" && there !== here.join(" ")) {
+        throw new Error(
+          [`seed ${seed}: ${key} has ${there}, here ${here.join(" ")}`, ...calls].join(
+            "\n",
+          ),
         );
       }
     }

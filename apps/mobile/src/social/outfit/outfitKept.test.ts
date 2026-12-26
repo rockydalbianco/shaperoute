@@ -246,3 +246,54 @@ test("an answer that is not a «no» lets no items go, nor holds the next (TASK-
     expect(outfitOnPhone(1, "a", 1)?.sent).toBe(true);
   }
 });
+
+test("of a run hidden from another phone they stay, to go when it is shown", async () => {
+  keepOutfit(1, "a", 1, [SHOES]);
+  const words =
+    "Photos stay on the phone while only you see this run: choose Everyone or Followers first.";
+  const no = answers({ status: 409, body: apiError("http_error", words) });
+  expect(await syncOutfits(URL, TOKEN, 1, "a", "everyone", options(no))).toBe(
+    "not_seen",
+  );
+  expect(outfitOnPhone(1, "a", 1)).toMatchObject({ tags: [SHOES], sent: false });
+});
+
+test("let go with the photo, items the API had go again as new ones", async () => {
+  keepOutfit(1, "a", 1, [{ ...SHOES, id: "old" }]);
+  const no = {
+    status: 422,
+    body: apiError("invalid_request", "No item with this id."),
+  };
+  const fetchFn = answers(no, { status: 200, body: kept(SHOES) });
+  expect(await syncOutfits(URL, TOKEN, 1, "a", "everyone", options(fetchFn))).toBe(
+    "done",
+  );
+  const ids = fetchFn.mock.calls.map(
+    ([, init]) => JSON.parse(String(init?.body)).tags[0].id,
+  );
+  expect(ids).toEqual(["old", undefined]);
+  expect(outfitOnPhone(1, "a", 1)).toMatchObject({
+    sent: true,
+    tags: [{ id: "new-0" }],
+  });
+
+  // Refused as new ones too, or new already: never taken.
+  keepOutfit(1, "a", 1, [{ ...SHOES, id: "old" }]);
+  await syncOutfits(URL, TOKEN, 1, "a", "everyone", options(answers(no, no)));
+  expect(outfitOnPhone(1, "a", 1)).toBeNull();
+});
+
+test("hidden while its items go, they are not taken for sent", async () => {
+  keepOutfit(1, "a", 1, [SHOES]);
+  let current = true;
+  const fetchFn = jest.fn(async () => {
+    current = false;
+    return Response.json(kept(SHOES));
+  });
+  const send = () =>
+    syncOutfits(URL, TOKEN, 1, "a", "everyone", options(fetchFn), () => current);
+  await send();
+  expect(outfitOnPhone(1, "a", 1)?.sent).toBe(false);
+  expect(await send()).toBe("this_waits");
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+});

@@ -14,7 +14,13 @@ import { tiePlannedPost } from "../liveShare/plannedPost";
 import { keptList } from "../storage/keptList";
 import { nextTurn } from "./drawingCounts";
 import { syncOrder } from "./drawingOrder";
-import { hasPlaceToEmpty, type Synced, syncPhotos } from "./drawingPhotos";
+import {
+  hasPlaceToEmpty,
+  hasRestToSend,
+  sendAllAgain,
+  type Synced,
+  syncPhotos,
+} from "./drawingPhotos";
 
 /**
  * The choices for the drawings still to reach the API (TASK-117, TASK-208),
@@ -44,7 +50,12 @@ type Taken = { id: string | null };
 /** A choice in the file. With `taken` the API has it, and only its photos,
  * their order or its entry are left: it is not sent again, or it would undo
  * a change made since on another phone (TASK-705). */
-export type DrawingKept = DrawingWaiting & { taken?: Taken };
+export type DrawingKept = DrawingWaiting & {
+  taken?: Taken;
+  /** Which one it is, of those kept for its run: one made again after another
+   * is not the first, whose answer may still be on its way (TASK-705). */
+  stamp?: number;
+};
 
 function isTaken(value: unknown): value is Taken {
   return isRecord(value) && (value.id === null || typeof value.id === "string");
@@ -69,6 +80,7 @@ function drawingKeptFrom(value: unknown): DrawingKept | null {
     key: item.key,
     ...choice,
     ...(isTaken(item.taken) ? { taken: { id: item.taken.id } } : {}),
+    ...(typeof item.stamp === "number" ? { stamp: item.stamp } : {}),
   };
 }
 
@@ -88,7 +100,7 @@ function loadKept(): DrawingKept[] {
 
 /** The choices in the file, the oldest first; none when it cannot be read. */
 export function loadDrawingOutbox(): DrawingWaiting[] {
-  return loadKept().map(({ taken: _taken, ...choice }) => choice);
+  return loadKept().map(({ taken: _taken, stamp: _stamp, ...choice }) => choice);
 }
 
 function saveDrawingOutbox(list: DrawingKept[]): boolean {
@@ -99,18 +111,34 @@ function sameRun(a: DrawingWaiting, owner: number, key: string): boolean {
   return a.owner === owner && a.key === key;
 }
 
+/** Whether `a` is `b`, not only a choice like it. */
+function sameKept(a: DrawingKept, b: DrawingKept): boolean {
+  return sameRun(a, b.owner, b.key) && a.stamp === b.stamp && sameChoice(a, b);
+}
+
+let lastStamp = 0;
+
+/** A number later than any given, by the app before too. */
+function nextStamp(): number {
+  lastStamp = Math.max(lastStamp + 1, Date.now());
+  return lastStamp;
+}
+
 /** Without one more than the phone holds: of those before the last, the
- * oldest the API has already, then the oldest most see. Never one to hide a
- * run, which would stay for the others to see (TASK-705). */
+ * oldest the API has already, then the oldest for everyone. Only then one
+ * the others see more of until it goes: a run narrowed to the followers, or
+ * one with a photo to take off. Never one to hide a run (TASK-705). */
 function withinLimit(list: DrawingKept[]): DrawingKept[] {
   if (list.length <= MAX_DRAWINGS_WAITING) {
     return list;
   }
-  const before = list.slice(0, -1);
+  const before = list.slice(0, -1).filter((item) => isSeen(item.visibility));
+  const calm = before.filter((item) => !hasPlaceToEmpty(item.owner, item.key));
   const drop =
-    before.find((item) => item.taken !== undefined && isSeen(item.visibility)) ??
-    before.find((item) => item.visibility === "everyone") ??
-    before.find((item) => isSeen(item.visibility));
+    calm.find((item) => item.taken !== undefined) ??
+    calm.find((item) => item.visibility === "everyone") ??
+    before.find((item) => item.taken !== undefined) ??
+    before[0];
   return drop === undefined ? list : withinLimit(list.filter((item) => item !== drop));
 }
 
@@ -135,6 +163,7 @@ export function keepForDrawing(choice: DrawingWaiting, taken?: Taken): boolean {
         visibility: choice.visibility,
         ...(choice.entry === undefined ? {} : { entry: choice.entry }),
         ...(taken === undefined ? {} : { taken }),
+        stamp: nextStamp(),
       },
     ]),
   );
@@ -151,15 +180,49 @@ export function keptDrawing(owner: number, key: string): DrawingKept | null {
   return loadKept().find((item) => sameRun(item, owner, key)) ?? null;
 }
 
-/** Takes `choice` out of the file, unless a newer one took its place. */
-export function dropForDrawing(choice: DrawingWaiting): void {
+/** Takes `item` out of the file, unless a newer one took its place. */
+export function dropForDrawing(item: DrawingKept): void {
   const list = loadKept();
-  const next = list.filter(
-    (item) => !(sameRun(item, choice.owner, choice.key) && sameChoice(item, choice)),
-  );
+  const next = list.filter((other) => !sameKept(other, item));
   if (next.length !== list.length) {
     saveDrawingOutbox(next);
   }
+}
+
+/** Keeps `choice` for what goes after it: with it in the file a round sends
+ * that, should the app be closed first. `taken` when the API has it, or is not
+ * to have it from here. Only with room for it; the item kept, or null. */
+export function keepForRest(choice: DrawingWaiting, taken?: Taken): DrawingKept | null {
+  const { owner, key } = choice;
+  const list = loadKept();
+  const hasRoom =
+    list.length < MAX_DRAWINGS_WAITING ||
+    list.some((item) => sameRun(item, owner, key));
+  return isSeen(choice.visibility) &&
+    hasRestToSend(owner, key) &&
+    hasRoom &&
+    keepForDrawing(choice, taken)
+    ? keptDrawing(owner, key)
+    : null;
+}
+
+/** The runs the form is sending now: a round beside it leaves them to it, or
+ * their photos would go twice, and a choice the form is told is refused would
+ * go again without its tag. */
+const inForm = new Map<string, number>();
+
+/** Says that the form sends the run, until the function returned is called. */
+export function sendingFromForm(owner: number, key: string): () => void {
+  const run = `${owner}/${key}`;
+  inForm.set(run, (inForm.get(run) ?? 0) + 1);
+  return () => {
+    const left = (inForm.get(run) ?? 1) - 1;
+    if (left === 0) {
+      inForm.delete(run);
+    } else {
+      inForm.set(run, left);
+    }
+  };
 }
 
 /** Takes whatever waits for the run `key` of `owner` out of the file: the
@@ -252,38 +315,34 @@ export async function sendWaitingDrawings(
   return round;
 }
 
-/** Marks `choice` in the file as taken by the API, unless a newer one took
- * its place. */
-function markTaken(choice: DrawingWaiting, taken: Taken): void {
+/** Marks `sent` in the file as taken by the API, unless a newer one took its
+ * place. */
+function markTaken(sent: DrawingKept, taken: Taken): void {
   saveDrawingOutbox(
-    loadKept().map((item) =>
-      sameRun(item, choice.owner, choice.key) && sameChoice(item, choice)
-        ? { ...item, taken }
-        : item,
-    ),
+    loadKept().map((item) => (sameKept(item, sent) ? { ...item, taken } : item)),
   );
 }
 
-/** Whether `choice` is still the one in the file for its run. */
-function isStillKept(choice: DrawingWaiting): boolean {
-  return loadKept().some(
-    (item) => sameRun(item, choice.owner, choice.key) && sameChoice(item, choice),
-  );
+/** Whether `sent` is still the one in the file for its run. */
+function isStillKept(sent: DrawingKept): boolean {
+  return loadKept().some((item) => sameKept(item, sent));
 }
 
 /** What goes first: a run to hide, one to narrow to the followers, then a
  * photo to take off. The others see each until it has gone, and no upload of
- * another run is to hold it (TASK-705). */
+ * another run is to hold it (TASK-705). One the API has already hides and
+ * narrows nothing more. */
 function turnOf(item: DrawingKept): number {
-  switch (item.visibility) {
-    case "only_me":
-      return 0;
-    case "followers":
-      return 1;
-    case "everyone":
-      return hasPlaceToEmpty(item.owner, item.key) ? 2 : 3;
+  if (item.taken === undefined && item.visibility !== "everyone") {
+    return item.visibility === "only_me" ? 0 : 1;
   }
+  return hasPlaceToEmpty(item.owner, item.key) ? 2 : LAST_TURN;
 }
+const LAST_TURN = 3;
+
+/** The choices of one run a round sends: the last of them goes, and somebody
+ * tapping without rest does not keep the round going for ever. */
+const MAX_TRIES_OF_A_RUN = 6;
 
 /** The round; `onSeen` for each drawing others see that the API took, and
  * again once what it waited for is there too. */
@@ -294,23 +353,41 @@ async function sendRound(
   options: Options,
   onSeen: () => void,
 ): Promise<"done" | "session_ended"> {
-  const tried: DrawingWaiting[] = [];
+  // What this round has tried of each run: its last choice, whether that was
+  // to send what goes after it, and how many times.
+  const tried = new Map<string, { sent: DrawingKept; rest: boolean; n: number }>();
+  const isLeft = (item: DrawingKept): boolean => {
+    if (inForm.has(`${owner}/${item.key}`)) {
+      return false;
+    }
+    const last = tried.get(item.key);
+    return (
+      last === undefined ||
+      (last.n < MAX_TRIES_OF_A_RUN &&
+        (!sameKept(last.sent, item) || (!last.rest && item.taken !== undefined)))
+    );
+  };
   for (;;) {
     // Read again each time: a run hidden while another went is not to be
     // shown by what the file had before, and goes next if it waits here.
-    const next = loadKept()
-      .filter(
-        (item) =>
-          item.owner === owner &&
-          !tried.some((one) => sameRun(one, owner, item.key) && sameChoice(one, item)),
-      )
+    const left = loadKept()
+      .filter((item) => item.owner === owner && isLeft(item))
       .map((item) => ({ item, turn: turnOf(item) }))
-      .sort((a, b) => a.turn - b.turn)[0]?.item;
+      .sort((a, b) => a.turn - b.turn);
+    const next = left[0]?.item;
     if (next === undefined) {
       return "done";
     }
     const { taken: before, ...choice } = next;
-    tried.push(choice);
+    // With others to hide, to narrow or with a photo to take off behind it,
+    // its own photos wait for those.
+    const rest =
+      before !== undefined || !left.slice(1).some(({ turn }) => turn < LAST_TURN);
+    tried.set(choice.key, {
+      sent: choice,
+      rest,
+      n: (tried.get(choice.key)?.n ?? 0) + 1,
+    });
     const sent =
       before === undefined
         ? await sendChoice(baseUrl, token, choice, options)
@@ -328,25 +405,38 @@ async function sendRound(
       if (before === undefined && isSeen(choice.visibility)) {
         onSeen();
       }
-      if (isSeen(choice.visibility) && !isStillKept(choice)) {
-        // Chosen anew while it went: its photos follow the new one. One that
-        // hides the run goes on: it sends nothing more, and marks the photos
-        // the API dropped as to be sent again.
+      if (!isStillKept(choice)) {
+        // Chosen anew while it went: its photos follow the new one, those
+        // taken off since too.
         continue;
       }
-      const rest = await sendRest(baseUrl, token, sent.taken, choice, options);
-      if (rest === "session_ended") {
+      if (!rest && isSeen(choice.visibility)) {
+        continue;
+      }
+      const after = await sendRest(baseUrl, token, sent.taken, choice, options);
+      if (after === "session_ended") {
         return "session_ended";
       }
-      if (rest === "waits") {
+      if (after === "waits") {
         return "done";
+      }
+      if (after === "not_seen") {
+        sendAllAgain(owner, choice.key);
       }
       // Hidden, or its run deleted, from another phone since: nothing of it is
       // left to do, and its photos stay here.
-      if (rest === "this_waits" || (rest === "not_seen" && before === undefined)) {
+      if (after === "this_waits" || (after === "not_seen" && before === undefined)) {
         continue;
       }
-      if (rest === "done" && before !== undefined) {
+      if (
+        after === "done" &&
+        isSeen(choice.visibility) &&
+        hasRestToSend(owner, choice.key)
+      ) {
+        // Put or taken off during the last call: the choice is to carry it.
+        continue;
+      }
+      if (after === "done" && before !== undefined) {
         // What it waited for is there too now.
         onSeen();
       }
@@ -387,9 +477,13 @@ function insteadOf(choice: DrawingWaiting): DrawingWaiting[] {
 async function sendChoice(
   baseUrl: string,
   token: string,
-  choice: DrawingWaiting,
+  choice: DrawingKept,
   options: Options,
 ): Promise<ChoiceSent> {
+  if (!isSeen(choice.visibility)) {
+    // Whatever its answer, the API may take it.
+    sendAllAgain(choice.owner, choice.key);
+  }
   for (const one of [choice, ...insteadOf(choice)]) {
     const outcome = await saveDrawing(baseUrl, token, one.key, one, options);
     if (outcome.kind === "ok") {
@@ -431,7 +525,7 @@ async function sendRest(
   baseUrl: string,
   token: string,
   taken: Taken,
-  choice: DrawingWaiting,
+  choice: DrawingKept,
   options: Options,
 ): Promise<Synced> {
   const { owner, key, visibility } = choice;
@@ -448,7 +542,15 @@ async function sendRest(
   if (photos !== "done") {
     return photos;
   }
-  const order = await syncOrder(baseUrl, token, owner, key, visibility, options);
+  const order = await syncOrder(
+    baseUrl,
+    token,
+    owner,
+    key,
+    visibility,
+    options,
+    isCurrent,
+  );
   if (order !== "done") {
     return order;
   }

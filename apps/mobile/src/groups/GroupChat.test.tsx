@@ -8,12 +8,13 @@ import chatMessage from "@shaperoute/shared-types/fixtures/group-chat-messages.j
 import sent from "@shaperoute/shared-types/fixtures/group-chat-message.json";
 import mediaExample from "@shaperoute/shared-types/fixtures/message-media.json";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { AppState, type AppStateStatus } from "react-native";
+import { AppState, type AppStateStatus, FlatList } from "react-native";
 
 import type { Upload } from "../api/messageMedia";
 import { RHYTHM, type Rhythm } from "../messages/conversationReading";
 import type { pickMessageFile } from "../messages/pickMessageMedia";
 import { GroupChat } from "./GroupChat";
+import { closeGroupPage, openGroupChat } from "./groupDoor";
 import { fakeApi, SignedIn } from "./testing";
 
 jest.mock("react-native/Libraries/Modal/Modal", () => ({
@@ -293,6 +294,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  closeGroupPage();
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
@@ -333,7 +335,7 @@ function pagedApi(written: number) {
     reads: 0,
     /** The older pages get lost on the way. */
     lost: false,
-    /** The older pages answered wait here, as they were when asked. */
+    /** The pages answered wait here, as they were when asked. */
     held: null as (() => void)[] | null,
     arrive(count: number, mine = false) {
       for (let i = 0; i < count; i += 1) {
@@ -382,10 +384,10 @@ function pagedApi(written: number) {
       if (server.lost) {
         throw new TypeError("Network request failed");
       }
-      const waiting = server.held;
-      if (waiting !== null) {
-        await new Promise<void>((resolve) => waiting.push(resolve));
-      }
+    }
+    const waiting = server.held;
+    if (waiting !== null) {
+      await new Promise<void>((resolve) => waiting.push(resolve));
     }
     return Response.json(body);
   });
@@ -574,4 +576,95 @@ test("who reads the older messages stays there, until the bottom", async () => {
   expect(server.reads).toBe(2);
   await readAll();
   expect(listed()).toEqual(server.ids());
+});
+
+/** The time of one question goes by. */
+async function tick() {
+  await act(async () => {
+    jest.advanceTimersByTime(5_000);
+  });
+}
+
+async function send(text: string) {
+  await fireEvent.changeText(screen.getByLabelText("Message"), text);
+  await fireEvent.press(screen.getByRole("button", { name: "Send" }));
+  await act(async () => {});
+}
+
+test("writing while the chat waits for the bottom goes there, and it asks on", async () => {
+  jest.useFakeTimers();
+  const toOffset = jest.spyOn(FlatList.prototype, "scrollToOffset");
+  const { server, fetchFn } = pagedApi(50);
+  await opened(fetchFn, RHYTHM);
+  // A little up: the last bubble is still on screen.
+  await scrollTo(60);
+  await away(() => server.arrive(35));
+  expect(listed()[0]).toBe("Message 50");
+  expect(toOffset).not.toHaveBeenCalledWith({ offset: 0, animated: false });
+  await send("Where are you?");
+  expect(toOffset).toHaveBeenCalledWith({ offset: 0, animated: false });
+  expect(listed()).toEqual(server.ids().slice(0, PAGE_OF));
+  expect(server.reads).toBe(2);
+  // The answer comes with the next question.
+  server.arrive(1);
+  await tick();
+  expect(listed()).toEqual(server.ids().slice(0, PAGE_OF + 1));
+  await readAll();
+  expect(listed()).toEqual(server.ids());
+});
+
+test("a message sent before the page of the return comes freezes nothing", async () => {
+  jest.useFakeTimers();
+  const { server, fetchFn } = pagedApi(50);
+  await opened(fetchFn, RHYTHM);
+  await scrollTo(60);
+  const waiting: (() => void)[] = [];
+  server.held = waiting;
+  await away(() => server.arrive(35));
+  server.held = null;
+  expect(waiting).toHaveLength(1);
+  await send("On my way");
+  // Older than the message sent: left.
+  await act(async () => waiting[0]());
+  expect(listed().slice(0, 2)).toEqual(["Message 86", "Message 50"]);
+  await tick();
+  expect(listed()).toEqual(server.ids().slice(0, PAGE_OF));
+  server.arrive(1);
+  await tick();
+  expect(listed()).toEqual(server.ids().slice(0, PAGE_OF + 1));
+});
+
+test("the open chat asked for again, by its push, goes to the newest messages", async () => {
+  const { server, fetchFn } = pagedApi(50);
+  await opened(fetchFn);
+  await scrollTo(1_500);
+  await away(() => server.arrive(35));
+  expect(listed()[0]).toBe("Message 50");
+  await act(async () => openGroupChat(ID));
+  expect(listed()).toEqual(server.ids().slice(0, PAGE_OF));
+  expect(server.reads).toBe(2);
+});
+
+test("a «read» that waits goes when the app is left, not over what comes later", async () => {
+  jest.useFakeTimers();
+  const { server, fetchFn } = pagedApi(50);
+  await shown(fetchFn, { readEveryMs: 60_000, rhythm: RHYTHM });
+  await screen.findByTestId("group-chat-messages");
+  expect(server.reads).toBe(1);
+  server.arrive(1);
+  await tick();
+  // Shown, and its «read» waits for its minute.
+  expect(listed()[0]).toBe("Message 51");
+  expect(server.reads).toBe(1);
+  await scrollTo(1_500);
+  await goTo("background");
+  expect(server.reads).toBe(2);
+  server.arrive(35);
+  await goTo("active");
+  await act(async () => {
+    jest.advanceTimersByTime(120_000);
+  });
+  // Held back, so not read.
+  expect(listed()[0]).toBe("Message 51");
+  expect(server.reads).toBe(2);
 });

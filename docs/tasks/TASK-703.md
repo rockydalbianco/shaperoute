@@ -1,6 +1,6 @@
 # TASK-703 — Chat aperta: i messaggi in mezzo spariscono
 
-**Stato**: In lavorazione — `fix/TASK-703-chat-gap`
+**Stato**: In lavorazione — PR #2583 (`fix/TASK-703-chat-gap`)
 **Fase**: 5 · numero dal Coordinatore il 2026-12-25
 
 ## Obiettivo
@@ -29,6 +29,11 @@ vecchi: scorrendo in su il buco non si chiedeva mai.
 - Chi legge i messaggi vecchi non viene spostato dal taglio: la chat aspetta
   che torni in fondo, poi rilegge la pagina. Intanto non chiede altro e non
   segna letto quello che non mostra.
+- Chi scrive va sempre in fondo, anche se la chat non aspettava ancora: la
+  pagina del ritorno può essere in viaggio, e il server segna già letto a
+  ogni invio. Va in fondo anche la chat aperta di cui si tocca la notifica.
+- Nel gruppo, un «letto» che aspetta i suoi 5 secondi parte quando si lascia
+  l'app: più tardi segnerebbe anche quello che arriva nel frattempo.
 - Una pagina vecchia ancora in viaggio quando la chat riparte si lascia
   cadere (`GroupChat.tsx`, `ConversationScreen.tsx`, `loadOlder`).
 - Nessun testo nuovo, nessuna modifica al server: basta un OTA.
@@ -56,9 +61,20 @@ vecchi: scorrendo in su il buco non si chiedeva mai.
 
 Per le due chat, contro un server finto con pagine da 20: 19, 20, 21, 35, 45 e
 200 messaggi arrivati; il proprio messaggio in cima; una pagina vecchia in
-viaggio; una persa a metà; messaggi cancellati; chi legge in su.
+viaggio; una persa a metà; messaggi cancellati; chi legge in su; un invio
+mentre la chat aspetta e uno che risponde prima della pagina del ritorno; la
+notifica della chat aperta. Rilettura indipendente:
+`out/coordinatore/review-2583.md` (checkout principale).
 
 ## Resta fuori
 
 - Fino a 20 messaggi nuovi vanno in cima anche mentre si legge in su, come
   prima: la lista può scorrere della loro altezza.
+- Due messaggi nello stesso millisecondo, proprio al bordo della pagina: il
+  più vecchio può sparire dalla chat aperta. C'era già: `merged` e
+  `mergedGroup` confrontano i millisecondi, il server i microsecondi e poi
+  l'id. Rimedio: confrontare con `next`, come `leavesGap`.
+- Mentre la chat aspetta il fondo, un messaggio cancellato da altri o una
+  live finita restano sullo schermo com'erano.
+- Da provare sul telefono: se la lista riportata a 0 dal sistema (tastiera
+  chiusa, schermo girato) manda l'evento di scorrimento.

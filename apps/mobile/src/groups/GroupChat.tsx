@@ -71,6 +71,7 @@ import {
   readWaitMs,
   showsSender,
 } from "./groupChatReading";
+import { useAskedGroup } from "./groupDoor";
 import { GroupMessageSheet } from "./GroupMessageSheet";
 
 /** How far from the top the older messages are asked for, in screens. */
@@ -171,6 +172,7 @@ export function GroupChat({
   const up = useRef(false);
   const behind = useRef(false);
   const catchUp = useRef(() => {});
+  const list = useRef<FlatList<GroupMessage>>(null);
   // The key of the message not yet answered (TASK-569 part E): the same
   // words and photo sent again keep it, so a try after an answer lost on
   // the way gets the message kept instead of a second one.
@@ -183,17 +185,16 @@ export function GroupChat({
   const { fastMs, slowMs, slowestMs, slowAfterMs, slowestAfterMs, pageEveryMs } =
     rhythm;
 
-  // A «read» waiting when the chat goes is sent then, not lost.
-  useEffect(
-    () => () => {
-      if (readTimer.current !== null) {
-        clearTimeout(readTimer.current);
-        readTimer.current = null;
-        sendRead.current();
-      }
-    },
-    [],
-  );
+  // A «read» waiting when the chat goes is sent then, not lost; and when the
+  // app is left: later it would mark what comes meanwhile too.
+  const flushRead = useCallback(() => {
+    if (readTimer.current !== null) {
+      clearTimeout(readTimer.current);
+      readTimer.current = null;
+      sendRead.current();
+    }
+  }, []);
+  useEffect(() => flushRead, [flushRead]);
 
   const markRead = useCallback(
     (read: Pick<GroupMessagesPage, "messages">) => {
@@ -371,6 +372,9 @@ export function GroupChat({
     const subscription = AppState.addEventListener("change", (next) => {
       const was = onScreen;
       onScreen = next === "active";
+      if (!onScreen) {
+        flushRead();
+      }
       if (onScreen && !was) {
         spoke = Date.now();
         read(true);
@@ -392,6 +396,7 @@ export function GroupChat({
     asked,
     fastMs,
     fetchFn,
+    flushRead,
     groupId,
     markRead,
     onSessionEnded,
@@ -414,14 +419,36 @@ export function GroupChat({
     }
   }, [listed]);
 
-  const scrolled = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    // Inverted: 0 is the bottom, where the newest message is.
-    up.current = event.nativeEvent.contentOffset.y > BOTTOM_WITHIN_PT;
-    if (!up.current && behind.current) {
+  /** At the bottom: what waited for it is read now. */
+  const atBottom = useCallback(() => {
+    up.current = false;
+    if (behind.current) {
       behind.current = false;
       catchUp.current();
     }
   }, []);
+
+  const scrolled = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      // Inverted: 0 is the bottom, where the newest message is.
+      if (event.nativeEvent.contentOffset.y > BOTTOM_WITHIN_PT) {
+        up.current = true;
+      } else {
+        atBottom();
+      }
+    },
+    [atBottom],
+  );
+
+  const toBottom = useCallback(() => {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+    atBottom();
+  }, [atBottom]);
+
+  // The chat asked for again while it is open (its push touched): to the
+  // newest messages.
+  const request = useAskedGroup();
+  useEffect(() => toBottom(), [request, toBottom]);
 
   function update(change: (was: ChatHeld) => ChatHeld) {
     setShown((was) => (isHeld(was, asked) ? change(was) : was));
@@ -437,6 +464,9 @@ export function GroupChat({
   function added(sent: GroupMessage) {
     changed.current += 1;
     wake.current();
+    // Whoever writes goes to the newest messages, always: the page that
+    // would wait for the bottom may still be on its way.
+    toBottom();
     update((was) => ({
       ...was,
       messages: [sent, ...was.messages.filter((m) => m.id !== sent.id)],
@@ -659,6 +689,7 @@ export function GroupChat({
               </View>
             ) : (
               <FlatList
+                ref={list}
                 testID="group-chat-messages"
                 style={styles.messages}
                 contentContainerStyle={styles.messagesContent}

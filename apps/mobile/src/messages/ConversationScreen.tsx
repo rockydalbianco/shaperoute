@@ -224,6 +224,7 @@ export function ConversationScreen({
   const up = useRef(false);
   const behind = useRef(false);
   const catchUp = useRef(() => {});
+  const list = useRef<FlatList<Message>>(null);
   const options = { fetchFn, key: apiKey };
   const { slowMs, slowestMs, slowAfterMs, slowestAfterMs, pageEveryMs } = rhythm;
 
@@ -445,19 +446,54 @@ export function ConversationScreen({
     }
   }, [listed]);
 
-  const scrolled = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    // Inverted: 0 is the bottom, where the newest message is.
-    up.current = event.nativeEvent.contentOffset.y > BOTTOM_WITHIN_PT;
-    if (!up.current && behind.current) {
+  /** At the bottom: what waited for it is read now. */
+  const atBottom = useCallback(() => {
+    up.current = false;
+    if (behind.current) {
       behind.current = false;
       catchUp.current();
     }
   }, []);
 
+  const scrolled = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      // Inverted: 0 is the bottom, where the newest message is.
+      if (event.nativeEvent.contentOffset.y > BOTTOM_WITHIN_PT) {
+        up.current = true;
+      } else {
+        atBottom();
+      }
+    },
+    [atBottom],
+  );
+
+  const toBottom = useCallback(() => {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+    atBottom();
+  }, [atBottom]);
+
+  // The conversation asked for again while it is open (its push touched, a
+  // new object each time): to the newest messages.
+  useEffect(() => toBottom(), [person, toBottom]);
+
   function update(change: (was: Held) => Held) {
     setShown((was) =>
       was !== null && was.asked === asked && "state" in was ? change(was) : was,
     );
+  }
+
+  /** A message sent from here: on top, once, with what it `changes`. */
+  function added(sent: Message, changes: Partial<Held> = {}) {
+    changed.current += 1;
+    wake.current();
+    // Whoever writes goes to the newest messages, always: the page that
+    // would wait for the bottom may still be on its way.
+    toBottom();
+    update((was) => ({
+      ...was,
+      ...changes,
+      messages: [sent, ...was.messages.filter((m) => m.id !== sent.id)],
+    }));
   }
 
   function failed(outcome: Parameters<typeof messageProblem>[0]) {
@@ -492,15 +528,8 @@ export function ConversationScreen({
         return;
       }
       setText("");
-      changed.current += 1;
-      wake.current();
-      const sent = outcome.value;
-      update((was) => ({
-        ...was,
-        // The one message of a request waits; a reply accepts.
-        state: before === "first" ? "waiting" : "open",
-        messages: [sent, ...was.messages.filter((m) => m.id !== sent.id)],
-      }));
+      // The one message of a request waits; a reply accepts.
+      added(outcome.value, { state: before === "first" ? "waiting" : "open" });
       if (before === "request") {
         recount();
       }
@@ -526,13 +555,7 @@ export function ConversationScreen({
           return;
         }
         setText("");
-        changed.current += 1;
-        wake.current();
-        const sent = outcome.value;
-        update((was) => ({
-          ...was,
-          messages: [sent, ...was.messages.filter((m) => m.id !== sent.id)],
-        }));
+        added(outcome.value);
       },
     );
   }
@@ -677,13 +700,7 @@ export function ConversationScreen({
       return;
     }
     cancelDraft();
-    changed.current += 1;
-    wake.current();
-    const sent = outcome.value;
-    update((was) => ({
-      ...was,
-      messages: [sent, ...was.messages.filter((m) => m.id !== sent.id)],
-    }));
+    added(outcome.value);
   }
 
   function accept() {
@@ -811,6 +828,7 @@ export function ConversationScreen({
             </View>
           ) : (
             <FlatList
+              ref={list}
               testID="conversation-messages"
               style={styles.messages}
               contentContainerStyle={styles.messagesContent}

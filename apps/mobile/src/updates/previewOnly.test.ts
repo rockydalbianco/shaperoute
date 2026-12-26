@@ -28,6 +28,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
       ).OUTING_WEATHER_ON,
   ],
   [
+    "the car rides for an outing (TASK-626)",
+    () =>
+      jest.requireActual<typeof import("../groupRuns/rides/ridesOn")>(
+        "../groupRuns/rides/ridesOn",
+      ).GROUP_RIDES_ON,
+  ],
+  [
     "the water in the diary (TASK-611)",
     () =>
       jest.requireActual<typeof import("../nutrition/waterOn")>("../nutrition/waterOn")

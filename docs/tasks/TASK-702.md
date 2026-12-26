@@ -39,6 +39,10 @@ la fine di un'altra corsa prendeva il suo posto.
   come suo.
 - «Done» senza account su un allenamento dell'orologio non cancella più una
   corsa del telefono non salvata; l'allenamento resta in attesa.
+- «Open» chiude la pagina «My activities», che nella grafica pubblica sta
+  sopra l'app (`ProfileLayer.tsx`): prima la fine corsa si apriva sotto,
+  nascosta, e si vedeva solo tornando indietro. Trovato dalla prova sull'app
+  intera; il via al file dal Coordinatore il 2026-12-27.
 - La partita dell'orologio segue il suo allenamento: riaperto, è la stessa;
   «Save» la porta con sé, «Discard» la toglie, dalla fine e dalla scheda. Se
   una corsa del telefono non salvata ha la stessa partita, la partita resta.
@@ -56,6 +60,7 @@ la fine di un'altra corsa prendeva il suo posto.
 - `apps/mobile/src/watch/useWatchRuns.ts`, `watchRun.ts`, `WatchRunCard.tsx`
 - `apps/mobile/src/watch/watchRunKept.test.tsx` (nuovo)
 - `apps/mobile/src/match/forgetMatchOfRun.ts`
+- `apps/mobile/src/screens/ProfileLayer.tsx`
 - `apps/mobile/__tests__/AppWatchRunKept.test.tsx` (nuovo)
 - `docs/tasks/TASK-702.md`
 
@@ -63,7 +68,8 @@ la fine di un'altra corsa prendeva il suo posto.
 
 - **Senza GPS** (palestra, yoga, stretching): la fine si apre ma «Save» non
   lo può tenere, perché una corsa vuole almeno due punti. Prima spariva con
-  «Open»; ora resta in attesa finché non lo si scarta.
+  «Open»; ora resta in attesa finché non lo si scarta. È la parte B, da
+  assegnare: il server accetta già palestra, yoga e stretching senza traccia.
 - **Una partita del telefono non ancora salvata**, più recente: aprendo una
   partita dell'orologio, la fine di questa scrive la sua sopra.
 - Le modifiche fatte a mano sulla fine di una partita dell'orologio (nomi,

@@ -302,10 +302,27 @@ export function setWatchRunOpener(open: Opener | null): void {
   opener = open;
 }
 
+const openListeners = new Set<() => void>();
+
+/** Called when «Open» shows a workout: a page over the app gets out of the
+ * way (TASK-702). Returns the function that stops. */
+export function onWatchRunOpened(listener: () => void): () => void {
+  openListeners.add(listener);
+  return () => {
+    openListeners.delete(listener);
+  };
+}
+
 /** «Open» on the card: the app shows the workout as the end of a run. It
  * goes on waiting until that end is saved or discarded (TASK-702). */
 export function openWatchRun(run: PendingWatchRun): void {
-  opener?.(run);
+  if (opener === null) {
+    return;
+  }
+  opener(run);
+  for (const listener of openListeners) {
+    listener();
+  }
 }
 
 /** Lets go of every workout of `owner` waiting: the account is deleted, or

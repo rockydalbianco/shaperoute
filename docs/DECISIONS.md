@@ -765,7 +765,7 @@ lasciando le righe d'indice.
 - ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 - ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 - ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
-- ADR-0501 — La pesca sportiva (TASK-693): uscita, traccia, catture, posti e foto solo sul telefono, per account; nel post le foto scelte, il pesce e il nome del lago, mai il punto né la mappa; niente link dal vivo, GPX o Strava; segnaposti di TASK-687 · 2026-12-25 · Attiva
+- ADR-0501 — La pesca sportiva (TASK-693): uscita, traccia, catture, posti e foto solo sul telefono, per account; nel post le foto scelte, il pesce e il nome del lago, mai il punto né la mappa; niente link dal vivo, GPX o Strava; segnaposti di TASK-687 · 2026-12-25 · Sospesa (non si accende in MuW, 2026-12-27)
 
 ## Voci nuove
 
@@ -16288,7 +16288,8 @@ C chiede i contorni dei laghi, che l'app non ha: `lakes.json` ha solo punti.
 
 ## ADR-0501 — La pesca sportiva: tutto sul telefono, nel post solo il lago
 
-**Stato**: Attiva · 2026-12-25 · TASK-693. Numero dal Coordinatore. Cosa fa,
+**Stato**: Sospesa · 2026-12-25 · TASK-693 (non si accende in MuW, deciso il
+2026-12-27). Numero dal Coordinatore. Cosa fa,
 la traccia solo sul telefono, il nome del lago nel post, 3 foto, 1000
 catture, bozzetto e testi sono **dell'utente**; il resto è **deciso
 dall'agente su delega dell'utente**.

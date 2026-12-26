@@ -1,12 +1,8 @@
 # TASK-693 — Pesca sportiva: l'uscita, le catture e i posti segreti
 
-**Stato**: Parte 0 chiusa il 2026-12-25 (scelte, bozzetto, testi e nomi dei
-pesci approvati); A aspetta il via del Coordinatore
-**Fase**: 0 documenti · A sport e catture (spento) · B foto e «I miei posti»
-· C post nel Feed · D foto delle schermate, sì dell'utente, accensione
-**Branch**: documenti su `docs/TASK-693-part-0` · ADR-0501 · il codice
-parte quando lo dice il Coordinatore, dopo la base di TASK-687
-e la build 1.3.0
+**Stato**: Fermo: non si accende in MuW, deciso il 2026-12-27
+**In `main`, spento**: A1 (#2566) e A2 (#2576) · ADR-0501
+**Non fatto**: A3, B, C, D
 
 ## Obiettivo
 
@@ -231,7 +227,8 @@ File: nuovi in `apps/mobile/src/fishing/` (`fish.ts`, `catches.ts`,
 ## Parte A2 — il bottone «Cattura» (via del Coordinatore, 2026-12-25)
 
 Spento e montato da nessuna parte. Branch `feat/TASK-693-a2-catch-button`,
-PR #2576, SHA bfe8269c.
+#2576 in `main`
+(merge 22143bdc).
 
 - `watermarks/MarkButton.tsx`: il bottone generico, anche per TASK-687 A2.
 - `fishing/CatchButton.tsx` riceve la posizione da chi lo monta e non la
@@ -248,7 +245,7 @@ bozzetto rifinito per MuW, griglia 24 e tratto 2 (chiesta dall'utente il
 dello sport. Da rivedere con le foto: la vibrazione, quella leggera delle
 scelte.
 
-## Parte A3 — la pesca tra gli sport (aspetta il «tocca a te», dopo il passo 55)
+## Parte A3 — la pesca tra gli sport (non fatta)
 
 Registri, icona, contratto, API se serve, `App.tsx`. Chi monta `CatchButton`
 controlla `FISHING_ON`.
@@ -313,4 +310,15 @@ cerca la via più piccola.
 
 ## Esito
 
-*(a fine task)*
+Non si accende in MuW, deciso il 2026-12-27. Nessun lavoro a metà.
+
+- **In `main`, spento**: `apps/mobile/src/fishing/` (catture, limite, bottone
+  «Cattura», avviso), `watermarks/MarkButton.tsx`, l'icona
+  `assets/ui/sports/fish*.png`, sette testi in quattro lingue.
+  `FISHING_ON` è `false`, e nessuna schermata usa `fishing/`.
+- `MARKS_FILE` e `CATCHES_FILE` in `account/phoneOwners.ts` restano: il primo
+  serve anche a TASK-687, che riusa pure `MarkButton`.
+- **Non fatto**: sport nei registri, contratto e API (A3), scheda del pesce e
+  «I miei posti» (B), post nel Feed (C), foto e accensione (D). Bozzetto e
+  testi approvati restano qui.
+- Mai provato su un telefono.

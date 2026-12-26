@@ -9,7 +9,8 @@ import { loadGolfRound, saveGolfRound } from "./golfStore";
 import { askGolfWithoutGps, GOLF_WITHOUT_GPS, golfWithoutLine } from "./golfWithoutGps";
 
 // TASK-552 part C10: «Stop» on a round of golf the GPS drew no line for
-// went back to the first page without a word. Now the player is asked.
+// went back to the first page without a word. Now the player is asked. With
+// the real recorder: golfRecording.test.tsx.
 
 jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
 
@@ -100,18 +101,12 @@ test("another sport never asks for the round left in the file", () => {
   expect(loadGolfRound()).toEqual(round);
 });
 
-test("«Resume» twice in a row: asked each time, the round and the recording go on", () => {
+test("«Stop» twice in a row: asked each time, nothing is touched", () => {
   const round = played();
   expect(stop().kind).toBe("ask");
   expect(stop().kind).toBe("ask");
   expect(endRun).not.toHaveBeenCalled();
   expect(loadGolfRound()).toEqual(round);
-  // It goes on with one more stroke, then the GPS comes: its own end.
-  saveGolfRound(golfStroke(round));
-  live(withFixes(fix(STOP + MIN), fix(STOP + 2 * MIN, 30)));
-  endRun.mockReturnValue({ line: true });
-  expect(stop().kind).toBe("end");
-  expect(loadGolfRound()?.holes[0].strokes).toBe(4);
 });
 
 test("«Discard» lets the round and the recording go", () => {
@@ -180,7 +175,7 @@ describe("the position refused, the live track empty: the file says", () => {
   });
 });
 
-test("the question: «Resume» does nothing, «Discard» calls back, no other way out", () => {
+test("the question: only «Discard» lets go, and there is no other way out", () => {
   const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
   const onDiscard = jest.fn();
   askGolfWithoutGps(onDiscard);

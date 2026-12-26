@@ -1,6 +1,7 @@
 import { Alert } from "react-native";
 
 import { t, tLater } from "../i18n";
+import { resumeRun } from "../navigation/runControl";
 import type { Track } from "../navigation/trackRecorder";
 import { loadRun } from "../navigation/trackStore";
 import { golfBelongsToRun, type GolfUnderWay } from "./golfState";
@@ -46,10 +47,14 @@ export function golfWithoutLine(nowMs: number, track: Track): GolfUnderWay | nul
     : null;
 }
 
-/** Asks what to do with the round: at «Stop», where «Resume» touches
- * nothing (the recording never stopped), and when golf opens on a round
- * left by another recording (GolfLive.tsx), which `onResume` takes up. */
-export function askGolfWithoutGps(onDiscard: () => void, onResume?: () => void): void {
+/** Asks what to do with the round: at «Stop», where «Resume» makes the
+ * recording go on (with the GPS on, «Stop» is there only in a pause, and a
+ * pause keeps no fix), and when golf opens on a round left by another
+ * recording (GolfLive.tsx), which `onResume` takes up. */
+export function askGolfWithoutGps(
+  onDiscard: () => void,
+  onResume: () => void = resumeRun,
+): void {
   // The words are one text, with no title of their own.
   Alert.alert(
     "",

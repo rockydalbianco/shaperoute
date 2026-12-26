@@ -124,8 +124,8 @@ export type FreeStop<R> =
    * indoors over the app. */
   | { kind: "choose" }
   /** A round of golf that cannot be saved without a line (TASK-552 part
-   * C10): the recording goes on, nothing moved, while the player is asked
-   * (`askGolfWithoutGps`). `discard` lets the round go and says what comes
+   * C10): nothing is ended nor moved while the player is asked
+   * (`askGolfWithoutGps`), whose «Resume» ends the pause. `discard` lets the round go and says what comes
    * next: the end of the run, if its line came in the meantime. */
   | { kind: "ask"; discard: () => FreeStop<R> }
   /** The end of the run, with its line. */
@@ -166,7 +166,7 @@ export function stopFreeRun<R>(
   return run === null ? { kind: "choose" } : { kind: "end", run };
 }
 
-/** «Discard» on that question. The recording went on behind it: with a line
+/** «Discard» on that question. The recording was not ended: with a line
  * by now the round can be saved, and goes to the end of the run, which has
  * its own «Save» and «Discard». */
 function discardGolf<R>(endRun: () => R | null, clear: () => void): FreeStop<R> {

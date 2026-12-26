@@ -9,7 +9,7 @@ import {
 } from "react";
 import { AppState } from "react-native";
 
-import type { ActivitySleepRequest } from "@shaperoute/shared-types";
+import type { ActivitySleepRequest, RunActivity } from "@shaperoute/shared-types";
 
 import type { Account } from "../account/useAccount";
 import { sessionEnded } from "../account/messages";
@@ -351,6 +351,8 @@ export function useActivitiesOf(
       return;
     }
     sending.current = true;
+    // Those the API does not know yet, asked once a round (TASK-707).
+    const unknownSports = new Set<RunActivity>();
     let saved = false;
     let gone = false;
     let ended = false;
@@ -374,6 +376,10 @@ export function useActivitiesOf(
             {
               fetchFn,
               key,
+              // What was chosen at «Save» waits with it; nothing chosen is a
+              // run (`isChosen`, ADR-0159).
+              sport: toDrawingOf(run)?.activity ?? "running",
+              unknownSports,
             },
           );
           if (outcome.kind === "ok") {

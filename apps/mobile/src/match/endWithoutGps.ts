@@ -3,6 +3,7 @@ import { liveRun } from "../navigation/liveRun";
 import type { Track } from "../navigation/trackRecorder";
 import { loadRun } from "../navigation/trackStore";
 import { trackOf } from "../navigation/useFreeRun";
+import { closeAtMatchEnd } from "./closeAtStop";
 import { isBasketMatch, isTennisMatch } from "./courtSport";
 import { loadCourtMatch, saveCourtMatch } from "./courtStore";
 import { endMatch, type MatchUnderWay } from "./matchState";
@@ -140,7 +141,13 @@ export function stopFreeRun<R>(
   if (withoutLine === "busy") {
     return { kind: "stay" };
   }
-  const run = endRun();
+  const ended = endRun();
+  // With a line: closed at the end of its match, the phone still or not
+  // (TASK-700, item 17).
+  const run =
+    ended !== null && withoutLine === "none"
+      ? closeAtMatchEnd(ended, nowMs, sport)
+      : ended;
   if (withoutLine === "moved") {
     if (run === null) {
       clear();

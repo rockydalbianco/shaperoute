@@ -135,3 +135,20 @@ di oggi, il testo nuovo lo sceglie Luca.
   fine senza account: `activities/RunEnd.tsx` (sotto tutte le fini senza
   percorso qui sopra, partite comprese), `match/IndoorMatchEnd.tsx`,
   `match/CourtIndoorEnd.tsx`, `gym/GymEnd.tsx`, `pool/PoolSwimEnd.tsx`.
+
+## Partita col telefono fermo (punto 17 della revisione del codice)
+
+Il registratore tiene un punto solo dopo 5 m di movimento: col telefono
+fermo in borsa la registrazione finiva quando era stato posato, e al «Save»
+i tempi venivano tagliati lì (il secondo perso, i gol senza minuto); l'API
+non prende tempi dopo l'ultimo punto (`HALVES_AFTER`, 120 s di margine).
+A «Stop» la registrazione si chiude con un punto in più, dov'era l'ultimo,
+alla fine vera della partita: la fine dell'ultimo tempo o l'ultimo tocco, il
+più tardi dei due, mai oltre «Stop» né dentro la pausa da cui viene «Stop»
+(`match/closeAtStop.ts`). È un salto: niente metri, niente peso nella mappa
+dei passaggi, niente velocità. Una registrazione lasciata accesa per ore dopo
+la partita non fa una partita di ore.
+
+Resta com'è: l'app chiusa dal telefono durante la partita e riaperta sulla
+fine (senza «Stop») non chiude la registrazione: i tempi dopo l'ultimo punto
+si perdono ancora.

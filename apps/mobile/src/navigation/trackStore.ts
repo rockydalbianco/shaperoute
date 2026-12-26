@@ -398,16 +398,33 @@ function withJournal(run: SavedRun): SavedRun {
  * refused) leaves nothing for a later recording to go on with. */
 let goOnWith: { firstMs: number; lastMs: number } | null = null;
 
-/** «Keep running» on the end of a run (TASK-700): the run in the file goes
- * on at the next start, the time stopped a pause, even past
- * RESUME_WITHIN_MS. A new «Start» does not call it, and starts anew after
- * that long. */
-export function goOnNextStart(): void {
-  const fixes = loadRun()?.track.fixes ?? [];
+/** «Keep running» on the end of a run (TASK-700): `run`, the one on the
+ * card, goes on at the next start, the time stopped a pause, even past
+ * RESUME_WITHIN_MS. Not the one in the file any more (another recording
+ * took its place), it is written back first. A new «Start» does not call
+ * it, and starts anew after that long. */
+export function goOnNextStart(run?: SavedRun): void {
+  const saved = loadRun();
+  if (run !== undefined && !sameEnds(saved, run)) {
+    saveRun(run);
+  }
+  const fixes = (run ?? saved)?.track.fixes ?? [];
   goOnWith =
     fixes.length < 2
       ? null
       : { firstMs: fixes[0].timeMs, lastMs: fixes[fixes.length - 1].timeMs };
+}
+
+/** Whether `a` and `b` are the same recording, by their first and last fix. */
+function sameEnds(a: SavedRun | null, b: SavedRun): boolean {
+  const one = a?.track.fixes ?? [];
+  const two = b.track.fixes;
+  return (
+    one.length > 0 &&
+    one.length === two.length &&
+    one[0].timeMs === two[0].timeMs &&
+    one[one.length - 1].timeMs === two[two.length - 1].timeMs
+  );
 }
 
 /** Whether «Keep running» was tapped on `saved`. */

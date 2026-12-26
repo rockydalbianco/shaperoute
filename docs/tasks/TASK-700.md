@@ -49,6 +49,21 @@ la si salva o la si scarta, poi ne comincia una nuova
 (`navigation/recordNew.ts`). Scelta di Luca del 2026-12-25 («si va bene»).
 «Keep running», lo «Start» di un'uscita di gruppo e l'orologio non ci passano
 due volte; la riapertura dopo che il telefono ha chiuso l'app resta com'è.
+Dopo la rilettura di #2574 (`out/coordinatore/review-2574.md`): passano di
+lì tutti gli avvii senza percorso (Draw, «+» del Feed, sci, uscite e acqua,
+volo, «registra liberamente») e i tre con percorso (Explore, disegno,
+RouteOutcome), prima che il percorso cambi. La fine riporta in
+«Impostazioni» lo sport con cui era stata registrata (`stoppedWith`): una
+corsa non diventa una partita 0–0. Lo «Start» dell'uscita riparte dopo
+«Save», «Discard» o «Done»; un'altra pagina o «Keep running» lo lasciano
+andare. «Keep running» su un percorso segue il percorso della corsa, e
+riscrive nel file la corsa della scheda se non c'è più. «Save» e «Discard»
+valgono per la fine a schermo. Una corsa del telefono nascosta da un
+allenamento dell'orologio si legge dal file. Prova sull'app intera:
+`__tests__/AppRecordAfterEnd.test.tsx`.
+
+Caso noto, lasciato com'è: dopo una sosta di ore il tabellone della partita
+conta anche il tempo fermo (175').
 
 Nella PR 3 anche: «senza GPS» si decide sui punti presi dopo l'inizio della
 partita, non su `endFreeRun()` nullo; una scheda di fine che non trova la sua

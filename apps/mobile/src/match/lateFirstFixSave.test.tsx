@@ -78,7 +78,7 @@ test("football, first fix 12 minutes late: saved with its score, no wrong minute
   expect(request.score_us).toBe(3);
   // 18:05 is before the first fix, 18:20 in a half cut by 11 minutes, 18:50
   // in the half after it: no minute rather than 8' and 28'.
-  expect(request.events.map((e) => [e.half, e.second])).toEqual([
+  expect((request.events ?? []).map((e) => [e.half, e.second])).toEqual([
     [null, null],
     [null, null],
     [null, null],
@@ -88,7 +88,7 @@ test("football, first fix 12 minutes late: saved with its score, no wrong minute
 test("football outdoors, first fix within the minute: the minutes stay", async () => {
   const request = await playFootball(T0 + 0.5 * MIN, T0 + 80 * MIN);
   expect(request.score_us).toBe(3);
-  expect(request.events.map((e) => [e.half, e.second])).toEqual([
+  expect((request.events ?? []).map((e) => [e.half, e.second])).toEqual([
     [1, 4 * 60],
     [1, 19 * 60],
     [2, 5 * 60],

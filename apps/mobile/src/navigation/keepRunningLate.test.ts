@@ -115,3 +115,33 @@ test("«Keep running» on one run does not carry to another one in the file", ()
     startRun(FREE_ROUTE, T0 + 302 * MIN + RESUME_WITHIN_MS + 1).track().fixes,
   ).toHaveLength(0);
 });
+
+test("«Keep running» on a run no longer in the file writes it back, then goes on with it", () => {
+  morning();
+  const card = loadRun();
+  // Another recording took the file (a start that skipped the end), then
+  // «Done» cleared it: the card holds the only copy of the morning.
+  clearRun();
+  if (card === null) {
+    throw new Error("no morning");
+  }
+  goOnNextStart(card);
+  expect(loadRun()?.track.fixes).toHaveLength(2);
+  const run = startRun(FREE_ROUTE, LATE);
+  expect(run.track().fixes.map((f) => f.timeMs)).toEqual([T0 + MIN, T0 + 40 * MIN]);
+});
+
+test("«Keep running» on the run in the file leaves the file as it is", () => {
+  morning();
+  const card = loadRun();
+  const before = files.get(
+    [...files.keys()].find((k) => k.endsWith("current-run.json")) ?? "",
+  );
+  if (card === null) {
+    throw new Error("no morning");
+  }
+  goOnNextStart(card);
+  expect(
+    files.get([...files.keys()].find((k) => k.endsWith("current-run.json")) ?? ""),
+  ).toBe(before);
+});

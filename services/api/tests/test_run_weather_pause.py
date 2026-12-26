@@ -34,8 +34,8 @@ def test_a_post_after_a_failure_still_gets_its_weather(
     met = FakeMet([WeatherUnavailable("timed out"), answer_from(this_hour(wall.t))])
     client = _app(database, wall, met)
     me, them = signed_up(client), other(client)
-    saved(client, me)
-    saved(client, them)
+    for runner in (me, them):
+        saved(client, runner, activity="running")
     # The first run's call fails: it keeps no weather.
     _stats(client, me)
     assert _stats(client, me)["weather"] is None

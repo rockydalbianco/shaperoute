@@ -71,6 +71,7 @@ from route_engine.track_score import (
 # itself depends on typing_extensions.
 from typing_extensions import TypedDict
 
+from shaperoute_api import sport_said
 from shaperoute_api.accounts import (
     ACCOUNT_ERRORS,
     AccountError,
@@ -1148,6 +1149,11 @@ def activity_routes() -> APIRouter:
         user: Annotated[UserBody, Depends(current_user)],
     ) -> ActivityBody:
         activity, created = activities.save(user.id, key, body)
+        # Said, and not taken for a run until its drawing (sport_said.py). One
+        # already saved stays as it was, whatever is said of it now.
+        said = "activity" in body.model_fields_set
+        if said and activity.activity == body.activity:
+            sport_said.sport_said_of(request).say((user.id, key))
         if created:
             response.status_code = 201
             if activity.score is not None:
@@ -1178,10 +1184,12 @@ def activity_routes() -> APIRouter:
     @router.delete("/me/activities/{key}", status_code=204)
     def remove_activity(
         key: Key,
+        request: Request,
         activities: Annotated[Activities, Depends(activities_of)],
         user: Annotated[UserBody, Depends(current_user)],
     ) -> Response:
         activities.remove(user.id, key)
+        sport_said.sport_said_of(request).forget((user.id, key))
         return Response(status_code=204)
 
     return router
@@ -1195,6 +1203,7 @@ def install_activities(
     """The runs of the accounts; after install_accounts, which sets the
     database and the errors. `places` None: the environment's key.
     `insights` hears of each new run saved with a score; None: nobody."""
+    sport_said.install_sport_said(app)
     app.state.run_places = places if places is not None else PlaceNames.from_env()
     app.state.run_insights = insights if insights is not None else Insights(None)
     app.include_router(activity_routes())

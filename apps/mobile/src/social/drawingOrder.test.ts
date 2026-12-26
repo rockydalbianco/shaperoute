@@ -128,7 +128,17 @@ test("no network or a 409 leaves it waiting; a 422 lets it go", async () => {
       "everyone",
       options(answers({ status: 409, body: apiError("http_error") })),
     ),
-  ).resolves.toBe("waits");
+  ).resolves.toBe("not_seen");
+  await expect(
+    syncOrder(
+      URL,
+      TOKEN,
+      1,
+      "a",
+      "everyone",
+      options(answers({ status: 500, body: apiError("engine_error") })),
+    ),
+  ).resolves.toBe("this_waits");
   expect(orderOnPhone(1, "a")).toEqual(ORDER);
   await expect(
     syncOrder(
@@ -149,4 +159,18 @@ test("a run with no order chosen here asks nothing", async () => {
     syncOrder(URL, TOKEN, 1, "a", "everyone", options(fetchFn)),
   ).resolves.toBe("done");
   expect(fetchFn).not.toHaveBeenCalled();
+});
+
+test("an order chosen while another goes is not taken for it (TASK-705)", async () => {
+  keepOrder(1, "a", ORDER);
+  const fetchFn = jest.fn(async () => {
+    keepOrder(1, "a", ["drawing", "photo:1"]);
+    return Response.json(myDrawing);
+  });
+  await expect(
+    syncOrder(URL, TOKEN, 1, "a", "everyone", options(fetchFn)),
+  ).resolves.toBe("this_waits");
+  expect(loadDrawingOrders()).toEqual([
+    { owner: 1, key: "a", order: ["drawing", "photo:1"], sent: false },
+  ]);
 });

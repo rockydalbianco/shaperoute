@@ -54,6 +54,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .SAVE_AS_PLAN_ON,
   ],
   [
+    "«My setup» of an exercise (TASK-630)",
+    () =>
+      jest.requireActual<typeof import("../gym/exerciseSetupOn")>(
+        "../gym/exerciseSetupOn",
+      ).EXERCISE_SETUP_ON,
+  ],
+  [
     "«For reps» (TASK-640)",
     () =>
       jest.requireActual<typeof import("../gym/repTableOn")>("../gym/repTableOn")
@@ -136,6 +143,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .GYM_SHARE_CARD_ON,
   ],
   [
+    "the ready looks of «Share» (TASK-699)",
+    () =>
+      jest.requireActual<typeof import("../share/looks/shareLooksOn")>(
+        "../share/looks/shareLooksOn",
+      ).SHARE_LOOKS_ON,
+  ],
+  [
     "the video of a gym workout (TASK-669)",
     () =>
       jest.requireActual<typeof import("../gym/gymShareOn")>("../gym/gymShareOn")
@@ -165,6 +179,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
     () =>
       jest.requireActual<typeof import("../theme/blackYellow")>("../theme/blackYellow")
         .BLACK_YELLOW_ON,
+  ],
+  [
+    "«Prevention» (TASK-634)",
+    () =>
+      jest.requireActual<typeof import("../prevention/preventionOn")>(
+        "../prevention/preventionOn",
+      ).PREVENTION_ON,
   ],
 ];
 

@@ -60,6 +60,28 @@ test("the chart, the records and the workouts", async () => {
   expect(onBack).toHaveBeenCalled();
 });
 
+test("on a machine whose weight helps, the workouts alone", async () => {
+  await render(
+    <ExerciseHistory
+      title="Assisted pull-up"
+      state={state({ history: { ...history, exercise: "assisted_pull_up" } })}
+      units="km"
+      nowMs={NOW}
+      onBack={jest.fn()}
+    />,
+  );
+  expect(screen.getByText("82.5 kg × 5 · 75 kg × 8")).toBeOnTheScreen();
+  for (const id of [
+    "history-latest",
+    "history-chart",
+    "history-pr",
+    "history-change",
+  ]) {
+    expect(screen.queryByTestId(id)).toBeNull();
+  }
+  expect(screen.queryByText("Records")).toBeNull();
+});
+
 test("a range with no workout in it says so", async () => {
   await render(
     <ExerciseHistory

@@ -1,6 +1,6 @@
 /**
  * «Yoga» in the app (TASK-531 part B2, ADR-0426): its row in «Settings»
- * under «Other», after the stretching, «Soon» until its pages are there;
+ * under «Other», after the stretching and before pilates (TASK-676);
  * saved as itself without a track, never recorded with the GPS; what Apple
  * Health and Health Connect call it; the energy of the Compendium; off the
  * watch.
@@ -32,14 +32,14 @@ import { YOGA } from "./yoga";
 
 jest.mock("expo-file-system");
 
-test("it comes last, after the stretching, on (part B4)", () => {
-  expect(ALL_SPORTS.at(-1)).toEqual({
+test("it comes after the stretching, on (part B4)", () => {
+  expect(ALL_SPORTS.at(-2)).toEqual({
     id: "yoga",
     emoji: "🪷",
     name: "Yoga",
     ready: true,
   });
-  expect(ALL_SPORTS.at(-2)?.id).toBe("stretch");
+  expect(ALL_SPORTS.at(-3)?.id).toBe("stretch");
   expect(canChoose("yoga", ALL_SPORTS)).toBe(true);
   expect(isRecordOnly("yoga")).toBe(false);
 });
@@ -58,6 +58,7 @@ test("it is under «Other», the fourth there", () => {
     "paragliding",
     "stretch",
     "yoga",
+    "pilates",
   ]);
 });
 
@@ -80,9 +81,8 @@ test("it is saved as itself, without a track, never recorded with the GPS", () =
 test("the app says it reads it, so a session of another phone is shown", () => {
   expect(READS).toContain("yoga");
   expect(READS.indexOf("yoga")).toBe(READS.indexOf("stretching") + 1);
-  expect(READS.indexOf("trackless")).toBe(READS.indexOf("yoga") + 1);
   expect(findProfile("yoga")).toBe(YOGA);
-  expect(SPORT_PROFILES.at(-1)).toBe(YOGA);
+  expect(SPORT_PROFILES.at(-2)).toBe(YOGA);
   expect(SPORT_ICONS.yoga).toBeDefined();
   expect(SPORT_ICONS.yoga).not.toBe(SPORT_ICONS.stretching);
 });

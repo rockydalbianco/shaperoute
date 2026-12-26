@@ -60,12 +60,15 @@ function kept(held: GroupMessage[], now: GroupMessage[]): GroupMessage[] {
     : messages;
 }
 
-/** What the chat holds after a page read again; `was` itself when the page
- * changes nothing. */
+/** What the chat holds after a page read again; with a `gap` between the
+ * page and the messages held (leavesGap, TASK-703) the page alone, from
+ * which the older ones are read again. `was` itself when the page changes
+ * nothing. */
 export function afterGroupPage(
   was: ChatHeld | null,
   asked: string,
   page: GroupMessagesPage,
+  gap = false,
 ): ChatHeld {
   const photos = page.attachments.kinds.includes("photo");
   if (was === null) {
@@ -78,9 +81,15 @@ export function afterGroupPage(
       photos,
     };
   }
-  const messages = kept(was.messages, mergedGroup(was.messages, page.messages));
+  const messages = kept(
+    was.messages,
+    gap ? page.messages : mergedGroup(was.messages, page.messages),
+  );
+  // The older pages read stay: where they end is the cursor.
+  const next = gap ? page.next : was.next;
   if (
     messages === was.messages &&
+    next === was.next &&
     page.role === was.role &&
     photos === was.photos &&
     same(page.group, was.group)
@@ -92,8 +101,7 @@ export function afterGroupPage(
     group: same(page.group, was.group) ? was.group : page.group,
     role: page.role,
     messages,
-    // The older pages read stay: where they end is the cursor.
-    next: was.next,
+    next,
     photos,
   };
 }

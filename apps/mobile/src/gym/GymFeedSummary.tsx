@@ -24,6 +24,7 @@ import { ExerciseFigureBox } from "./ExerciseFigureBox";
 import { type ExerciseRow, rowsOf, setLabel } from "./ExerciseList";
 import { MuscleMap } from "./MuscleMap";
 import { workedBy } from "./NextWorkout";
+import { weightHelps } from "./weightHelps";
 
 /** How many exercises the summary shows before «+ N more». */
 export const SUMMARY_EXERCISES = 5;
@@ -63,19 +64,21 @@ export function gymPhotoHeight(
 export function liftedOf(sets: readonly GymSet[]): number {
   return sets.reduce(
     (total, set) =>
-      set.kind === "load" ? total + (set.load_kg ?? 0) * (set.reps ?? 0) : total,
+      set.kind === "load" && !weightHelps(set.exercise)
+        ? total + (set.load_kg ?? 0) * (set.reps ?? 0)
+        : total,
     0,
   );
 }
 
-/** The best set of an exercise: the heaviest, then the most reps, the
- * longest, the furthest; the first of equals. Null with one set alone. */
+/** The best set of an exercise: the heaviest (the one with the least help on
+ * a machine that helps), then the most reps, the longest, the furthest; the first of equals. Null with one set alone. */
 export function bestSetIndex(sets: readonly GymSet[]): number | null {
   if (sets.length < 2) {
     return null;
   }
   const score = (set: GymSet) => [
-    set.load_kg ?? 0,
+    (set.load_kg ?? 0) * (weightHelps(set.exercise) ? -1 : 1),
     set.reps ?? 0,
     set.distance_m ?? 0,
     set.duration_s ?? 0,

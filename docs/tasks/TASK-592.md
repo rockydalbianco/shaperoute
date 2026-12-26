@@ -1738,7 +1738,7 @@ vale per uno sport di cui il server non ha il nome.
   - 52 errori messi apposta, tutti presi.
 
 - 2026-12-26: **G1-8: una live finisce anche se manca la rete** (chiesta dal
-  Coordinatore, lista dei file approvata). **PR #2588** (98ddb6a0), da main e
+  Coordinatore, lista dei file approvata). **PR #2588** (cb8523bb), da main e
   prima di #2501, per l'uscita pubblica. Prima, per ogni live e
   per tutti: se la rete manca alla fine o su «Smetti», il telefono ci prova
   per meno di un minuto e poi rinuncia. La live resta «LIVE» nel Feed e nel
@@ -1747,7 +1747,7 @@ vale per uno sport di cui il server non ha il nome.
     suo, con l'account; lo toglie quando il server ha sentito la fine. Se
     non l'ha sentita la rimanda quando l'app si apre, quando torna davanti, e
     ogni 30 secondi finché è davanti: la fine coi suoi numeri se l'attività è
-    finita, lo stop se era «Smetti» o se l'app si era chiusa a metà. Solo con
+    finita, lo stop se era «Smetti». Solo con
     lo stesso account dentro. Dopo 24 ore la riga va via: la live è scaduta
     da sola. Sul telefono niente posizioni né battito.
   - **Deciso scrivendolo** (dall'agente su delega dell'utente): ad app aperta
@@ -1757,16 +1757,35 @@ vale per uno sport di cui il server non ha il nome.
     nuova fa chiudere al server quelle di prima; **un controllo di sicurezza
     aperto non finisce mai in silenzio**: se l'app si era chiusa a metà, il
     telefono chiede prima al server e in quel caso non tocca la live.
-  - 463 test sul Mac, 28 errori messi apposta e tutti presi. Da provare su un
-    telefono: modalità aereo un minuto prima di finire, poi la rete.
-  - **File nuovi**: `liveShare/liveEnds.ts` (la lista) e
-    `liveShare/useLiveEnds.ts` (quando rimandare), con le loro prove;
+  - **Dopo la rilettura** (27-12, `out/coordinatore/review-2588.md`; decise
+    dal Coordinatore): **una live che nessuno ha finito resta com'è finché la
+    sua attività va avanti**, in corso o in pausa. Prima della correzione la
+    PR la chiudeva alla riapertura: chi segue perdeva l'ultimo punto e
+    leggeva «Sharing stopped» con la persona ancora fuori, peggio di oggi. Si
+    chiude quando l'attività finisce o viene scartata, all'apertura se non
+    c'è niente da riprendere, subito se si accende una live nuova. Vale per
+    tutte le registrazioni con «Condividi live»: il file della corsa (corsa,
+    bici, volo, acqua, partite all'aperto), palestra, piscina. Partite al
+    chiuso, yoga e pilates quel pulsante non ce l'hanno; una prova diventa
+    rossa se nasce una schermata nuova che alimenta una live. Inoltre: una
+    live respinta dal server a metà (401, 404, 410) non si scrive più come
+    «Smetti», così il controllo di sicurezza viene chiesto lo stesso; i
+    numeri della fine restano quelli della fine, anche se intanto si apre
+    un'altra attività; con l'app solo sospesa oltre un'ora la live si ferma,
+    come dal file.
+  - 446 test veri sul Mac; 47 errori messi apposta e tutti presi. Da provare su un
+    telefono: modalità aereo un minuto prima di finire, poi la rete; e l'app
+    chiusa a mano a metà corsa, poi riaperta.
+  - **File nuovi**: `liveShare/liveEnds.ts` (la lista),
+    `liveShare/useLiveEnds.ts` (quando rimandare) e
+    `liveShare/activityGoesOn.ts` (se l'attività va avanti; legge soltanto i
+    file di corsa, palestra e piscina), con le loro prove;
     `account/phoneOwnersLiveEnds.test.ts`.
   - **File cambiati**: `liveShare/liveSharer.ts` (dice se la fine è stata
     sentita) e `liveShare/liveShareStore.ts`, con le loro prove;
     `account/phoneOwners.ts` (un account cancellato porta via la sua riga);
     `App.tsx` (una riga, il gancio); `docs/UI.md`.
-  - Circa 150 righe più le prove. Solo app: niente server, niente build,
+  - Circa 200 righe più le prove. Solo app: niente server, niente build,
     nessuna frase nuova. `liveShareStore.ts` lo tocca anche la C2 di 597.
   - **Non copre** un telefono spento per sempre, né una live nata mentre la
     risposta del server si perdeva (il telefono non ne sa l'id). Per quelle
@@ -1774,6 +1793,31 @@ vale per uno sport di cui il server non ha il nome.
     dice più «LIVE» (`planned_lives.SHARE_ON`). N è una scelta di prodotto.
   - **Una frase che oggi non è vera**: senza rete «Smetti» dice «Nessuno
     potrà più seguirti». Con la G1-8 lo diventa quando torna la rete.
+- 2026-12-27: **da decidere (Luca): la live che riparte con la corsa.** Oggi,
+  e anche dopo #2588, se il telefono chiude MuW a metà corsa la corsa si
+  riapre e va avanti, ma la live resta ferma all'ultimo punto fino alla fine.
+  La proposta: riparte la stessa live, con lo stesso link. Rimette in giro la
+  posizione senza un tocco della persona, quindi decide Luca; la domanda la
+  porta il Coordinatore dopo l'uscita pubblica, col sì **solo se la corsa è
+  la stessa ed è stata riaperta entro 10 minuti** (quando va avanti da sola,
+  TASK-304). PR a parte.
+  - **Come riconosce la corsa**: dall'ora del suo primo punto, che non cambia
+    mai ed è uguale quando il file si riapre (lo stesso segno che usa
+    `runJournal.ts`). Si scrive accanto all'id della live. Una corsa diversa
+    non può mai prendersela: chi ha il link vedrebbe posizioni non sue.
+  - **Cosa si scrive in più sul telefono**: quell'ora e il link già dato. Se
+    il server ne facesse uno nuovo, il vecchio si spegnerebbe.
+  - **Partono solo i punti da lì in avanti**; quelli di prima sono già
+    arrivati. In pausa la live riparte in pausa.
+  - **Con un controllo di sicurezza aperto** evita un falso allarme: oggi il
+    server non sente più il telefono e dopo 20 minuti chiede «Tutto ok?».
+  - **Senza percorso** (palestra, piscina) non c'è un primo punto: servirebbe
+    la chiave dell'allenamento. Fuori dalla proposta.
+  - **Pronto in locale**: ramo `wip/TASK-592-live-goes-on-with-its-run`
+    (1d6a2a69, mai caricato), copia in `out/TASK-592/ripresa/`. Scritto sulla
+    #2588 di prima della rilettura: va riportato, e manca il limite dei 10
+    minuti. Da coprire con prove due punti: una live nuova che chiude quella
+    lasciata, e l'attesa della corsa che non dura per sempre.
 
 ## Esito
 

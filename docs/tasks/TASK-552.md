@@ -1952,11 +1952,9 @@ profilo finché non lo si elimina.
 
 I badge del golf non si vedono ancora: arrivano col passo 54.
 
-**Il golf non si accende in MuW** (scelta dell'utente del 2026-12-27,
-riferita dal Coordinatore): va in Athlaria, la nuova app di tutti gli
-sport. Annulla il «golf per tutti» dello stesso giorno. In MuW resta
-spento per il pubblico, col codice in `main`; la #2510 (C8) non si unisce e
-la C11 resta in bozza, da riprendere di là.
+**Il golf non si accende in MuW, deciso il 2026-12-27.** Resta spento per
+il pubblico, col codice in `main`; la #2510 (C8) non si unisce e la C11
+resta in bozza.
 
 **C8 — l'accensione per tutti**: PR in bozza dopo la C7. Si unisce solo
 dopo il passo 54, le foto, la prova qui sopra e il sì dell'utente. È la
@@ -2047,8 +2045,6 @@ bozza:
 | C | Save anyway | Salva lo stesso | Trotzdem speichern | Guardar igualmente | Enregistrer quand même |
 | D | Not finished | Non finita | Nicht beendet | Sin terminar | Pas terminé |
 | E | Count this hole | Conta questa buca | Dieses Loch zählen | Contar este hoyo | Compter ce trou |
-
-Il testo A nomina MuW: in un'altra app va cambiato.
 
 Foto (2026-12-27, it e de): `out/TASK-552-c11/foto/`, con l'attrezzo per
 rifarle accanto; l'utente non le ha ancora viste. Non fatte: scuro con

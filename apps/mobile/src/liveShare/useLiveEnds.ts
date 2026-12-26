@@ -6,6 +6,8 @@ import { type AccountOutcome, ask } from "../api/accounts";
 import { isRecord } from "../api/guards";
 import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { sendWaitingRound } from "../api/sendWaitingRound";
+import { checkinAfterEnd, resumeCheckin } from "../safetyCheckin/checkinStore";
+import { SAFETY_CHECKIN_ON } from "../safetyCheckin/safetyCheckinOn";
 import { useFollowsDoor } from "../social/followsDoor";
 import { activityGoesOn } from "./activityGoesOn";
 import { type KeptLive, liveEndHeard, livesToEnd, onLiveToEnd } from "./liveEnds";
@@ -23,6 +25,9 @@ import { type KeptLive, liveEndHeard, livesToEnd, onLiveToEnd } from "./liveEnds
  * keeps the last place seen. It ends with the activity, or as the app opens
  * when there is nothing to take up again.
  *
+ * Its safety check-in (TASK-597 part C2) is on the screen again meanwhile, and
+ * an end told late is followed by what is left to say of it.
+ *
  * Mounted once, where it lives as long as the app.
  */
 
@@ -31,7 +36,12 @@ export const FIRST_WAIT_MS = 30_000;
 export const LAST_WAIT_MS = 8 * 60_000;
 export const MOST_TRIES = 10;
 
-type Options = { fetchFn?: typeof fetch; key?: string | null };
+type Options = {
+  fetchFn?: typeof fetch;
+  key?: string | null;
+  /** SAFETY_CHECKIN_ON; the tests turn it on. */
+  safetyOn?: boolean;
+};
 
 /** The states of a safety check-in that is over (TASK-597). */
 const CHECKIN_OVER: readonly unknown[] = ["ok", "ended"];
@@ -53,7 +63,7 @@ async function endLive(
   baseUrl: string,
   token: string,
   { id, end }: KeptLive,
-  options: Options,
+  options: Pick<Options, "fetchFn" | "key">,
 ): Promise<AccountOutcome<unknown>> {
   const path = `/me/live-shares/${encodeURIComponent(id)}`;
   if (end === null) {
@@ -91,7 +101,11 @@ async function endLive(
   return ask(baseUrl, path, { method: "DELETE", token }, isDone, options);
 }
 
-export function useLiveEnds({ fetchFn, key }: Options = {}): void {
+export function useLiveEnds({
+  fetchFn,
+  key,
+  safetyOn = SAFETY_CHECKIN_ON,
+}: Options = {}): void {
   const { apiUrl, account } = useFollowsDoor();
   // The number and the token of one session: a live is told with the token
   // of who made it, or not at all.
@@ -104,6 +118,7 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
       return;
     }
     let mounted = true;
+    const api = { baseUrl: apiUrl, token, fetchFn, key };
     /** The lives whose activity is over: one begun later is not theirs. */
     const past = new Set<string>();
     const waits = ({ id, end }: KeptLive) => {
@@ -111,6 +126,9 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
         return false;
       }
       if (activityGoesOn()) {
+        if (safetyOn) {
+          void resumeCheckin(api, id);
+        }
         return true;
       }
       past.add(id);
@@ -133,7 +151,12 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
       }
       tries += 1;
       // Refused is over too: ended or expired meanwhile, or not there.
-      const over = (live: KeptLive) => liveEndHeard(live.id);
+      const over = ({ id, end: asked }: KeptLive) => {
+        liveEndHeard(id);
+        if (safetyOn && asked !== null) {
+          void checkinAfterEnd(api, id, asked.kind);
+        }
+      };
       const { end } = await sendWaitingRound(
         lives,
         async (live) =>
@@ -164,5 +187,5 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
       stopWaiting();
       subscription.remove();
     };
-  }, [apiUrl, fetchFn, key, owner, token]);
+  }, [apiUrl, fetchFn, key, owner, safetyOn, token]);
 }

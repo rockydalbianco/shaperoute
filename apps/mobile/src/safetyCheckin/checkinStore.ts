@@ -4,6 +4,8 @@ import { AppState } from "react-native";
 
 import type { AccountOutcome } from "../api/accounts";
 import { appLanguage } from "../i18n/language";
+import { activityGoesOn } from "../liveShare/activityGoesOn";
+import { activityOver, onLiveToEnd } from "../liveShare/liveEnds";
 import { stopLiveShareRequest } from "../liveShare/liveShareApi";
 import type { LiveEnd } from "../liveShare/liveSharer";
 import { liveShareStatus, onLiveShareEnd } from "../liveShare/liveShareStore";
@@ -32,6 +34,12 @@ import type { SafetyApi } from "./safetyApi";
  *   it) or over on the server: «Your live link has ended, so the check-in is
  *   closed too», said only once the server cannot warn any more;
  * - without network it is tried again: until then the server may still warn.
+ *
+ * The app closed in the middle (TASK-592 part G1-8, `useLiveEnds.ts`): the
+ * live does not start again, and its check-in stays as it is, seen again here
+ * while the activity taken up goes on (`resumeCheckin`), and closed as that
+ * ends. An end the server heard only later is followed by what there is to
+ * say of its check-in (`checkinAfterEnd`).
  */
 
 /** How often the check-in is read again while it is on. */
@@ -53,6 +61,11 @@ let shown: ShownCheckin | null = null;
 /** The shares whose contacts were warned: no check-in again on them (the API
  * answers 409). */
 const warned = new Set<string>();
+/** The shares whose check-in was closed or answered here: nothing more to say
+ * of them. */
+const settled = new Set<string>();
+/** The lives left halfway whose check-in was looked for already. */
+const resumed = new Set<string>();
 /** The reading or the closing under way. */
 let working: Promise<void> | null = null;
 let stopWatching: (() => void) | null = null;
@@ -87,10 +100,12 @@ function startWatching(): () => void {
     }
   });
   const live = onLiveShareEnd(liveEnded);
+  const activity = onLiveToEnd(activityEnded);
   return () => {
     clearInterval(timer);
     app.remove();
     live();
+    activity();
   };
 }
 
@@ -171,6 +186,20 @@ export async function watchCheckin(
   return outcome;
 }
 
+/** The check-in of a live left halfway by an app that was closed, whose
+ * activity is taken up and goes on: seen again, once for each live. */
+export async function resumeCheckin(api: SafetyApi, shareId: string): Promise<void> {
+  if (watched !== null || resumed.has(shareId)) {
+    return;
+  }
+  resumed.add(shareId);
+  const outcome = await watchCheckin(api, shareId);
+  if (outcome.kind !== "ok" && !isGone(outcome)) {
+    // No network, say: looked for again the next time.
+    resumed.delete(shareId);
+  }
+}
+
 /** «I'm OK», or «+30 min» with the minutes. */
 export async function sayOk(
   api: SafetyApi,
@@ -184,6 +213,9 @@ export async function sayOk(
   );
   if (outcome.kind === "ok") {
     take(api, shareId, outcome.value);
+    if (!isOpen(outcome.value)) {
+      settled.add(shareId);
+    }
     if (outcome.value.state === "ended" && outcome.value.alerted_at === null) {
       // The live had expired: there was nothing left to put off.
       sayCheckinClosed();
@@ -201,6 +233,7 @@ export async function sayArrived(
 ): Promise<AccountOutcome<null>> {
   const outcome = await endCheckin(api, shareId);
   if (outcome.kind === "ok" || isGone(outcome)) {
+    settled.add(shareId);
     forgetCheckin(shareId);
   }
   return outcome;
@@ -229,6 +262,21 @@ function liveEnded(shareId: string, why: LiveEnd): void {
   // «ended» by the server: what it says of the check-in decides. After the
   // reading under way, which began before the end.
   void (working ?? Promise.resolve()).then(refreshCheckin);
+}
+
+/** An activity is over, and no live of this phone said so: the check-in
+ * watched was left on by an app that was closed, or its live was turned away
+ * by the server. It ends with the activity all the same: who is home is not
+ * asked «Are you OK?». */
+function activityEnded(): void {
+  if (
+    watched !== null &&
+    watched.closing === null &&
+    liveShareStatus().kind === "off" &&
+    !activityGoesOn()
+  ) {
+    liveEnded(watched.shareId, "finished");
+  }
 }
 
 /** The check-in read again, or its closing tried again; one at a time. */
@@ -277,24 +325,65 @@ async function readOrClose(): Promise<void> {
     }
     return;
   }
-  if (checkin.alerted_at !== null) {
-    // Warned, also when the end of the live has closed the warning already.
+  if (settle(api, shareId, checkin, closing)) {
     forgetCheckin(shareId);
-    if (checkin.state !== "ok") {
-      tellContactsOk(() => postCheckinOk(api, shareId));
-    }
-    return;
-  }
-  if (closing === "stopped") {
-    forgetCheckin(shareId);
-    sayCheckinClosed();
     return;
   }
   // The activity is over: closed here, not left to the live's own end, which
   // may not reach the server.
   const ended = await endCheckin(api, shareId);
   if (ended.kind === "ok" || isGone(ended)) {
+    settled.add(shareId);
     forgetCheckin(shareId);
+    // A live left halfway waited for this (`useLiveEnds.ts`).
+    activityOver();
+  }
+}
+
+/** What there is to say of the check-in of a live that is over: true once
+ * nothing is left to do, false while the check-in is still to be closed. */
+function settle(
+  api: SafetyApi,
+  shareId: string,
+  checkin: SafetyCheckin,
+  why: "stopped" | "finished",
+): boolean {
+  if (checkin.alerted_at !== null) {
+    // Warned, also when the end of the live has closed the warning already.
+    settled.add(shareId);
+    if (checkin.state !== "ok") {
+      tellContactsOk(async () => {
+        const outcome = await postCheckinOk(api, shareId);
+        if (outcome.kind === "ok") {
+          activityOver();
+        }
+        return outcome;
+      });
+    }
+    return true;
+  }
+  if (why === "stopped") {
+    settled.add(shareId);
+    sayCheckinClosed();
+    return true;
+  }
+  return false;
+}
+
+/** The server has heard only now the end of a live, asked for before the app
+ * was closed: what was left to say of its check-in. */
+export async function checkinAfterEnd(
+  api: SafetyApi,
+  shareId: string,
+  why: "stopped" | "finished",
+): Promise<void> {
+  const mine = () => watched?.shareId === shareId || settled.has(shareId);
+  if (mine()) {
+    return;
+  }
+  const outcome = await fetchCheckin(api, shareId);
+  if (outcome.kind === "ok" && !mine()) {
+    settle(api, shareId, outcome.value, why);
   }
 }
 
@@ -302,6 +391,8 @@ async function readOrClose(): Promise<void> {
 export function resetCheckin(): void {
   put(null);
   warned.clear();
+  settled.clear();
+  resumed.clear();
   working = null;
   listeners.clear();
 }

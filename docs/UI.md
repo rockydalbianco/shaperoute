@@ -4304,6 +4304,12 @@ cui tiene i numeri.
   Fermata a mano, tolta perché la mappa Live non l'ha presa, o finita sul
   server: «Your live link has ended, so the check-in is closed too…»,
   detto solo quando il server non può più avvisare nessuno.
+  **L'app chiusa a metà** (con TASK-592 parte G1-8): la live non riparte,
+  ma il controllo resta acceso e la sua riga torna quando si riprende la
+  registrazione. Finita quella, si chiude prima il controllo e poi la
+  live. Lo stesso se il server ha respinto la live a metà. Se la fine
+  arriva al server solo alla riapertura dell'app, l'app dice allora quello
+  che c'era da dire: «Tell your contacts you're OK?» o il controllo chiuso.
   **Una nuova live con un controllo ancora aperto** (scelta dell'utente del
   2026-12-23), da qualsiasi parte parta («Share live», live programmata,
   «Share live at start» del volo, mappa Live): «A safety check-in is still

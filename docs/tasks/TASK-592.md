@@ -1737,8 +1737,9 @@ vale per uno sport di cui il server non ha il nome.
     va avanti.»
   - 52 errori messi apposta, tutti presi.
 
-- 2026-12-26: **G1-8, proposta: una live finisce anche se manca la rete**
-  (chiesta dal Coordinatore; PR a parte, dopo #2501). Oggi, per ogni live e
+- 2026-12-26: **G1-8: una live finisce anche se manca la rete** (chiesta dal
+  Coordinatore, lista dei file approvata). **PR #2588** (98ddb6a0), da main e
+  prima di #2501, per l'uscita pubblica. Prima, per ogni live e
   per tutti: se la rete manca alla fine o su «Smetti», il telefono ci prova
   per meno di un minuto e poi rinuncia. La live resta «LIVE» nel Feed e nel
   link fino a 24 ore, ferma all'ultimo punto arrivato.
@@ -1748,7 +1749,16 @@ vale per uno sport di cui il server non ha il nome.
     ogni 30 secondi finché è davanti: la fine coi suoi numeri se l'attività è
     finita, lo stop se era «Smetti» o se l'app si era chiusa a metà. Solo con
     lo stesso account dentro. Dopo 24 ore la riga va via: la live è scaduta
-    da sola. Sul telefono niente posizioni.
+    da sola. Sul telefono niente posizioni né battito.
+  - **Deciso scrivendolo** (dall'agente su delega dell'utente): ad app aperta
+    dieci tentativi, a 30 secondi e poi sempre più radi, poi niente finché
+    non torna davanti; più di un'ora dopo la fine la live si ferma invece di
+    dirsi «finita» per un'altra ora; una riga per account, perché una live
+    nuova fa chiudere al server quelle di prima; **un controllo di sicurezza
+    aperto non finisce mai in silenzio**: se l'app si era chiusa a metà, il
+    telefono chiede prima al server e in quel caso non tocca la live.
+  - 463 test sul Mac, 28 errori messi apposta e tutti presi. Da provare su un
+    telefono: modalità aereo un minuto prima di finire, poi la rete.
   - **File nuovi**: `liveShare/liveEnds.ts` (la lista) e
     `liveShare/useLiveEnds.ts` (quando rimandare), con le loro prove;
     `account/phoneOwnersLiveEnds.test.ts`.

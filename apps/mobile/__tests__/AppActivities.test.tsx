@@ -580,6 +580,7 @@ test("«Save» keeps the run: the fixes and the route, never the app's numbers",
   expect(JSON.parse(String(init?.body))).toEqual({
     ...activityRequest,
     shape: null,
+    activity: "running",
     ...OFFSET,
   });
   // Saved: nothing waits on the phone, and «Profile» counts it.
@@ -610,6 +611,7 @@ test("a run without a route is saved too, with no route in it", async () => {
     points: null,
     similarity: null,
     shape: null,
+    activity: "running",
     ...OFFSET,
   });
   expect(calls("POST", "/track-scores")).toHaveLength(0);

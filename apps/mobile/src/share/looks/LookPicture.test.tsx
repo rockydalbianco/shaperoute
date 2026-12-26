@@ -6,7 +6,7 @@ import { fitLines } from "../../activities/fitLines";
 import type { PostRun } from "../postRun";
 import { MAP_CREDIT } from "../videoMap";
 import { LOOK_COLOURS, lookFrame } from "./lookModel";
-import { LookPicture } from "./LookPicture";
+import { laid, LookPicture } from "./LookPicture";
 
 jest.mock("expo-file-system");
 
@@ -115,6 +115,26 @@ test("the numbers taken off are gone, and a run with no title has none", async (
   expect(screen.getAllByTestId("look-number", all)).toHaveLength(1);
   expect(screen.queryByTestId("look-title", all)).toBeNull();
   expect(screen.queryByTestId("look-name", all)).toBeNull();
+});
+
+test("a segment turns about its middle, with a round end on each point", () => {
+  // From (10, 20) to (10, 60): as fitLines lays it, before it is turned.
+  const segment = { left: -10, top: 40, length: 40, angle: 90 };
+  const { left, top, width, height, borderRadius } = laid(segment, 8);
+  expect([left + width / 2, top + height / 2]).toEqual([10, 40]);
+  expect(width).toBe(40 + 2 * borderRadius);
+});
+
+test("the edge and each veil are see-through as a whole", async () => {
+  await render(
+    <LookPicture run={RUN} look="photo" format="post" width={300} photo={PHOTO} />,
+  );
+  expect(screen.getByTestId("look-edge", all)).toHaveStyle({ opacity: 0.6 });
+  const veils = screen.getAllByTestId("look-veil", all);
+  expect(veils).toHaveLength(2);
+  for (const veil of veils) {
+    expect(veil).toHaveStyle({ opacity: LOOK_COLOURS.photo.veil });
+  }
 });
 
 test("a screen reader hears one picture", async () => {

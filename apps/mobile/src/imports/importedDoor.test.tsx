@@ -132,7 +132,8 @@ test("«Save» sends the run with source «file», and asks Play nothing", async
   await waitFor(() => expect(calls.some((call) => call.method === "PUT")).toBe(true));
   const put = calls.find((call) => call.method === "PUT")!;
   expect(put.url).toBe(`${URL}/me/activities/${run.id}`);
-  expect(put.body).toEqual(run.request);
+  // With nothing chosen in its form it is a run (TASK-707).
+  expect(put.body).toEqual({ ...run.request, activity: "running" });
   expect((put.body as { source: string }).source).toBe("file");
   // Gone from the phone once the API has it, and nothing asked of the game.
   await waitFor(() => expect(loadOutbox()).toEqual([]));

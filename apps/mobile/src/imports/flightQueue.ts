@@ -68,10 +68,8 @@ export type FlightQueueDoors = {
   onProgress: (progress: FlightsProgress) => void;
 };
 
-/** A run's request with what it was: the API takes `activity`
- * (`activities.py`, ActivityRequest, «Its drawing may change it later»);
- * the app's type leaves it to the drawing, and `saveActivity` sends the
- * request as it is. */
+/** A run's request with what it was, said here: these flights have no
+ * drawing to say it, so it is never left out (`saveActivity`). */
 export type FlightRequest = ActivityRequest & { activity: "paragliding" };
 
 /** `run` as a flight without a drawing: «Only me», paragliding. */

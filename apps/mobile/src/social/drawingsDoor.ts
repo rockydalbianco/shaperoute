@@ -698,8 +698,13 @@ export function useDrawingsOf(
           mark(token, runKey, isSeen(choice.visibility), choice.title);
           return { kind: "waiting" };
         }
-      } else if (before?.visibility === "only_me") {
-        // Refused, for its title or a tag: the run is still to be hidden.
+      } else if (
+        before !== null &&
+        before.visibility !== "everyone" &&
+        seenBy(choice.visibility) >= seenBy(before.visibility)
+      ) {
+        // Refused, for its title or a tag: the run is still to be hidden, or
+        // narrowed. Not after one that fewer were to see: that would open it.
         keepForDrawing(before, before.taken);
       } else {
         // Refused, and told so: the older choice does not go behind it.

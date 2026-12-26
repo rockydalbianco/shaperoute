@@ -547,4 +547,25 @@ describe("a run hidden stays hidden (TASK-705)", () => {
     });
     expect(loadDrawingOutbox()).toEqual([{ ...RUN, ...OFF }]);
   });
+
+  test("nor the narrowing that waits, but after one that fewer were to see", async () => {
+    const no = { status: 422, body: apiError("invalid_request", "A tag is gone.") };
+    const followers = { ...ON, visibility: "followers" as const };
+    for (const [chosen, left] of [
+      [{ ...followers, title: "New" }, [{ ...RUN, ...followers }]],
+      [{ ...ON, title: "New" }, [{ ...RUN, ...followers }]],
+      // Hidden on the API already: the one that waits would open it.
+      [OFF, []],
+    ] as const) {
+      files.clear();
+      keepForDrawing({ ...RUN, ...followers });
+      const door = await doorTo(answers(no));
+      await act(async () => {
+        expect(await door.current.choose("a", chosen)).toMatchObject({
+          kind: "failed",
+        });
+      });
+      expect(loadDrawingOutbox()).toEqual(left);
+    }
+  });
 });

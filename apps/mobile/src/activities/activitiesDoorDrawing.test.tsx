@@ -11,7 +11,7 @@ import type { ActivityRequest } from "../api/activities";
 import { NOT_CHOSEN } from "../api/drawings";
 import { keepHistory, keptHistories } from "../gym/gymHistoryCache";
 import type { SavedRun } from "../navigation/trackStore";
-import { loadDrawingOutbox } from "../social/drawingOutbox";
+import { keepForDrawing, loadDrawingOutbox } from "../social/drawingOutbox";
 import { keepPhotos, loadDrawingPhotos, photosOnPhone } from "../social/drawingPhotos";
 import { useActivitiesOf } from "./activitiesDoor";
 import { activityKey } from "./activityKey";
@@ -191,6 +191,53 @@ test("a run deleted takes its photos off the phone", async () => {
   });
   expect(photosOnPhone(OWNER, "a")).toEqual([]);
   expect(photosOnPhone(OWNER, "b")).toEqual([{ n: 1, base64: "BBBB" }]);
+});
+
+test("a run that was not deleted comes back with its photos (TASK-705)", async () => {
+  const yes = api().fetchFn;
+  for (const answer of [
+    () => {
+      throw new TypeError("Network request failed");
+    },
+    () =>
+      Response.json(
+        { error: { code: "accounts_unavailable", message: "Busy." } },
+        { status: 503 },
+      ),
+    // The page of a public Wi-Fi.
+    () => new Response("<html>Log in</html>", { status: 200 }),
+  ]) {
+    files.clear();
+    keepPhotos(OWNER, "a", ["AAAA"]);
+    const waiting = { owner: OWNER, key: "a", ...CHOICE };
+    const fetchFn = jest.fn(async (url: string, init?: RequestInit) =>
+      init?.method === "DELETE" ? answer() : yes(url, init),
+    );
+    const { result, unmount } = await door(fetchFn);
+    // Its drawing still waits: chosen after the round of the start.
+    keepForDrawing(waiting);
+    await act(async () => {
+      result.current.remove("a");
+    });
+    await waitFor(() => expect(result.current.problem).not.toBeNull());
+    // Seen by its owner only, they are nowhere else.
+    expect(photosOnPhone(OWNER, "a")).toEqual([{ n: 1, base64: "AAAA" }]);
+    expect(loadDrawingOutbox()).toEqual([waiting]);
+    await unmount();
+  }
+});
+
+test("a run deleted takes what waits of its drawing too", async () => {
+  const { fetchFn } = api();
+  const { result } = await door(fetchFn);
+  keepForDrawing({ owner: OWNER, key: "a", ...CHOICE });
+  keepForDrawing({ owner: OWNER, key: "b", ...CHOICE });
+  await act(async () => {
+    result.current.remove("a");
+  });
+  await waitFor(() =>
+    expect(loadDrawingOutbox().map((item) => item.key)).toEqual(["b"]),
+  );
 });
 
 test("a workout deleted leaves the histories kept on the phone", async () => {

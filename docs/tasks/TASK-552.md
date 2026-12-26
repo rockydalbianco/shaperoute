@@ -2565,8 +2565,9 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
 - **F6d** #2557: anche il golf nell'elenco. CI verde, in bozza: entra solo dopo la
   C8 (#2510) e prima della build 1.3.0. L'utente ha detto sì alla C8 il
   2026-12-27, in questa sessione: «accendi il golf per tutti». Ordine del
-  Coordinatore: C10 (lo stop senza GPS), #2510, #2557. L'uscita pubblica vuole il
-  suo sì; la prova del golf sul telefono (C7) non risulta fatta.
+  Coordinatore: C10 corretta, C11, #2510, #2557; se non fanno in tempo, il golf
+  arriva con l'uscita dopo. L'uscita pubblica vuole il suo sì; la prova del golf
+  sul telefono (C7) non risulta fatta.
 - **F6e** #2577 (solo `App/MatchView.swift`): le parole lunghe dei tasti intere.
   In `main` 18391bd6.
 - **F6f** #2585: l'orologio legge i messaggi del telefono anche senza i campi
@@ -2582,6 +2583,17 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
   salva o si elimina. Nessuna domanda e nessun testo nuovo. Una mai toccata si
   sovrascrive come prima. Meglio dopo la TASK-702, che dice quando l'allenamento
   è finito. (Deciso dall'agente su delega dell'utente.)
+
+**Da fare per la 1.3.0, sull'orologio** (oltre alla F6d e alla F6h):
+
+- [ ] *Golf: «Fine» dall'orologio, poi «Riprendi» sul telefono* (rilettura della
+      #2599). Senza una traccia del GPS il telefono chiede; con «Riprendi» lui
+      continua, ma l'orologio resta sul riepilogo: niente battito né colpi dal
+      polso, e una seconda «Fine» dal polso viene ignorata (`ended` resta vero in
+      `followWatch`). Basta il telefono: su «Riprendi» rimanda l'avvio
+      (`useWatch.ts` e una riga nella domanda della C10), e l'orologio della
+      1.3.0 lascia il riepilogo e riparte (TASK-713). In Apple Salute restano due
+      allenamenti. Si fa con la F6d, dopo la C10 e la C11.
 
 **2026-12-25, compilazione sul Mac (turno del Coordinatore)**: il target
 `watch` compila con la F6a da sola (4c69cfc5) e con la F6a e la F6c unite

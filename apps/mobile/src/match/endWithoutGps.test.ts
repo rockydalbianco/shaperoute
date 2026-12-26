@@ -300,3 +300,29 @@ describe("moved indoors, its «Save» sends no pitch, court nor heat map", () =>
     expect(JSON.stringify(request)).not.toMatch(/court"|corners|heat/);
   });
 });
+
+describe("taps on the wrist before «Done» (TASK-700, review of PR 3)", () => {
+  test("a match touched but never set goes to its end indoors", () => {
+    let match = newMatch("football", T0);
+    match = tap(match, "goal", T0 + 10 * MIN);
+    match = tap(match, "goal", T0 + 30 * MIN);
+    saveMatch(match);
+    expect(match.set).toBe(false);
+    expect(stopMatchWithoutLine(STOP, emptyTrack(), "football")).toBe("moved");
+    const indoor = loadIndoorMatch();
+    expect(indoor !== null && countOf(indoor.match, "goal")).toBe(2);
+  });
+
+  test("never set and never touched: nothing moves", () => {
+    saveMatch(newMatch("football", T0));
+    expect(stopMatchWithoutLine(STOP, emptyTrack(), "football")).toBe("none");
+    expect(loadIndoorMatch()).toBeNull();
+  });
+
+  test("touched on the wrist in another sport than the recording: nothing moves", () => {
+    saveMatch(tap(newMatch("futsal", T0), "goal", T0 + 10 * MIN));
+    expect(stopMatchWithoutLine(STOP, emptyTrack(), "football")).toBe("none");
+    expect(loadIndoorMatch()).toBeNull();
+    expect(loadMatch()?.sport).toBe("futsal");
+  });
+});

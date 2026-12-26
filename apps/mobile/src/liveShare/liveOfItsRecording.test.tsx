@@ -177,7 +177,9 @@ async function start(how: () => Promise<unknown>): Promise<void> {
 }
 
 beforeEach(() => {
-  jest.useFakeTimers({ now: T0 });
+  // As in the other tests of the run's card: a workout that ends takes its tick
+  // away in a microtask, and the clock would look for it a moment after.
+  jest.useFakeTimers({ now: T0, doNotFake: ["queueMicrotask", "nextTick"] });
   files.clear();
   mockSport = "run";
   setCurrentOwner(ME.user.id);

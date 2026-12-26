@@ -17,6 +17,7 @@ import {
   sendWaitingDrawings,
   waitingDrawing,
 } from "./drawingOutbox";
+import { keepOrder } from "./drawingOrder";
 import { keepPhoto, loadDrawingPhotos } from "./drawingPhotos";
 
 // The phone's documents folder, in memory.
@@ -345,20 +346,19 @@ describe("«Feed» is told of what others see now (TASK-679)", () => {
   test("of one whose photo does not go, once; then when it has gone", async () => {
     keepForDrawing({ ...HEART, key: "c" });
     keepPhoto(1, "c", 1, "AAAA");
-    // Each return to the app sends the choice again, before its photo.
-    for (let round = 0; round < 3; round += 1) {
-      const stuck = answers(
-        { status: 200, body: myDrawing },
-        new TypeError("Network request failed"),
-      );
+    // The API has the choice: each return to the app sends its photo alone.
+    const offline = new TypeError("Network request failed");
+    for (const replies of [
+      [{ status: 200, body: myDrawing }, offline],
+      [offline],
+      [offline],
+    ]) {
+      const stuck = answers(...replies);
       await sendWaitingDrawings(URL, TOKEN, 1, options(stuck));
-      expect(stuck).toHaveBeenCalledTimes(2);
+      expect(stuck).toHaveBeenCalledTimes(replies.length);
       expect(told).toHaveBeenCalledTimes(1);
     }
-    const through = answers(
-      { status: 200, body: myDrawing },
-      { status: 200, body: myDrawing },
-    );
+    const through = answers({ status: 200, body: myDrawing });
     await sendWaitingDrawings(URL, TOKEN, 1, options(through));
     expect(loadDrawingOutbox()).toEqual([]);
     expect(told).toHaveBeenCalledTimes(2);
@@ -406,4 +406,170 @@ test("a run waiting for the API keeps what was chosen for after", () => {
   expect(
     toDrawingOf({ ...run, drawing: { title: "Heart" } } as unknown as Waiting),
   ).toBeNull();
+});
+
+describe("what is not a «no» of the API (TASK-705)", () => {
+  const OK = { status: 200, body: myDrawing };
+  const LATER = [
+    { status: 404, body: apiError("http_error", "Not Found") },
+    { status: 500, body: apiError("engine_error") },
+    // The page of a public Wi-Fi.
+    { status: 200, body: "Log in" },
+  ];
+  const B = { ...HEART, key: "b" };
+  const send = (fetchFn: jest.Mock) =>
+    sendWaitingDrawings(URL, TOKEN, 1, options(fetchFn));
+  const paths = (fetchFn: jest.Mock) =>
+    fetchFn.mock.calls.map(([url]) =>
+      String(url).slice(`${URL}/me/activities/`.length),
+    );
+
+  test("a choice waits, the next goes, and it goes later", async () => {
+    for (const later of LATER) {
+      keepForDrawing(HEART);
+      keepForDrawing(B);
+      const fetchFn = answers(later, OK);
+      expect(await send(fetchFn)).toBe("done");
+      expect(paths(fetchFn)).toEqual(["a/drawing", "b/drawing"]);
+      expect(loadDrawingOutbox()).toEqual([HEART]);
+      await send(answers(OK));
+      expect(loadDrawingOutbox()).toEqual([]);
+    }
+  });
+
+  test("with the API's database away the round stops, and all wait", async () => {
+    keepForDrawing(HEART);
+    keepForDrawing(B);
+    const fetchFn = answers({ status: 503, body: apiError("accounts_unavailable") });
+    expect(await send(fetchFn)).toBe("done");
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(loadDrawingOutbox()).toEqual([HEART, B]);
+  });
+
+  test("a photo or an order that waits holds its own run alone", async () => {
+    for (const later of LATER) {
+      files.clear();
+      keepForDrawing(HEART);
+      keepPhoto(1, "a", 1, "AAAA");
+      keepForDrawing(B);
+      keepOrder(1, "b", ["photo:1", "drawing"]);
+      keepForDrawing({ ...HEART, key: "c" });
+      const fetchFn = answers(OK, later, OK, later, OK);
+      expect(await send(fetchFn)).toBe("done");
+      expect(paths(fetchFn)).toEqual([
+        "a/drawing",
+        "a/drawing/photos/1",
+        "b/drawing",
+        "b/drawing/order",
+        "c/drawing",
+      ]);
+      expect(loadDrawingOutbox()).toEqual([HEART, B]);
+    }
+  });
+
+  test("«Feed» is told once of each that waits for its photo, then when it goes", async () => {
+    const told = jest.fn();
+    const stop = onDrawingsPublished(told);
+    for (const key of ["d", "e"]) {
+      keepForDrawing({ ...HEART, key });
+      keepPhoto(1, key, 1, "AAAA");
+    }
+    await send(answers(OK, LATER[1], OK, LATER[1]));
+    expect(told).toHaveBeenCalledTimes(1);
+    await send(answers(LATER[1], LATER[1]));
+    expect(told).toHaveBeenCalledTimes(1);
+    await send(answers(OK, OK));
+    expect(told).toHaveBeenCalledTimes(2);
+    expect(loadDrawingOutbox()).toEqual([]);
+    stop();
+  });
+
+  test("what waits undoes no change made since on another phone", async () => {
+    keepForDrawing(HEART);
+    keepPhoto(1, "a", 1, "AAAA");
+    await send(answers(OK, LATER[1]));
+    // Changed there, others still see it: the photo goes, the choice does not.
+    const again = answers(LATER[1]);
+    await send(again);
+    expect(paths(again)).toEqual(["a/drawing/photos/1"]);
+    expect(loadDrawingOutbox()).toEqual([HEART]);
+    // Hidden there, or its run deleted: it is not shown again from here.
+    for (const [status, message] of [
+      [409, "Photos stay on the phone while only you see the run."],
+      [404, "No activity with this key."],
+    ] as const) {
+      const hidden = answers({ status, body: apiError("http_error", message) });
+      await send(hidden);
+      expect(paths(hidden)).toEqual(["a/drawing/photos/1"]);
+      expect(loadDrawingOutbox()).toEqual([]);
+      expect(loadDrawingPhotos()).toMatchObject([{ n: 1, sent: false }]);
+      keepForDrawing(HEART, { id: myDrawing.id });
+    }
+    // Chosen here anew, it is a choice of now: it goes whole.
+    keepForDrawing(HEART);
+    const anew = answers(OK, OK);
+    await send(anew);
+    expect(paths(anew)).toEqual(["a/drawing", "a/drawing/photos/1"]);
+    expect(loadDrawingOutbox()).toEqual([]);
+  });
+
+  test("another choice kept meanwhile leaves the mark of the one the API has", async () => {
+    keepForDrawing(HEART);
+    keepPhoto(1, "a", 1, "AAAA");
+    await send(answers(OK, LATER[1]));
+    keepForDrawing(B);
+    dropForDrawing(B);
+    const again = answers(OK);
+    await send(again);
+    expect(paths(again)).toEqual(["a/drawing/photos/1"]);
+  });
+
+  test("a run to hide goes before the photos of another", async () => {
+    keepForDrawing(HEART);
+    keepPhoto(1, "a", 1, "AAAA");
+    keepForDrawing({ ...B, visibility: "only_me" });
+    const fetchFn = answers(OK, OK, {
+      status: 429,
+      body: apiError("too_many_requests"),
+    });
+    await send(fetchFn);
+    expect(paths(fetchFn)).toEqual(["b/drawing", "a/drawing", "a/drawing/photos/1"]);
+    expect(loadDrawingOutbox()).toEqual([HEART]);
+  });
+
+  test("a run too short, kept for its owner only: it waits when that does not go", async () => {
+    const short = {
+      status: 422,
+      body: apiError("invalid_request", "This run is too short to publish."),
+    };
+    for (const later of [
+      ...LATER,
+      new TypeError("Network request failed"),
+      { status: 401, body: apiError("session_expired") },
+    ]) {
+      keepForDrawing(HEART);
+      await send(answers(short, later));
+      expect(loadDrawingOutbox()).toEqual([HEART]);
+    }
+  });
+
+  test("an entry the API fails on waits with its choice; the next goes", async () => {
+    const withEntry = { ...HEART, entry: { contest: "the-contest", entered: true } };
+    // «Not Found» is an API with no challenges: that one is a «no», above.
+    for (const later of LATER.slice(1)) {
+      keepForDrawing(withEntry);
+      keepForDrawing(B);
+      const fetchFn = answers(OK, later, OK);
+      expect(await send(fetchFn)).toBe("done");
+      expect(fetchFn).toHaveBeenCalledTimes(3);
+      expect(loadDrawingOutbox()).toEqual([withEntry]);
+      // Alone, and to the drawing the API answered with.
+      const entry = answers({ status: 204 });
+      await send(entry);
+      expect(entry.mock.calls.map(([url]) => url)).toEqual([
+        `${URL}/contests/the-contest/entries/${myDrawing.id}`,
+      ]);
+      expect(loadDrawingOutbox()).toEqual([]);
+    }
+  });
 });

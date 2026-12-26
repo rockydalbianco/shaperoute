@@ -305,3 +305,58 @@ test("a drawing asked another way is not the one held", async () => {
   page.release();
   elsewhere.release();
 });
+
+describe("what cannot go after the choice waits with it (TASK-705)", () => {
+  const SAVED = { status: 200, body: { ...myDrawing, key: "a", public: true } };
+  const ENDED = { status: 401, body: apiError("session_expired") };
+  const ENTRY = { contest: "the-contest", entered: true };
+
+  async function chosen(choice: DrawingChoice, ...replies: Parameters<typeof answers>) {
+    const sessionEnded = jest.fn();
+    const { result: door } = await renderHook(() =>
+      useDrawingsOf(
+        URL,
+        account({ sessionEnded }),
+        doors,
+        options(answers(...replies)),
+      ),
+    );
+    let outcome: unknown;
+    await act(async () => {
+      outcome = await door.current.choose("a", choice);
+    });
+    return { outcome, sessionEnded };
+  }
+
+  test("a photo with the session over, or that the API fails on", async () => {
+    for (const [reply, ends] of [
+      [ENDED, true],
+      [{ status: 500, body: apiError("engine_error") }, false],
+    ] as const) {
+      files.clear();
+      keepPhoto(OWNER, "a", 1, "AAAA");
+      const { outcome, sessionEnded } = await chosen(ON, SAVED, reply);
+      expect(outcome).toMatchObject({ kind: "saved" });
+      expect(sessionEnded.mock.calls.length > 0).toBe(ends);
+      expect(loadDrawingOutbox()).toMatchObject([{ owner: OWNER, key: "a" }]);
+      // The API has the choice: only the photo goes with the next round.
+      const later = answers(SAVED);
+      await sendWaitingDrawings(URL, signedIn.token, OWNER, options(later));
+      expect(later.mock.calls.map(([url]) => url)).toEqual([
+        "http://api/me/activities/a/drawing/photos/1",
+      ]);
+      expect(loadDrawingOutbox()).toEqual([]);
+    }
+  });
+
+  test("an entry with the session over; one that did not go is told, as before", async () => {
+    const ended = await chosen({ ...ON, entry: ENTRY }, SAVED, ENDED);
+    expect(ended.sessionEnded).toHaveBeenCalled();
+    expect(loadDrawingOutbox()).toMatchObject([{ key: "a", entry: ENTRY }]);
+    files.clear();
+    const failed = { status: 500, body: apiError("engine_error") };
+    const { outcome } = await chosen({ ...ON, entry: ENTRY }, SAVED, failed);
+    expect(outcome).toMatchObject({ kind: "saved", entryProblem: expect.any(String) });
+    expect(loadDrawingOutbox()).toEqual([]);
+  });
+});

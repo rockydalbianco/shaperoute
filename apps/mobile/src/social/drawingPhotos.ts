@@ -2,12 +2,8 @@ import type { Visibility } from "@shaperoute/shared-types";
 import { File, Paths } from "expo-file-system";
 
 import { sessionEnded } from "../account/messages";
-import {
-  isSeen,
-  removeDrawingPhoto,
-  saveDrawingPhoto,
-  worthAgain,
-} from "../api/drawings";
+import { isSeen, removeDrawingPhoto, saveDrawingPhoto } from "../api/drawings";
+import { notNow } from "../api/notNow";
 import { keptList } from "../storage/keptList";
 import { forgetAllOrdersOf, forgetOrderOf } from "./drawingOrder";
 import {
@@ -217,10 +213,13 @@ export function forgetAllPhotosOf(owner: number): void {
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
 
-/** What a sync did: everything is as chosen on the API; or some photo
- * still waits (no network, the API busy, or the drawing still only the
- * owner's for it); or the token opens no session any more. */
-export type Synced = "done" | "waits" | "session_ended";
+/** What a sync did: everything is as chosen on the API; or something waits,
+ * as whatever is sent now would (no network, the API busy); or something of
+ * this run alone does (an answer that is not a «no», notNow.ts), and the
+ * other runs may go; or the API says that others do not see this run, or
+ * that it is not there, and what is left stays on the phone; or the token
+ * opens no session any more. */
+export type Synced = "done" | "waits" | "this_waits" | "not_seen" | "session_ended";
 
 /**
  * Makes the API's photos of the run `key` those chosen here, right after
@@ -229,8 +228,9 @@ export type Synced = "done" | "waits" | "session_ended";
  * the others. Otherwise each photo kept here and not there goes (a 409,
  * the drawing still "only_me" for the API, leaves it waiting), and each
  * place emptied here is emptied there. A file the API will never take
- * (not a photo, 422) is let go. Once the photos are there, the items tagged
- * on them (TASK-394, outfit/outfitKept.ts).
+ * (not a photo, 422) is let go. One the API fails on waits alone: the photos
+ * after it go (TASK-705). Once the photos are there, the items tagged on
+ * them (TASK-394, outfit/outfitKept.ts).
  */
 export async function syncPhotos(
   baseUrl: string,
@@ -273,14 +273,21 @@ async function syncPhotosOnly(
     );
     return "done";
   }
+  let synced: Synced = "done";
   for (const item of mine) {
     if (item.removed === true) {
       const outcome = await removeDrawingPhoto(baseUrl, token, key, item.n, options);
       if (sessionEnded(outcome)) {
         return "session_ended";
       }
-      if (worthAgain(outcome)) {
+      const waits = notNow(outcome);
+      if (waits === "all_wait") {
         return "waits";
+      }
+      if (waits === "this_waits") {
+        // Forgotten here, the photo would stay for the others to see.
+        synced = waits;
+        continue;
       }
       // Emptied, or no run to empty it on any more.
       save(loadDrawingPhotos().filter((other) => !same(other, owner, key, item.n)));
@@ -314,9 +321,14 @@ async function syncPhotosOnly(
       save(loadDrawingPhotos().filter((other) => !same(other, owner, key, item.n)));
       continue;
     }
-    // No network, the API busy, or the drawing still only the owner's for
-    // it (409): this photo and the ones after it wait.
-    return "waits";
+    const waits = notNow(outcome);
+    if (waits === "this_waits") {
+      synced = waits;
+      continue;
+    }
+    // No network or the API busy: whatever is sent now waits. Or the drawing
+    // is only the owner's for it (409), or gone: no photo of this run goes.
+    return waits === "all_wait" ? "waits" : "not_seen";
   }
-  return "done";
+  return synced;
 }

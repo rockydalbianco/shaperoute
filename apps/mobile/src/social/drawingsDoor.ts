@@ -572,6 +572,13 @@ export function useDrawingsOf(
             key,
           },
         );
+        // What of it cannot go now waits with the choice, which the API has.
+        const left = {
+          owner,
+          key: runKey,
+          ...kept,
+          ...(choice.entry === undefined ? {} : { entry: choice.entry }),
+        };
         // Then where the map stands among them (TASK-348), once they went.
         const order =
           photos === "done"
@@ -580,15 +587,12 @@ export function useDrawingsOf(
                 key,
               })
             : photos;
+        if (order !== "done") {
+          // With the session over too: they go once signed in again.
+          keepForDrawing(left, { id: outcome.value.id });
+        }
         if (order === "session_ended") {
           endSession(token);
-        } else if (order === "waits") {
-          keepForDrawing({
-            owner,
-            key: runKey,
-            ...kept,
-            ...(choice.entry === undefined ? {} : { entry: choice.entry }),
-          });
         }
         // Others see it, or did until now: told with its photos gone, or
         // left to wait (TASK-679).
@@ -609,15 +613,11 @@ export function useDrawingsOf(
           fetchFn,
           key,
         });
-        if (entry.kind === "session_ended") {
-          endSession(token);
-        } else if (entry.kind === "waits") {
-          keepForDrawing({
-            owner,
-            key: runKey,
-            ...kept,
-            ...(choice.entry === undefined ? {} : { entry: choice.entry }),
-          });
+        if (entry.kind === "session_ended" || entry.kind === "waits") {
+          keepForDrawing(left, { id: drawing.id });
+          if (entry.kind === "session_ended") {
+            endSession(token);
+          }
         } else if (entry.kind === "refused") {
           return { kind: "saved", drawing, entryProblem: entry.problem };
         }

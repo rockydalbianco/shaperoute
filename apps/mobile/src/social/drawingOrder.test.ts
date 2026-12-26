@@ -128,7 +128,17 @@ test("no network or a 409 leaves it waiting; a 422 lets it go", async () => {
       "everyone",
       options(answers({ status: 409, body: apiError("http_error") })),
     ),
-  ).resolves.toBe("waits");
+  ).resolves.toBe("not_seen");
+  await expect(
+    syncOrder(
+      URL,
+      TOKEN,
+      1,
+      "a",
+      "everyone",
+      options(answers({ status: 500, body: apiError("engine_error") })),
+    ),
+  ).resolves.toBe("this_waits");
   expect(orderOnPhone(1, "a")).toEqual(ORDER);
   await expect(
     syncOrder(

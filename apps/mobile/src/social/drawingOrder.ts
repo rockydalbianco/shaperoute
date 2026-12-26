@@ -3,6 +3,7 @@ import type { Visibility } from "@shaperoute/shared-types";
 import { sessionEnded } from "../account/messages";
 import { saveDrawingOrder } from "../api/drawingOrder";
 import { isSeen } from "../api/drawings";
+import { notNow } from "../api/notNow";
 import { keptList } from "../storage/keptList";
 import type { Synced } from "./drawingPhotos";
 
@@ -127,7 +128,8 @@ export async function syncOrder(
     forgetOrderOf(owner, key);
     return "done";
   }
-  // No network, the API busy, or the drawing still only the owner's for it
-  // (409): it waits, as the photos do.
-  return "waits";
+  // No network, the API busy, or the drawing only the owner's for it (409):
+  // it waits, as the photos do.
+  const waits = notNow(outcome);
+  return waits === "all_wait" ? "waits" : (waits ?? "not_seen");
 }

@@ -188,8 +188,9 @@ test("a photo the API will not take yet waits, with the ones after it", async ()
     status: 409,
     body: apiError("http_error", "Photos stay on the phone…"),
   });
+  // Others do not see this run: its photos stay, the other runs go.
   expect(await syncPhotos(URL, TOKEN, 1, "a", "everyone", options(fetchFn))).toBe(
-    "waits",
+    "not_seen",
   );
   expect(fetchFn).toHaveBeenCalledTimes(1);
   expect(loadDrawingPhotos().map((item) => item.sent)).toEqual([false, false]);
@@ -228,4 +229,57 @@ test("nothing to send is done at once", async () => {
     "done",
   );
   expect(fetchFn).not.toHaveBeenCalled();
+});
+
+/** Answers that are not a «no» of the API to what was sent (TASK-705). */
+const NOT_A_NO = [
+  { status: 404, body: apiError("http_error", "Not Found") },
+  { status: 500, body: apiError("engine_error") },
+  // The page of a public Wi-Fi.
+  { status: 200, body: "Log in" },
+];
+
+test("a photo the API fails on waits alone, and goes later (TASK-705)", async () => {
+  for (const later of NOT_A_NO) {
+    files.clear();
+    keepPhotos(1, "a", ["AAAA", "BBBB"]);
+    const fetchFn = answers(later, { status: 200, body: myDrawing });
+    expect(await syncPhotos(URL, TOKEN, 1, "a", "everyone", options(fetchFn))).toBe(
+      "this_waits",
+    );
+    expect(photosOnPhone(1, "a")).toHaveLength(2);
+    expect(loadDrawingPhotos().map((item) => [item.n, item.sent])).toEqual([
+      [1, false],
+      [2, true],
+    ]);
+    const again = answers({ status: 200, body: myDrawing });
+    expect(await syncPhotos(URL, TOKEN, 1, "a", "everyone", options(again))).toBe(
+      "done",
+    );
+    expect(again).toHaveBeenCalledTimes(1);
+  }
+});
+
+test("a photo taken off is not forgotten before the API has let it go", async () => {
+  for (const later of [
+    ...NOT_A_NO,
+    { status: 503, body: apiError("accounts_unavailable") },
+  ]) {
+    files.clear();
+    removePhoto(1, "a", 2, true);
+    const fetchFn = answers(later);
+    expect(await syncPhotos(URL, TOKEN, 1, "a", "everyone", options(fetchFn))).not.toBe(
+      "done",
+    );
+    // Forgotten here, the others would still see it.
+    expect(loadDrawingPhotos()).toMatchObject([{ n: 2, removed: true }]);
+  }
+  const unknown = answers({
+    status: 404,
+    body: apiError("http_error", "No activity with this key."),
+  });
+  expect(await syncPhotos(URL, TOKEN, 1, "a", "everyone", options(unknown))).toBe(
+    "done",
+  );
+  expect(loadDrawingPhotos()).toEqual([]);
 });

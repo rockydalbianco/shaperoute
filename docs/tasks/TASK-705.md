@@ -46,7 +46,12 @@ Perciò sempre prima il server, poi l'app.
    di sci. Per primo: un post cancellato resta in coda con la sessione scaduta.
    La cancellazione è fatta solo col 204 dell'API.
 2. **PR 2**, dopo la #2552: le scelte dei disegni, le loro foto, l'ordine, i
-   capi taggati e l'iscrizione alla sfida del mese.
+   capi taggati e l'iscrizione alla sfida del mese. Una corsa da nascondere
+   parte per prima. La scelta che il server ha già preso non si rimanda: nel
+   file resta il segno, e si mandano solo le foto, l'ordine o l'iscrizione che
+   mancano. Così non annulla una modifica fatta dopo da un altro telefono; se
+   lì la corsa è stata nascosta o cancellata, la scelta esce dalla coda e le
+   foto restano sul telefono.
 
 ## Criteri di accettazione
 
@@ -88,7 +93,6 @@ services/api/tests/test_missing_route_words.py (nuovo)
 PR 2:
 
 ```
-api/drawings.ts
 contest/sendEntry.ts
 social/drawingOrder.ts
 social/drawingOutbox.ts
@@ -104,6 +108,11 @@ social/outfit/outfitKept.ts
 - `courtOut`, `courtIndoorOut`, `golfOut` tengono già in attesa sul 404.
 - «Strava non è attivo qui» (503 con parole sue) fa ancora uscire la corsa,
   come deciso in TASK-187.
+- Un server senza le sfide del mese (404) fa ancora uscire l'iscrizione, come
+  deciso in TASK-343.
+- Una scelta, un ordine o una foto che il server non ha ancora ricevuto vale
+  quando arriva, anche se un altro telefono ha cambiato la corsa nel
+  frattempo: il server non sa quando è stata fatta. Era così già senza rete.
 
 ## Seguito
 

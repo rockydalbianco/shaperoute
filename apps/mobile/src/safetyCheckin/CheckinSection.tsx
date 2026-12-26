@@ -1,5 +1,5 @@
 import { SAFETY_CONTACTS_MAX, type SafetyContact } from "@shaperoute/shared-types";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
 
 import { t } from "../i18n";
@@ -62,6 +62,23 @@ export function firstDraft(on: boolean, nowMs: number = Date.now()): CheckinDraf
   return { on, backByMs: firstBackBy(nowMs), contacts: [], pushOn: null };
 }
 
+/** The ids, among the `saved` contacts, of those a check-in already has: it
+ * keeps copies, whose ids are only their place. */
+export function sameContacts(
+  saved: readonly SafetyContact[],
+  had: readonly SafetyContact[],
+): string[] {
+  return saved
+    .filter((one) =>
+      had.some((copy) =>
+        one.person === null
+          ? one.email === copy.email
+          : one.person.public_id === copy.person?.public_id,
+      ),
+    )
+    .map(({ id }) => id);
+}
+
 /** On, but it cannot be turned on yet: no contact, or no notifications. */
 export function isIncomplete({ on, contacts, pushOn }: CheckinDraft): boolean {
   return on && (contacts.length === 0 || pushOn !== true);
@@ -72,6 +89,9 @@ type Props = {
   onChange: (change: (was: CheckinDraft) => CheckinDraft) => void;
   /** Without its switch, for a live already on: always on. */
   fixed?: boolean;
+  /** The contacts of the check-in that is on, when it is being changed:
+   * chosen from the start, those who still can be. */
+  had?: readonly SafetyContact[];
   disabled: boolean;
   /** For the tests: the fetch, the API key and the clock. */
   fetchFn?: typeof fetch;
@@ -90,6 +110,7 @@ export function CheckinSection({
   draft,
   onChange,
   fixed = false,
+  had,
   disabled,
   fetchFn,
   apiKey,
@@ -120,6 +141,7 @@ export function CheckinSection({
         <Choices
           draft={draft}
           onChange={onChange}
+          had={had}
           disabled={disabled}
           fetchFn={fetchFn}
           apiKey={apiKey}
@@ -133,6 +155,7 @@ export function CheckinSection({
 function Choices({
   draft,
   onChange,
+  had,
   disabled,
   fetchFn,
   apiKey,
@@ -148,6 +171,8 @@ function Choices({
   const [managing, setManaging] = useState(false);
   const [turning, setTurning] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
+  // Those of the check-in being changed, until the first list has come.
+  const before = useRef(had);
 
   // The account's own switch, and the phone's: both are needed.
   useEffect(() => {
@@ -185,8 +210,10 @@ function Choices({
       const list = outcome.value.contacts;
       setContacts(list);
       const ready = list.filter((one) => stateOf(one) === "ok").map(({ id }) => id);
+      const first = sameContacts(list, before.current ?? []);
+      before.current = undefined;
       onChange((was) => {
-        const kept = was.contacts.filter((id) => ready.includes(id));
+        const kept = [...first, ...was.contacts].filter((id) => ready.includes(id));
         // The only one there is: nothing to choose.
         return { ...was, contacts: ready.length === 1 ? ready : kept };
       });

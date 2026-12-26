@@ -4269,8 +4269,9 @@ cui tiene i numeri.
   con «Try again».
   **Sotto «Sharing live»** una riga: «Safety check-in», per accenderlo su
   una live già partita (anche quella della mappa o programmata); acceso,
-  «Check-in on · back by 18:30», che apre i contatti, «I've arrived» e «+30
-  min»; dopo «Tutto ok?» ha accanto «I'm OK»; dopo l'avviso, in arancio,
+  «Check-in on · back by 18:30», che apre i contatti, «I've arrived», «+30
+  min» e «Add a contact» (altri contatti o un'altra ora, con quelli di ora
+  già scelti; la riga è arancio se non ne resta nessuno); dopo «Tutto ok?» ha accanto «I'm OK»; dopo l'avviso, in arancio,
   «Your contacts have been warned…», e per ogni contatto «Warning sent» o
   «Warning not sent yet: we keep trying». Lo stato si rilegge ogni 30 s e
   al ritorno in primo piano. Una risposta che non parte non sembra mai

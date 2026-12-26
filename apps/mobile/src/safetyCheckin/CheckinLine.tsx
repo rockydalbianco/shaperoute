@@ -34,6 +34,8 @@ import { SafetyPerson } from "./SafetyPerson";
 /** «+30 min». */
 export const MORE_MIN = 30;
 
+type Sheet = "new" | "on" | "change";
+
 type Props = {
   api: SafetyApi;
   /** The live on now that can have a check-in: one with a map; null for none. */
@@ -46,23 +48,27 @@ type Props = {
  * opens its choices, also for a live that started by itself (the Live map,
  * a planned one) and never showed the sheet of «Share live». On: «Check-in
  * on · back by 18:30», which opens «I've arrived», «+30 min» and the
- * contacts. «Are you OK?» asked, or the contacts warned: «I'm OK» right here.
+ * contacts, and «Add a contact» to choose others. «Are you OK?» asked, or the contacts warned: «I'm OK» right here.
  */
 export function CheckinLine({ api, shareId }: Props) {
   const shown = useCheckin();
-  // The sheet open: the choices of a new check-in, or the one that is on.
-  const [open, setOpen] = useState<"new" | "on" | null>(null);
+  // The sheet open: the choices of a new check-in, the one that is on, or its
+  // contacts and time being changed.
+  const [open, setOpen] = useState<Sheet | null>(null);
   // What the sheet shows of the one that is on, also while it goes down
   // because that one is over.
   const [last, setLast] = useState(shown);
   if (shown !== null && shown !== last) {
     setLast(shown);
   }
-  const over = open === "on" && shown === null;
+  // Asked or warned meanwhile, there is an answer to give first.
+  const over =
+    (open === "on" && shown === null) ||
+    (open === "change" && shown?.checkin.state !== "armed");
   if (over) {
     setOpen(null);
   }
-  const [sheet, setSheet] = useState<"new" | "on">("new");
+  const [sheet, setSheet] = useState<Sheet>("new");
   const offered = shareId !== null && canArm(shareId) ? shareId : null;
 
   if (shown === null && offered === null && open === null && last === null) {
@@ -70,21 +76,23 @@ export function CheckinLine({ api, shareId }: Props) {
   }
   const alerted = shown?.checkin.state === "alerted";
   const asking = shown?.checkin.state === "asking";
+  // Every contact left: on, it would warn nobody.
+  const nobody = shown?.checkin.contacts.every((one) => stateOf(one) !== "ok");
+  const show = (which: Sheet) => {
+    setSheet(which);
+    setOpen(which);
+  };
   return (
     <View style={styles.box}>
       {(shown !== null || offered !== null) && (
         <Tap
           style={styles.line}
-          onPress={() => {
-            const which = shown === null ? "new" : "on";
-            setSheet(which);
-            setOpen(which);
-          }}
+          onPress={() => show(shown === null ? "new" : "on")}
           accessibilityRole="button"
           testID="checkin-line"
         >
           <Text
-            style={[styles.lineText, (alerted || asking) && styles.urgent]}
+            style={[styles.lineText, (alerted || asking || nobody) && styles.urgent]}
             accessibilityLiveRegion="polite"
           >
             {shown === null
@@ -111,8 +119,10 @@ export function CheckinLine({ api, shareId }: Props) {
       >
         <CheckinSheet
           api={api}
-          offered={sheet === "new" ? shareId : null}
-          shown={sheet === "on" ? last : null}
+          sheet={sheet}
+          shareId={shareId}
+          last={last}
+          onChange={() => show("change")}
           onClose={() => setOpen(null)}
         />
       </SheetModal>
@@ -128,13 +138,17 @@ function onUntil(checkin: SafetyCheckin): string {
 
 function CheckinSheet({
   api,
-  offered,
-  shown,
+  sheet,
+  shareId,
+  last,
+  onChange,
   onClose,
 }: {
   api: SafetyApi;
-  offered: string | null;
-  shown: ReturnType<typeof useCheckin>;
+  sheet: Sheet;
+  shareId: string | null;
+  last: ReturnType<typeof useCheckin>;
+  onChange: () => void;
   onClose: () => void;
 }) {
   const insets = useSafeAreaInsets();
@@ -153,32 +167,46 @@ function CheckinSheet({
         style={[styles.sheet, glassSheet, { paddingBottom: insets.bottom + space.md }]}
       >
         {glassBack}
-        {shown !== null ? (
+        {sheet === "new" ? (
+          shareId !== null && <TurnOn api={api} shareId={shareId} onClose={onClose} />
+        ) : last === null ? null : sheet === "on" ? (
           <On
             api={api}
-            shareId={shown.shareId}
-            checkin={shown.checkin}
+            shareId={last.shareId}
+            checkin={last.checkin}
+            onChange={onChange}
             done={onClose}
           />
-        ) : offered !== null ? (
-          <TurnOn api={api} shareId={offered} onClose={onClose} />
-        ) : null}
+        ) : (
+          <TurnOn
+            api={api}
+            shareId={last.shareId}
+            from={last.checkin}
+            onClose={onClose}
+          />
+        )}
       </View>
     </View>
   );
 }
 
-/** No check-in on this live yet. */
+/** No check-in on this live yet; or, with `from`, the one that is on with
+ * another contact or another time: the API takes it whole again. */
 function TurnOn({
   api,
   shareId,
+  from,
   onClose,
 }: {
   api: SafetyApi;
   shareId: string;
+  from?: SafetyCheckin;
   onClose: () => void;
 }) {
-  const [draft, setDraft] = useState<CheckinDraft>(() => firstDraft(true));
+  const [draft, setDraft] = useState<CheckinDraft>(() => ({
+    ...firstDraft(true),
+    ...(from === undefined ? {} : { backByMs: Date.parse(from.back_by) }),
+  }));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const change = useCallback(
@@ -204,6 +232,7 @@ function TurnOn({
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <CheckinSection
           fixed
+          had={from?.contacts}
           draft={draft}
           onChange={change}
           disabled={busy}
@@ -236,11 +265,13 @@ function On({
   api,
   shareId,
   checkin,
+  onChange,
   done,
 }: {
   api: SafetyApi;
   shareId: string;
   checkin: SafetyCheckin;
+  onChange: () => void;
   done: () => void;
 }) {
   const alerted = checkin.state === "alerted";
@@ -263,6 +294,16 @@ function On({
             dim={stateOf(contact) !== "ok"}
           />
         ))}
+        {checkin.state === "armed" && (
+          <Tap
+            style={contactStyles.quiet}
+            onPress={onChange}
+            accessibilityRole="button"
+            testID="checkin-change"
+          >
+            <Text style={contactStyles.buttonText}>{t("Add a contact")}</Text>
+          </Tap>
+        )}
         <Text style={contactStyles.note}>
           {t(
             "MuW is not an emergency service. If you're in danger, call your local emergency number.",

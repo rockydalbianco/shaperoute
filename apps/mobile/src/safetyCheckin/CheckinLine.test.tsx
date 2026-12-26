@@ -266,3 +266,42 @@ test("«I'm OK» that does not go is not taken for said", async () => {
   expect(said.said()[0]).toMatch(/^No connection/);
   expect(checkinShown()?.checkin.state).toBe("alerted");
 });
+
+test("on, another contact is chosen: those it has stay, and so does the time", async () => {
+  // marco is no longer a contact; anna still is, and carla said yes.
+  const carla = { ...ADDRESS, id: "c", email: "carla@example.com" };
+  const left = { ...ARMED.contacts[0], state: "left" as const };
+  const made = world({
+    "GET /me/safety-contacts": {
+      status: 200,
+      body: { contacts: [{ ...MEMBER, state: "left" }, ADDRESS, carla] },
+    },
+    [`GET ${CHECKIN}`]: {
+      status: 200,
+      body: { ...ARMED, contacts: [left, ARMED.contacts[1]] },
+    },
+    [`PUT ${CHECKIN}`]: { status: 200, body: ARMED },
+  });
+  await watchCheckin(made.api, SHARE);
+  await show(made);
+  await fireEvent.press(screen.getByTestId("checkin-line"));
+  expect(screen.getByText("No longer your contact")).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId("checkin-change"));
+  await settle();
+  await fireEvent.press(screen.getByTestId("checkin-contact-c"));
+  await fireEvent.press(screen.getByTestId("checkin-arm"));
+  await settle();
+  expect(bodyOf(made.fetchFn, `PUT ${CHECKIN}`)).toMatchObject({
+    back_by: new Date(ARMED.back_by).toISOString(),
+    contacts: [ADDRESS.id, "c"],
+  });
+});
+
+test("asked «Are you OK?», the answer comes before any change", async () => {
+  const made = world({ [`GET ${CHECKIN}`]: { status: 200, body: ASKING } });
+  await watchCheckin(made.api, SHARE);
+  await show(made);
+  await fireEvent.press(screen.getByTestId("checkin-line"));
+  expect(screen.getByTestId("checkin-ok")).toBeOnTheScreen();
+  expect(screen.queryByTestId("checkin-change")).toBeNull();
+});

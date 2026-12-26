@@ -18,6 +18,13 @@ jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
+// «My setup» (TASK-630): on in the testers' preview only.
+let mockSetup = false;
+jest.mock("./exerciseSetupOn", () => ({
+  get EXERCISE_SETUP_ON() {
+    return mockSetup;
+  },
+}));
 jest.mock("expo-file-system", () => {
   class File {
     get exists(): boolean {
@@ -102,6 +109,29 @@ test("a set of this workout fills the boxes before last time", async () => {
   expect(screen.getByTestId("last-time")).toBeOnTheScreen();
   expect(screen.getByTestId("set-reps").props.value).toBe("8");
   expect(screen.getByTestId("set-load_kg").props.value).toBe("70");
+});
+
+test("«My setup» under the name, of the exercise under way, first time or not", async () => {
+  mockSetup = true;
+  const none = () =>
+    answers({ status: 404, body: apiError("http_error", "Not Found") });
+  await show(benchPress(), none());
+  await fireEvent.press(screen.getByRole("button", { name: "My setup" }));
+  await fireEvent.changeText(screen.getByTestId("exercise-setup-input"), "Pin 6");
+  await fireEvent.press(screen.getByTestId("exercise-setup-save"));
+  expect(screen.getByTestId("exercise-setup")).toHaveTextContent("Pin 6");
+  // Another exercise has its own.
+  const squat = chooseExercise(
+    newWorkout("gymkey12346", T0),
+    { exercise: "back_squat", kind: "load" },
+    T0,
+  );
+  await show(squat, none());
+  expect(screen.getByTestId("exercise-setup")).toHaveTextContent("My setup");
+  // Switched off, the workout is as it was.
+  mockSetup = false;
+  await show(benchPress(), none());
+  expect(screen.queryByTestId("exercise-setup")).toBeNull();
 });
 
 test("an API without the history: no box, the boxes of a first time", async () => {

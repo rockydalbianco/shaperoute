@@ -30,9 +30,10 @@ import { ExerciseFigure } from "./ExerciseFigure";
 import { GuideButton } from "./ExerciseGrid";
 import { ExerciseGuide } from "./ExerciseGuide";
 import { ExerciseHistory } from "./ExerciseHistoryPage";
-import { lastTime, lastValues } from "./exerciseHistory";
+import { historyKey, lastTime, lastValues } from "./exerciseHistory";
 import { planItemLine } from "./GymDrawGuide";
 import { ExerciseList } from "./ExerciseList";
+import { ExerciseSetupLine } from "./ExerciseSetupLine";
 import { ExercisePicker } from "./ExercisePicker";
 import { gymKcal, gymKcalLabel } from "./gymKcal";
 import { gymLiveStats } from "./gymLive";
@@ -485,6 +486,12 @@ export function WorkoutScreen({
                 />
               )}
             </View>
+            {/* «My setup» (TASK-630 part B): the seat and the pins, before the
+                set. Keyed, so its sheet closes with its exercise. */}
+            <ExerciseSetupLine
+              key={historyKey(current)}
+              setupKey={historyKey(current)}
+            />
             {history.history !== null && last !== null && (
               <LastTime
                 history={history.history}

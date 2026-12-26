@@ -32,8 +32,11 @@ barra della registrazione aspetta #1798. **Copia per le foto pronta** su
 simulatore adesso; l'aspetto entra acceso con `isPreview()` nell'app di
 prova dopo la prossima, così l'utente lo giudica usandolo, e il secondo
 giro di foto si fa subito prima. **Z1** (l'accensione nella sola app di
-prova) = **bozza #2543**, CI verde a 588c38ff (2026-12-26), pronta; si unisce dopo il passo 54 e il secondo
-giro di foto, quando lo scrive il Coordinatore. La riga del Cibo è già in
+prova) = **PR #2543**, non più bozza dal 2026-12-26: via del Coordinatore,
+**il secondo giro di foto al simulatore è saltato** (l'utente giudica sul
+telefono, acceso solo nell'app di prova; tono chiaro e testo grande sui
+Mac di GitHub con TASK-698). `main` unito una volta, testa 6f975087,
+«pronta» a CI verde. La riga del Cibo è già in
 `main` (694 A1). Dal giro sono
 uscite cose che stonano (vedi G): per questo **la domanda
 sull'accensione non è stata fatta**; prima G2 intera e il secondo turno
@@ -983,6 +986,19 @@ jest il canale è «mock», quindi l'interruttore vero è spento; le prove delle
 prova che toccano il canale o `updates/channel` caricano i token su
 `production`, «mock» o con `isPreview` falso. Restano da rivedere
 all'accensione per tutti (`= true`), non adesso.
+
+**Controllo «da spento l'app pubblica resta identica»** (chiesto dal
+Coordinatore col via, 2026-12-26, sull'albero unito a `main` af8be628):
+l'unica riga dell'app che cambia è l'interruttore, falso su `production`
+e senza canale (`eas.json`: store = `production`); lo leggono solo i file
+di questo task (`RunEnd`, `FeedTabs`, `PostActions`, `PostPage`,
+`SummaryBoxes`, `gymStyles`, `ProfileHome`, `ProfileStats`,
+`ProfileTabsLook`, `FeedScreen`, `Segmented`, `tabLook`, `tokens`), tutti
+un sì/no secco col disegno di prima sul «no»; nessuna pagina nuova lo
+legge. La nutrizione nuova di TASK-694 ha un giallo suo
+(`nutrition/day/dayLook.ts`) dietro il suo interruttore. Controllo sul
+codice e nelle prove «da spento, valore per valore»; **non guardato a
+schermo** (niente simulatore).
 
 **Passi per l'utente sul telefono (app di prova, dopo l'OTA con Z1):**
 

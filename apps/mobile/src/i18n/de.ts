@@ -5776,6 +5776,19 @@ export const DE: Table = {
   "Written by you. Kept on this phone only.":
     "Von dir eingetragen. Nur auf diesem Telefon gespeichert.",
   // end of TASK-645
+  // TASK-693 A2: src/fishing/, approved by the user on 2026-12-25: «Sì, approvo»
+  Catch: "Fang",
+  "Before your first catch": "Vor deinem ersten Fang",
+  "MuW is your fishing diary. It does not replace your official catch record or the rules of the lake: check those yourself.":
+    "MuW ist dein Angeltagebuch. Es ersetzt weder das amtliche Fangbuch noch die Regeln des Sees: Prüfe sie selbst.",
+  "Your spots, catches and photos stay on this phone. If you delete the app or change phone without a backup, you lose them.":
+    "Deine Plätze, Fänge und Fotos bleiben auf diesem Handy. Wenn du die App löschst oder das Handy ohne Backup wechselst, sind sie weg.",
+  "Catch saved": "Fang gespeichert",
+  "No position yet: the catch is saved without a spot.":
+    "Noch keine Position: Der Fang ist ohne Ort gespeichert.",
+  "You already have 1000 catches: delete one to add this.":
+    "Du hast schon 1000 Fänge: Lösche einen, um diesen hinzuzufügen.",
+  // end of TASK-693 A2
   // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
   // (texts to be confirmed by the user, 2026-12-25)
   "Your highest flight": "Dein höchster Flug",
@@ -5873,6 +5886,12 @@ export const DE: Table = {
   "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.":
     "Auf dem Rücken, ein Knie gebeugt, das andere Bein gestreckt. Heb die Hüfte, dann langsam senken.",
   // end of TASK-634 B
+  // TASK-634 D: the post of a «Prevention» routine done (block 3, approved 2026-12-21)
+  "Routine done": "Routine geschafft",
+  "People who see your posts will see the body area and the exercises.":
+    "Wer deine Beiträge sieht, sieht den Körperbereich und die Übungen.",
+  "Prevention · {zone} · {min} min": "Prävention · {zone} · {min} Min.",
+  // end of TASK-634 D
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Zuletzt gegessen",
   "Same as yesterday": "Wie gestern",

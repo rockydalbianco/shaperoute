@@ -2,6 +2,7 @@ import {
   type Drawing,
   isPhotoPost,
   PLAN_SOURCE,
+  PREVENTION_SOURCE,
   RECIPE_SOURCE,
   ROUTINE_SOURCE,
 } from "@shaperoute/shared-types";
@@ -16,12 +17,14 @@ import { isGymPlanPosted } from "../api/planPosts";
 import { isStretchRoutinePosted } from "../api/stretchRoutines";
 import { CardMapsCredit } from "../explore/RouteCard";
 import { useFeedMap } from "../feed/FeedMaps";
+import { preventionOfPost } from "../feed/PreventionPost";
 import { postedRecipeOf } from "../feed/RecipePost";
 import { isSleepPost } from "../feed/sleepPost";
 import { SleepTile } from "../feed/SleepTile";
 import { GymTile } from "../gym/GymTile";
 import { isPoolLine, PoolTile } from "../pool/PoolTile";
 import { t } from "../i18n";
+import { postLine } from "../prevention/texts";
 import { bearingOf } from "../map/turnedMap";
 import {
   color,
@@ -35,6 +38,7 @@ import { Tap } from "../ui/Tap";
 import { useDrawingsDoor } from "./drawingsDoor";
 import { useFollowsDoor } from "./followsDoor";
 import { PlanGridTile } from "./PlanGridTile";
+import { PreventionGridTile } from "./PreventionGridTile";
 import { RecipeGridTile } from "./RecipeGridTile";
 import { RoutineGridTile } from "./RoutineGridTile";
 import { useSeen } from "./scrollSight";
@@ -196,7 +200,12 @@ export function DrawingsGrid({ publicId, own, titled = true }: Props) {
                 EC); one that does not read is left out, never shown as an
                 empty line. */}
             {shown.drawings
-              .filter((drawing) => !unreadRoutine(drawing) && !unreadRecipe(drawing))
+              .filter(
+                (drawing) =>
+                  !unreadRoutine(drawing) &&
+                  !unreadRecipe(drawing) &&
+                  !unreadPrevention(drawing),
+              )
               .map((drawing) => (
                 <DrawingCell
                   key={drawing.id}
@@ -241,6 +250,13 @@ function unreadRoutine(drawing: Drawing): boolean {
 function unreadRecipe(drawing: Drawing): boolean {
   const source: string | undefined = drawing.source;
   return source === RECIPE_SOURCE && postedRecipeOf(drawing) === null;
+}
+
+/** A «Prevention» routine posted (TASK-634 part D) that this version
+ * cannot read: no cell, the same. */
+function unreadPrevention(drawing: Drawing): boolean {
+  const source: string | undefined = drawing.source;
+  return source === PREVENTION_SOURCE && preventionOfPost(drawing) === null;
 }
 
 /** A drawing is one line: the run, drawn in the route's yellow as in «Feed». */
@@ -291,6 +307,8 @@ const DrawingCell = memo(function DrawingCell({
       : null;
   // A member's recipe posted (TASK-564 part C2): read by its name.
   const recipe = postedRecipeOf(drawing);
+  // A «Prevention» routine done (TASK-634 part D): read by its line.
+  const prevention = preventionOfPost(drawing);
   return (
     <Tap
       ref={place}
@@ -300,7 +318,11 @@ const DrawingCell = memo(function DrawingCell({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={t("{title}, open on the map", {
-        title: recipe?.name ?? drawingName(drawing),
+        title:
+          recipe?.name ??
+          (prevention === null
+            ? drawingName(drawing)
+            : postLine(prevention.zone, prevention.minutes)),
       })}
       testID="drawing-cell"
     >
@@ -321,6 +343,9 @@ const DrawingCell = memo(function DrawingCell({
          part C2). */
       recipe !== null ? (
         <RecipeGridTile recipe={recipe} cover={drawing.photos?.[0]} size={size} />
+      ) : /* A «Prevention» routine done: its zone (TASK-634 part D). */
+      prevention !== null ? (
+        <PreventionGridTile done={prevention} size={size} />
       ) : /* A workout at the gym has no line: its tile (TASK-385 B0). */
       isTrackless(drawing.activity) ? (
         <GymTile width={size} height={size} />

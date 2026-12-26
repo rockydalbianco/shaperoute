@@ -2,6 +2,7 @@ import {
   INDOOR_COURT_READ,
   PHOTOS_SOURCE,
   PLANS_READ,
+  PREVENTION_READ,
   READS_COURT_BADGES,
   READS_COURT_HEAT,
   READS_GOLF_BADGES,
@@ -52,7 +53,10 @@ export const INDOOR = "indoor";
  * without a run, since TASK-312 part C; and `plans`: the Feed shows a gym
  * plan posted, a drawing without a run, since TASK-485 part B (ADR-0394);
  * and `routines`: the Feed shows a stretching routine posted, a drawing
- * without a run, since TASK-466 part EB (ADR-0378).
+ * without a run, since TASK-466 part EB (ADR-0378); and `prevention`: the
+ * Feed, the profiles and the post show a «Prevention» routine done, a
+ * drawing without a run, since TASK-634 part D (ADR-0481), whether the
+ * section itself is on or not.
  */
 export const READS: readonly string[] = [
   ...RUN_ACTIVITIES.filter((activity) => !OLD_APP_ACTIVITIES.includes(activity)),
@@ -62,6 +66,7 @@ export const READS: readonly string[] = [
   PHOTOS_SOURCE,
   PLANS_READ,
   ROUTINES_READ,
+  PREVENTION_READ,
 ];
 
 /**

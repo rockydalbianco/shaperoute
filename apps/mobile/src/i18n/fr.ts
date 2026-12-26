@@ -5755,6 +5755,19 @@ export const FR: Table = {
   "Written by you. Kept on this phone only.":
     "Saisi par toi. Gardé uniquement sur ce téléphone.",
   // end of TASK-645
+  // TASK-693 A2: src/fishing/, approved by the user on 2026-12-25: «Sì, approvo»
+  Catch: "Prise",
+  "Before your first catch": "Avant ta première prise",
+  "MuW is your fishing diary. It does not replace your official catch record or the rules of the lake: check those yourself.":
+    "MuW est ton carnet de pêche personnel. Il ne remplace ni le carnet de captures officiel ni les règles du lac : vérifie-les toi-même.",
+  "Your spots, catches and photos stay on this phone. If you delete the app or change phone without a backup, you lose them.":
+    "Tes coins, tes prises et tes photos restent sur ce téléphone. Si tu supprimes l'app ou changes de téléphone sans sauvegarde, tu les perds.",
+  "Catch saved": "Prise enregistrée",
+  "No position yet: the catch is saved without a spot.":
+    "Pas encore de position : la prise est enregistrée sans l'endroit.",
+  "You already have 1000 catches: delete one to add this.":
+    "Tu as déjà 1000 prises : supprimes-en une pour ajouter celle-ci.",
+  // end of TASK-693 A2
   // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
   // (texts to be confirmed by the user, 2026-12-25)
   "Your highest flight": "Ton vol le plus haut",
@@ -5852,6 +5865,12 @@ export const FR: Table = {
   "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.":
     "Sur le dos, un genou plié, l'autre jambe tendue. Soulève le bassin, puis redescends lentement.",
   // end of TASK-634 B
+  // TASK-634 D: the post of a «Prevention» routine done (block 3, approved 2026-12-21)
+  "Routine done": "Routine terminée",
+  "People who see your posts will see the body area and the exercises.":
+    "Les personnes qui voient tes posts verront la zone du corps et les exercices.",
+  "Prevention · {zone} · {min} min": "Prévention · {zone} · {min} min",
+  // end of TASK-634 D
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Récents",
   "Same as yesterday": "Comme hier",

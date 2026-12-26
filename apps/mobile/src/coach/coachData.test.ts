@@ -285,6 +285,23 @@ describe("fetchCoachRaw", () => {
     const down = { kind: "unreachable" as const, url: "x" };
     const partly = await fetchCoachRaw(fetchers({ session: async () => down }), NOW);
     expect(partly.kind === "ok" && partly.raw.sessions).toEqual([]);
+    expect(partly.kind === "ok" && partly.raw.gaps).toBe(true);
+    // A month that does not come may have the latest workout (TASK-664).
+    const f = fetchers();
+    const monthless = await fetchCoachRaw(
+      {
+        ...f,
+        calendar: async (month) => (month === "2026-10" ? down : f.calendar(month)),
+      },
+      NOW,
+    );
+    expect(monthless.kind === "ok" && monthless.raw.gaps).toBe(true);
+    // The runs alone are no gap.
+    const runless = await fetchCoachRaw(
+      fetchers({ activities: async () => down }),
+      NOW,
+    );
+    expect(runless.kind === "ok" && runless.raw).not.toHaveProperty("gaps");
     const none = await fetchCoachRaw(
       {
         calendar: async () => down,

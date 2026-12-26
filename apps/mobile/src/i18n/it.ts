@@ -5732,6 +5732,19 @@ export const IT: Table = {
   "Written by you. Kept on this phone only.":
     "Scritto da te. Tenuto solo su questo telefono.",
   // end of TASK-645
+  // TASK-693 A2: src/fishing/, approved by the user on 2026-12-25: «Sì, approvo»
+  Catch: "Cattura",
+  "Before your first catch": "Prima della prima cattura",
+  "MuW is your fishing diary. It does not replace your official catch record or the rules of the lake: check those yourself.":
+    "MuW è il tuo diario di pesca. Non sostituisce il libretto né le regole del lago: quelle controllale tu.",
+  "Your spots, catches and photos stay on this phone. If you delete the app or change phone without a backup, you lose them.":
+    "Posti, catture e foto restano su questo telefono. Se elimini l'app o cambi telefono senza una copia, li perdi.",
+  "Catch saved": "Cattura segnata",
+  "No position yet: the catch is saved without a spot.":
+    "Posizione non ancora trovata: la cattura è salvata senza il posto.",
+  "You already have 1000 catches: delete one to add this.":
+    "Hai già 1000 catture: eliminane una per aggiungere questa.",
+  // end of TASK-693 A2
   // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
   // (texts to be confirmed by the user, 2026-12-25)
   "Your highest flight": "Il tuo volo più alto",
@@ -5829,6 +5842,12 @@ export const IT: Table = {
   "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.":
     "Sulla schiena, un ginocchio piegato, l'altra gamba tesa. Solleva il bacino, poi scendi piano.",
   // end of TASK-634 B
+  // TASK-634 D: the post of a «Prevention» routine done (block 3, approved 2026-12-21)
+  "Routine done": "Routine finita",
+  "People who see your posts will see the body area and the exercises.":
+    "Chi vede i tuoi post vedrà la zona del corpo e gli esercizi.",
+  "Prevention · {zone} · {min} min": "Prevenzione · {zone} · {min} min",
+  // end of TASK-634 D
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Recenti",
   "Same as yesterday": "Come ieri",

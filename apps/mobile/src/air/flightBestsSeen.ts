@@ -36,10 +36,12 @@ export function seeFlight(who: number, flight: FlownFlight): void {
 
 /**
  * The records of `who` before the flight `own`; null when the phone does not
- * know them. The flights of `waiting`, saved but still on the phone, count
- * with the API's: the second flight of a day without a network does not beat
- * a record the first one has already taken higher. A flight discarded is not
- * among them, and does not count.
+ * know them. Every other flight ended here since then counts with the API's:
+ * the second flight of a day does not beat a record the first one has
+ * already taken higher, sent in the meantime or not. One discarded counts
+ * too: better a line less than a false one. Null as well with a flight in
+ * `waiting`, those still on the phone, that ended before the app was opened
+ * again: its numbers are not known here.
  */
 export function flightBestsBefore(
   who: number | null,
@@ -49,8 +51,10 @@ export function flightBestsBefore(
   if (who === null || who !== owner || read === null) {
     return null;
   }
-  const here = waiting.flatMap((id) => flown.get(id) ?? []);
-  return bestsAmong([read, ...here], own);
+  if (waiting.some((id) => id !== own && !flown.has(id))) {
+    return null;
+  }
+  return bestsAmong([read, ...flown.values()], own);
 }
 
 /** Forgets it all, for the tests. */

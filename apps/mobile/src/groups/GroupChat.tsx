@@ -7,6 +7,8 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   AppState,
   FlatList,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   Platform,
   Pressable,
   StyleSheet,
@@ -26,6 +28,8 @@ import { type AttachKind, AttachButton } from "../messages/AttachButton";
 import { AttachmentPreview, type DraftStatus } from "../messages/AttachmentPreview";
 import { attachmentLabel } from "../messages/attachmentText";
 import {
+  BOTTOM_WITHIN_PT,
+  leavesGap,
   RHYTHM,
   type Rhythm,
   waitMs,
@@ -159,6 +163,14 @@ export function GroupChat({
   const changed = useRef(0);
   // A message sent: the questions go fast again, from now.
   const wake = useRef(() => {});
+  // How far what is held is complete: the `latest` of the last answer. A
+  // page all above it leaves a gap (TASK-703).
+  const upTo = useRef<string | null>(null);
+  // Who reads is up among the older messages: a page that leaves a gap
+  // would take them away, so it waits (`behind`) for the bottom.
+  const up = useRef(false);
+  const behind = useRef(false);
+  const catchUp = useRef(() => {});
   // The key of the message not yet answered (TASK-569 part E): the same
   // words and photo sent again keep it, so a try after an answer lost on
   // the way gets the message kept instead of a second one.
@@ -251,7 +263,7 @@ export function GroupChat({
       timer = setTimeout(
         () => {
           timer = null;
-          if (onScreen) {
+          if (onScreen && !behind.current) {
             read(false);
           }
           plan();
@@ -298,7 +310,14 @@ export function GroupChat({
           }
           const answer = outcome.value;
           const first = answer.messages[0]?.id ?? null;
+          const gap = leavesGap(upTo.current, answer.next);
+          behind.current = gap && up.current;
+          if (behind.current) {
+            // Not shown, so not read either.
+            return;
+          }
           latest = answer.latest;
+          upTo.current = latest;
           pageAt = Date.now();
           if (newest !== null && first !== null && first !== newest) {
             spoke = Date.now();
@@ -306,7 +325,7 @@ export function GroupChat({
           }
           newest = first;
           setShown((was) =>
-            afterGroupPage(isHeld(was, asked) ? was : null, asked, answer),
+            afterGroupPage(isHeld(was, asked) ? was : null, asked, answer, gap),
           );
           markRead(answer);
         });
@@ -331,6 +350,7 @@ export function GroupChat({
           return;
         }
         latest = answer.latest;
+        upTo.current = latest;
         const first = answer.messages[0]?.id ?? null;
         if (first !== null) {
           newest = first;
@@ -345,6 +365,7 @@ export function GroupChat({
       spoke = Date.now();
       plan();
     };
+    catchUp.current = () => read(true);
     read(true);
     plan();
     const subscription = AppState.addEventListener("change", (next) => {
@@ -359,6 +380,7 @@ export function GroupChat({
     return () => {
       live = false;
       wake.current = () => {};
+      catchUp.current = () => {};
       if (timer !== null) {
         clearTimeout(timer);
       }
@@ -382,6 +404,24 @@ export function GroupChat({
   ]);
 
   const held = isHeld(shown, asked) ? shown : null;
+
+  // The list gone (another chat, a problem): nobody is up in it.
+  const listed = held !== null && held.messages.length > 0;
+  useEffect(() => {
+    if (!listed) {
+      up.current = false;
+      behind.current = false;
+    }
+  }, [listed]);
+
+  const scrolled = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    // Inverted: 0 is the bottom, where the newest message is.
+    up.current = event.nativeEvent.contentOffset.y > BOTTOM_WITHIN_PT;
+    if (!up.current && behind.current) {
+      behind.current = false;
+      catchUp.current();
+    }
+  }, []);
 
   function update(change: (was: ChatHeld) => ChatHeld) {
     setShown((was) => (isHeld(was, asked) ? change(was) : was));
@@ -517,27 +557,28 @@ export function GroupChat({
     ) {
       return;
     }
+    const cursor = held.next;
     setLoadingOlder(true);
-    void fetchGroupMessages(apiUrl, token, groupId, held.next, options).then(
-      (outcome) => {
-        setLoadingOlder(false);
-        if (outcome.kind !== "ok") {
-          return;
+    void fetchGroupMessages(apiUrl, token, groupId, cursor, options).then((outcome) => {
+      setLoadingOlder(false);
+      if (outcome.kind !== "ok") {
+        return;
+      }
+      const page = outcome.value;
+      update((was) => {
+        if (was.next !== cursor) {
+          // The chat began again from its newest page meanwhile: these go
+          // below messages not read yet, and are asked again in turn.
+          return was;
         }
-        const page = outcome.value;
-        update((was) => {
-          const seen = new Set(was.messages.map((m) => m.id));
-          return {
-            ...was,
-            messages: [
-              ...was.messages,
-              ...page.messages.filter((m) => !seen.has(m.id)),
-            ],
-            next: page.next,
-          };
-        });
-      },
-    );
+        const seen = new Set(was.messages.map((m) => m.id));
+        return {
+          ...was,
+          messages: [...was.messages, ...page.messages.filter((m) => !seen.has(m.id))],
+          next: page.next,
+        };
+      });
+    });
   }
 
   // Stable while one writes: a letter typed draws no bubble again (O14).
@@ -625,6 +666,7 @@ export function GroupChat({
                 keyExtractor={(m) => m.id}
                 // The latest at the bottom, where the box is.
                 inverted
+                onScroll={scrolled}
                 onEndReached={loadOlder}
                 onEndReachedThreshold={OLDER_WITHIN_SCREENS}
                 renderItem={renderItem}

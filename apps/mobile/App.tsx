@@ -285,6 +285,7 @@ import { MatchesPage } from "./src/match/MatchesPage";
 import { MatchesTabIcon } from "./src/match/MatchesTabIcon";
 import { MatchesToday } from "./src/match/MatchesToday";
 import { isMatchesModeSport } from "./src/match/courtSport";
+import { ChoicesHost } from "./src/ui/ChoicesHost";
 
 /** A route without directions: one list, so navigation does not restart. */
 const NO_DIRECTIONS: Direction[] = [];
@@ -2932,6 +2933,8 @@ function MuW() {
       {/* «Nutrition» opened by its push where the bar has no «Food» tab
           (TASK-489 part M3c). */}
       <NutritionWindow open={nutritionWindow} onClose={nutritionShown} />
+      {/* A question with more choices than Android's alert shows (TASK-720). */}
+      <ChoicesHost />
     </View>
   );
 }

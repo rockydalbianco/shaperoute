@@ -59,16 +59,20 @@ test("an account that said it before sends the link alone", async () => {
   });
 });
 
-test("a link the server does not take is «rejected», an ended share «ended»", async () => {
+test.each([
+  [{ status: 401 }, { kind: "signed_out" }],
+  [{ status: 404 }, { kind: "ended" }],
+  [{ status: 410 }, { kind: "ended" }],
+  [{ status: 422 }, { kind: "rejected" }],
+  [{ status: 429 }, { kind: "too_many" }],
+  [{ status: 503 }, { kind: "failed" }],
+  [new Error("offline"), { kind: "offline" }],
+])("each no of the server is told apart: %j", async (answer, kind) => {
   expect(
-    await putLiveVideo(options(answers({ status: 422 })), SHARE, "x", false),
-  ).toEqual({ kind: "rejected", status: 422 });
-  expect(
-    await putLiveVideo(options(answers({ status: 410 })), SHARE, request.url, false),
-  ).toEqual({ kind: "ended" });
-  expect(
-    await putLiveVideo(options(answers({ status: 429 })), SHARE, request.url, false),
-  ).toEqual({ kind: "retry", status: 429 });
+    await putLiveVideo(options(answers(answer)), SHARE, request.url, false),
+  ).toEqual(kind);
+  expect(await removeLiveVideo(options(answers(answer)), SHARE)).toEqual(kind);
+  expect(await fetchLiveVideo(options(answers(answer)), SHARE)).toEqual(kind);
 });
 
 test("taking the video off is a DELETE, answered 204", async () => {
@@ -123,8 +127,5 @@ test("an answer that is not the state is not taken", async () => {
     isVideoState({ video: { platform: "x", id: "y" }, adult_confirmed: true }),
   ).toBe(false);
   const fetchFn = answers({ status: 200, body: { video: "no" } });
-  expect(await fetchLiveVideo(options(fetchFn), SHARE)).toEqual({
-    kind: "retry",
-    status: 200,
-  });
+  expect(await fetchLiveVideo(options(fetchFn), SHARE)).toEqual({ kind: "failed" });
 });

@@ -157,7 +157,13 @@ export function LiveShareButton({
   const starting = status.kind === "starting";
   // TASK-667 part B: the sheet of the live video, and its API: the same
   // object while nothing changes, as the sheet asks it once.
-  const [addingVideo, setAddingVideo] = useState(false);
+  // Which share the sheet was opened for: a sheet left open when its share
+  // ended does not come back by itself at the next one.
+  const [addingVideoTo, setAddingVideoTo] = useState<string | null>(null);
+  const sharingId = status.kind === "sharing" ? status.id : null;
+  if (addingVideoTo !== null && addingVideoTo !== sharingId) {
+    setAddingVideoTo(null);
+  }
   const sessionToken = session?.token ?? null;
   const videoApi = useMemo(
     () =>
@@ -216,7 +222,9 @@ export function LiveShareButton({
         onPress={() =>
           sharingMenu(
             () => setChoosing(true),
-            videoOn && videoApi !== null ? () => setAddingVideo(true) : undefined,
+            videoOn && videoApi !== null
+              ? () => setAddingVideoTo(sharingId)
+              : undefined,
           )
         }
         accessibilityRole="button"
@@ -282,11 +290,11 @@ export function LiveShareButton({
           apiKey={apiKey}
         />
       )}
-      {addingVideo && videoApi !== null && status.kind === "sharing" && (
+      {addingVideoTo !== null && addingVideoTo === sharingId && videoApi !== null && (
         <AddVideoSheet
           api={videoApi}
-          shareId={status.id}
-          onClose={() => setAddingVideo(false)}
+          shareId={addingVideoTo}
+          onClose={() => setAddingVideoTo(null)}
         />
       )}
     </View>

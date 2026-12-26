@@ -142,7 +142,7 @@ test("a live that is gone has no video left", async () => {
   expect(gone.view.video).toBeNull();
 });
 
-test.each(["stopped", "expired"])(
+test.each(["finished", "stopped", "expired"])(
   "a live that is %s shows no video",
   async (status) => {
     const video = { platform: "youtube", id: "dQw4w9WgXcQ", mine: false };
@@ -158,3 +158,15 @@ test.each(["stopped", "expired"])(
     expect(over.view.videoMine).toBe(false);
   },
 );
+
+test("paused is still going on: the video stays", async () => {
+  const video = { platform: "youtube", id: "dQw4w9WgXcQ", mine: true };
+  const paused = await nextView(
+    api(answers(view({ status: "paused", video }))),
+    "s1",
+    EMPTY_VIEW,
+    0,
+  );
+  expect(paused.view.video).toEqual({ platform: "youtube", videoId: "dQw4w9WgXcQ" });
+  expect(paused.view.videoMine).toBe(true);
+});

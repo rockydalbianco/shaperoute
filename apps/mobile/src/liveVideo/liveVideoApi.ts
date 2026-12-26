@@ -54,8 +54,73 @@ function isNothing(value: unknown): value is null {
   return value === null;
 }
 
+/**
+ * How a request about the video ended, as the owner's sheet says it. The
+ * share's own answers put 401, 404 and 410 together («ended»): here they
+ * are told apart, because a video believed off while it is still shown
+ * tells where somebody is.
+ */
+export type VideoAnswer<T> =
+  | { kind: "ok"; value: T }
+  /** 401: the session is over; nothing was changed. */
+  | { kind: "signed_out" }
+  /** 404 or 410: the share is over, or not this account's. */
+  | { kind: "ended" }
+  /** 422: a link the server does not take, or the word still missing. */
+  | { kind: "rejected" }
+  /** 429: too many changes in a minute. */
+  | { kind: "too_many" }
+  /** No answer came: nobody knows whether the server took it. */
+  | { kind: "offline" }
+  /** A 5xx, or an answer that cannot be read. */
+  | { kind: "failed" };
+
 function path(shareId: string): string {
   return `/me/live-shares/${encodeURIComponent(shareId)}/video`;
+}
+
+/** `send`, with the status kept: what its «ended» and «retry» hide. */
+async function ask<T>(
+  options: LiveApiOptions,
+  method: "GET" | "PUT" | "DELETE",
+  shareId: string,
+  body: unknown,
+  timeoutMs: number,
+  accept: (answer: unknown) => answer is T,
+): Promise<VideoAnswer<T>> {
+  // In an object: it is written from inside the fetch.
+  const seen: { status: number | null } = { status: null };
+  const fetchFn = options.fetchFn ?? fetch;
+  const told: typeof fetch = async (input, init) => {
+    const response = await fetchFn(input, init);
+    seen.status = response.status;
+    return response;
+  };
+  const answer: LiveAnswer<T> = await send(
+    { ...options, fetchFn: told },
+    method,
+    path(shareId),
+    body,
+    timeoutMs,
+    accept,
+  );
+  if (answer.kind === "ok") {
+    return answer;
+  }
+  const { status } = seen;
+  if (status === null) {
+    return { kind: "offline" };
+  }
+  if (status === 401) {
+    return { kind: "signed_out" };
+  }
+  if (status === 429) {
+    return { kind: "too_many" };
+  }
+  if (answer.kind === "ended") {
+    return { kind: "ended" };
+  }
+  return answer.kind === "rejected" ? { kind: "rejected" } : { kind: "failed" };
 }
 
 /** GET /me/live-shares/{id}/video: the video on now, and whether the
@@ -63,41 +128,27 @@ function path(shareId: string): string {
 export function fetchLiveVideo(
   options: LiveApiOptions,
   shareId: string,
-): Promise<LiveAnswer<LiveVideoState>> {
-  return send(
-    options,
-    "GET",
-    path(shareId),
-    undefined,
-    UPDATE_TIMEOUT_MS,
-    isVideoState,
-  );
+): Promise<VideoAnswer<LiveVideoState>> {
+  return ask(options, "GET", shareId, undefined, UPDATE_TIMEOUT_MS, isVideoState);
 }
 
 /** PUT /me/live-shares/{id}/video: the pasted link; `adult` when «I am 18
- * or older» is said now. «rejected» (422): a link the server does not
- * take, or the word still missing. */
+ * or older» is said now. */
 export function putLiveVideo(
   options: LiveApiOptions,
   shareId: string,
   url: string,
   adult: boolean,
-): Promise<LiveAnswer<LiveVideoState>> {
+): Promise<VideoAnswer<LiveVideoState>> {
   const body: LiveVideoRequest = adult ? { url, adult: true } : { url };
-  return send(options, "PUT", path(shareId), body, CREATE_TIMEOUT_MS, isVideoState);
+  return ask(options, "PUT", shareId, body, CREATE_TIMEOUT_MS, isVideoState);
 }
 
-/** DELETE /me/live-shares/{id}/video: the video off the share. */
+/** DELETE /me/live-shares/{id}/video: the video off the share. Only «ok»
+ * is a video taken off. */
 export function removeLiveVideo(
   options: LiveApiOptions,
   shareId: string,
-): Promise<LiveAnswer<null>> {
-  return send(
-    options,
-    "DELETE",
-    path(shareId),
-    undefined,
-    UPDATE_TIMEOUT_MS,
-    isNothing,
-  );
+): Promise<VideoAnswer<null>> {
+  return ask(options, "DELETE", shareId, undefined, UPDATE_TIMEOUT_MS, isNothing);
 }

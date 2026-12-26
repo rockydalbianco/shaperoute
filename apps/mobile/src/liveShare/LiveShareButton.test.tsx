@@ -15,7 +15,12 @@ import type { AccountState } from "../account/useAccount";
 import { saveLanguageChoice } from "../i18n/language";
 import { FollowsContext } from "../social/followsDoor";
 import { LiveShareButton, liveShareMessage } from "./LiveShareButton";
-import { liveShareStatus, resetLiveShare, startLiveShare } from "./liveShareStore";
+import {
+  liveShareStatus,
+  resetLiveShare,
+  startLiveShare,
+  stopLiveShare,
+} from "./liveShareStore";
 
 // What the Modal was told to call when it has gone: the test says when.
 const mockGone: { current: (() => void) | undefined } = { current: undefined };
@@ -424,4 +429,38 @@ test("with the video off in the app, the menu is as it was", async () => {
   await fireEvent.press(screen.getByRole("button", { name: "Sharing live" }));
   const menu = alert.mock.calls[0][2] as AlertButton[];
   expect(menu.map((b) => b.text)).not.toContain("Add a video");
+});
+
+test("a video sheet left open when its share ended does not come back at the next one", async () => {
+  jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  const fetchFn = answers(
+    CREATED,
+    LIVE,
+    { status: 200, body: { video: null, adult_confirmed: false } },
+    { status: 204 },
+  );
+  await show(SIGNED_IN, fetchFn, true, true);
+  await fireEvent.press(screen.getByRole("button", { name: "Share live" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Share link" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Sharing live" }));
+  const menu = alert.mock.calls[0][2] as AlertButton[];
+  await act(async () => menu[1].onPress?.());
+  expect(screen.getByText("Video link")).toBeOnTheScreen();
+  // The share ends under the sheet, then another one starts.
+  await act(async () => stopLiveShare());
+  expect(liveShareStatus()).toEqual({ kind: "off" });
+  expect(screen.queryByText("Video link")).toBeNull();
+  const next = answers(
+    { status: 201, body: { ...CREATED.body, id: "s2" } },
+    { status: 200, body: { ...LIVE.body, id: "s2" } },
+  );
+  await act(async () => {
+    await startLiveShare(
+      { baseUrl: API, token: "t", fetchFn: next as unknown as typeof fetch, key: null },
+      "running",
+    );
+  });
+  expect(liveShareStatus()).toMatchObject({ kind: "sharing", id: "s2" });
+  expect(screen.queryByText("Video link")).toBeNull();
 });

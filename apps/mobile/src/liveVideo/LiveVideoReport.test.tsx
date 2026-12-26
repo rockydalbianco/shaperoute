@@ -72,3 +72,23 @@ test("a report that did not go says so, and not thanks", async () => {
   expect(screen.queryByText("Thanks for telling us. We will look at it.")).toBeNull();
   expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
 });
+
+test("closed while it was sending, the sheet does not come back with the answer", async () => {
+  let answer: (response: Response) => void = () => {};
+  const fetchFn = jest.fn(
+    () =>
+      new Promise<Response>((resolve) => {
+        answer = resolve;
+      }),
+  );
+  await show(fetchFn as unknown as ReturnType<typeof answers>);
+  await fireEvent.press(screen.getByRole("button", { name: "Report video" }));
+  await fireEvent.press(
+    screen.getByRole("button", { name: REASON_TEXTS[REPORT_REASONS[0]] }),
+  );
+  expect(screen.getByText("Sending…")).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
+  await act(async () => answer(new Response(null, { status: 204 })));
+  expect(screen.queryByText("Thanks for telling us. We will look at it.")).toBeNull();
+  expect(screen.queryByText("Why are you reporting this?")).toBeNull();
+});

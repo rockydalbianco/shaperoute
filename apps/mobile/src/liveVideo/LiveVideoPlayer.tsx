@@ -141,6 +141,8 @@ export function LiveVideoPlayer({
         // In the page, with what the caller shows under it (iPhone).
         allowsInlineMediaPlayback
         allowsFullscreenVideo
+        // Android: no cookie of another site through the player's frame.
+        thirdPartyCookiesEnabled={false}
         // The page's process is gone (iPhone, Android): a new WebView.
         onContentProcessDidTerminate={remake}
         onRenderProcessGone={remake}

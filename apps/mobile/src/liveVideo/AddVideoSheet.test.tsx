@@ -8,6 +8,7 @@ import { Alert, type AlertButton } from "react-native";
 
 import { answers } from "../account/testing";
 import type { KeptValue } from "../storage/keptValue";
+import { keyboardTone } from "../theme/keyboardTone";
 import { AddVideoSheet } from "./AddVideoSheet";
 
 jest.mock(
@@ -198,10 +199,165 @@ test("with no answer about the age nothing is sent", async () => {
   );
 });
 
+// --- What the independent reading of the sheet found (2026-12-26) ---
+
+/** A fetch whose answers come when the test says. */
+function held() {
+  const waiting: ((response: Response) => void)[] = [];
+  const fetchFn = jest.fn(
+    (_url: string, _init?: RequestInit) =>
+      new Promise<Response>((resolve) => {
+        waiting.push(resolve);
+      }),
+  );
+  const answer = (status: number, body?: unknown) =>
+    act(async () => {
+      waiting.shift()?.(
+        body === undefined
+          ? new Response(null, { status })
+          : Response.json(body, { status }),
+      );
+    });
+  return { fetchFn, answer };
+}
+
+async function showHeld(
+  fetchFn: ReturnType<typeof held>["fetchFn"],
+  warning: KeptValue = memory(true),
+  onClose: () => void = () => {},
+) {
+  const api = {
+    baseUrl: API,
+    token: "tok",
+    fetchFn: fetchFn as unknown as typeof fetch,
+    key: null,
+  };
+  return render(
+    <AddVideoSheet api={api} shareId={SHARE} onClose={onClose} warning={warning} />,
+  );
+}
+
+test("the first reading failed: it is said, «Try again» reads again", async () => {
+  const fetchFn = answers(new Error("offline"), ON);
+  await show(fetchFn);
+  expect(screen.getByTestId("add-video-problem")).toHaveTextContent(
+    "No connection. Try again when you are online.",
+  );
+  await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
+  expect(screen.queryByTestId("add-video-problem")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  expect(screen.getByTestId("add-video-on")).toHaveTextContent(/YouTube/);
+});
+
+test("while nobody knows whether a video is on, «Remove video» is there", async () => {
+  const fetchFn = answers({ status: 503 }, { status: 204 }, NONE_ADULT);
+  await show(fetchFn);
+  await fireEvent.press(screen.getByRole("button", { name: "Remove video" }));
+  expect(sent(fetchFn, 1).method).toBe("DELETE");
+  // Taken off, and the state read: nothing more to take off.
+  expect(sent(fetchFn, 2).method).toBe("GET");
+  expect(screen.queryByRole("button", { name: "Remove video" })).toBeNull();
+});
+
+test("a link whose answer was lost: what the server has is read, and shown", async () => {
+  const fetchFn = answers(NONE_ADULT, new Error("timeout"), ON);
+  const onClose = jest.fn();
+  await show(fetchFn, memory(true), onClose);
+  await paste(LINK);
+  expect(sent(fetchFn, 2).method).toBe("GET");
+  expect(screen.getByTestId("add-video-problem")).toHaveTextContent(
+    "No connection. Try again when you are online.",
+  );
+  // The server did take it: the video is in sight, with «Remove video».
+  expect(screen.getByTestId("add-video-on")).toHaveTextContent(/YouTube/);
+  expect(screen.getByRole("button", { name: "Remove video" })).toBeOnTheScreen();
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+test("closed before the answer about the age: no link leaves, nothing is asked", async () => {
+  const { fetchFn, answer } = held();
+  const shown = await showHeld(fetchFn);
+  await answer(503);
+  await paste(LINK);
+  // The second reading is on its way; the person gives up.
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  await shown.unmount();
+  await answer(200, NONE_ADULT.body);
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  expect(alert).not.toHaveBeenCalled();
+});
+
+test("closed before the answer, an account not yet 18: no question over the screen", async () => {
+  const { fetchFn, answer } = held();
+  const shown = await showHeld(fetchFn);
+  await answer(503);
+  await paste(LINK);
+  await shown.unmount();
+  await answer(200, NONE.body);
+  expect(alert).not.toHaveBeenCalled();
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+});
+
+test("a question left on screen by a closed sheet sends nothing", async () => {
+  const fetchFn = answers(NONE);
+  const api = {
+    baseUrl: API,
+    token: "tok",
+    fetchFn: fetchFn as unknown as typeof fetch,
+    key: null,
+  };
+  const warning = memory(false);
+  const shown = await render(
+    <AddVideoSheet api={api} shareId={SHARE} onClose={() => {}} warning={warning} />,
+  );
+  await act(async () => {});
+  await paste(LINK);
+  await shown.unmount();
+  await act(async () => buttons(0)[0].onPress?.());
+  expect(warning.load()).toBeNull();
+  expect(alert).toHaveBeenCalledTimes(1);
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+});
+
+test("while the link is on its way the sheet cannot be closed", async () => {
+  const { fetchFn, answer } = held();
+  const onClose = jest.fn();
+  await showHeld(fetchFn, memory(true), onClose);
+  await answer(200, NONE_ADULT.body);
+  await paste(LINK);
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  const close = screen.getByRole("button", { name: "Close" });
+  expect(close).toBeDisabled();
+  await fireEvent.press(close);
+  // Android's back too.
+  let modal = close.parent;
+  while (modal !== null && modal.props.onRequestClose === undefined) {
+    modal = modal.parent;
+  }
+  await act(async () => (modal?.props.onRequestClose as () => void)());
+  expect(onClose).not.toHaveBeenCalled();
+  await answer(200, ON.body);
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test("the field follows the app's tone and the sheet scrolls", async () => {
+  await show(answers(NONE));
+  expect(screen.getByTestId("add-video-link").props.keyboardAppearance).toBe(
+    keyboardTone,
+  );
+  expect(screen.getByTestId("add-video-content").props.keyboardShouldPersistTaps).toBe(
+    "handled",
+  );
+});
+
 test.each([
   [{ status: 422 }, "Use a YouTube or Twitch link."],
   [{ status: 410 }, "Live ended"],
-  [{ status: 503 }, "Something went wrong on our side. Try again in a moment."],
+  [{ status: 401 }, "Your session has ended. Log in again."],
+  [
+    { status: 429 },
+    "Too many requests to the API in the last minute. Wait a minute, then try again.",
+  ],
 ])("the server's no is said, the sheet stays: %j", async (answer, words) => {
   const fetchFn = answers(NONE_ADULT, answer);
   const onClose = jest.fn();
@@ -224,13 +380,22 @@ test("with a video on: its platform and «Remove video»", async () => {
   expect(screen.queryByTestId("add-video-on")).toBeNull();
 });
 
-test("a video that could not be taken off stays in sight", async () => {
-  const fetchFn = answers(ON, { status: 503 });
-  await show(fetchFn);
-  await fireEvent.press(screen.getByRole("button", { name: "Remove video" }));
-  expect(screen.getByTestId("add-video-on")).toBeOnTheScreen();
-  expect(screen.getByTestId("add-video-problem")).toBeOnTheScreen();
-});
+test.each([
+  [{ status: 503 }, "Something went wrong on our side. Try again in a moment."],
+  // The session is over: the server took nothing off.
+  [{ status: 401 }, "Your session has ended. Log in again."],
+  [{ status: 404 }, "Live ended"],
+  [new Error("offline"), "No connection. Try again when you are online."],
+])(
+  "a video is off only when the server said so: %j keeps it in sight",
+  async (answer, words) => {
+    const fetchFn = answers(ON, answer);
+    await show(fetchFn);
+    await fireEvent.press(screen.getByRole("button", { name: "Remove video" }));
+    expect(screen.getByTestId("add-video-on")).toHaveTextContent(/YouTube/);
+    expect(screen.getByTestId("add-video-problem")).toHaveTextContent(words);
+  },
+);
 
 test("«Close» closes", async () => {
   const onClose = jest.fn();

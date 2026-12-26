@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
   initialWindowMetrics,
   SafeAreaProvider,
@@ -9,7 +9,7 @@ import {
 import { CheerButton } from "../cheers/CheerButton";
 import { clockLabel } from "../feed/postSections";
 import { t } from "../i18n";
-import { LiveVideoBlock } from "../liveVideo/LiveVideoBlock";
+import { LiveVideoBlock, LiveVideoUnder } from "../liveVideo/LiveVideoBlock";
 import { liveVideoOn } from "../liveVideo/liveVideoOn";
 import { MapView } from "../map/MapView";
 import {
@@ -124,34 +124,10 @@ function Live({
       ? null
       : paceLabel(stats.distance_m ?? 0, (stats.duration_s ?? 0) * 1000);
 
-  return (
-    <View style={[styles.screen, { paddingTop: insets.top + space.md }]}>
-      <View style={styles.titleRow}>
-        {view.status === "live" && <View style={styles.dot} />}
-        <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
-          {name}
-        </Text>
-        <Pressable
-          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-          onPress={onClose}
-          accessibilityRole="button"
-          testID="live-view-close"
-        >
-          <Text style={styles.closeText}>{t("Close")}</Text>
-        </Pressable>
-      </View>
-      {videoOn && view.video !== null && (
-        <LiveVideoBlock
-          video={view.video}
-          mine={view.videoMine}
-          shareId={shareId}
-          apiUrl={apiUrl}
-          token={token}
-          fetchFn={fetchFn}
-          apiKey={apiKey}
-        />
-      )}
-      <View style={styles.map}>
+  const video = videoOn ? view.video : null;
+  const data = (
+    <>
+      <View style={[styles.map, video !== null && styles.mapUnderVideo]}>
         {points.length > 0 && (
           <MapView
             // No start marker: the map follows where the person is now.
@@ -191,11 +167,57 @@ function Live({
             <CheerButton api={api} publicId={cheerTo} now={now} />
           )}
       </View>
+    </>
+  );
+
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top + space.md }]}>
+      <View style={styles.titleRow}>
+        {view.status === "live" && <View style={styles.dot} />}
+        <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
+          {name}
+        </Text>
+        <Pressable
+          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+          onPress={onClose}
+          accessibilityRole="button"
+          testID="live-view-close"
+        >
+          <Text style={styles.closeText}>{t("Close")}</Text>
+        </Pressable>
+      </View>
+      {video === null ? (
+        data
+      ) : (
+        <>
+          <LiveVideoBlock video={video} />
+          {/* Under the player, and scrolled when the text is large or the
+              screen low: the numbers are always within reach. */}
+          <ScrollView
+            style={styles.fill}
+            contentContainerStyle={styles.underVideo}
+            testID="live-view-under-video"
+          >
+            <LiveVideoUnder
+              video={video}
+              mine={view.videoMine}
+              shareId={shareId}
+              apiUrl={apiUrl}
+              token={token}
+              fetchFn={fetchFn}
+              apiKey={apiKey}
+            />
+            {data}
+          </ScrollView>
+        </>
+      )}
     </View>
   );
 }
 
 const DOT = 10;
+/** The least height of the map under a video, in points. */
+export const MAP_MIN_UNDER_VIDEO = 200;
 
 const styles = StyleSheet.create({
   screen: {
@@ -242,6 +264,13 @@ const styles = StyleSheet.create({
   map: {
     flex: 1,
     backgroundColor: color.surface,
+  },
+  // Under a video the page scrolls: the map keeps a height of its own.
+  mapUnderVideo: {
+    minHeight: MAP_MIN_UNDER_VIDEO,
+  },
+  underVideo: {
+    flexGrow: 1,
   },
   numbers: {
     gap: space.sm,

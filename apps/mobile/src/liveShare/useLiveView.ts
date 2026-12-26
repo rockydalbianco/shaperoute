@@ -53,6 +53,11 @@ export function isOver(status: LiveViewState["status"]): boolean {
   return status === "stopped" || status === "expired" || status === "gone";
 }
 
+/** Going on: «live» or «paused». */
+export function goesOn(status: LiveViewState["status"]): boolean {
+  return status === "live" || status === "paused";
+}
+
 /** One round: the answers after `after`, the pages that follow at once. */
 export async function nextView(
   api: LiveApiOptions,
@@ -83,9 +88,12 @@ export async function nextView(
       startedAt: body.started_at ?? view.startedAt,
       updatedAt: body.updated_at ?? view.updatedAt,
       finishedAt: body.finished_at ?? view.finishedAt,
-      // Stopped or expired: no video left, whatever the answer carries.
-      video: isOver(body.status) ? null : videoFrom(body.video),
-      videoMine: !isOver(body.status) && body.video?.mine === true,
+      // Only while the live goes on. Finished, stopped or expired: no
+      // video, whatever the answer carries. The activity is over and its
+      // owner has no «Remove video» left; a broadcast forgotten on would go
+      // on showing where they are.
+      video: goesOn(body.status) ? videoFrom(body.video) : null,
+      videoMine: goesOn(body.status) && body.video?.mine === true,
     };
     seq = body.last_seq;
     if (!body.more) {

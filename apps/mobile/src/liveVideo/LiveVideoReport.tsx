@@ -1,5 +1,5 @@
 import { REPORT_REASONS, type ReportReason } from "@shaperoute/shared-types";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -47,14 +47,24 @@ type Props = {
  */
 export function LiveVideoReport({ apiUrl, token, shareId, fetchFn, apiKey }: Props) {
   const [step, setStep] = useState<Step>({ kind: "closed" });
-  const close = () => setStep({ kind: "closed" });
+  // Which opening of the sheet a report was sent from: an answer that
+  // comes after the sheet was closed does not open it again.
+  const opening = useRef(0);
+  const close = () => {
+    opening.current += 1;
+    setStep({ kind: "closed" });
+  };
 
   function reportFor(reason: ReportReason) {
+    const sentFrom = opening.current;
     setStep({ kind: "sending" });
     void report(apiUrl, token, "live_video", shareId, reason, {
       fetchFn,
       key: apiKey,
     }).then((outcome) => {
+      if (opening.current !== sentFrom) {
+        return;
+      }
       setStep({
         kind: "said",
         words: outcome.kind === "ok" ? t(REPORTED) : moderationProblem(outcome),

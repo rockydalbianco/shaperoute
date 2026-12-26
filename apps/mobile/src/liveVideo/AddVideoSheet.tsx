@@ -1,5 +1,13 @@
-import { useEffect, useState } from "react";
-import { Alert, Modal, StyleSheet, Text, TextInput, View } from "react-native";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import {
+  Alert,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import {
   initialWindowMetrics,
   SafeAreaProvider,
@@ -9,6 +17,7 @@ import {
 import { t, tLater } from "../i18n";
 import type { LiveApiOptions } from "../liveShare/liveShareApi";
 import type { KeptValue } from "../storage/keptValue";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -22,6 +31,7 @@ import {
   fetchLiveVideo,
   putLiveVideo,
   removeLiveVideo,
+  type VideoAnswer,
   videoFrom,
 } from "./liveVideoApi";
 import {
@@ -59,6 +69,28 @@ type Props = {
  * and when it could not. */
 type Known = { video: LiveVideo | null; adult: boolean } | null;
 
+/** What is said of a request that did not go, in texts the app has. */
+export function videoProblem(
+  answer: Exclude<VideoAnswer<unknown>, { kind: "ok" }>,
+): string {
+  switch (answer.kind) {
+    case "signed_out":
+      return t("Your session has ended. Log in again.");
+    case "ended":
+      return t("Live ended");
+    case "rejected":
+      return t(BAD_VIDEO_LINK);
+    case "too_many":
+      return t(
+        "Too many requests to the API in the last minute. Wait a minute, then try again.",
+      );
+    case "offline":
+      return t("No connection. Try again when you are online.");
+    default:
+      return t("Something went wrong on our side. Try again in a moment.");
+  }
+}
+
 /**
  * «Add a video» while sharing live (TASK-667 part B, ADR-0486; the user's
  * choices 9 and 10): the link of a live on YouTube or Twitch, pasted by who
@@ -68,58 +100,126 @@ type Known = { video: LiveVideo | null; adult: boolean } | null;
  * 18 or older», the same word as the Live map's: who said it there is not
  * asked again. With a video on, «Remove video».
  *
+ * A video shows where somebody is, so the sheet never lets one go on, or
+ * seem off, behind the person's back:
+ * - closed, it does nothing more: no link is sent and no question is asked
+ *   by a sheet that is no longer there;
+ * - while a link is on its way it cannot be closed: once sent it cannot be
+ *   taken back, and its answer is what says whether the video is on;
+ * - a video is «off» only when the server said so; when it said nothing
+ *   (no network, the session over) the sheet says that and keeps «Remove
+ *   video», which is there also while it does not know whether one is on.
+ *
  * MuW only keeps where the video is: nothing is filmed, sent or kept here.
  */
 export function AddVideoSheet(props: Props) {
+  // A link on its way: Android's back waits for its answer, as «Close».
+  const sending = useRef(false);
   return (
-    <Modal visible animationType="slide" onRequestClose={props.onClose}>
+    <Modal
+      visible
+      animationType="slide"
+      onRequestClose={() => {
+        if (!sending.current) {
+          props.onClose();
+        }
+      }}
+    >
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <Sheet {...props} />
+        <Sheet {...props} sending={sending} />
       </SafeAreaProvider>
     </Modal>
   );
 }
 
-function Sheet({ api, shareId, onClose, warning }: Props) {
+function Sheet({
+  api,
+  shareId,
+  onClose,
+  warning,
+  sending,
+}: Props & { sending: RefObject<boolean> }) {
   const insets = useSafeAreaInsets();
   const [known, setKnown] = useState<Known>(null);
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
+  const [onItsWay, setOnItsWay] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  /** The first reading did not come: «Try again». */
+  const [unread, setUnread] = useState(false);
+  // On screen: false from the moment the sheet goes, for what comes late.
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+    };
+  }, []);
+
+  /** What the server has: the state, or null with the reason said. */
+  const read = useCallback(
+    async (say: boolean): Promise<Known> => {
+      const answer = await fetchLiveVideo(api, shareId);
+      if (!open.current) {
+        return null;
+      }
+      if (answer.kind !== "ok") {
+        setUnread(true);
+        if (say) {
+          setProblem(videoProblem(answer));
+        }
+        return null;
+      }
+      const state = {
+        video: videoFrom(answer.value.video),
+        adult: answer.value.adult_confirmed,
+      };
+      setUnread(false);
+      setKnown(state);
+      return state;
+    },
+    [api, shareId],
+  );
 
   useEffect(() => {
-    let live = true;
-    void fetchLiveVideo(api, shareId).then((answer) => {
-      if (live && answer.kind === "ok") {
-        setKnown({
-          video: videoFrom(answer.value.video),
-          adult: answer.value.adult_confirmed,
-        });
-      }
-    });
-    return () => {
-      live = false;
-    };
-  }, [api, shareId]);
+    void read(true);
+  }, [read]);
 
   async function send(url: string, adult: boolean) {
+    if (!open.current) {
+      return;
+    }
+    sending.current = true;
+    setOnItsWay(true);
     setBusy(true);
     setProblem(null);
     const answer = await putLiveVideo(api, shareId, url, adult);
-    setBusy(false);
-    if (answer.kind === "ok") {
-      onClose();
-    } else if (answer.kind === "ended") {
-      setProblem(t("Live ended"));
-    } else if (answer.kind === "rejected") {
-      setProblem(t(BAD_VIDEO_LINK));
-    } else {
-      setProblem(t("Something went wrong on our side. Try again in a moment."));
+    sending.current = false;
+    if (!open.current) {
+      return;
     }
+    setOnItsWay(false);
+    if (answer.kind === "ok") {
+      setBusy(false);
+      onClose();
+      return;
+    }
+    setProblem(videoProblem(answer));
+    if (answer.kind === "offline" || answer.kind === "failed") {
+      // The server may have taken it: what it has is read, not guessed.
+      await read(false);
+      if (!open.current) {
+        return;
+      }
+    }
+    setBusy(false);
   }
 
   /** «I am 18 or older», asked only of an account that never said it. */
   function askAdult(url: string, adult: boolean) {
+    if (!open.current) {
+      return;
+    }
     if (adult) {
       void send(url, false);
       return;
@@ -139,23 +239,19 @@ function Sheet({ api, shareId, onClose, warning }: Props) {
     setProblem(null);
     // Whether the account said it is 18: asked again when the first
     // answer never came, never guessed.
-    let adult = known?.adult ?? null;
-    if (adult === null) {
+    let state = known;
+    if (state === null) {
       setBusy(true);
-      const answer = await fetchLiveVideo(api, shareId);
-      setBusy(false);
-      if (answer.kind !== "ok") {
-        setProblem(
-          answer.kind === "ended"
-            ? t("Live ended")
-            : t("Something went wrong on our side. Try again in a moment."),
-        );
+      state = await read(true);
+      if (!open.current) {
         return;
       }
-      adult = answer.value.adult_confirmed;
-      setKnown({ video: videoFrom(answer.value.video), adult });
+      setBusy(false);
+      if (state === null) {
+        return;
+      }
     }
-    const said = adult;
+    const said = state.adult;
     if (videoWarningRead(warning)) {
       askAdult(url, said);
       return;
@@ -164,6 +260,9 @@ function Sheet({ api, shareId, onClose, warning }: Props) {
       {
         text: t("Got it"),
         onPress: () => {
+          if (!open.current) {
+            return;
+          }
           readVideoWarning(warning);
           askAdult(url, said);
         },
@@ -175,15 +274,36 @@ function Sheet({ api, shareId, onClose, warning }: Props) {
     setBusy(true);
     setProblem(null);
     const answer = await removeLiveVideo(api, shareId);
+    if (!open.current) {
+      return;
+    }
     setBusy(false);
-    if (answer.kind === "ok" || answer.kind === "ended") {
-      setKnown((was) => (was === null ? was : { ...was, video: null }));
+    if (answer.kind === "ok") {
+      // Off only when the server said so.
+      setUnread(false);
+      setKnown((was) => ({ adult: was?.adult ?? false, video: null }));
+      if (known === null) {
+        // The word about the age was never read: it is read now.
+        setKnown(null);
+        void read(false);
+      }
     } else {
-      setProblem(t("Something went wrong on our side. Try again in a moment."));
+      setProblem(videoProblem(answer));
+    }
+  }
+
+  async function again() {
+    setBusy(true);
+    setProblem(null);
+    await read(true);
+    if (open.current) {
+      setBusy(false);
     }
   }
 
   const on = known?.video ?? null;
+  // Also while nobody knows whether one is on: taking off none is harmless.
+  const removable = on !== null || (known === null && unread);
   return (
     <View
       style={[
@@ -196,67 +316,90 @@ function Sheet({ api, shareId, onClose, warning }: Props) {
           {t(ADD_VIDEO)}
         </Text>
         <Tap
-          style={styles.close}
+          style={[styles.close, onItsWay && styles.off]}
           onPress={onClose}
+          disabled={onItsWay}
           accessibilityRole="button"
+          accessibilityState={{ disabled: onItsWay }}
           testID="add-video-close"
         >
           <Text style={styles.buttonText}>{t("Close")}</Text>
         </Tap>
       </View>
-      <Text style={styles.label}>{t(VIDEO_LINK)}</Text>
-      <TextInput
-        style={styles.input}
-        value={link}
-        onChangeText={(text) => {
-          setLink(text);
-          setProblem(null);
-        }}
-        maxLength={MAX_LINK_LENGTH}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="url"
-        inputMode="url"
-        returnKeyType="done"
-        editable={!busy}
-        accessibilityLabel={t(VIDEO_LINK)}
-        testID="add-video-link"
-      />
-      <Text style={styles.note}>{t(VIDEO_LINK_NOTE)}</Text>
-      {problem !== null && (
-        <Text
-          style={styles.problem}
-          accessibilityRole="alert"
-          testID="add-video-problem"
-        >
-          {problem}
-        </Text>
-      )}
-      <Tap
-        style={[styles.button, styles.primary, busy && styles.off]}
-        onPress={() => void add()}
-        disabled={busy}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: busy, busy }}
-        testID="add-video-confirm"
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        testID="add-video-content"
       >
-        <Text style={[styles.buttonText, styles.primaryText]}>{t(ADD_VIDEO)}</Text>
-      </Tap>
-      {on !== null && (
-        <View style={styles.onRow} testID="add-video-on">
-          <Text style={styles.onName}>{PLATFORM_NAME[on.platform]}</Text>
+        <Text style={styles.label}>{t(VIDEO_LINK)}</Text>
+        <TextInput
+          style={styles.input}
+          value={link}
+          onChangeText={(text) => {
+            setLink(text);
+            setProblem(null);
+          }}
+          maxLength={MAX_LINK_LENGTH}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="url"
+          inputMode="url"
+          returnKeyType="done"
+          keyboardAppearance={keyboardTone}
+          editable={!busy}
+          accessibilityLabel={t(VIDEO_LINK)}
+          testID="add-video-link"
+        />
+        <Text style={styles.note}>{t(VIDEO_LINK_NOTE)}</Text>
+        {problem !== null && (
+          <Text
+            style={styles.problem}
+            accessibilityRole="alert"
+            testID="add-video-problem"
+          >
+            {problem}
+          </Text>
+        )}
+        {unread && known === null && (
           <Tap
-            style={[styles.button, styles.remove, busy && styles.off]}
-            onPress={() => void remove()}
+            style={[styles.button, busy && styles.off]}
+            onPress={() => void again()}
             disabled={busy}
             accessibilityRole="button"
             accessibilityState={{ disabled: busy, busy }}
-            testID="add-video-remove"
+            testID="add-video-again"
           >
-            <Text style={styles.buttonText}>{t(REMOVE_VIDEO)}</Text>
+            <Text style={styles.buttonText}>{t("Try again")}</Text>
           </Tap>
-        </View>
-      )}
+        )}
+        <Tap
+          style={[styles.button, styles.primary, busy && styles.off]}
+          onPress={() => void add()}
+          disabled={busy}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: busy, busy }}
+          testID="add-video-confirm"
+        >
+          <Text style={[styles.buttonText, styles.primaryText]}>{t(ADD_VIDEO)}</Text>
+        </Tap>
+        {removable && (
+          <View style={styles.onRow} testID="add-video-on">
+            <Text style={styles.onName}>
+              {on === null ? "" : PLATFORM_NAME[on.platform]}
+            </Text>
+            <Tap
+              style={[styles.button, styles.remove, busy && styles.off]}
+              onPress={() => void remove()}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: busy, busy }}
+              testID="add-video-remove"
+            >
+              <Text style={styles.buttonText}>{t(REMOVE_VIDEO)}</Text>
+            </Tap>
+          </View>
+        )}
+      </ScrollView>
     </View>
   );
 }
@@ -267,6 +410,10 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingHorizontal: space.lg,
     backgroundColor: color.background,
+  },
+  content: {
+    gap: space.md,
+    paddingBottom: space.lg,
   },
   titleRow: {
     flexDirection: "row",

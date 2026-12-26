@@ -337,3 +337,8 @@ test("a page that keeps dying is not made again for ever", async () => {
   // The same WebView as before: its address was given already.
   expect(ask(own)).toBe(false);
 });
+
+test("no cookie of another site through the player's frame (Android)", async () => {
+  await render(<LiveVideoPlayer video={YOUTUBE} width={393} os="android" />);
+  expect(webView().props.thirdPartyCookiesEnabled).toBe(false);
+});

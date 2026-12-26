@@ -8,7 +8,7 @@ import {
 import { t } from "../i18n";
 import { bodyDaysIn, mended, withoutLostTarget } from "./planWizardDays";
 import { DEFAULT_STEP_KG, programItemCount, sessionsOfWeek } from "./program";
-import { dayLetter, isGymDay } from "./proposal";
+import { dayLetter, isGuidesTurn, isGymDay } from "./proposal";
 import {
   placedByHand,
   raceWeeksOf,
@@ -155,7 +155,9 @@ function weeksFrom(
   const ladder = ladderOf(program);
   const needed = ladder === null ? null : weeksNeeded(ladder.start, ladder.goal);
   const on = dateAhead(program, today);
-  const asOpened = leadsAsOpened(program, opened);
+  // Out of «Weeks A / B» its weeks are others.
+  const asOpened =
+    leadsAsOpened(program, opened) && program.mode === opened?.program.mode;
   if (on !== null) {
     return asOpened && startsOn === program.starts_on
       ? program.weeks
@@ -225,8 +227,13 @@ export function settled(
   const own = plain.starts_on;
   const first = canStartOn(plain, startsOn, opened, today) ? startsOn : own;
   const weeks = weeksFrom(plain, first, opened, today);
-  const base = weeks === plain.weeks ? plain : withoutTurns(plain);
-  const dated = dateAhead(base, today) !== null;
+  const on = dateAhead(plain, today);
+  // A and B in turn are over once the weeks lead to the race.
+  const base =
+    weeks === plain.weeks && (on === null || weeks !== weeksUntil(dateOf(first), on))
+      ? plain
+      : withoutTurns(plain);
+  const dated = on !== null;
   // Counted again under way, it starts again: from its first day this week
   // could be that of the race already.
   const again =
@@ -261,7 +268,14 @@ export function settled(
   return {
     ...raced,
     short,
-    lost: lost + made.custom.length - plain.custom.length,
+    lost:
+      lost +
+      made.custom.length -
+      plain.custom.length +
+      // Week B goes with the turns: said when it was changed by hand.
+      (base !== plain && !isGuidesTurn(plain)
+        ? plain.custom.length - base.custom.length
+        : 0),
     byHand: weeksByHand(program),
     shift,
   };
@@ -343,13 +357,17 @@ function fittingWeeks(
   const goal = race === undefined ? 0 : measure([race]);
   /** Whether another workout of the race's week goes further than the race:
    * it was written for a longer one. */
-  const furtherThan = (sessions: readonly GymPlanSession[], metres: number) =>
+  const furtherThan = (
+    sessions: readonly GymPlanSession[],
+    metres: number,
+    before: number | undefined,
+  ) =>
     target !== undefined &&
     sessions.some((one) => {
       const day = one.run ?? one.outing;
       return (
         day !== undefined &&
-        one !== raceOf(sessions, program) &&
+        one !== raceOf(sessions, program, before) &&
         isTargetDay(one, target) &&
         (measureOf(day, target) ?? 0) > metres
       );
@@ -364,6 +382,8 @@ function fittingWeeks(
       const toward = draft.writtenFor[hand.week];
       const asWritten =
         ladder === null ||
+        // Week B is the other week, not the race's.
+        program.mode === "alternate" ||
         (sameLadder(toward, ladder) && toward?.weeks === ladder.weeks);
       const slack =
         target === undefined
@@ -380,7 +400,8 @@ function fittingWeeks(
       if (
         asWritten ||
         (last &&
-          (toward?.goal === ladder.goal || !furtherThan(hand.sessions, ladder.goal))) ||
+          (toward?.goal === ladder.goal ||
+            !furtherThan(hand.sessions, ladder.goal, toward?.goal))) ||
         (!last && own === 0) ||
         (!last &&
           own < goal &&
@@ -389,11 +410,13 @@ function fittingWeeks(
       ) {
         now =
           last &&
+          program.mode !== "alternate" &&
           ladder !== null &&
           toward?.goal !== ladder.goal &&
           target !== undefined
             ? hand.sessions.map((one) =>
-                one === raceOf(hand.sessions, program) && race !== undefined
+                one === raceOf(hand.sessions, program, toward?.goal) &&
+                race !== undefined
                   ? { ...race, day: one.day }
                   : one,
               )
@@ -464,12 +487,16 @@ export function withWeek(
     return { ...draft, program: { ...draft.program, sessions } };
   }
   const own = week - now.shift;
+  // Written in a plan whose A and B are over, they are over for good: B
+  // would have the number of the race's week.
+  const program =
+    now.program.mode === "alternate" ? draft.program : withoutTurns(draft.program);
   return {
     ...draft,
     program: {
-      ...draft.program,
+      ...program,
       custom: [
-        ...draft.program.custom.filter((one) => one.week !== own),
+        ...program.custom.filter((one) => one.week !== own),
         { week: own, sessions },
       ].sort((a, b) => a.week - b.week),
     },

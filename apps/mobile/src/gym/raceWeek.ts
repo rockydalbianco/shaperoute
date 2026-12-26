@@ -2,7 +2,13 @@ import type { GymPlanSession, GymPlanWeek, GymProgram } from "@shaperoute/shared
 
 import { sessionsOfWeek } from "./program";
 import { dateOf, weekdayOf, weeksUntil } from "./targetPlan";
-import { isLongDay, isTargetDay, longDayOf, raceOf } from "./targetWeeks";
+import {
+  goingToTarget,
+  isLongDay,
+  isTargetDay,
+  longDayOf,
+  raceOf,
+} from "./targetWeeks";
 
 /**
  * The week of the race (TASK-704, the user's choice of 2026-12-25): in the
@@ -170,7 +176,14 @@ export function withLostRace(program: GymProgram): GymProgram {
   const target = program.target;
   const long = longDayOf(program);
   const last = program.custom.find((one) => one.week === program.weeks);
-  if (target === undefined || long === null || last === undefined) {
+  if (
+    target === undefined ||
+    long === null ||
+    last === undefined ||
+    // Week B is no race's week.
+    program.mode === "alternate" ||
+    goingToTarget(last.sessions, target).length > 0
+  ) {
     return program;
   }
   const day = target.on !== undefined ? weekdayOf(target.on) : long.day;

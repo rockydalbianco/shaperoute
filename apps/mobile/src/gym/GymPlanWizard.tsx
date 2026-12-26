@@ -400,8 +400,13 @@ export function GymPlanWizard({
   // The days as the guide last made them: what differs in the program was
   // changed by hand, and stays when a step is gone through again (TASK-704).
   const [made, setMade] = useState<GymPlanSession[]>([]);
-  // The weeks by hand taken out by another goal, a target or fewer weeks:
-  // said on the last page, unless they are there again (TASK-704).
+  // The weeks really written by hand, as opened or on their page: never told
+  // from the mode of the moment, whose week B is the guide's. And those of
+  // them taken out by another goal, a target or fewer weeks: said on the last
+  // page (TASK-704).
+  const [byHand, setByHand] = useState<readonly number[]>(
+    kept === null ? [] : weeksByHand(kept),
+  );
   const [fallen, setFallen] = useState<readonly number[]>([]);
   // «Ricordamelo alle 8» (TASK-461 B): one for all the plans, on at first
   // for a new plan (the user's «Sì, alle 8» of 2026-11-11).
@@ -715,8 +720,9 @@ export function GymPlanWizard({
   /** `next` in the place of the program, whose weeks by hand it can leave. */
   function putProgram(next: GymProgram) {
     const there = new Set(next.custom.map((one) => one.week));
-    const gone = program === null ? [] : weeksByHand(program);
-    setFallen([...fallen, ...gone.filter((one) => !there.has(one))]);
+    const gone = byHand.filter((one) => !there.has(one));
+    setFallen([...fallen, ...gone]);
+    setByHand(byHand.filter((one) => there.has(one)));
     setProgram(next);
   }
 
@@ -1805,6 +1811,11 @@ export function GymPlanWizard({
     function write(patch: Partial<GymPlanSession>) {
       const next = sessions.map((one, i) => (i === shown ? { ...one, ...patch } : one));
       change(withWeek(made, comesTo, number, next));
+      if (number > 1) {
+        const own = number - comesTo.shift;
+        setByHand([...byHand.filter((one) => one !== own), own]);
+        setFallen(fallen.filter((one) => one !== own));
+      }
     }
     return (
       <>
@@ -1844,7 +1855,10 @@ export function GymPlanWizard({
         {comesTo.byHand.includes(number) && (
           <Pressable
             style={({ pressed }) => [styles.link, pressed && styles.pressed]}
-            onPress={() => change(withoutWeek(made, comesTo, number))}
+            onPress={() => {
+              change(withoutWeek(made, comesTo, number));
+              setByHand(byHand.filter((one) => one !== number - comesTo.shift));
+            }}
             accessibilityRole="button"
             testID="wizard-week-reset"
           >
@@ -1861,8 +1875,7 @@ export function GymPlanWizard({
     const { program: current, skipped } = comesTo;
     const mondayLabel = t("Monday {day}", { day: String(monday.getDate()) });
     const startToday = today.getDay() === 1;
-    const there = new Set(made.custom.map((one) => one.week));
-    const lost = new Set(fallen.filter((one) => !there.has(one))).size + comesTo.lost;
+    const lost = new Set(fallen).size + comesTo.lost;
     const choices = (
       startToday
         ? [{ iso: todayIso, label: t("Today") }]

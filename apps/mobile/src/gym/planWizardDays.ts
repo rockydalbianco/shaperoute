@@ -262,7 +262,7 @@ export function keptOnDays(
         // the target now, and only its own.
         const guidesRace = guides.find((one) => one.day === longDayOf(opened)?.day);
         const found =
-          week.week === opened.weeks
+          week.week === opened.weeks && opened.mode !== "alternate"
             ? then === undefined
               ? guidesRace
               : raceOf(then.sessions, opened)

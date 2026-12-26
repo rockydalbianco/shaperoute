@@ -164,16 +164,38 @@ export function weekdayOf(on: string): number {
   return weekday === 0 ? 7 : weekday;
 }
 
-/** The race in the last week of `program`, `sessions`: on the day of its
- * date, or on that of the long day while there is none (TASK-704). The one
- * place that says which workout it is. */
+/** The long workouts of `sessions` that go as far as `goal`, the target's
+ * metres when it is not said: within a step, as a week rounds it. */
+export function goingToTarget(
+  sessions: readonly GymPlanSession[],
+  target: GymPlanTarget,
+  goal: number = target.climb_m ?? target.distance_m ?? 0,
+): GymPlanSession[] {
+  const step = target.climb_m !== undefined ? 50 : distanceStep(target.sport);
+  return sessions.filter((one) => {
+    const day = one.run ?? one.outing;
+    const metres = day === undefined ? null : measureOf(day, target);
+    return isLongDay(one, target) && metres !== null && Math.abs(metres - goal) < step;
+  });
+}
+
+/** The race in the last week of `program`, `sessions` (TASK-704): the only
+ * long one that goes as far as the target, whatever its day; otherwise the
+ * one on the day of its date, or of the long day while there is none; or the
+ * last. The one place that says which workout it is. `goal`: the target the
+ * week was written toward, when it is another. */
 export function raceOf(
   sessions: readonly GymPlanSession[],
   program: GymProgram,
+  goal?: number,
 ): GymPlanSession | undefined {
   const target = program.target;
-  return target === undefined
-    ? undefined
+  if (target === undefined) {
+    return undefined;
+  }
+  const races = goingToTarget(sessions, target, goal);
+  return races.length === 1
+    ? races[0]
     : leadingDay(
         sessions,
         target,

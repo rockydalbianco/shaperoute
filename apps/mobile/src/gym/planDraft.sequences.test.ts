@@ -37,6 +37,7 @@ import { type PlanSport, sportOfSession } from "./SportsDoor";
 import { dateOf, weekdayOf, weeksUntil } from "./targetPlan";
 import {
   distanceStep,
+  goingToTarget,
   isLongDay,
   isTargetDay,
   longDayOf,
@@ -312,15 +313,20 @@ function heavierIn(before: SettledPlan, after: SettledPlan, day: number) {
   ) {
     return null;
   }
-  const kg = (plan: SettledPlan) =>
-    Array.from({ length: plan.program.weeks }, (_, i) =>
-      sessionsOfWeek(plan.program, i + 1)
-        .filter((one) => one.day !== day)
-        .map((one) => [one.day, one.items[0]?.load_kg]),
-    );
-  return JSON.stringify(kg(before)) === JSON.stringify(kg(after))
-    ? null
-    : "other kg than before, in a workout not touched";
+  for (let week = 1; week <= after.program.weeks; week += 1) {
+    const were = sessionsOfWeek(before.program, week);
+    for (const one of sessionsOfWeek(after.program, week)) {
+      const was = were.find((other) => other.day === one.day);
+      if (
+        one.day !== day &&
+        was?.items.length === one.items.length &&
+        was.items[0]?.load_kg !== one.items[0]?.load_kg
+      ) {
+        return "other kg than before, in a workout not touched";
+      }
+    }
+  }
+  return null;
 }
 
 /** One more step of the guide, any of them. */
@@ -398,7 +404,9 @@ function step(now: Now, roll: Dice): Now {
       };
     }
     case 6: {
-      const week = 1 + roll.below(comes.program.weeks);
+      // The race's own week often: it is the one that can go wrong.
+      const week =
+        roll.below(3) === 0 ? comes.program.weeks : 1 + roll.below(comes.program.weeks);
       const sessions = weekToChange(comes, week);
       const target = comes.program.target;
       if (sessions.length === 0) {
@@ -581,7 +589,15 @@ function wrongWith(now: Now): string | null {
     return longDayOf(had) === null ? null : "the target is gone, its day is not";
   }
   if (program.mode === "alternate") {
-    return null; // As it was made: nothing counted its weeks again.
+    // As it was made: nothing counted its weeks again. Nor has it a race of
+    // every other week.
+    const goes = target.climb_m ?? target.distance_m ?? 0;
+    const start = longDayOf(program);
+    const from = start && measureOf((start.run ?? start.outing)!, target);
+    return (from ?? goes) < goes - stepOf(target) &&
+      program.custom.some((one) => goingToTarget(one.sessions, target).length > 0)
+      ? "a race in week B"
+      : null;
   }
   const week = Array.from({ length: weeks }, (_, i) => sessionsOfWeek(program, i + 1));
   const longs = week.map((sessions) =>
@@ -603,6 +619,9 @@ function wrongWith(now: Now): string | null {
   ) {
     return `the target is not once, on the last week: ${metres}`;
   }
+  if (!further && goingToTarget(week[weeks - 1], target).length !== 1) {
+    return "the race twice in its week";
+  }
   const { on } = target;
   if (on !== undefined && on >= now.today) {
     if (weeksUntil(dateOf(program.starts_on), on) !== weeks) {
@@ -615,10 +634,17 @@ function wrongWith(now: Now): string | null {
       const race = longs[weeks - 1].find(
         (one) => measureOf((one.run ?? one.outing)!, target) === goal,
       );
-      if (race?.day !== day) {
+      if (now.opened.raceAside) {
+        // Kept with its race on another day: there it is, while nothing of it
+        // changes; and on its day after that.
+        if (race === undefined) {
+          return "the race kept aside is gone";
+        }
+      } else if (race?.day !== day) {
         return `the race is not on its day: ${JSON.stringify(week[weeks - 1])}`;
       }
       if (
+        !now.opened.raceAside &&
         (day > 1 || weeks > 2) &&
         before.some((one) => one.day === (day === 1 ? 7 : day - 1))
       ) {
@@ -695,7 +721,10 @@ function play(seed: number): { steps: string[]; wrong: string | null } {
         weeks: 2,
         custom: [{ week: 2, sessions: sound.sessions }],
       }
-    : sound;
+    : roll.below(4) === 0
+      ? // As an app of before kept it: the race where the long run is.
+        { ...sound, custom: [] }
+      : sound;
   const opened = openedPlan(kept, false);
   let now: Now = {
     today,

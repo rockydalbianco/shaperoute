@@ -219,6 +219,25 @@ describe("«no longer fits» only of what is not saved", () => {
     expect(saved().custom).toEqual(byHand([2]).custom);
   });
 
+  test("«Weeks A / B», then «Always the same»: said of the week by hand", async () => {
+    const { saved } = await opened(byHand([2]), "weeks");
+    await press("wizard-mode-alternate");
+    await press("wizard-mode-same");
+    await onTo("plan-name");
+    expect(lost()).toHaveTextContent(/^1 week you wrote by hand/);
+    await press("wizard-next");
+    expect(saved().custom).toEqual([]);
+  });
+
+  test("the same with none by hand: nothing to say", async () => {
+    await opened(byHand([]), "weeks");
+    await press("wizard-mode-alternate");
+    await press("wizard-mode-load");
+    await press("wizard-mode-same");
+    await onTo("plan-name");
+    expect(lost()).toBeNull();
+  });
+
   test("fewer weeks, then as many again: said, until it is written again", async () => {
     const { saved } = await opened(byHand([5]), "weeks");
     await press("wizard-weeks-4");
@@ -233,6 +252,17 @@ describe("«no longer fits» only of what is not saved", () => {
     expect(lost()).toBeNull();
     await press("wizard-next");
     expect(saved().custom.map((one) => one.week)).toEqual([5]);
+  });
+
+  test("the first week changed is the plan itself, not one by hand", async () => {
+    await opened(byHand([]), "weeks");
+    await press("wizard-week-1");
+    await press("session-item-0");
+    await press("session-sets-more-0");
+    await press("wizard-next");
+    await press("wizard-weeks-4");
+    await onTo("plan-name");
+    expect(lost()).toBeNull();
   });
 
   test("another goal takes them out, and says so", async () => {

@@ -15,6 +15,7 @@ import {
 import { planFromPosted, postedPlan } from "./planCopy";
 import { keptOnDays } from "./planWizardDays";
 import { programDays, sessionsOfWeek } from "./program";
+import { withCycle } from "./proposal";
 import { type PlanSport } from "./SportsDoor";
 
 // TASK-704: each defect the reviews found, by its steps. All of them came
@@ -321,4 +322,122 @@ test("no first day with too few weeks, also after the date was moved", () => {
   const later = withLaterDate(short, come(short, opened))!;
   expect(canStartOn(later.program, "2027-01-04", opened, TODAY)).toBe(false);
   expect(canStartOn(later.program, TODAY, opened, TODAY)).toBe(true);
+});
+
+// The review of 2026-12-27: a second race, or the wrong one.
+describe("one race in the last week, whoever kept the plan", () => {
+  const races = (program: GymProgram) =>
+    sessionsOfWeek(program, program.weeks)
+      .filter((one) => one.run?.distance_m === 21_000)
+      .map((one) => one.day);
+
+  test("its week by hand, one more run, then someone's copy: still one", () => {
+    const { opened, draft } = open(half());
+    const byHand = raceByHand(draft, opened);
+    const more = onDays(byHand, opened, { gym: [1], run: [2, 4, 6] });
+    const kept = come(more, opened).program;
+    expect(races(kept)).toEqual([7]);
+    const posted = postedPlan({
+      name: "Half",
+      days: programDays(kept),
+      items: [],
+      program: kept,
+    });
+    const copy = open(planFromPosted(posted, new Date(2026, 11, 25)).program!, true);
+    expect(races(come(copy.draft, copy.opened).program)).toHaveLength(1);
+    // One copied before this change, opened and saved.
+    expect(races(openedPlan(copy.opened.asKept, false).asKept)).toHaveLength(1);
+  });
+
+  test("«Weeks A / B» opened and saved gets no race of its own", () => {
+    const sessions = [gym(1), run(2, "easy", 4), run(6, "long", 8)];
+    const turns = half({
+      mode: "alternate",
+      weeks: 2,
+      sessions,
+      custom: [{ week: 2, sessions }],
+    });
+    const { opened, draft } = {
+      ...open(turns, false),
+      opened: openedPlan(turns, false),
+    };
+    const first = draftOf(opened.program, opened.program.starts_on);
+    expect(draft).toBeDefined();
+    const sunday = onDays(first, opened, { gym: [1], run: [2, 4, 7] });
+    const kept = come(sunday, opened).program;
+    // B's long run moves with the plan's.
+    expect(lastWeek(kept)).toEqual(["1:gym", "2:4000", "7:8000"]);
+    expect(openedPlan(kept, false).asKept).toEqual(kept);
+  });
+
+  test("a race kept on Saturday, «Long» on Sunday: the race is the one of 21 km", () => {
+    const plan = half({
+      sessions: [gym(1), run(2, "easy", 4), run(6, "long", 8), run(7, "easy", 4)],
+    });
+    const opened = openedPlan(plan, false);
+    const draft = draftOf(opened.program, opened.program.starts_on);
+    const now = come(draft, opened);
+    const next = withWeek(
+      draft,
+      now,
+      14,
+      sessionsOfWeek(now.program, 14).map((one) =>
+        one.day === 7 ? { ...one, run: { ...one.run!, kind: "long" } } : one,
+      ),
+    );
+    const changed = come(next, opened);
+    expect(races(changed.program)).toHaveLength(1);
+    expect(changed.skipped.some((one) => one.run?.distance_m === 21_000)).toBe(false);
+    // Also with another start, and toward a nearer race.
+    expect(races(come({ ...next, startsOn: TODAY }, opened).program)).toEqual([7]);
+    expect(lastWeek(come(withNearerTarget(next, 16_000), opened).program)).toContain(
+      "7:16000",
+    );
+  });
+
+  test("the guide's own week B goes without a word of weeks by hand", () => {
+    const sessions = [gym(1), run(6, "long", 8)];
+    const naming = { t: (text: string) => text, language: "en" as const };
+    const { target, ...plain } = half({ sessions, weeks: 4 });
+    const turns = { ...withCycle(plain, "alternate", 4, naming), target };
+    const opened = openedPlan(turns, false);
+    const draft = withLong(draftOf(opened.program, opened.program.starts_on), 8.5);
+    expect(come(draft, opened)).toMatchObject({ lost: 0, program: { mode: "load" } });
+  });
+
+  test("out of «Weeks A / B», the race's week changed by hand holds", () => {
+    const sessions = [gym(1), run(6, "long", 8)];
+    const turns = half({
+      mode: "alternate",
+      weeks: 2,
+      sessions,
+      custom: [{ week: 2, sessions }],
+    });
+    const opened = openedPlan(turns, false);
+    const raised = withLong(draftOf(opened.program, opened.program.starts_on), 8.5);
+    const byHand = raceByHand(raised, opened);
+    const now = come(byHand, opened);
+    expect(now.byHand).toEqual([14]);
+    expect(sessionsOfWeek(now.program, 14)[0].items[0].reps).toBe(5);
+    expect(races(now.program)).toEqual([7]);
+    // Also with the long run as it was.
+    expect(races(come(withLong(byHand, 8), opened).program)).toEqual([7]);
+  });
+
+  test("two weeks to the race in «Weeks A / B»: the last is the race's", () => {
+    const sessions = [gym(1), run(6, "long", 16)];
+    const turns = half({
+      mode: "alternate",
+      weeks: 2,
+      sessions,
+      custom: [{ week: 2, sessions }],
+    });
+    const opened = openedPlan(turns, false);
+    const draft = { ...draftOf(opened.program, "2027-03-22") };
+    const now = come(draft, opened, "2027-03-22");
+    expect(now.program).toMatchObject({ mode: "load", weeks: 2 });
+    expect(races(now.program)).toEqual([7]);
+    // Week B was not the guide's: it is one by hand, and it is said.
+    expect(now.lost).toBe(1);
+  });
 });

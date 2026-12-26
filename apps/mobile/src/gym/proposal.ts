@@ -399,6 +399,26 @@ export function placedOn(
   return placed;
 }
 
+/** Whether week 2 of «Weeks A / B in turn» has the exercises the guide gives
+ * it for `program`. Its runs and days out are those of week 1 when it was
+ * made, which can be others now. */
+export function isGuidesTurn(program: GymProgram): boolean {
+  const week = program.custom.find((one) => one.week === 2);
+  const items = (sessions: readonly GymPlanSession[]) =>
+    JSON.stringify(
+      [...sessions]
+        .filter((one) => one.items.length > 0)
+        .sort(byDay)
+        .map((one) => one.items.map((item) => [item.exercise, item.sets, item.reps])),
+    );
+  const naming: Naming = { t: (text) => text, language: "en" };
+  return (
+    week === undefined ||
+    items(week.sessions) ===
+      items(turnOf(program.sessions, program.goal ?? "muscle", naming))
+  );
+}
+
 /** Which run a day more gets: the first kind the plan has not, never a
  * second long one; only easy ones toward a target, whose runs grow. */
 function runIndex(runs: readonly GymPlanSession[], toTarget: boolean): number {
@@ -661,7 +681,9 @@ export function withDays(
     // of another sport: it stays there while the workout that leads to it
     // does, and goes with it (TASK-704).
     const race =
-      target === undefined || week.week !== program.weeks
+      target === undefined ||
+      week.week !== program.weeks ||
+      program.mode === "alternate"
         ? undefined
         : raceOf(week.sessions, program);
     const aside = race !== undefined && race.day !== long?.day;

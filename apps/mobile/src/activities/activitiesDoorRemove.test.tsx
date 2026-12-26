@@ -271,7 +271,7 @@ test("nor from those of the pool, of stretching and of the matches indoors", asy
     });
     keepIndoorWaiting({
       key: "x",
-      run: run as IndoorMatchRequest,
+      run: run as unknown as IndoorMatchRequest,
       match: { halves: [], events: [] } as unknown as MatchRequest,
     });
     keepCourtIndoorWaiting({

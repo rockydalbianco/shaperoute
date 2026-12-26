@@ -449,7 +449,7 @@ test("a pasted tab is a space, and lines stay where the API takes them (TASK-705
   );
   // What waits on the phone from before goes cleaned too: refused, a run to
   // narrow would stay open to everyone.
-  const fetchFn = answers({ status: 200, body: myDrawing });
+  const fetchFn: jest.Mock = answers({ status: 200, body: myDrawing });
   const choice = { ...NOT_CHOSEN, title: "Lake\tloop", description: "a\tb" };
   await saveDrawing(URL, TOKEN, "a", choice, { fetchFn, key: null });
   expect(JSON.parse(String(fetchFn.mock.calls[0][1]?.body))).toMatchObject({

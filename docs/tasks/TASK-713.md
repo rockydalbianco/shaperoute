@@ -1,7 +1,7 @@
 # TASK-713 — L'orologio fermo sul riepilogo ascolta il telefono
 
 **Stato**: In corso
-**Fase**: 3 · **Branch**: `fix/TASK-713-watch-summary-start` (PR #2580, parte A)
+**Fase**: 3 · **Branch**: parte A in main (PR #2580, 2026-12-26, `3b51971e`); parte B da aprire
 
 ## Obiettivo
 
@@ -25,7 +25,8 @@ taglio 1.3.0, subito dopo #2203. Nessun ADR (Coordinatore, 2026-12-26).
 
 - Solo per gli avvii del telefono (il messaggio di avvio e il risveglio di
   Apple): con la fase `finished` l'orologio lascia il riepilogo (`done()`) e
-  poi parte. `start`, che serve anche ai tocchi al polso, non cambia.
+  poi parte. Col messaggio di avvio, solo se lo sport c'è sull'orologio:
+  altrimenti non partirebbe niente e il riepilogo resta. `start`, che serve anche ai tocchi al polso, non cambia.
 - Un avvio mandato prima della fine dell'allenamento sul riepilogo è una copia
   vecchia arrivata in ritardo: il riepilogo resta e non parte niente. Margine
   di 5 s fra i due orologi, come `CLOCK_SLACK_MS` del telefono. Un orologio
@@ -39,7 +40,7 @@ taglio 1.3.0, subito dopo #2203. Nessun ADR (Coordinatore, 2026-12-26).
 
 ## Cosa fare
 
-1. **Parte A (questa PR, taglio 1.3.0)**: Apple Watch.
+1. **Parte A (PR #2580, in main; arriva con la build 1.3.0)**: Apple Watch.
 2. **Parte B (con la prossima build Android)**: la stessa guardia su Wear OS,
    `WorkoutController.start` chiamato per il telefono da `PhoneLink.kt`. Lì
    `sendTrack` legge lo stato di adesso: la traccia deve essere già partita
@@ -49,9 +50,13 @@ taglio 1.3.0, subito dopo #2203. Nessun ADR (Coordinatore, 2026-12-26).
 
 - [x] Test (`SummaryLeaveTests`): avvio nuovo sul riepilogo → lo lascia; avvio
       più vecchio della fine → resta; allenamento in corso → come prima.
-- [ ] `swift test` verde nel workflow «Watch».
-- [ ] Compilazione dell'orologio sul Mac, nel turno del Coordinatore, prima di
-      togliere la bozza.
+- [x] `swift test` verde nel workflow «Watch».
+- [x] Compilazione dell'orologio sul Mac (sessione di TASK-552 F6,
+      2026-12-26): con main, #2203, #2577 e #2557, BUILD SUCCEEDED, 172 test.
+      Nel simulatore: l'avvio nuovo lascia il riepilogo (risveglio di Apple e
+      messaggio del telefono); un avvio di 10 minuti prima e uno sport che
+      l'orologio non ha no; sei allenamenti di fila, sei file salvi. I
+      messaggi del telefono erano imitati.
 - [ ] Al polso, con Luca: «Finish», polso giù senza «Done», avvio dal
       telefono → l'orologio parte; sul telefono due allenamenti distinti e il
       primo intero, anche con l'avvio un secondo dopo «Finish».

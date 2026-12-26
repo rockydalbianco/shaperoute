@@ -9,9 +9,9 @@ import type { Account } from "../account/useAccount";
 import { type DrawingChoice, NOT_CHOSEN } from "../api/drawings";
 import {
   keepForDrawing,
-  keptDrawing,
   loadDrawingOutbox,
   sendWaitingDrawings,
+  waitingDrawing,
 } from "./drawingOutbox";
 import { keepPhoto, loadDrawingPhotos, removePhoto } from "./drawingPhotos";
 import { holdDrawing, onDrawingsPublished, useDrawingsOf } from "./drawingsDoor";
@@ -612,34 +612,75 @@ describe("a run hidden stays hidden (TASK-705)", () => {
     }
   });
 
-  test("with a photo to send or to take off, the file has the run until it went", async () => {
-    // Each its own run: these choices never end, as with the app closed.
-    let n = 0;
-    for (const change of [
-      (key: string) => removePhoto(OWNER, key, 1),
-      (key: string) => keepPhoto(OWNER, key, 1, "AAAA"),
-    ]) {
-      for (const answered of [0, 1]) {
-        files.clear();
-        n += 1;
-        const key = `closed-${n}`;
-        change(key);
-        const { calls, fetchFn } = slow();
-        const door = await doorTo(fetchFn);
-        await act(async () => {
-          void door.current.choose(key, ON);
-          if (answered === 1) {
-            calls[0].answer(taken(SAVED));
-            await waitFor(() => expect(calls).toHaveLength(2));
-          }
-        });
-        // As one the API has: the next round sends the photo alone, and shows
-        // the run to nobody else.
-        expect(keptDrawing(OWNER, key)).toMatchObject({
-          visibility: "everyone",
-          taken: { id: answered === 1 ? myDrawing.id : null },
-        });
+  /** The app closed while `choice` goes, after `answered` answers, and opened
+   * again: the run is under another key, as no form is sending it any more. */
+  async function closedWhile(choice: DrawingChoice, ...answered: Response[]) {
+    const { calls, fetchFn } = slow();
+    const door = await doorTo(fetchFn);
+    closed += 1;
+    const [key, again] = [`closed-${closed}`, `again-${closed}`];
+    const rename = (from: string, to: string) => {
+      for (const [uri, text] of [...files]) {
+        files.delete(uri);
+        files.set(uri.replaceAll(from, to), text.replaceAll(from, to));
       }
+    };
+    rename("the-run", key);
+    await act(async () => {
+      void door.current.choose(key, choice);
+      for (const [i, response] of answered.entries()) {
+        calls[i].answer(response);
+        await waitFor(() => expect(calls).toHaveLength(i + 2));
+      }
+    });
+    rename(key, again);
+    return again;
+  }
+  let closed = 0;
+  /** What a round asks for `key`: method, end of the path, visibility. */
+  async function asked(key: string, ...replies: Parameters<typeof answers>) {
+    const fetchFn = answers(...replies);
+    await sendWaitingDrawings(URL, signedIn.token, OWNER, options(fetchFn));
+    return fetchFn.mock.calls.map(([url, init]) => {
+      const { visibility } =
+        init?.body === undefined ? {} : JSON.parse(String(init.body));
+      const path = String(url).replace(`${URL}/me/activities/${key}/`, "");
+      return [init?.method, path, visibility].filter(Boolean).join(" ");
+    });
+  }
+
+  test("closed before its choice arrived, a run goes with its photo as the form says", async () => {
+    // Only its owner sees it, and nothing waits: «Everyone», with a photo.
+    keepPhoto(OWNER, "the-run", 1, "AAAA");
+    const key = await closedWhile(ON);
+    expect(waitingDrawing(OWNER, key)).toMatchObject(ON);
+    expect(await asked(key, SAVED, SAVED)).toEqual([
+      "PUT drawing everyone",
+      "PUT drawing/photos/1",
+    ]);
+    expect(loadDrawingOutbox()).toEqual([]);
+  });
+
+  test("closed before its narrowing arrived, no photo goes to more than chosen", async () => {
+    keepPhoto(OWNER, "the-run", 1, "AAAA");
+    const key = await closedWhile({ ...ON, visibility: "followers" });
+    expect(await asked(key, SAVED, SAVED)).toEqual([
+      "PUT drawing followers",
+      "PUT drawing/photos/1",
+    ]);
+  });
+
+  test("closed after it, what is left goes alone", async () => {
+    for (const [change, call] of [
+      [() => removePhoto(OWNER, "the-run", 1), "DELETE drawing/photos/1"],
+      [() => keepPhoto(OWNER, "the-run", 1, "AAAA"), "PUT drawing/photos/1"],
+    ] as const) {
+      files.clear();
+      change();
+      const key = await closedWhile(ON, taken(SAVED));
+      const reply = call.startsWith("DELETE") ? { status: 204 } : SAVED;
+      expect(await asked(key, reply)).toEqual([call]);
+      expect(loadDrawingOutbox()).toEqual([]);
     }
   });
 
@@ -663,12 +704,15 @@ describe("a run hidden stays hidden (TASK-705)", () => {
     }
   });
 
-  test("a round beside the form leaves it the photos it is sending", async () => {
+  test("a round beside the form leaves it the run it is sending", async () => {
     keepPhoto(OWNER, "a", 1, "AAAA");
     const { calls, fetchFn } = slow();
     const door = await doorTo(fetchFn);
     await act(async () => {
       const chosen = door.current.choose("a", ON);
+      const before = answers();
+      await sendWaitingDrawings(URL, signedIn.token, OWNER, options(before));
+      expect(before).not.toHaveBeenCalled();
       calls[0].answer(taken(SAVED));
       await waitFor(() => expect(calls).toHaveLength(2));
       const beside = answers();

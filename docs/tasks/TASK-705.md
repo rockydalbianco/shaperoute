@@ -263,8 +263,9 @@ Dalla rilettura della #2605 (2026-12-27), **fatti nella PR B**:
 - ogni scelta nel file ha un timbro: fatta, cambiata e rifatta mentre una
   risposta tarda, non viene presa per la prima;
 - finché una corsa ha foto da mandare o da togliere, un ordine o dei capi, resta
-  nel file come «già presa»: con l'app chiusa a metà, il giro dopo continua. Non
-  se il file è già pieno. Non si è scelto di mandare un DELETE per ogni segno
+  nel file: con l'app chiusa a metà, il giro dopo continua. «Già presa» solo
+  dopo il sì del server; prima parte intera, come dice il modulo. Non se il file
+  è già pieno. Non si è scelto di mandare un DELETE per ogni segno
   senza corsa nel file: cancellerebbe una foto messa lì da un altro telefono;
 - un «Solo io» rifiutato resta in coda, e il giro nasconde la corsa senza tag;
 - un post di sole foto parte senza caratteri di controllo e, se rifiutato, senza
@@ -274,6 +275,15 @@ Dalla rilettura della #2605 (2026-12-27), **fatti nella PR B**:
 
 Restano i segni di foto tolte lasciati dalla versione di prima senza niente nel
 file: escono al prossimo salvataggio di quella corsa.
+
+Dal delta della #2605 (6600c482), restano da fare, uguali a com'erano:
+
+- due scelte rifiutate di fila mentre aspetta un «Solo io»: la seconda rimette
+  la prima rifiutata, e la corsa finisce ai follower. Va rimessa l'ultima non
+  rifiutata;
+- un rifiuto dei capi taggati che arriva tardi si applica anche a una lista già
+  cambiata, o dopo un «Solo io»: il capo corretto esce dal telefono. Va guardato
+  se la lista è ancora quella mandata.
 
 ## Esito
 

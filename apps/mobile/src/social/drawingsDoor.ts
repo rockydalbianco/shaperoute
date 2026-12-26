@@ -585,10 +585,9 @@ export function useDrawingsOf(
       const before = keptDrawing(owner, runKey);
       const inPlace = before !== null && keepForDrawing(mine);
       if (before === null) {
-        // With nothing there, what goes after it: a photo to take off would be
-        // forgotten with the app closed now, and still seen. As one the API
-        // has, it shows the run to nobody else whatever becomes of this one.
-        keepForRest(mine, { id: null });
+        // With nothing there, one with a photo to send or to take off: that
+        // would be forgotten with the app closed now, and still seen.
+        keepForRest(mine);
       }
       if (!isSeen(choice.visibility)) {
         // Whatever its answer, the API may take it and let the photos go.
@@ -722,7 +721,12 @@ export function useDrawingsOf(
       if (sessionOver) {
         // Told that it failed, the form goes back to the one before: so does
         // the file, but for one that fewer see, which goes at the next sign-in.
-        if (before !== null && seenBy(choice.visibility) >= seenBy(before.visibility)) {
+        if (before === null) {
+          // What goes after it stays, as of one the API has: it shows the run
+          // to nobody else.
+          forgetForDrawing(owner, runKey);
+          keepForRest(mine, { id: null });
+        } else if (seenBy(choice.visibility) >= seenBy(before.visibility)) {
           keepForDrawing(before, before.taken);
         }
         return failed;

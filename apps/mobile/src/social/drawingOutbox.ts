@@ -189,10 +189,10 @@ export function dropForDrawing(item: DrawingKept): void {
   }
 }
 
-/** Keeps `choice` as the API has it, for what goes after it: with it in the
- * file a round sends that, should the app be closed first. Only with room
- * for it; the item kept, or null. */
-export function keepForRest(choice: DrawingWaiting, taken: Taken): DrawingKept | null {
+/** Keeps `choice` for what goes after it: with it in the file a round sends
+ * that, should the app be closed first. `taken` when the API has it, or is not
+ * to have it from here. Only with room for it; the item kept, or null. */
+export function keepForRest(choice: DrawingWaiting, taken?: Taken): DrawingKept | null {
   const { owner, key } = choice;
   const list = loadKept();
   const hasRoom =
@@ -206,12 +206,12 @@ export function keepForRest(choice: DrawingWaiting, taken: Taken): DrawingKept |
     : null;
 }
 
-/** The runs whose photos the form is sending now: a round beside it leaves
- * them to it, or each would go twice. */
+/** The runs the form is sending now: a round beside it leaves them to it, or
+ * their photos would go twice, and a choice the form is told is refused would
+ * go again without its tag. */
 const inForm = new Map<string, number>();
 
-/** Says that the form sends the rest of the run, until the function returned
- * is called. */
+/** Says that the form sends the run, until the function returned is called. */
 export function sendingFromForm(owner: number, key: string): () => void {
   const run = `${owner}/${key}`;
   inForm.set(run, (inForm.get(run) ?? 0) + 1);
@@ -357,7 +357,7 @@ async function sendRound(
   // to send what goes after it, and how many times.
   const tried = new Map<string, { sent: DrawingKept; rest: boolean; n: number }>();
   const isLeft = (item: DrawingKept): boolean => {
-    if (item.taken !== undefined && inForm.has(`${owner}/${item.key}`)) {
+    if (inForm.has(`${owner}/${item.key}`)) {
       return false;
     }
     const last = tried.get(item.key);

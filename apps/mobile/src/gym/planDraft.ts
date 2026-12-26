@@ -6,7 +6,7 @@ import {
 } from "@shaperoute/shared-types";
 
 import { t } from "../i18n";
-import { mended, withoutLostTarget } from "./planWizardDays";
+import { bodyDaysIn, mended, withoutLostTarget } from "./planWizardDays";
 import { programItemCount, sessionsOfWeek } from "./program";
 import { dayLetter } from "./proposal";
 import {
@@ -57,6 +57,11 @@ export type PlanDraft = {
   /** What each week by hand was written toward, by its number in `program`:
    * for another long day, target or length it may not fit any more. */
   writtenFor: Readonly<Record<number, Ladder | null>>;
+  /** Which days of `program` were made for bodyweight, the others without a
+   * run or a day out for the gym. Not read from their exercises, which can
+   * all be changed for others: it is what was chosen, and changes only with
+   * the days. */
+  bodyDays: readonly number[];
 };
 
 /** A plan as it was opened; null in its place for a new one. */
@@ -108,6 +113,7 @@ export function draftOf(program: GymProgram, startsOn: string): PlanDraft {
     program,
     startsOn,
     writtenFor: Object.fromEntries(program.custom.map((one) => [one.week, ladder])),
+    bodyDays: bodyDaysIn(program),
   };
 }
 

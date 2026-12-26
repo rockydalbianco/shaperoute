@@ -562,7 +562,7 @@ export function sessionLetter(index: number): string {
  * day more gets the guide's workout or run, a day less drops the last one.
  * A day out stays on its day, or goes where `outDays` says, from its day to
  * the new one, and is dropped when it is not there (TASK-704). A workout is
- * the gym's or bodyweight by its exercises, or by the day it had: `bodyWas`,
+ * the gym's or bodyweight by its exercises, or by the day it had: `bodyDaysWere`,
  * when the guide knows it, so one remade by hand stays where it was.
  * The weeks written by hand follow their workouts' days. */
 export function withDays(
@@ -572,7 +572,7 @@ export function withDays(
   runDays: number[] = program.sessions.filter(isRunDay).map((one) => one.day),
   bodyDays: number[] = program.sessions.filter(isBodyweightDay).map((one) => one.day),
   outDays?: ReadonlyMap<number, number>,
-  bodyWas?: readonly number[],
+  bodyDaysWere?: readonly number[],
 ): GymProgram {
   // The others go round the days out (TASK-461 B).
   const placed = program.sessions
@@ -599,7 +599,7 @@ export function withDays(
   const goal = program.goal ?? "muscle";
   const equipment = equipmentOf(program);
   const isBody = (one: GymPlanSession) =>
-    bodyWas === undefined ? isBodyweightDay(one) : bodyWas.includes(one.day);
+    bodyDaysWere === undefined ? isBodyweightDay(one) : bodyDaysWere.includes(one.day);
   const strength = program.sessions
     .filter((one) => one.run === undefined && one.outing === undefined)
     .sort(byDay);

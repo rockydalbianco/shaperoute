@@ -84,7 +84,9 @@ const onDays = (
     (sport) => days[sport] ?? [],
     { t: (text) => text, language: "en" },
     () => "Day",
+    draft.bodyDays,
   ),
+  bodyDays: days.body ?? [],
 });
 
 const come = (draft: PlanDraft, opened: OpenedPlan, today = TODAY) =>

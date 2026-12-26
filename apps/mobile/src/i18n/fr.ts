@@ -5943,8 +5943,8 @@ export const FR: Table = {
   "Recent@@exercises": "Récents",
   // end of TASK-653
   // TASK-704: a plan the API refused
-  "Only on this phone: your account couldn't save this plan. Touch «Edit», check its days and save it again.":
-    "Seulement sur ce téléphone : ton compte n'a pas pu enregistrer ce plan. Touche «Modifier», vérifie les jours et enregistre-le à nouveau.",
+  "Only on this phone: your account couldn't save this plan. Open it, check it and save it again.":
+    "Seulement sur ce téléphone : ton compte n'a pas pu enregistrer ce plan. Ouvre-le, vérifie-le et enregistre-le à nouveau.",
   // The weeks by hand a shorter plan has no room for (approved 2026-12-26)
   "{count} week you wrote by hand no longer fits in the plan and will not be saved.":
     "{count} semaine écrite à la main n'entre plus dans le plan et ne sera pas enregistrée.",

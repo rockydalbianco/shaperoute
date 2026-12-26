@@ -3,11 +3,15 @@
  * workouts, which the API refuses; what was changed by hand stays; «Continue»
  * is not left grey; and in «Weeks» a day out never offers exercises.
  */
-import type { GymPlan, GymPlanSession, GymProgram } from "@shaperoute/shared-types";
+import type {
+  GymPlan,
+  GymPlanItem,
+  GymPlanSession,
+  GymProgram,
+} from "@shaperoute/shared-types";
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 
 import { GymPlanWizard, type WizardDraft } from "./GymPlanWizard";
-import { keptOnDays } from "./planWizardDays";
 import { sessionOn, sessionsOfWeek } from "./program";
 
 jest.mock("expo-file-system", () => {
@@ -22,8 +26,6 @@ jest.mock("expo-file-system", () => {
   }
   return { File, Paths: { document: { uri: "file:///documents/" } } };
 });
-
-const NAMING = { t: (text: string) => text, language: "en" as const };
 
 const press = (testID: string) => fireEvent.press(screen.getByTestId(testID));
 
@@ -495,22 +497,111 @@ describe("each workout stays on its day", () => {
   });
 });
 
-test("a gym workout remade with no weights stays, back to the days and on", async () => {
-  const pushUps: GymPlanSession = {
-    ...GYM,
-    name: "Mine",
-    items: [{ exercise: "push_up", kind: "bodyweight", sets: 3, reps: 12 }],
+// What a workout is, the gym's or bodyweight, is said by the day it was made
+// for; its exercises can be changed for others (the review of TASK-704).
+describe("gym and bodyweight days, their exercises changed for others", () => {
+  const PUSH: GymPlanItem = {
+    exercise: "push_up",
+    kind: "bodyweight",
+    sets: 3,
+    reps: 12,
   };
-  const bodyweight: GymPlanSession = { ...pushUps, day: 3, name: "Body" };
-  const squats: GymPlanSession = { ...GYM, day: 5, name: "Legs" };
-  const daysOf = (sport: string) => ({ gym: [1, 5], body: [3] })[sport] ?? [];
-  // Monday was the gym's when its exercises were changed.
-  const program = kept([pushUps, bodyweight, squats]).program as GymProgram;
-  const again = keptOnDays(program, program, daysOf, NAMING, () => "Day", [3]);
-  expect(again.sessions).toEqual([pushUps, bodyweight, squats]);
-  // Known only by its exercises it was thrown away.
-  const before = keptOnDays(program, program, daysOf, NAMING, () => "Day");
-  expect(before.sessions).not.toEqual(again.sessions);
+  const BENCH = GYM.items[0];
+  const gym = { ...GYM, name: "Gym", items: [BENCH] };
+  const body = { ...GYM, day: 3, name: "Body", items: [PUSH] };
+  const what = (program: GymProgram) =>
+    program.sessions.map((one) => [one.day, one.name, one.items[0]?.exercise]);
+
+  /** Changes the exercise of the workout shown for the other kind's. */
+  async function remade(tab: number, item: GymPlanItem) {
+    await press(`wizard-tab-${tab}`);
+    await press("session-item-0");
+    await press("session-swap-0");
+    await press("group-chest");
+    await press(`exercise-${item.exercise}`);
+  }
+
+  async function toTheDaysOf() {
+    while (screen.queryByTestId("wizard-day-1") === null) {
+      await press("wizard-back");
+    }
+  }
+
+  async function save() {
+    while (screen.queryByTestId("plan-name") === null) {
+      await press("wizard-next");
+    }
+    await press("wizard-next");
+  }
+
+  const dayIs = (day: number) =>
+    String(screen.getByTestId(`wizard-day-${day}`).props.accessibilityLabel);
+
+  /** Touches `day` until it is `label`. */
+  async function make(day: number, label: string) {
+    for (let i = 0; !dayIs(day).endsWith(`: ${label}`); i += 1) {
+      expect(i).toBeLessThan(8);
+      await press(`wizard-day-${day}`);
+    }
+  }
+
+  test("both remade, one moved: each keeps its exercises, on and back and on", async () => {
+    const saved = await opened(kept([gym, body]), "plan");
+    await remade(0, PUSH);
+    await remade(1, BENCH);
+    await toTheDaysOf();
+    await make(3, "Rest");
+    await make(4, "Bodyweight");
+    await press("wizard-next");
+    await toTheDaysOf();
+    await save();
+    expect(what(saved())).toEqual([
+      [1, "Gym", "push_up"],
+      [4, "Body", "bench_press"],
+    ]);
+  });
+
+  test("the bodyweight day taken off and put back is the one it was", async () => {
+    const saved = await opened(kept([gym, body]), "plan");
+    await toTheDaysOf();
+    await make(3, "Rest");
+    await press("wizard-next");
+    await toTheDaysOf();
+    await make(3, "Bodyweight");
+    await save();
+    expect(saved().sessions).toEqual([gym, body]);
+  });
+
+  test("the two days changed for one another, twice", async () => {
+    const saved = await opened(kept([gym, body]), "plan");
+    await remade(0, PUSH);
+    await toTheDaysOf();
+    await make(1, "Bodyweight");
+    await make(3, "Gym");
+    await press("wizard-next");
+    await toTheDaysOf();
+    await make(1, "Gym");
+    await make(3, "Bodyweight");
+    await save();
+    expect(what(saved())).toEqual([
+      [1, "Gym", "push_up"],
+      [3, "Body", "push_up"],
+    ]);
+  });
+
+  test("saved so and opened again, nothing goes at the first change", async () => {
+    // Its exercises say both are bodyweight now, and so does the page.
+    const saved = await opened(kept([{ ...gym, items: [PUSH] }, body]), "plan");
+    await toTheDaysOf();
+    expect([dayIs(1), dayIs(3)]).toEqual(["Mon: Bodyweight", "Wed: Bodyweight"]);
+    await make(3, "Rest");
+    await make(5, "Bodyweight");
+    await save();
+    expect(what(saved())).toEqual([
+      [1, "Gym", "push_up"],
+      [5, "Body", "push_up"],
+    ]);
+  });
 });
 
 test("in a single week a ride and a run say nothing of the others", async () => {

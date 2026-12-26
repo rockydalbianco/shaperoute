@@ -9,6 +9,7 @@
  * with PLAN_SEED. A failure prints the seed and the steps that made it.
  */
 import type {
+  GymPlanItem,
   GymPlanSession,
   GymPlanTarget,
   GymProgram,
@@ -116,10 +117,30 @@ function trainingDay(
   };
 }
 
+const BENCH: GymPlanItem = {
+  exercise: "bench_press",
+  kind: "load",
+  sets: 4,
+  reps: 10,
+  load_kg: 40,
+};
+const PUSH: GymPlanItem = {
+  exercise: "push_up",
+  kind: "bodyweight",
+  sets: 3,
+  reps: 12,
+};
+
+const bodyDay = (day: number): GymPlanSession => ({
+  day,
+  name: `Body ${day}`,
+  items: [PUSH],
+});
+
 const gymDay = (day: number): GymPlanSession => ({
   day,
   name: `Gym ${day}`,
-  items: [{ exercise: "bench_press", kind: "load", sets: 4, reps: 10, load_kg: 40 }],
+  items: [BENCH],
 });
 
 /** Someone's plan, sound: its weeks lead to its target step by step. */
@@ -160,7 +181,9 @@ function anyPlan(roll: Dice, today: string): GymProgram {
                 ? start
                 : Math.max(step, Math.round(start / 2 / step) * step),
             )
-          : gymDay(day),
+          : roll.below(3) === 0
+            ? bodyDay(day)
+            : gymDay(day),
       )
       .sort((a, b) => a.day - b.day),
     custom: [],
@@ -184,6 +207,8 @@ type Now = {
   opened: OpenedPlan;
   draft: PlanDraft;
   steps: string[];
+  /** A workout the last step lost while its sport had a day for it. */
+  gone?: string | null;
 };
 
 const come = (now: Now): SettledPlan => settled(now.draft, now.opened, now.today);
@@ -221,16 +246,48 @@ const withLong = (program: GymProgram, by: number): GymProgram => {
   };
 };
 
+/** What a day of the draft was made for. */
+function doorOfDay(draft: PlanDraft, one: GymPlanSession): PlanSport {
+  return one.run !== undefined || one.outing !== undefined
+    ? sportOfSession(one)
+    : draft.bodyDays.includes(one.day)
+      ? "body"
+      : "gym";
+}
+
+/** A workout of the gym, or bodyweight, that `next` has not while its kind
+ * has the days for all it had; or that did not come back with its days. */
+function goneFrom(draft: PlanDraft, next: PlanDraft, opened: OpenedPlan) {
+  const of = (one: PlanDraft, door: PlanSport) =>
+    one.program.sessions
+      .filter((session) => doorOfDay(one, session) === door)
+      .map((session) => JSON.stringify([session.name, session.items]));
+  for (const door of ["gym", "body"] as const) {
+    const had = of(draft, door);
+    const now = of(next, door);
+    const from =
+      had.length > 0
+        ? had
+        : of(draftOf(opened.program, opened.program.starts_on), door);
+    const lost = from.find((one) => !now.includes(one));
+    if (now.length >= from.length && lost !== undefined) {
+      return `gone from the ${door}: ${lost}`;
+    }
+  }
+  return null;
+}
+
 /** One more step of the guide, any of them. */
 function step(now: Now, roll: Dice): Now {
   const { draft, opened, today } = now;
   const did = (what: string, next: PlanDraft): Now => ({
     ...now,
+    gone: null,
     draft: next,
     steps: [...now.steps, what],
   });
   const comes = come(now);
-  switch (roll.below(10)) {
+  switch (roll.below(11)) {
     case 0: {
       const day = roll.of([today, mondayAfter(today), opened.program.starts_on]);
       return canStartOn(draft.program, day, opened, today)
@@ -257,7 +314,7 @@ function step(now: Now, roll: Dice): Now {
     case 5: {
       // Every day of the week given again: some to where they were.
       const { program } = draft;
-      const doors: PlanSport[] = ["gym"];
+      const doors: PlanSport[] = ["gym", "body"];
       if (opened.program.target !== undefined) {
         doors.push(doorOf(opened.program.target));
       }
@@ -267,7 +324,7 @@ function step(now: Now, roll: Dice): Now {
           return [
             day,
             roll.below(3) > 0
-              ? had && sportOfSession(had)
+              ? had && doorOfDay(draft, had)
               : roll.of([...doors, undefined, undefined]),
           ];
         }),
@@ -277,10 +334,22 @@ function step(now: Now, roll: Dice): Now {
       }
       const daysOf = (sport: PlanSport) =>
         [...given].flatMap(([day, one]) => (one === sport ? [day] : []));
-      return did(`days ${[...given].map(([day, one]) => `${day}:${one ?? "-"}`)}`, {
+      const next: PlanDraft = {
         ...draft,
-        program: keptOnDays(program, opened.program, daysOf, naming, nameOf),
-      });
+        program: keptOnDays(
+          program,
+          opened.program,
+          daysOf,
+          naming,
+          nameOf,
+          draft.bodyDays,
+        ),
+        bodyDays: daysOf("body"),
+      };
+      return {
+        ...did(`days ${[...given].map(([day, one]) => `${day}:${one ?? "-"}`)}`, next),
+        gone: goneFrom(draft, next, opened),
+      };
     }
     case 6: {
       const week = 2 + roll.below(Math.max(1, comes.program.weeks - 1));
@@ -306,6 +375,20 @@ function step(now: Now, roll: Dice): Now {
           : { ...one, run: { ...one.run, distance_m: 1000 } };
       });
       return did(`week ${week} by hand`, withWeek(draft, comes, week, next));
+    }
+    case 9: {
+      // The exercises of a workout changed for those of the other kind.
+      const { program } = draft;
+      const which = roll.below(program.sessions.length);
+      const sessions = program.sessions.map((one, i) =>
+        i === which && one.items.length > 0
+          ? { ...one, items: [one.items[0].exercise === "push_up" ? BENCH : PUSH] }
+          : one,
+      );
+      return did(`day ${program.sessions[which]?.day} remade`, {
+        ...draft,
+        program: { ...program, sessions },
+      });
     }
     case 8: {
       // The long run said in minutes, or a workout's name typed badly.
@@ -522,7 +605,7 @@ function play(seed: number): { steps: string[]; wrong: string | null } {
   }
   for (let i = 0; i < STEPS; i += 1) {
     now = step(now, roll);
-    const wrong = wrongWith(now);
+    const wrong = now.gone ?? wrongWith(now);
     if (wrong !== null) {
       return { steps: now.steps, wrong };
     }

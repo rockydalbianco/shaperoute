@@ -1,5 +1,6 @@
 import type { GymPlanSession, GymProgram } from "@shaperoute/shared-types";
 
+import { isBodyweightDay } from "./bodyweight";
 import { isLongKind, isRunDay, type Naming, placedOn, withDays } from "./proposal";
 import { sessionsOfWeek } from "./program";
 import { type PlanSport, sportOfSession } from "./SportsDoor";
@@ -112,23 +113,34 @@ function withMore(
 type DaysOf = (sport: PlanSport) => readonly number[];
 type NameOf = (day: Omit<GymPlanSession, "name">) => string;
 
-const doorOf = (one: GymPlanSession) =>
-  sportOfSession(one) as (typeof BACK_DOORS)[number];
-
 /** The sports whose workouts come back as they were opened. */
-const BACK_DOORS = ["run", ...OUTING_DOORS] as const;
+const BACK_DOORS = ["gym", "body", "run", ...OUTING_DOORS] as const;
+
+const isStrength = (one: GymPlanSession) =>
+  one.run === undefined && one.outing === undefined;
+
+/** The days of `program` with a workout of bodyweight exercises. What a day
+ * is for is asked to the draft after that: its exercises can be changed. */
+export function bodyDaysIn(program: GymProgram): number[] {
+  return program.sessions.filter(isBodyweightDay).map((one) => one.day);
+}
+
+/** Whether a workout of a plan with the bodyweight days `bodyDays` is of
+ * `door`. */
+function isOf(door: PlanSport, one: GymPlanSession, bodyDays: readonly number[]) {
+  return isStrength(one)
+    ? door === (bodyDays.includes(one.day) ? "body" : "gym")
+    : door === sportOfSession(one);
+}
 
 /** The workouts of a door on its days: from the old day to the new one. */
 function placedDoor(
   program: GymProgram,
   door: PlanSport,
   days: readonly number[],
+  bodyDays: readonly number[],
 ): { own: GymPlanSession[]; placed: Map<number, number> } {
-  const own = program.sessions.filter(
-    (one) =>
-      (one.run !== undefined || one.outing !== undefined) &&
-      sportOfSession(one) === door,
-  );
+  const own = program.sessions.filter((one) => isOf(door, one, bodyDays));
   const long = longDayOf(program);
   return {
     own,
@@ -143,7 +155,9 @@ function placedDoor(
 /** Where the days out of `program` go on the days their sports have now. */
 export function outingDaysOn(program: GymProgram, daysOf: DaysOf): Map<number, number> {
   return new Map(
-    OUTING_DOORS.flatMap((door) => [...placedDoor(program, door, daysOf(door)).placed]),
+    OUTING_DOORS.flatMap((door) => [
+      ...placedDoor(program, door, daysOf(door), []).placed,
+    ]),
   );
 }
 
@@ -179,7 +193,7 @@ function moreOf(
  * `program`, a plan kept, on the days its sports have now. A sport whose
  * days were taken off and are back has again the workouts of `opened`, the
  * plan as it was opened, also in the weeks by hand; its days more are easy.
- * `bodyWas`: see `withDays`.
+ * `bodyDays`: those of `program`.
  */
 export function keptOnDays(
   program: GymProgram,
@@ -187,16 +201,17 @@ export function keptOnDays(
   daysOf: DaysOf,
   naming: Naming,
   nameOf: NameOf,
-  bodyWas?: readonly number[],
+  bodyDays: readonly number[],
 ): GymProgram {
+  const bodyThen = bodyDaysIn(opened);
   const back = BACK_DOORS.filter(
     (door) =>
       daysOf(door).length > 0 &&
-      placedDoor(program, door, []).own.length === 0 &&
-      placedDoor(opened, door, []).own.length > 0,
+      placedDoor(program, door, [], bodyDays).own.length === 0 &&
+      placedDoor(opened, door, [], bodyThen).own.length > 0,
   );
   const returned = back.flatMap((door) => {
-    const { own, placed } = placedDoor(opened, door, daysOf(door));
+    const { own, placed } = placedDoor(opened, door, daysOf(door), bodyThen);
     return own.flatMap((one) => {
       const day = placed.get(one.day);
       return day === undefined ? [] : [{ from: one.day, door, day }];
@@ -206,18 +221,18 @@ export function keptOnDays(
   const again = (sessions: readonly GymPlanSession[]) =>
     returned.flatMap(({ from, door, day }) =>
       sessions
-        .filter((one) => one.day === from && sportOfSession(one) === door)
+        .filter((one) => one.day === from && isOf(door, one, bodyThen))
         .map((one) => ({ ...one, day })),
     );
   const taken = new Set(returned.map((one) => one.day));
   const on = withDays(
     program,
-    [...daysOf("gym")],
+    daysOf("gym").filter((day) => !taken.has(day)),
     naming,
     daysOf("run").filter((day) => !taken.has(day)),
-    [...daysOf("body")],
+    daysOf("body").filter((day) => !taken.has(day)),
     outingDaysOn(program, daysOf),
-    bodyWas,
+    bodyDays,
   );
   const whole = withMore(on.sessions, again(opened.sessions));
   const more = OUTING_DOORS.flatMap((door) =>
@@ -244,7 +259,7 @@ export function keptOnDays(
           target !== undefined &&
           week.week === opened.weeks &&
           isLongDay(one, target) &&
-          back.includes(doorOf(one));
+          back.some((door) => isOf(door, one, bodyThen));
         // The race can be on a day of no other week; its distance is that of
         // the target now.
         const race = guides.find(isRace);

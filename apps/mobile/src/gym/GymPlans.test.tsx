@@ -863,7 +863,7 @@ test("a plan the API refuses says it is only on this phone (TASK-704)", async ()
   expect(
     within(screen.getByTestId("gym-plan-program")).getByTestId("gym-plan-refused"),
   ).toHaveTextContent(
-    "Only on this phone: your account couldn't save this plan. Touch «Edit», check its days and save it again.",
+    "Only on this phone: your account couldn't save this plan. Open it, check it and save it again.",
   );
 });
 

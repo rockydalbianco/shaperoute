@@ -293,7 +293,7 @@ function RefusedPlan({ full }: { full: boolean }) {
       {full
         ? t("You already have 20 plans: delete one to add this.")
         : t(
-            "Only on this phone: your account couldn't save this plan. Touch «Edit», check its days and save it again.",
+            "Only on this phone: your account couldn't save this plan. Open it, check it and save it again.",
           )}
     </Text>
   );

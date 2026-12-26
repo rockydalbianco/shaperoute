@@ -339,9 +339,8 @@ export function GymPlanWizard({
   const [bodyDays, setBodyDays] = useState<number[]>(
     firstDays?.body ?? keptDaysOf("body"),
   );
-  // Those the program has: a workout remade by hand is still of its day,
-  // whatever its exercises (TASK-704).
-  const [bodyWas, setBodyWas] = useState<number[]>(bodyDays);
+  // Those of the program, until the days are given again (planDraft.ts).
+  const [bodyDaysOf, setBodyDaysOf] = useState<readonly number[]>(bodyDays);
   const [equipment, setEquipment] = useState<Equipment>(
     kept === null ? "none" : equipmentOf(kept),
   );
@@ -536,7 +535,7 @@ export function GymPlanWizard({
           (sport) => (sport === "run" ? runs : daysOf(sport)),
           naming,
           nameOfDay,
-          bodyWas,
+          bodyDaysOf,
         ),
         current.runner ?? runner,
       );
@@ -555,7 +554,7 @@ export function GymPlanWizard({
       runs,
       bodyDays,
       outingDaysOn(again, daysOf),
-      bodyWas,
+      bodyDaysOf,
     );
     return withRunsFitted(
       current,
@@ -694,7 +693,7 @@ export function GymPlanWizard({
   /** The plan as it is now, and what it comes to: all that is shown of its
    * weeks and all that is saved is worked out there (planDraft.ts). */
   const draft: PlanDraft | null =
-    program === null ? null : { program, startsOn, writtenFor };
+    program === null ? null : { program, startsOn, writtenFor, bodyDays: bodyDaysOf };
   const now = draft === null ? null : settled(draft, opened, todayIso);
 
   function change(next: PlanDraft) {
@@ -789,7 +788,7 @@ export function GymPlanWizard({
         };
         setOthers(withOthers);
         setBaseShape(shape);
-        setBodyWas(bodyDays);
+        setBodyDaysOf(bodyDays);
         if (
           targetDoor !== null &&
           aim?.kind === "keepFit" &&

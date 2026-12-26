@@ -54,6 +54,19 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .SAVE_AS_PLAN_ON,
   ],
   [
+    "«For reps» (TASK-640)",
+    () =>
+      jest.requireActual<typeof import("../gym/repTableOn")>("../gym/repTableOn")
+        .REP_TABLE_ON,
+  ],
+  [
+    "«Recent» in «+ Exercise» (TASK-653)",
+    () =>
+      jest.requireActual<typeof import("../gym/recentExercisesOn")>(
+        "../gym/recentExercisesOn",
+      ).RECENT_EXERCISES_ON,
+  ],
+  [
     "the map under the import form's track (TASK-668)",
     () =>
       jest.requireActual<typeof import("../imports/importFormMapOn")>(
@@ -103,6 +116,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
       ).LOGBOOK_GOAL_ON,
   ],
   [
+    "the records of a flight (TASK-665)",
+    () =>
+      jest.requireActual<typeof import("../air/flightRecordsOn")>(
+        "../air/flightRecordsOn",
+      ).FLIGHT_RECORDS_ON,
+  ],
+  [
     "the flight note (TASK-659)",
     () =>
       jest.requireActual<typeof import("../air/flightNotesSwitch")>(
@@ -116,10 +136,23 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .GYM_SHARE_CARD_ON,
   ],
   [
+    "the ready looks of «Share» (TASK-699)",
+    () =>
+      jest.requireActual<typeof import("../share/looks/shareLooksOn")>(
+        "../share/looks/shareLooksOn",
+      ).SHARE_LOOKS_ON,
+  ],
+  [
     "the video of a gym workout (TASK-669)",
     () =>
       jest.requireActual<typeof import("../gym/gymShareOn")>("../gym/gymShareOn")
         .GYM_SHARE_VIDEO_ON,
+  ],
+  [
+    "«New best» at the end of a workout (TASK-664)",
+    () =>
+      jest.requireActual<typeof import("../gym/newBestOn")>("../gym/newBestOn")
+        .NEW_BEST_ON,
   ],
   [
     "the page of «My cycle», without the fertile days (TASK-673)",
@@ -133,6 +166,12 @@ const SWITCHES: readonly [string, () => boolean][] = [
       jest.requireActual<typeof import("../body/measureMonthOn")>(
         "../body/measureMonthOn",
       ).MEASURE_MONTH_ON,
+  ],
+  [
+    "the black-and-yellow look (TASK-666)",
+    () =>
+      jest.requireActual<typeof import("../theme/blackYellow")>("../theme/blackYellow")
+        .BLACK_YELLOW_ON,
   ],
   [
     "«Prevention» (TASK-634)",

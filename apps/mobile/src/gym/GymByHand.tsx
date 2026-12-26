@@ -68,7 +68,8 @@ export function GymByHand({
 }: Props) {
   const { owner } = useActivitiesDoor();
   const plans = useKeptPlans();
-  const { saveRequest } = useGymOutbox(fetchFn);
+  // On the app's return GymWorkoutHost, always there, sends what waits.
+  const { saveRequest } = useGymOutbox(fetchFn, false);
   const [first] = useState(() => firstTime(now()));
   const [day, setDay] = useState(first.day);
   const [startText, setStartText] = useState(clockText(first.startMin));

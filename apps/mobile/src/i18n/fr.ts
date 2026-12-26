@@ -5755,6 +5755,19 @@ export const FR: Table = {
   "Written by you. Kept on this phone only.":
     "Saisi par toi. Gardé uniquement sur ce téléphone.",
   // end of TASK-645
+  // TASK-693 A2: src/fishing/, approved by the user on 2026-12-25: «Sì, approvo»
+  Catch: "Prise",
+  "Before your first catch": "Avant ta première prise",
+  "MuW is your fishing diary. It does not replace your official catch record or the rules of the lake: check those yourself.":
+    "MuW est ton carnet de pêche personnel. Il ne remplace ni le carnet de captures officiel ni les règles du lac : vérifie-les toi-même.",
+  "Your spots, catches and photos stay on this phone. If you delete the app or change phone without a backup, you lose them.":
+    "Tes coins, tes prises et tes photos restent sur ce téléphone. Si tu supprimes l'app ou changes de téléphone sans sauvegarde, tu les perds.",
+  "Catch saved": "Prise enregistrée",
+  "No position yet: the catch is saved without a spot.":
+    "Pas encore de position : la prise est enregistrée sans l'endroit.",
+  "You already have 1000 catches: delete one to add this.":
+    "Tu as déjà 1000 prises : supprimes-en une pour ajouter celle-ci.",
+  // end of TASK-693 A2
   // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
   // (texts to be confirmed by the user, 2026-12-25)
   "Your highest flight": "Ton vol le plus haut",
@@ -6151,6 +6164,10 @@ export const FR: Table = {
   "Post@@format": "Publication",
   Story: "Story",
   // end of TASK-669 A1
+  // TASK-699 A2: the ready looks of «Share» (texts approved 2026-12-25)
+  "Night map": "Carte de nuit",
+  Print: "Affiche",
+  // end of TASK-699 A2
   // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
   "Quick add": "Ajout rapide",
   "Just the calories, no food or grams": "Juste les calories, sans aliment ni grammes",

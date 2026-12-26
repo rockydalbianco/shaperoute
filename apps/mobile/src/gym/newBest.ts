@@ -5,7 +5,7 @@ import {
   MAX_ESTIMATED_REPS,
 } from "@shaperoute/shared-types";
 
-import { weightLabel } from "../body/bodyUnits";
+import { weightIn, weightLabel } from "../body/bodyUnits";
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { clockLabel } from "../navigation/freeRun";
@@ -16,6 +16,7 @@ import { estimated1rm, historyKey } from "./exerciseHistory";
 import { recordName } from "./ExerciseHistoryPage";
 import { setLabel } from "./ExerciseList";
 import { type Entry, entryOf } from "./setKinds";
+import { WEIGHT_HELPS } from "./weightHelps";
 
 /**
  * «New best» at the end of a workout (TASK-664): which of the exercises just
@@ -36,12 +37,17 @@ export type NewBest = {
 
 type Beaten = Pick<NewBest, "what" | "value">;
 
+/** A record is kept to two decimals (gym_history.py): a value this near to it
+ * may be the very same one. */
+const SAME = 0.01;
+
 /**
  * The records `sets` beat, in the order the exercises were done. `before`
  * gives the history of an exercise without this workout, or null when the
  * phone does not know it: then nothing is said of it. The first time of an
- * exercise is no record, nor is a warm-up set, nor a value that reads the
- * same as the one before it.
+ * exercise is no record, nor is a warm-up set, nor a value or a set that
+ * reads the same as the one before it, nor more weight on a machine where the
+ * weight helps.
  */
 export function newBests(
   sets: readonly GymSet[],
@@ -58,7 +64,7 @@ export function newBests(
     byExercise.set(key, [...(byExercise.get(key) ?? []), set]);
   }
   return [...byExercise].flatMap(([key, own]) => {
-    const history = before(entryOf(own[0]));
+    const history = WEIGHT_HELPS.has(key) ? null : before(entryOf(own[0]));
     const beaten = history === null ? null : beatenBy(own, history, units);
     return beaten === null
       ? []
@@ -82,6 +88,7 @@ function beatenBy(
     over(
       own,
       history,
+      units,
       "heaviest_kg",
       (set) => set.load_kg ?? 0,
       weight,
@@ -91,7 +98,7 @@ function beatenBy(
     case "load":
       return (
         heaviest() ??
-        over(own, history, "best_estimate_kg", estimateOf, weight) ??
+        over(own, history, units, "best_estimate_kg", estimateOf, weight) ??
         mostRepsAtWeight(own, history, units)
       );
     case "bodyweight":
@@ -100,32 +107,39 @@ function beatenBy(
         over(
           own,
           history,
+          units,
           "most_reps",
           (set) => set.reps ?? 0,
           (reps) => `×${reps}`,
         )
       );
     case "timed":
-      return longest(own, history);
+      return longest(own, history, units);
     case "cardio":
       return history.measure === "distance_m"
         ? over(
             own,
             history,
+            units,
             "farthest_m",
             (set) => set.distance_m ?? 0,
             (metres) => distanceLabel(metres, units),
           )
-        : longest(own, history);
+        : longest(own, history, units);
     case undefined:
       return null;
   }
 }
 
-function longest(own: readonly GymSet[], history: GymHistory): Beaten | null {
+function longest(
+  own: readonly GymSet[],
+  history: GymHistory,
+  units: Units,
+): Beaten | null {
   return over(
     own,
     history,
+    units,
     "longest_s",
     (set) => set.duration_s ?? 0,
     (seconds) => clockLabel(seconds * 1000),
@@ -140,10 +154,12 @@ function estimateOf(set: GymSet): number {
 }
 
 /** The best of `own` when it goes over the record `kind`, and reads
- * differently; null when there was no such record. */
+ * differently, as does its set from the record's; null when there was no such
+ * record. */
 function over(
   own: readonly GymSet[],
   history: GymHistory,
+  units: Units,
   kind: GymHistoryRecordKind,
   valueOf: (set: GymSet) => number,
   read: (value: number) => string,
@@ -159,11 +175,15 @@ function over(
       best = set;
     }
   }
-  return best !== null &&
-    valueOf(best) > record.value &&
-    read(valueOf(best)) !== read(record.value)
-    ? { what: recordName(kind), value: label(best) }
-    : null;
+  if (
+    best === null ||
+    valueOf(best) <= record.value + SAME ||
+    read(valueOf(best)) === read(record.value) ||
+    (record.set !== undefined && setLabel(best, units) === setLabel(record.set, units))
+  ) {
+    return null;
+  }
+  return { what: recordName(kind), value: label(best) };
 }
 
 /**
@@ -186,7 +206,11 @@ function mostRepsAtWeight(
   const asHeavy = history.workouts
     .flatMap((workout) => workout.sets)
     .filter(
-      (set) => set.kind === "load" && set.warmup !== true && (set.load_kg ?? 0) >= kg,
+      (set) =>
+        set.kind === "load" &&
+        set.warmup !== true &&
+        // As they are read: the box of a set holds 13.8 for 13.75.
+        weightIn(set.load_kg ?? 0, units) >= weightIn(kg, units),
     );
   return asHeavy.length > 0 && asHeavy.every((set) => (set.reps ?? 0) < reps)
     ? {

@@ -1,5 +1,5 @@
 import { type GymPlanFeel, SLEEP_SHOWN_DEFAULT } from "@shaperoute/shared-types";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -36,6 +36,7 @@ import { GymEndSummary } from "./GymEndSummary";
 import { type GymPost, GymPostForm, newGymPost } from "./GymPostForm";
 import { saveGymToHealth } from "./gymHealth";
 import { gymKcal, gymKcalLabel } from "./gymKcal";
+import { gymToSend } from "./gymOutbox";
 import { gymStyles } from "./gymStyles";
 import { NewBestCard } from "./NewBestCard";
 import { NEW_BEST_ON } from "./newBestOn";
@@ -48,7 +49,7 @@ import { SaveAsPlanRow } from "./SaveAsPlanRow";
 import type { GymSaved } from "./useGymOutbox";
 import { useGymHeart } from "./useGymHeart";
 import { changeWorkout, endGymWorkout } from "./useWorkout";
-import { versusLast } from "./versusLast";
+import { pastOf, versusLast } from "./versusLast";
 import {
   activeMs,
   chooseExercise,
@@ -145,6 +146,16 @@ export function GymEnd({
   // the same weight twice in a row, this workout the second.
   const weeks = useGymWeeks(coach);
   const nextTime = useNextTime(workout, weeks);
+  // Against the last one of its plan (TASK-664), which may be still on the
+  // phone. With one of the last weeks missing nobody knows which was the last.
+  const waiting = useMemo(
+    () => (NEW_BEST_ON && owner !== null ? gymToSend(owner).map(pastOf) : []),
+    [owner],
+  );
+  const versus =
+    NEW_BEST_ON && signedIn && weeks !== null && weeks.gaps !== true
+      ? versusLast(workout, [...weeks.sessions, ...waiting], units)
+      : null;
 
   function edit(set: LoggedSet) {
     const entry = entryOf(set);
@@ -324,11 +335,7 @@ export function GymEnd({
             <GymEndSummary
               sets={workout.sets}
               units={units}
-              versus={
-                NEW_BEST_ON && signedIn && weeks !== null
-                  ? versusLast(workout, weeks.sessions, units)
-                  : null
-              }
+              versus={versus}
               onSet={edit}
             />
             {/* With no set, adding the ones done is the way on (TASK-511). */}

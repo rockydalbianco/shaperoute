@@ -49,10 +49,10 @@ import { TRACKLESS_SPORTS } from "../src/sports/index.ts";
 test("a workout at the gym is the activity saved without a track", () => {
   assert.deepEqual([...TRACKLESS_ACTIVITIES], runActivities.trackless_activities);
   // A stretching session after it (TASK-475), then a yoga session
-  // (TASK-531 part B).
+  // (TASK-531 part B) and a pilates one (TASK-676 part B).
   assert.deepEqual(
     TRACKLESS_SPORTS.map((sport) => sport.trackless),
-    [true, true, true],
+    [true, true, true, true],
   );
   // One of RUN_ACTIVITIES since the app shows a post without a line (B0),
   // after all those with a track.
@@ -137,7 +137,7 @@ test("a workout written by hand has sets none of them live, and no timer", () =>
 
 test("the catalog names each exercise once, of a kind and a scale it has", () => {
   const keys = catalog.exercises.map((exercise) => exercise.key);
-  assert.equal(keys.length, 106);
+  assert.equal(keys.length, 108);
   assert.equal(new Set(keys).size, keys.length);
   for (const exercise of catalog.exercises) {
     assert.ok(

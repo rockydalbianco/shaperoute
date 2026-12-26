@@ -3,6 +3,7 @@ import { Animated, View } from "react-native";
 import { figureColour } from "../theme/figureColours";
 import { type Place, played, turned } from "./BodyParts";
 import { BAR, BED, GRIP, REST_TOP } from "./footwork";
+import { PULLEY } from "./legCirclesStraps";
 
 /**
  * The reformer behind the body (TASK-676 part P): the frame and the bar stay,
@@ -24,9 +25,12 @@ type Rect = { left: number; right: number; top: number; high: number; round: num
 
 export function Reformer({
   carriage,
+  straps = false,
   place,
 }: {
   carriage: readonly number[];
+  /** With the post the straps come from. */
+  straps?: boolean;
   place: Place;
 }) {
   const { unit, clock, left, top } = place;
@@ -78,6 +82,18 @@ export function Reformer({
         { left: -0.7, right: 0.6, top: 0.145, high: 0.05, round: 0.016 },
         rail,
       )}
+      {straps &&
+        block(
+          "post",
+          {
+            left: PULLEY.x - 0.0125,
+            right: PULLEY.x + 0.0125,
+            top: PULLEY.y + 0.012,
+            high: PULLEY.y - 0.108,
+            round: 0.0125,
+          },
+          metal,
+        )}
       {SPRINGS.map((height) =>
         strokes.map(({ x, turn }, i) => (
           <Animated.View

@@ -12,8 +12,9 @@ table added later is copied without a line here:
   copied (the photos of one's drawings, the sets of one's gym sessions, the
   points of one's live shares), as deep as the keys go;
 - the messages of one's conversations and of the chats of one's groups,
-  the others' too (the user's choice of 2026-12-05): their text, date and
-  username, never their email, phone or anything else of theirs (EXTRA);
+  the others' too (the user's choice of 2026-12-05), of a group's chat only
+  those one reads there (TASK-706): their text, date and username, never
+  their email, phone or anything else of theirs (EXTRA);
 - a GPX for each run; the photos as JPEG files; the photos and videos one
   sent in the messages, from the disk.
 
@@ -25,7 +26,9 @@ on `users` that is in neither list (tests/test_data_copy.py).
 
 The ZIP is written as it is read, a table at a time, to a file beside the
 other media (data/media/copies, never served but by GET /me/data-copy/file
-to its owner), renamed into place when whole. Past MAX_COPY_GB the photos
+to its owner), renamed into place when whole. A ZIP takes one open member
+at a time, so the JSON of a table waits in a file with no name while its
+photos go in (Archive.beside, TASK-706). Past MAX_COPY_GB the photos
 and videos left are left out, named in manifest.json; the data and the
 GPX always go in. Past MAX_ALL_GB of copies on the disk, the next copy
 waits for room. A copy is kept KEPT_DAYS, an account asks for one a day.
@@ -36,14 +39,17 @@ from __future__ import annotations
 import json
 import logging
 import os
+import shutil
+import tempfile
 import threading
 import time
 import uuid
 import zipfile
-from collections.abc import AsyncIterator, Callable, Mapping
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator, Callable, Iterator, Mapping
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from datetime import time as time_of_day
 from decimal import Decimal
 from pathlib import Path
 from typing import IO, Annotated, Any, Literal
@@ -62,6 +68,7 @@ from shaperoute_api.accounts import (
     current_user,
 )
 from shaperoute_api.db import Database, DictConnection
+from shaperoute_api.group_chat import seen_media_sql
 from shaperoute_api.media_files import MediaFolder, cap_bytes
 from shaperoute_api.push import Pusher, PushEvent
 
@@ -80,6 +87,11 @@ MAX_ALL_GB = 10.0
 LOOK_EVERY_S = 60.0
 SWEEP_EVERY_S = 3600.0
 BATCH_ROWS = 500
+# The same for a table with a column of these types, which may hold a photo
+# of up to 2 MB or a route of thousands of points: a batch is in memory
+# whole, on a server without swap.
+HEAVY_ROWS = 5
+HEAVY_KINDS = frozenset({"bytea", "geometry", "geography", "jsonb"})
 
 ONE_A_DAY_MESSAGE = "A copy of your data can be asked once a day."
 NO_COPY = "There is no copy of your data ready."
@@ -191,6 +203,12 @@ SECRET_COLUMNS: Mapping[str, frozenset[str]] = {
     "live_cheers": frozenset({"share_id", "alerted_at"}),
     # The contacts' link of a safety check-in (TASK-597), as the share's.
     "safety_checkins": frozenset({"alert_token_hash"}),
+    # That a contact said no: to its owner it reads as not answered yet
+    # (safety_checkins.py), in the app and here (UNSEEN too).
+    "safety_contacts": frozenset({"declined_at", "removed_at"}),
+    # The server's own marks of the sending: empty for who is kept apart,
+    # which nobody is told.
+    "safety_checkin_contacts": frozenset({"bell_at", "ok_told_at"}),
     "strava_accounts": frozenset({"access_token", "refresh_token"}),
     "user_identities": frozenset({"subject", "apple_refresh_token"}),
 }
@@ -204,9 +222,11 @@ EXTRA: Mapping[str, str] = {
         "conversation_id IN (SELECT conversation_id FROM conversation_members"
         " WHERE user_id = %(me)s)"
     ),
-    "group_messages": (
-        "group_id IN (SELECT group_id FROM group_members WHERE user_id = %(me)s)"
-    ),
+    # Only what the chat shows the account now (docs/GRUPPI.md §15, the
+    # user's choice of 2026-12-02): since it joined, none hidden from a
+    # report, none of a member kept apart, none of a group whose admin is.
+    # Its own are always in: `sender_id` is "own" above.
+    "group_messages": seen_media_sql("%(me)s", "group_messages.id"),
     "groups": "id IN (SELECT group_id FROM group_members WHERE user_id = %(me)s)",
     # The contacts chosen for each safety check-in of the account's shares,
     # the addresses typed for it among them (TASK-597 part A3): its own,
@@ -215,6 +235,16 @@ EXTRA: Mapping[str, str] = {
         "share_id IN (SELECT id FROM live_shares WHERE user_id = %(me)s)"
     ),
 }
+
+# The rows of a table that are never copied, by what the others have: a safety
+# contact who said no and whom its owner took out of the list, kept only so
+# that nobody asks them again (TASK-597 part A5).
+UNSEEN: Mapping[str, str] = {"safety_contacts": "removed_at IS NULL"}
+
+# The tables copied in an order of their own, as the app lists them: a
+# «no» rewrites its row, and PostgreSQL may then give it after the later
+# ones, which would tell it from no answer (TASK-597 part A5).
+ORDERED: Mapping[str, str] = {"safety_contacts": "created_at, id"}
 
 # The account's own row: never through a column, the table has none.
 USERS = "users"
@@ -328,6 +358,9 @@ def conditions(catalog: Catalog) -> dict[str, sql.Composable]:
                     )
                 )
         made = sql.SQL(" OR ").join(parts) if parts else None
+        if made is not None and table in UNSEEN:
+            seen_only = sql.SQL(UNSEEN[table])  # type: ignore[arg-type]
+            made = sql.SQL("({}) AND {}").format(made, seen_only)
         if not seen:
             found[table] = made
         return made
@@ -351,7 +384,7 @@ class Written:
 
 
 def _plain(value: Any) -> Any:
-    if isinstance(value, datetime | date):
+    if isinstance(value, datetime | date | time_of_day):
         return value.isoformat()
     if isinstance(value, UUID | Decimal | timedelta):
         return str(value)
@@ -374,7 +407,20 @@ class Archive:
         return os.path.getsize(self.aside)
 
     def member(self, name: str) -> IO[bytes]:
+        """A member written straight into the ZIP: nothing else goes in until
+        it is closed."""
         return self.zip.open(name, "w", force_zip64=True)
+
+    @contextmanager
+    def beside(self, name: str) -> Iterator[IO[bytes]]:
+        """A member written while photos go in: kept in a file with no name
+        beside the ZIP, copied into it at the end. An error on the way ends
+        the whole copy (build), and nothing of that file is left."""
+        with tempfile.TemporaryFile(dir=self.aside.parent) as waiting:
+            yield waiting
+            waiting.seek(0)
+            with self.member(name) as out:
+                shutil.copyfileobj(waiting, out)
 
     def add_file(self, name: str, data: bytes) -> bool:
         """A photo, unless the copy is full: then only its name, in the
@@ -465,15 +511,19 @@ def write_table(
     photos = {c.name for c in columns if c.kind == "bytea"} - SECRET_COLUMNS.get(
         table, frozenset()
     )
+    heavy = any(c.kind in HEAVY_KINDS for c in columns)
     query = sql.SQL("SELECT {} FROM {} WHERE {}").format(
         _select(table, columns), sql.Identifier(table), where
     )
+    if table in ORDERED:
+        order = sql.SQL(ORDERED[table])  # type: ignore[arg-type]
+        query = sql.SQL("{} ORDER BY {}").format(query, order)
     count = 0
-    with archive.member(f"data/{table}.json") as out:
+    with archive.beside(f"data/{table}.json") as out:
         out.write(b"[")
         with conn.cursor(name=f"copy_{table}") as cursor:
             cursor.execute(query, {"me": me})
-            while rows := cursor.fetchmany(BATCH_ROWS):
+            while rows := cursor.fetchmany(HEAVY_ROWS if heavy else BATCH_ROWS):
                 for row in rows:
                     shown = dict(row)
                     for column in users & shown.keys():

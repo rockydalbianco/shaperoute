@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import type { Track } from "../navigation/trackRecorder";
+import { freshStart, runSpan, useFirstFixKept } from "./runSpan";
 import {
   color,
   fontSize,
@@ -44,13 +45,6 @@ import { startCourtIndoor } from "./useCourtIndoor";
  * closed in the middle finds it again.
  */
 
-function firstAndLast(track: Track): [number | null, number | null] {
-  const { fixes } = track;
-  return fixes.length === 0
-    ? [null, null]
-    : [fixes[0].timeMs, fixes[fixes.length - 1].timeMs];
-}
-
 type Update = (change: (match: BasketUnderWay) => BasketUnderWay) => void;
 
 /** The match of this recording, kept at each change: the one in the file
@@ -61,7 +55,7 @@ export function useBasketUnderWay(
 ): [BasketUnderWay, Update] {
   const [match, setMatch] = useState<BasketUnderWay>(() => {
     const kept = loadCourtMatch();
-    const [first, last] = firstAndLast(track);
+    const [first, last] = runSpan(track, now());
     if (kept !== null && basketBelongsToRun(kept, first, last, now())) {
       // Back from the end with «Keep running»: it goes on, the quarter the
       // end closed with it.
@@ -69,7 +63,7 @@ export function useBasketUnderWay(
       saveCourtMatch(resumed);
       return resumed;
     }
-    const fresh = newBasket(now());
+    const fresh = newBasket(freshStart(track, now()));
     saveCourtMatch(fresh);
     return fresh;
   });
@@ -82,6 +76,7 @@ export function useBasketUnderWay(
       return next;
     });
   }, []);
+  useFirstFixKept(track, match, update);
   return [match, update];
 }
 

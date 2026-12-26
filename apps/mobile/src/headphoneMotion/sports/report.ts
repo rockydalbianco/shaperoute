@@ -1,7 +1,14 @@
+import { type ActivityMetrics, activityMetrics } from "./activity";
 import { type BikeMetrics, bikeMetrics } from "./bike";
 import { type GymMetrics, gymMetrics } from "./gym";
 import { type PaddleMetrics, paddleMetrics } from "./paddle";
 import { type ParaglideMetrics, paraglideMetrics } from "./paraglide";
+import {
+  type FlowQuality,
+  flowQuality,
+  type FlowVerdict,
+  flowVerdict,
+} from "./quality";
 import { type RunMetrics, runMetrics } from "./run";
 import type { MotionSample } from "./sample";
 import { durationS, HOLE_S } from "./signal";
@@ -32,7 +39,55 @@ export type SportReport = {
   yoga: YogaMetrics;
   paddle: PaddleMetrics;
   paraglide: ParaglideMetrics;
+  /** How good the flow was, when the headphone moved, and the flow in a
+   * word. */
+  quality: FlowQuality;
+  activity: ActivityMetrics;
+  verdict: FlowVerdict;
 };
+
+/** The sports a recording can be read as, in the report's order. */
+export const SPORTS = [
+  "ski",
+  "run",
+  "bike",
+  "gym",
+  "yoga",
+  "paddle",
+  "paraglide",
+] as const;
+
+export type Sport = (typeof SPORTS)[number];
+
+export type SportMetrics = {
+  ski: SkiMetrics;
+  run: RunMetrics;
+  bike: BikeMetrics;
+  gym: GymMetrics;
+  yoga: YogaMetrics;
+  paddle: PaddleMetrics;
+  paraglide: ParaglideMetrics;
+};
+
+const METRICS: { [S in Sport]: (samples: readonly MotionSample[]) => SportMetrics[S] } =
+  {
+    ski: skiMetrics,
+    run: runMetrics,
+    bike: bikeMetrics,
+    gym: gymMetrics,
+    yoga: yogaMetrics,
+    paddle: paddleMetrics,
+    paraglide: paraglideMetrics,
+  };
+
+/** The numbers of one sport alone: what a screen that knows the sport
+ * asks for. */
+export function metricsOf<S extends Sport>(
+  sport: S,
+  samples: readonly MotionSample[],
+): SportMetrics[S] {
+  return METRICS[sport](samples);
+}
 
 export function flowMetrics(samples: readonly MotionSample[]): FlowMetrics {
   let holes = 0;
@@ -55,6 +110,7 @@ export function flowMetrics(samples: readonly MotionSample[]): FlowMetrics {
 }
 
 export function sportReport(samples: readonly MotionSample[]): SportReport {
+  const quality = flowQuality(samples);
   return {
     flow: flowMetrics(samples),
     ski: skiMetrics(samples),
@@ -64,6 +120,9 @@ export function sportReport(samples: readonly MotionSample[]): SportReport {
     yoga: yogaMetrics(samples),
     paddle: paddleMetrics(samples),
     paraglide: paraglideMetrics(samples),
+    quality,
+    activity: activityMetrics(samples),
+    verdict: flowVerdict(quality),
   };
 }
 
@@ -72,9 +131,13 @@ function rounded(value: number): string {
   return String(Math.round(value * 100) / 100);
 }
 
-/** The report as lines to print: `ski: turns 20, turnsLeft 10, …`. */
+/** The report as lines to print: `ski: turns 20, turnsLeft 10, …`, and
+ * the flow in a word as `verdict: good`. */
 export function reportLines(report: SportReport): string[] {
   return Object.entries(report).map(([sport, metrics]) => {
+    if (typeof metrics === "string") {
+      return `${sport}: ${metrics}`;
+    }
     const numbers = Object.entries(metrics as Record<string, number>).map(
       ([name, value]) => `${name} ${rounded(value)}`,
     );

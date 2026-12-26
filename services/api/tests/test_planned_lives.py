@@ -85,6 +85,33 @@ def started(app: TestClient, owner: Headers, live: dict[str, Any], **body: Any) 
     return app.post(f"/me/planned-lives/{live['id']}/start", json=body, headers=owner)
 
 
+def test_a_planned_live_does_not_close_an_open_check_in(
+    client: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # TASK-597 part A5: as any new share (live_shares.insert_share).
+    ada = person(client, "ada")
+    live = planned(client, ada)
+    wall.t = RACE
+    request = fixture("live-share-request.json")
+    going = client.post("/me/live-shares", json=request, headers=ada).json()["id"]
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO safety_checkins (share_id, back_by, utc_offset_min,"
+            " language, quiet_from, armed_at, updated_at)"
+            " VALUES (%s, %s, 60, 'it', %s, %s, %s)",
+            (going, RACE + HOUR, RACE, RACE, RACE),
+        )
+    refused = started(client, ada, live)
+    assert refused.status_code == 409
+    assert refused.json()["error"]["code"] == "checkin_open"
+    assert refused.json()["error"]["share_id"] == going
+    with database.connect() as conn:
+        conn.execute("UPDATE safety_checkins SET state = 'ended'")
+    assert started(client, ada, live).status_code == 201
+
+
 def row(app: TestClient, viewer: Headers, **params: Any) -> dict[str, Any]:
     answer = app.get("/lives", params=params, headers=viewer)
     assert answer.status_code == 200, answer.text

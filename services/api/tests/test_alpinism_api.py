@@ -32,7 +32,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
-from test_sport_registry_api import FIELD
+from test_sport_registry_api import FIELD, in_the_contract
 
 from shaperoute_api.activities import RECORD_ACTIVITIES, RunActivity
 from shaperoute_api.activity_graphs import check_supported
@@ -75,7 +75,7 @@ def test_a_day_of_alpinism_is_recorded_without_a_shape_after_a_flight() -> None:
 
 def test_the_contract_has_it_in_the_same_order() -> None:
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
-    assert run_activities["run_activities"] == list(get_args(RunActivity))
+    assert run_activities["run_activities"] == in_the_contract(get_args(RunActivity))
     assert run_activities["record_activities"] == list(RECORD_ACTIVITIES)
     reads = json.loads((CONTRACT / "reads.json").read_text())
     assert CLIMB in reads["kinds"]
@@ -238,5 +238,7 @@ def test_the_migration_adds_alpinism_to_runs_only_and_keeps_the_rest(
         *FIELD,
         # The e-bike (0120, TASK-605).
         "e_biking",
+        # Pilates (0137, TASK-676).
+        "pilates",
     }
     assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])

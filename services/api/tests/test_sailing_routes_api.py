@@ -44,6 +44,7 @@ from test_drawings import (
 )
 from test_favorites import request as favorite_request
 from test_group_runs import asked
+from test_sport_registry_api import in_the_contract
 from test_way_back_api import _post as post_way_back
 from test_way_back_api import _Town, request_body
 
@@ -174,7 +175,7 @@ def test_the_contract_request_is_one_the_api_reads(tmp_path: Path) -> None:
 
 def test_sail_routes_is_the_last_kind_and_not_this_app_s() -> None:
     assert KINDS[-1] == SAIL_ROUTES == "sail_routes"
-    assert list(KINDS) == _load("reads.json")["kinds"]
+    assert in_the_contract(KINDS) == _load("reads.json")["kinds"]
     assert SAIL_ROUTES not in THIS_APP.split(",")
     assert EVERYTHING.sail_routes and not OLD_APP.sail_routes
     assert not reads_from([THIS_APP]).sail_routes

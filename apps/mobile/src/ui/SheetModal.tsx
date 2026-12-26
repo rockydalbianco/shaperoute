@@ -10,6 +10,7 @@ import { Animated, Modal, StyleSheet, useWindowDimensions } from "react-native";
 
 import { color } from "../theme/tokens";
 import { fadeTo, springTo } from "./motion";
+import { useOpenOver } from "./openOver";
 import { useReduceMotion } from "./useReduceMotion";
 
 /** How dark the screen behind a `dim` sheet gets, open. */
@@ -73,6 +74,7 @@ export function SheetModal({
       setRound(round + 1);
     }
   }
+  useOpenOver(shown);
   // The newest `onHidden`, without moving the sheet again.
   const hidden = useRef(onHidden);
   useEffect(() => {

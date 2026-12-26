@@ -2,12 +2,13 @@ import type { MatchRequest } from "@shaperoute/shared-types";
 
 import { sessionEnded } from "../account/messages";
 import { loadOutbox } from "../activities/outbox";
-import { worthAgain } from "../api/drawings";
 import { saveMatchOnApi } from "../api/matches";
+import { notNow } from "../api/notNow";
 import { keptList } from "../storage/keptList";
 import { isMatchSport } from "./matchSport";
 import { belongsToRun, matchRequest } from "./matchState";
 import { loadMatch, saveMatch } from "./matchStore";
+import { untouchedMatch } from "./untouched";
 
 /**
  * The match of a run just saved (TASK-552 part B3, ADR-0436), in a file of
@@ -102,6 +103,11 @@ export function keepMatchOfRun(
   ) {
     return false;
   }
+  if (untouchedMatch(match)) {
+    // Never touched: no 0–0 in the season, the run alone (TASK-700).
+    saveMatch(null);
+    return false;
+  }
   const kept = keepMatchFor(owner, key, matchRequest(match, first, last), nowMs);
   if (kept) {
     saveMatch(null);
@@ -166,9 +172,14 @@ export async function sendWaitingMatches(
     if (sessionEnded(outcome)) {
       return "session_ended";
     }
-    if (worthAgain(outcome)) {
+    const waits = notNow(outcome);
+    if (waits === "all_wait") {
       // No network, or the API is away: this match and the rest wait.
       return "done";
+    }
+    if (waits === "this_waits") {
+      // Not a «no» (an API without the route yet): it alone waits.
+      continue;
     }
     forgetMatchFor(owner, item.key);
   }

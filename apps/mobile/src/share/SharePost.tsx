@@ -22,7 +22,7 @@ import { postLabel, PostSheet } from "../activities/ActivityPost";
 import { useMessagesDoor } from "../messages/messagesDoor";
 import { isTrackless } from "../activities/snow";
 import { GYM_CARD_WIDTH, gymCardHeight } from "../gym/gymShareModel";
-import { GYM_SHARE_CARD_ON } from "../gym/gymShareOn";
+import { GYM_SHARE_CARD_ON, GYM_SHARE_VIDEO_ON } from "../gym/gymShareOn";
 import {
   firstPostPhoto,
   GYM_PHOTO_WAIT_MS,
@@ -33,7 +33,9 @@ import {
   storyPhotoOf,
 } from "../gym/gymSharePhoto";
 import { GymSharePicture } from "../gym/GymSharePicture";
+import { GYM_VIDEO_FILE } from "../gym/gymVideo";
 import { useGymShareKey } from "../gym/useGymShareKey";
+import { useGymVideo } from "../gym/useGymVideo";
 import { PoolSharePicture } from "../pool/PoolSharePicture";
 import { MatchSharePicture } from "../match/MatchSharePicture";
 import { isMatchSport } from "../match/matchSport";
@@ -72,6 +74,9 @@ import { VideoPanel } from "./editor/VideoPanels";
 import { togetherTracks } from "./togetherClock";
 import { useTogether } from "./useTogether";
 import { MusicRow } from "./MusicRow";
+import { hasLooks } from "./looks/lookModel";
+import { LooksPage } from "./looks/LooksPage";
+import { SHARE_LOOKS_ON } from "./looks/shareLooksOn";
 import { PostButton } from "./PostButton";
 import { POST_RATIO, PostImage } from "./PostImage";
 import {
@@ -165,12 +170,21 @@ function useOwnName(): string | null {
  * with «Share» on one's own post in the Feed, the page has no key of the
  * workout: it is found among the account's own posts (part A2b,
  * `useGymShareKey`), and the card and its photo come when it does; «Share»
- * does not wait for it.
+ * does not wait for it. With `GYM_SHARE_VIDEO_ON` the card has a third
+ * format, «Video» (part B2): the card building itself in twelve seconds
+ * (`gymVideo.ts`), previewed and made as a run's video is, with one tool,
+ * «Music», and a file of its own name. It shows what the post shows, so
+ * «Share» waits there until the API has said what that is (`useGymVideo`).
  * «Photo with track» in the Feed opens it too since part B4: on «Photo»,
  * and on another member's post with only the photo and the sticker.
+ * With `SHARE_LOOKS_ON`, one's own activity with a line opens on the ready
+ * looks (TASK-699, ADR-0508, `LooksPage`), and this editor is their «Edit».
  */
 export function SharePost(props: Props) {
   const { onClose } = props;
+  // The ready looks first (TASK-699), until «Edit».
+  const [editing, setEditing] = useState(false);
+  const looks = !editing && opensOnLooks(props);
   return (
     <Modal
       visible
@@ -181,9 +195,32 @@ export function SharePost(props: Props) {
       {/* Its own edges: from the Feed it opens inside the Pager, whose pages
           have no top edge, and «Close» went under the status bar. */}
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <SharePage {...props} />
+        {looks ? (
+          <LooksPage
+            run={props.run}
+            onClose={onClose}
+            onEdit={() => setEditing(true)}
+          />
+        ) : (
+          <SharePage {...props} />
+        )}
       </SafeAreaProvider>
     </Modal>
+  );
+}
+
+/** Whether «Share» opens on the ready looks: one's own activity, with a line
+ * to draw. Not a pool nor a football match, which share their own card, and
+ * not a page asked to open on one format («Photo with track» in the Feed). */
+function opensOnLooks({ run, owner, first }: Props): boolean {
+  return (
+    SHARE_LOOKS_ON &&
+    owner === undefined &&
+    first === undefined &&
+    run.match === undefined &&
+    !(run.activity !== undefined && isMatchSport(run.activity)) &&
+    !isPoolLine(run.activity, run.track) &&
+    hasLooks(run)
   );
 }
 
@@ -199,15 +236,17 @@ function SharePage({ run, onClose, owner, first }: Props) {
   const pool = isPoolLine(run.activity, run.track);
   // A match shares its post's card alone (TASK-552 part G2): the one made
   // with it, or from the Feed the one its post has; without either, the
-  // poster as before.
+  // poster as before. Never another member's: its score is theirs to share,
+  // and «Photo with track» is what was asked for.
   const asked = useMatchPost(run.drawingId ?? "", {
     on:
+      owner === undefined &&
       run.match === undefined &&
       run.drawingId !== undefined &&
       run.activity !== undefined &&
       isMatchSport(run.activity),
   });
-  const match = run.match ?? asked;
+  const match = owner === undefined ? (run.match ?? asked) : null;
   const gym = isTrackless(run.activity) || pool || match !== null;
   const { keepPost } = useActivitiesDoor();
   const kept = run.post ?? null;
@@ -235,17 +274,23 @@ function SharePage({ run, onClose, owner, first }: Props) {
   // The workout's key for its card: the page's own, or from the Feed the
   // one found among the account's posts (part A2b); null until it is.
   const gymKey = useGymShareKey(run, gymCard);
+  // Its video too (part B2): «Video» after «Post» and «Story», only where
+  // the card is.
+  const gymVideo = gymCard && GYM_SHARE_VIDEO_ON;
   const formats = formatsOf({
     tileOnly: gym,
     trackPhoto: canMakeTrackPhoto(run, ownName),
     trackOnly: owner !== undefined,
     gymCard,
+    gymVideo,
   });
   const [format, setFormat] = useState<ShareFormat>(() =>
     first !== undefined && formats.includes(first) ? first : (formats[0] ?? "poster"),
   );
   // Which of the workout's card it is, when it is one.
   const cardFormat = format === "story" ? "story" : "post";
+  // The page on a workout's video, not on a run's.
+  const onGymVideo = gymVideo && format === "video";
   const [panel, setPanel] = useState<ShareTool | null>(null);
   const [sharing, setSharing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -360,8 +405,19 @@ function SharePage({ run, onClose, owner, first }: Props) {
   if (format === "video" && !videoOpened) {
     setVideoOpened(true);
   }
-  const together = useTogether(videoOpened ? (run.drawingId ?? null) : null);
+  // Not for a workout: nobody runs along a card.
+  const together = useTogether(videoOpened && !gym ? (run.drawingId ?? null) : null);
   const page = together.page;
+  // A workout's video (part B2): asked and made once «Video» is opened, and
+  // kept while the page is open.
+  const gymFilm = useGymVideo({
+    on: gymVideo && videoOpened,
+    gymKey,
+    durationS: Math.round(run.durationMs / 1000),
+    name: signedName ?? "",
+    title: run.title,
+    ...(run.startedAt === undefined ? {} : { startedAt: run.startedAt }),
+  });
   /** The scene's options of an edit: the runners when «Together» is on. */
   const optionsOf = useCallback(
     (next: VideoEdit) => ({
@@ -377,6 +433,8 @@ function SharePage({ run, onClose, owner, first }: Props) {
     scene: VideoScene;
     fallback: VideoScene;
     music: Music | null;
+    /** The file's name when it is not a run's (a workout's, part B2). */
+    file: string | null;
   } | null>(null);
   const [made, setMade] = useState(0);
   const post = useRef<View>(null);
@@ -509,10 +567,19 @@ function SharePage({ run, onClose, owner, first }: Props) {
     }
     hearMusic(null);
     setMade(0);
+    if (onGymVideo) {
+      // A workout's video has no map that may not come: one scene for both.
+      const scene = gymFilm.scene;
+      if (scene !== null) {
+        setVideo({ scene, fallback: scene, music, file: GYM_VIDEO_FILE });
+      }
+      return;
+    }
     setVideo({
       scene: videoScene(run, shown, stickers, edit.style, optionsOf(edit)),
       fallback: videoScene(run, shown, stickers, "paper", optionsOf(edit)),
       music,
+      file: null,
     });
   }
 
@@ -524,7 +591,7 @@ function SharePage({ run, onClose, owner, first }: Props) {
     }
   }
 
-  const onVideo = !gym && format === "video";
+  const onVideo = onGymVideo || (!gym && format === "video");
   // One's own saved run, as a poster or a photo: the sticker is a layer
   // for another app, the video waits for videos in the Feed (TASK-336).
   const canPost =
@@ -538,7 +605,9 @@ function SharePage({ run, onClose, owner, first }: Props) {
     sharing ||
     video !== null ||
     (format === "photo" && (photo === null || !photoReady)) ||
-    awaited !== null;
+    awaited !== null ||
+    // A workout's video shows what its post shows: not before that is known.
+    (onGymVideo && !gymFilm.ready);
   const photoWidth = Math.min(
     window.width - 2 * space.lg,
     (window.height * POST_HEIGHT_SHARE) / TRACK_PHOTO_RATIO,
@@ -558,8 +627,9 @@ function SharePage({ run, onClose, owner, first }: Props) {
     (next: VideoEdit) => videoScene(run, shown, stickers, next.style, optionsOf(next)),
     [optionsOf, run, shown, stickers],
   );
-  // A workout's card has tools on its Story alone: the photo (part A2).
-  const tools = toolsOf(format);
+  // A workout's card has tools on its Story, the photo (part A2), and on
+  // its video, the music (part B2).
+  const tools = toolsOf(format, gymCard);
   const shareText = sharing
     ? t("Making the picture…")
     : video !== null
@@ -576,6 +646,7 @@ function SharePage({ run, onClose, owner, first }: Props) {
           music={video.music}
           onProgress={setMade}
           onEnd={videoEnded}
+          {...(video.file === null ? {} : { fileName: video.file })}
         />
       )}
       <View style={styles.header}>
@@ -622,6 +693,8 @@ function SharePage({ run, onClose, owner, first }: Props) {
               width={postWidth}
               height={postWidth * POST_RATIO}
             />
+          ) : onGymVideo && gymFilm.scene !== null ? (
+            <GymVideoPreview scene={gymFilm.scene} held={video !== null} />
           ) : gymCard ? (
             <GymSharePicture
               ref={post}
@@ -828,6 +901,13 @@ function SharePage({ run, onClose, owner, first }: Props) {
       )}
     </View>
   );
+}
+
+/** A workout's video playing small, as a run's (TASK-669 part B2): the
+ * scene as it is, since it has nothing of «Edit video» to change. */
+function GymVideoPreview({ scene, held }: { scene: VideoScene; held: boolean }) {
+  const sceneOf = useCallback(() => scene, [scene]);
+  return <VideoPreview edit={FIRST_EDIT} sceneOf={sceneOf} held={held} />;
 }
 
 /** «Choose a photo» and «Take a photo», for «Photo» (TASK-525). */

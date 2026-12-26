@@ -1,7 +1,9 @@
 import type { CourtMatchList, CourtMatchRow } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
+import { saveLanguageChoice } from "../i18n/language";
 import { Doors } from "../sportmode/testing";
+import { scoresWhole } from "./MatchesPage";
 import { TennisPage } from "./TennisPage";
 import { TennisToday } from "./TennisToday";
 
@@ -143,9 +145,39 @@ describe("«Matches»", () => {
     expect(season).toHaveTextContent(/5Ace/);
     await fireEvent.press(screen.getByTestId("tennis-best-distance"));
     expect(open).toHaveBeenLastCalledWith({ id: "played" });
-    expect(screen.getByTestId("tennis-row-played")).toHaveTextContent(/6-4 3-6 7-6/);
+    expect(screen.getByTestId("tennis-row-played")).toHaveTextContent(
+      /6-\u20604 3-\u20606 7-\u20606/,
+    );
     await fireEvent.press(screen.getByTestId("tennis-row-bare"));
     expect(open).toHaveBeenLastCalledWith({ id: "bare" });
+  });
+
+  test.each([
+    ["it", "Vinta"],
+    ["de", "Gewonnen"],
+  ] as const)("long names of two pairs never cut the sets (%s)", async (lang, won) => {
+    saveLanguageChoice(lang);
+    try {
+      const long = {
+        ...PLAYED,
+        team: "Bartolomeo Santacaterina / Massimiliano Dallapiccola",
+        opponent: "Schwarzenberger / Hinterholzer",
+      };
+      await page(courtApi({ ...SEASON, matches: [long] }));
+      const line = screen.getByText(/Santacaterina.*Hinterholzer · /);
+      expect(line.props.numberOfLines).toBeUndefined();
+      // Every score is one word, whatever the width.
+      expect(line).toHaveTextContent(/ 2–\u20601 .* 6-\u20604 3-\u20606 7-\u20606$/);
+      expect(screen.getByTestId("tennis-row-played")).toHaveTextContent(
+        new RegExp(won),
+      );
+    } finally {
+      saveLanguageChoice("phone");
+    }
+  });
+
+  test("a dash in a name is left alone", () => {
+    expect(scoresWhole("Under-19 2–1 Sant-Anna")).toBe("Under-19 2–\u20601 Sant-Anna");
   });
 
   test("before the first match, no record", async () => {

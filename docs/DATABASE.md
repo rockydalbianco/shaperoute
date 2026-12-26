@@ -1100,7 +1100,8 @@ mappa Live»; il numero è del Coordinatore):
   senza la conferma. Nessuna posizione. È nella copia dei dati
   dell'account (`data_copy.USER_COLUMNS`).
 - **`live_map_shares`**: le live che stanno sulla mappa (`share_id`,
-  chiave, `CASCADE` su `live_shares`; `added_at`). Nessuna posizione: la
+  chiave, `CASCADE` su `live_shares`; `added_at`; `made_for_map`, dalla
+  0138). Nessuna posizione: la
   mappa legge `live_share_points`. Va via con la live, quindi con
   l'account.
 - **Cancellare l'account**: le due tabelle vanno via per `CASCADE`
@@ -1111,12 +1112,27 @@ mappa Live»; il numero è del Coordinatore):
   `live_shares` a cui puntano: una copia che li tenesse senza la live non
   si ripristinerebbe. `live_map_prefs` resta nelle copie.
 
+Migrazione `0140_safety_contact_removed.sql` (TASK-597 parte A5, ADR-0463):
+solo colonne nuove. `safety_contacts.removed_at`: chi ha detto no compare a chi
+l'ha chiesto come «in attesa», così il rifiuto non si deduce; se il
+proprietario lo toglie, la riga resta ma non si vede più (né nella lista,
+né nella copia dei dati, `data_copy.UNSEEN`), e riaggiungerlo non chiede
+di nuovo: torna con un `id` nuovo, come chiunque altro. Un `CHECK` la
+ammette solo con `declined_at`: il codice di prima nasconde già chi ha
+rifiutato, quindi tornando indietro nessun tolto ricompare. Ogni altro contatto tolto si cancella. `accepted_at` e
+`declined_at` insieme: ha accettato e poi ha smesso (`state: "left"`).
+`safety_checkin_contacts.bell_at`: l'avviso è cominciato per questa
+persona, con la sua riga nel campanello (una sola, qualunque sia il
+numero dei tentativi); `ok_told_at`: «… sta bene» è partito per questo
+contatto (push o lettera), e il giro riprova solo per gli altri. Nessuna
+delle due va nella copia dei dati (`data_copy.SECRET_COLUMNS`): restano
+vuote per chi ha bloccato, e a chi è uscito non lo si dice.
+
 Migrazione `0123_safety_consents.sql` (TASK-597 parte A4, ADR-0463; il
 numero è del Coordinatore): solo aggiunte. `safety_contacts.accepted_at`
 (il contatto ha detto sì: in app o dal link dell'email; finché è vuota
 non si sceglie e non si avvisa) e `declined_at` (una persona ha detto no:
-la riga resta, così non si chiede di nuovo, e chi l'aveva chiesta non la
-vede più); indice parziale `safety_contacts_pending` sulle richieste da
+la riga resta, così non si chiede di nuovo); indice parziale `safety_contacts_pending` sulle richieste da
 rispondere. `safety_checkins.ok_by` (`ok` o `arrived`: il testo ai
 contatti) e `ok_tried_at` (l'ultimo tentativo di «sta bene» per email, per
 spargerli in un'ora).
@@ -1164,7 +1180,8 @@ Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
   `email`): un contatto tolto dopo è avvisato lo stesso per l'attività in
   corso. `recipient_added`: l'avviso gli ha dato la live
   (`live_share_recipients`), e chiudere il link gliela toglie; `told_at`:
-  la push dell'avviso è partita per lui. Va via col
+  la push dell'avviso è partita per lui (torna vuota se la ricevuta di
+  Expo dice che i suoi telefoni non ci sono più). Va via col
   controllo.
 - **`email_stops`**: gli indirizzi che non vogliono più queste email,
   come SHA-256 dell'indirizzo in minuscolo (`email_hash`, chiave;
@@ -2187,6 +2204,41 @@ ADR-0456, `API.md` «Invite to an outing»; numero del Coordinatore):
 - `SET LOCAL lock_timeout = '5s'`: se la tabella è occupata la migrazione
   si ferma invece di aspettare, e l'API non parte; si riavvia e riprova.
 - L'API di prima ignora la colonna: tornare indietro non chiede pulizia.
+
+Migrazione `0137_pilates.sql` (TASK-676 parte A, ADR-0492; numero del
+Coordinatore). **Una sessione di pilates**:
+
+- `runs_activity_check` e `runs_track_check` prendono anche `'pilates'`,
+  letti e allargati come nella `0110`: gli sport di prima restano tutti,
+  nel loro ordine. La sessione fatta sta in `stretch_sessions` (`0079`),
+  come per yoga.
+- `group_runs_activity_check`, `favorites` e `run_bests` restano come sono:
+  nessuna uscita di gruppo, nessun percorso da rifare, nessun record.
+- Nessuna riga cambia. I due vincoli entrano `NOT VALID` in un solo `ALTER
+  TABLE`: PostgreSQL non rilegge `runs`, quindi il blocco non dura di più
+  con più corse. Le righe di prima li rispettano già (i vincoli si allargano
+  soltanto) e ogni riga nuova è controllata. Niente `VALIDATE` nello stesso
+  file: una migrazione è una transazione sola e il blocco durerebbe quanto
+  la lettura.
+- `SET LOCAL lock_timeout = '5s'`: se `runs` è occupata la migrazione si
+  ferma invece di aspettare, e l'API non parte; si riavvia e riprova.
+- L'API di prima non conosce `pilates`: tornando indietro, prima si
+  guarda se ne sono state salvate. Test in `test_pilates_api.py`.
+
+Migrazione `0138_live_map_made.sql` (TASK-592, scelta 28 dell'utente,
+ADR-0456, `API.md` «La mappa Live»; numero del Coordinatore):
+
+- **`live_map_shares.made_for_map`** (`boolean NOT NULL`, default `false`):
+  la live l'ha fatta l'app da sola, per la mappa. La scrive il primo
+  `PUT /me/live-shares/{id}/map`, come dice l'app; la legge
+  `PUT /me/live-map` con `nobody`, che ferma solo quelle
+  (`live_map._take_back`). `false` se l'app non lo dice e per le righe che
+  ci sono già: la mappa non le ferma mai.
+- Il default è costante, quindi la tabella non si riscrive.
+  `SET LOCAL lock_timeout = '5s'`, come la 0136.
+- L'API di prima scrive senza la colonna e prende `false`: tornare indietro
+  non chiede pulizia. I dati della tabella restano fuori dalle copie
+  notturne, come prima.
 
 ## Come si memorizza una traccia
 

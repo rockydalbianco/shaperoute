@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
-import { Step } from "../match/MatchEnd";
 import type { FreeRun } from "../navigation/freeRun";
 import { Tile, useRunNumbers } from "../screens/RunPanel";
 import {
@@ -14,6 +13,7 @@ import {
   space,
 } from "../theme/tokens";
 import { runDistanceLabel } from "../units/format";
+import { golfColours, GolfResultBar, golfResultOf } from "./GolfColors";
 import { useGolfUnderWay } from "./GolfLive";
 import {
   endGolf,
@@ -111,12 +111,27 @@ export function Scorecard({ round, update }: { round: GolfUnderWay; update: Upda
         <HoleLine key={hole.number} hole={hole} update={update} />
       ))}
       <View style={styles.counts} testID="golf-counts">
-        <CountLine label={t("Birdies or better")} count={score.birdies_or_better} />
-        <CountLine label={t("Pars")} count={score.pars} />
-        <CountLine label={t("Bogeys")} count={score.bogeys} />
+        <GolfResultBar
+          birdies={score.birdies_or_better}
+          pars={score.pars}
+          bogeys={score.bogeys}
+          doubles={score.double_bogeys_or_worse}
+        />
+        <CountLine
+          label={t("Birdies or better")}
+          count={score.birdies_or_better}
+          colour={golfColours.birdie}
+        />
+        <CountLine label={t("Pars")} count={score.pars} colour={golfColours.par} />
+        <CountLine
+          label={t("Bogeys")}
+          count={score.bogeys}
+          colour={golfColours.bogey}
+        />
         <CountLine
           label={t("Double bogeys or worse")}
           count={score.double_bogeys_or_worse}
+          colour={golfColours.double}
         />
       </View>
     </View>
@@ -134,37 +149,61 @@ function ColumnTitle({ text }: { text: string }) {
 }
 
 /** «Double bogeys or worse … 2» on a line of its own: a name too long for
- * a tile goes on a second line rather than being cut. */
-export function CountLine({ label, count }: { label: string; count: number }) {
+ * a tile goes on a second line rather than being cut. With the colour of a
+ * result, a dot before the name and the number in it (part C9). */
+export function CountLine({
+  label,
+  count,
+  colour,
+}: {
+  label: string;
+  count: number;
+  colour?: string;
+}) {
   return (
     <View style={styles.countLine} accessible accessibilityLabel={`${label}: ${count}`}>
+      {colour !== undefined && (
+        <View style={[styles.dot, { backgroundColor: colour }]} />
+      )}
       <Text style={styles.countLabel}>{label}</Text>
-      <Text style={styles.count}>{count}</Text>
+      <Text style={[styles.count, colour !== undefined && { color: colour }]}>
+        {count}
+      </Text>
     </View>
   );
 }
 
 function HoleLine({ hole, update }: { hole: GolfHoleUnderWay; update: Update }) {
   const { number } = hole;
+  const result = golfResultOf(hole.strokes, hole.par);
   const change = (what: "strokes" | "putts", by: 1 | -1) =>
     update((before) => golfAdjust(before, number, what, by));
   return (
     <View style={styles.line} testID={`golf-line-${number}`}>
       <Text style={styles.number}>{number}</Text>
-      <Text style={styles.par}>
+      <Text style={styles.par} numberOfLines={1} adjustsFontSizeToFit>
         {hole.par === null ? "–" : t("Par {number}", { number: hole.par })}
       </Text>
       <View style={styles.column}>
-        <Step
+        <HoleStep
           sign="−"
           label={`${t("Strokes")} −`}
           enabled={hole.strokes > 0}
           onPress={() => change("strokes", -1)}
         />
-        <Text style={styles.value} testID={`golf-strokes-${number}`}>
+        <Text
+          style={[
+            styles.value,
+            result !== null && [
+              styles.result,
+              { backgroundColor: golfColours[result] },
+            ],
+          ]}
+          testID={`golf-strokes-${number}`}
+        >
           {hole.strokes}
         </Text>
-        <Step
+        <HoleStep
           sign="+"
           label={`${t("Strokes")} +`}
           enabled
@@ -172,7 +211,7 @@ function HoleLine({ hole, update }: { hole: GolfHoleUnderWay; update: Update }) 
         />
       </View>
       <View style={styles.column}>
-        <Step
+        <HoleStep
           sign="−"
           label={`${t("Putts")} −`}
           enabled={hole.putts > 0}
@@ -181,7 +220,7 @@ function HoleLine({ hole, update }: { hole: GolfHoleUnderWay; update: Update }) 
         <Text style={styles.value} testID={`golf-putts-${number}`}>
           {hole.putts}
         </Text>
-        <Step
+        <HoleStep
           sign="+"
           label={`${t("Putts")} +`}
           enabled={hole.putts < hole.strokes}
@@ -189,6 +228,35 @@ function HoleLine({ hole, update }: { hole: GolfHoleUnderWay; update: Update }) 
         />
       </View>
     </View>
+  );
+}
+
+/** − or + of a hole, as a match's `Step` (match/MatchEnd): its sign keeps
+ * its size, for the circle does not grow with large text. */
+function HoleStep({
+  sign,
+  label,
+  enabled,
+  onPress,
+}: {
+  sign: string;
+  label: string;
+  enabled: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      style={[styles.step, !enabled && styles.stepOff]}
+      disabled={!enabled}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !enabled }}
+    >
+      <Text style={styles.stepText} allowFontScaling={false}>
+        {sign}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -245,6 +313,31 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },
+  // The strokes of a hole played, on the colour of its result.
+  result: {
+    paddingVertical: space.xs,
+    borderRadius: radius.sm,
+    overflow: "hidden",
+    color: color.background,
+  },
+  step: {
+    width: MIN_TAP_SIZE,
+    height: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: color.borderStrong,
+    backgroundColor: color.surface,
+  },
+  stepOff: {
+    opacity: 0.4,
+  },
+  stepText: {
+    color: color.text,
+    fontSize: fontSize.heading,
+    fontWeight: fontWeight.semibold,
+  },
   beforeColumns: {
     flex: 1,
   },
@@ -270,6 +363,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
+  },
+  dot: {
+    width: space.sm,
+    height: space.sm,
+    borderRadius: radius.pill,
   },
   countLabel: {
     flex: 1,

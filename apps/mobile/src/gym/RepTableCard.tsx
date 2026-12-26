@@ -17,13 +17,15 @@ import type { Units } from "../units/units";
 import { isBarbell } from "./barbellExercises";
 import { gymStyles } from "./gymStyles";
 import { type RepRow, repTable } from "./repTable";
+import { WEIGHT_HELPS } from "./weightHelps";
 
 /**
  * «For reps» in «History» (TASK-640, ADR-0392): what the estimated max means
  * at 1, 3, 5, 8, 10 and 12 reps, as tiles like the records'. Of the very
  * number written over the chart, so the two never disagree: none when the
  * last workout had only long sets (its number is no estimate), nor for a set
- * of the body, a timed one or a cardio block. Numbers only, no advice.
+ * of the body, a timed one or a cardio block, nor on a machine whose weight
+ * helps, where more reps ask for more of it. Numbers only, no advice.
  */
 export function RepTableCard({
   history,
@@ -36,7 +38,8 @@ export function RepTableCard({
   if (
     history.measure !== "estimated_1rm_kg" ||
     latest === undefined ||
-    !latest.estimated
+    !latest.estimated ||
+    (history.exercise !== undefined && WEIGHT_HELPS.has(history.exercise))
   ) {
     return null;
   }
@@ -95,11 +98,11 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: space.sm,
   },
-  // Three beside each other on a phone, two on a narrow one or with large
-  // text.
+  // Two beside each other, as the records under them: narrower, the longest
+  // words («Wiederholungen») break in the middle.
   tile: {
     flexGrow: 1,
-    flexBasis: 90,
+    flexBasis: 140,
     minHeight: MIN_TAP_SIZE,
     gap: space.xs,
     borderRadius: radius.lg,

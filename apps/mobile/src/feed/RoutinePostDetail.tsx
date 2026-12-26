@@ -32,6 +32,7 @@ import { hasRoomFor, keepRoutine, syncRoutines } from "../stretch/routineStore";
 import { startCategorySession } from "../stretchSport/StretchSessionHost";
 import { color, font, MIN_TAP_SIZE, space } from "../theme/tokens";
 import { CloseButton } from "../ui/CloseButton";
+import { useOpenOver } from "../ui/openOver";
 import { useRoutinePostOutbox } from "./RoutinePostFlow";
 import { routineLine, RoutinePostTile } from "./RoutinePostTile";
 
@@ -178,6 +179,7 @@ export function RoutinePostDetail({
   /** The sheet is gone from the screen (iOS): the stretching may open. */
   onDismiss?: () => void;
 }) {
+  useOpenOver(open);
   return (
     <Modal
       visible={open}

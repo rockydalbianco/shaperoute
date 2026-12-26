@@ -5710,6 +5710,16 @@ export const IT: Table = {
   "Add an item": "Aggiungi una voce",
   "New item": "Nuova voce",
   // end of TASK-628
+  // TASK-616 B: src/groupRuns/weather/OutingWeather.tsx (texts approved 2026-12-17)
+  "Weather at the meeting point": "Meteo al punto di ritrovo",
+  "Forecast for {time}": "Previsione per le {time}",
+  "Rain {amount}": "Pioggia {amount}",
+  "No rain": "Niente pioggia",
+  "MET Norway · updated {time}": "MET Norway · aggiornata alle {time}",
+  "The forecast shows from 48 hours before.": "La previsione compare 48 ore prima.",
+  "Weather at the meeting point at {time}: {temperature}, wind {speed}, rain {amount}":
+    "Meteo al punto di ritrovo alle {time}: {temperature}, vento {speed}, pioggia {amount}",
+  // end of TASK-616 B
   // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
   "Before MuW": "Prima di MuW",
   "Add flights before MuW": "Aggiungi i voli prima di MuW",
@@ -5722,6 +5732,19 @@ export const IT: Table = {
   "Written by you. Kept on this phone only.":
     "Scritto da te. Tenuto solo su questo telefono.",
   // end of TASK-645
+  // TASK-693 A2: src/fishing/, approved by the user on 2026-12-25: «Sì, approvo»
+  Catch: "Cattura",
+  "Before your first catch": "Prima della prima cattura",
+  "MuW is your fishing diary. It does not replace your official catch record or the rules of the lake: check those yourself.":
+    "MuW è il tuo diario di pesca. Non sostituisce il libretto né le regole del lago: quelle controllale tu.",
+  "Your spots, catches and photos stay on this phone. If you delete the app or change phone without a backup, you lose them.":
+    "Posti, catture e foto restano su questo telefono. Se elimini l'app o cambi telefono senza una copia, li perdi.",
+  "Catch saved": "Cattura segnata",
+  "No position yet: the catch is saved without a spot.":
+    "Posizione non ancora trovata: la cattura è salvata senza il posto.",
+  "You already have 1000 catches: delete one to add this.":
+    "Hai già 1000 catture: eliminane una per aggiungere questa.",
+  // end of TASK-693 A2
   // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
   // (texts to be confirmed by the user, 2026-12-25)
   "Your highest flight": "Il tuo volo più alto",
@@ -5819,6 +5842,12 @@ export const IT: Table = {
   "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.":
     "Sulla schiena, un ginocchio piegato, l'altra gamba tesa. Solleva il bacino, poi scendi piano.",
   // end of TASK-634 B
+  // TASK-634 D: the post of a «Prevention» routine done (block 3, approved 2026-12-21)
+  "Routine done": "Routine finita",
+  "People who see your posts will see the body area and the exercises.":
+    "Chi vede i tuoi post vedrà la zona del corpo e gli esercizi.",
+  "Prevention · {zone} · {min} min": "Prevenzione · {zone} · {min} min",
+  // end of TASK-634 D
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Recenti",
   "Same as yesterday": "Come ieri",
@@ -5872,6 +5901,25 @@ export const IT: Table = {
   "up to {altitude}": "fino a {altitude}",
   "last {date}": "ultima {date}",
   // end of TASK-625 B
+  // TASK-597 C1: «Safety contacts», src/safetyCheckin/ (texts approved
+  // 2026-12-25)
+  "Safety contacts": "Contatti di sicurezza",
+  "Add a contact": "Aggiungi un contatto",
+  "From MuW": "Da MuW",
+  "Email address": "Indirizzo email",
+  "Waiting for a yes": "In attesa di un sì",
+  "No longer gets MuW emails": "Non riceve più le email di MuW",
+  "No longer your contact": "Non è più un tuo contatto",
+  "Send the invite again": "Rimanda l'invito",
+  "Invite sent": "Invito mandato",
+  "Remove this contact?": "Togliere questo contatto?",
+  "If {name} isn't back in time, MuW notifies you and shows you their last position.":
+    "Se {name} non torna in tempo, MuW ti avvisa e ti mostra la sua ultima posizione.",
+  "You're a safety contact for": "Fai da contatto di sicurezza a",
+  "Stop being a contact": "Smetti di fare da contatto",
+  "You won't be warned if {name} isn't back in time. {name} will see you're no longer a contact.":
+    "Non riceverai avvisi se {name} non torna in tempo. {name} vedrà che non sei più un suo contatto.",
+  // end of TASK-597 C1
   // TASK-642 A: «Import several flights»
   "Import several flights": "Importa più voli",
   "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":
@@ -5937,6 +5985,17 @@ export const IT: Table = {
   "Time for your measurements": "È ora delle misure",
   "Last time: {date}": "L'ultima volta: {date}",
   // end of TASK-674 A
+  // TASK-694 A2: the new «Add food» page (texts approved 2026-12-25)
+  "Added@@food": "Aggiunto",
+  "My foods": "I miei cibi",
+  "1 food": "1 cibo",
+  "{count} foods": "{count} cibi",
+  "Foods you add to your diary show up here.":
+    "Qui trovi i cibi che aggiungi al diario.",
+  "No foods of yours yet. Add the first one.":
+    "Ancora nessun cibo tuo. Aggiungi il primo.",
+  "Remove {name}@@food": "Togli {name}",
+  // end of TASK-694 A2
   // TASK-674 B: weight and height in «Add measurements» (texts approved 2026-12-23)
   "Saved as today's weigh-in.": "Si salva come pesata di oggi.",
   "Your height in Settings changes too.":
@@ -6100,6 +6159,10 @@ export const IT: Table = {
   "Post@@format": "Post",
   Story: "Storia",
   // end of TASK-669 A1
+  // TASK-699 A2: the ready looks of «Share» (texts approved 2026-12-25)
+  "Night map": "Mappa di notte",
+  Print: "Stampa",
+  // end of TASK-699 A2
   // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
   "Quick add": "Aggiunta rapida",
   "Just the calories, no food or grams": "Solo le calorie, senza cibo né grammi",

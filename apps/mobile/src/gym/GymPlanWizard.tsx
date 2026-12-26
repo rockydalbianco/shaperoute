@@ -334,6 +334,9 @@ export function GymPlanWizard({
   // The days as the guide last made them: what differs in the program was
   // changed by hand, and stays when a step is gone through again (TASK-704).
   const [made, setMade] = useState<GymPlanSession[]>([]);
+  // The weeks written by hand already left out of the program, as it got
+  // shorter: said on the last page (TASK-704).
+  const [fallen, setFallen] = useState(0);
   // «Ricordamelo alle 8» (TASK-461 B): one for all the plans, on at first
   // for a new plan (the user's «Sì, alle 8» of 2026-11-11).
   const [remind, setRemind] = useState(withDoor || planReminderOn());
@@ -609,6 +612,23 @@ export function GymPlanWizard({
       : { program: started, short: null };
   }
 
+  /** How many weeks written by hand `program` loses as it would be saved. */
+  function lostByHand(): number {
+    if (program === null) {
+      return 0;
+    }
+    const byHand = (one: GymProgram) =>
+      // «B» of A and B is the guide's.
+      one.custom.filter((week) => one.mode !== "alternate" || week.week !== 2).length;
+    return Math.max(0, byHand(program) - byHand(savedAs(program).program));
+  }
+
+  /** `next`, made from the program as it would be saved, in its place. */
+  function settle(next: GymProgram) {
+    setFallen(fallen + lostByHand());
+    setProgram(next);
+  }
+
   /** The target changed where its time is too short: nearer, or later. */
   function shortWarning(short: TooShort | null) {
     const target = program?.target;
@@ -813,7 +833,7 @@ export function GymPlanWizard({
     }
     if (step === "ready" && program !== null) {
       // «Weeks» and the plan show the weeks that will be saved.
-      setProgram(savedAs(program).program);
+      settle(savedAs(program).program);
     }
     setStep(steps[index - 1]);
   }
@@ -1704,10 +1724,10 @@ export function GymPlanWizard({
       if (number === 1) {
         // The first week is the plan itself: the others are worked out
         // from it.
-        setProgram({ ...current, sessions: next });
+        settle({ ...current, sessions: next });
         return;
       }
-      setProgram({
+      settle({
         ...current,
         custom: [
           ...current.custom.filter((one) => one.week !== number),
@@ -1752,7 +1772,7 @@ export function GymPlanWizard({
           <Pressable
             style={({ pressed }) => [styles.link, pressed && styles.pressed]}
             onPress={() =>
-              setProgram({
+              settle({
                 ...current,
                 custom: current.custom.filter((one) => one.week !== number),
               })
@@ -1775,6 +1795,7 @@ export function GymPlanWizard({
   ) {
     const mondayLabel = t("Monday {day}", { day: String(monday.getDate()) });
     const startToday = today.getDay() === 1;
+    const lost = fallen + lostByHand();
     const choices = (
       startToday
         ? [{ iso: todayIso, label: t("Today") }]
@@ -1807,6 +1828,15 @@ export function GymPlanWizard({
       <>
         {heading(t("All set"))}
         {shortWarning(short)}
+        {lost > 0 && (
+          <Text style={styles.small} testID="plan-weeks-lost">
+            {tPlural(
+              lost,
+              "{count} week you wrote by hand no longer fits in the plan and will not be saved.",
+              "{count} weeks you wrote by hand no longer fit in the plan and will not be saved.",
+            )}
+          </Text>
+        )}
         <SectionHeader title={t("Name").toUpperCase()} />
         <TextInput
           style={styles.input}

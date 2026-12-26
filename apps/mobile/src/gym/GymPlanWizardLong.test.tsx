@@ -263,3 +263,63 @@ describe("toward a date", () => {
     expect(saved()).toEqual(cut.program);
   });
 });
+
+describe("a week by hand that no longer fits", () => {
+  /** A half on Sunday 16 May 2027: 20 weeks from Monday 28 December. */
+  const written = (weeks: number[]) => {
+    const program = programOf(8000, 20, { distance_m: 21_097, on: "2027-05-16" });
+    return planOf({
+      ...program,
+      custom: weeks.map((week) => ({ week, sessions: [program.sessions[0]] })),
+    });
+  };
+  const one =
+    "1 week you wrote by hand no longer fits in the plan and will not be saved.";
+
+  beforeEach(() => {
+    // Wednesday 30 December.
+    jest.setSystemTime(new Date(2026, 11, 30, 9));
+  });
+
+  test("a later first day: said before saving, and not once it fits again", async () => {
+    const saved = await opened(written([2, 5]));
+    await times(2, "wizard-next");
+    expect(screen.queryByTestId("plan-weeks-lost")).toBeNull();
+    await press("wizard-start-2027-01-04");
+    expect(screen.getByTestId("plan-weeks-lost")).toHaveTextContent(one);
+    await press("wizard-start-2026-12-30");
+    expect(screen.queryByTestId("plan-weeks-lost")).toBeNull();
+    await press("wizard-start-2027-01-04");
+    await press("wizard-next");
+    expect(saved().weeks).toBe(19);
+    expect(saved().custom.map((week) => week.week)).toEqual([4]);
+  });
+
+  test("gone back and on again, it is still said", async () => {
+    const saved = await opened(written([2, 5]));
+    await times(2, "wizard-next");
+    await press("wizard-start-2027-01-04");
+    await press("wizard-back");
+    await press("wizard-next");
+    expect(screen.getByTestId("plan-weeks-lost")).toHaveTextContent(one);
+    await press("wizard-next");
+    expect(saved().custom.map((week) => week.week)).toEqual([4]);
+  });
+
+  test("a longer long run, fewer weeks: two of them", async () => {
+    const plan = planOf({
+      ...programOf(8000, 14, { distance_m: 21_097 }),
+      custom: [3, 11, 12].map((week) => ({ week, sessions: [] })),
+    });
+    const saved = await opened(plan);
+    await press("wizard-tab-2");
+    await times(8, "run-more");
+    await times(2, "wizard-next");
+    expect(screen.getByTestId("plan-weeks-lost")).toHaveTextContent(
+      "2 weeks you wrote by hand no longer fit in the plan and will not be saved.",
+    );
+    await press("wizard-next");
+    expect(saved().weeks).toBeLessThan(11);
+    expect(saved().custom.map((week) => week.week)).toEqual([3]);
+  });
+});

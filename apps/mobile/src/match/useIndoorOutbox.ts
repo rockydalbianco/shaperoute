@@ -6,6 +6,7 @@ import { saveIndoorMatchOnApi } from "../api/indoorMatches";
 import { saveMatchOnApi } from "../api/matches";
 import { notNow } from "../api/notNow";
 import { oneRoundAtATime } from "../api/oneRoundAtATime";
+import { useSendOnReturn } from "../api/useSendOnReturn";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   type IndoorHeartSent,
@@ -131,6 +132,10 @@ export function useIndoorOutbox(fetchFn?: typeof fetch): {
   useEffect(() => {
     void send();
   }, [send, token, owner]);
+  useSendOnReturn(
+    () => void send(),
+    () => indoorToSend().length > 0,
+  );
 
   const save = useCallback(
     (

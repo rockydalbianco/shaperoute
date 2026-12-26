@@ -5,6 +5,7 @@ import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { sendWaitingRound } from "../api/sendWaitingRound";
 import { saveStretchSession } from "../api/stretchSessions";
+import { useSendOnReturn } from "../api/useSendOnReturn";
 import { gymKey } from "../gym/gymKey";
 import { useFollowsDoor } from "../social/followsDoor";
 import type { StretchDone } from "../stretch/StretchScreen";
@@ -81,6 +82,10 @@ export function useStretchOutbox(
   useEffect(() => {
     void send();
   }, [send, token, owner]);
+  useSendOnReturn(
+    () => void send(),
+    () => owner !== null && stretchToSend(owner).length > 0,
+  );
 
   const save = useCallback(
     (done: StretchDone, activity?: StretchSessionActivity): StretchSaved => {

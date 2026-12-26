@@ -5838,6 +5838,12 @@ export const ES: Table = {
   "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.":
     "Boca arriba, una rodilla doblada y la otra pierna estirada. Sube la cadera y baja despacio.",
   // end of TASK-634 B
+  // TASK-634 D: the post of a «Prevention» routine done (block 3, approved 2026-12-21)
+  "Routine done": "Rutina terminada",
+  "People who see your posts will see the body area and the exercises.":
+    "Quien ve tus publicaciones verá la zona del cuerpo y los ejercicios.",
+  "Prevention · {zone} · {min} min": "Prevención · {zone} · {min} min",
+  // end of TASK-634 D
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Recientes",
   "Same as yesterday": "Como ayer",

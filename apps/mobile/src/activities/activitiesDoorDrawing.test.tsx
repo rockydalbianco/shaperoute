@@ -1,13 +1,15 @@
 import activities from "@shaperoute/shared-types/fixtures/activities.json";
 import request from "@shaperoute/shared-types/fixtures/activity-request.json";
+import gymHistory from "@shaperoute/shared-types/fixtures/gym-history.json";
 import myDrawing from "@shaperoute/shared-types/fixtures/my-drawing.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
-import type { LatLon, Session } from "@shaperoute/shared-types";
+import type { GymHistory, LatLon, Session } from "@shaperoute/shared-types";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 
 import type { Account } from "../account/useAccount";
 import type { ActivityRequest } from "../api/activities";
 import { NOT_CHOSEN } from "../api/drawings";
+import { keepHistory, keptHistories } from "../gym/gymHistoryCache";
 import type { SavedRun } from "../navigation/trackStore";
 import { loadDrawingOutbox } from "../social/drawingOutbox";
 import { keepPhotos, loadDrawingPhotos, photosOnPhone } from "../social/drawingPhotos";
@@ -189,6 +191,38 @@ test("a run deleted takes its photos off the phone", async () => {
   });
   expect(photosOnPhone(OWNER, "a")).toEqual([]);
   expect(photosOnPhone(OWNER, "b")).toEqual([{ n: 1, base64: "BBBB" }]);
+});
+
+test("a workout deleted leaves the histories kept on the phone", async () => {
+  const history = gymHistory as GymHistory;
+  const [latest, ...others] = history.workouts;
+  keepHistory(OWNER, "bench_press", history);
+  const { fetchFn } = api();
+  const { result } = await door(fetchFn);
+  await act(async () => {
+    result.current.remove(latest.id);
+  });
+  await waitFor(() =>
+    expect(keptHistories(OWNER).map((one) => one.workouts)).toEqual([others]),
+  );
+});
+
+test("one the API did not delete stays in them", async () => {
+  const history = gymHistory as GymHistory;
+  keepHistory(OWNER, "bench_press", history);
+  const yes = api().fetchFn;
+  const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+    if (init?.method === "DELETE") {
+      throw new TypeError("Network request failed");
+    }
+    return yes(url, init);
+  });
+  const { result } = await door(fetchFn);
+  await act(async () => {
+    result.current.remove(history.workouts[0].id);
+  });
+  await waitFor(() => expect(result.current.problem).not.toBeNull());
+  expect(keptHistories(OWNER)).toEqual([history]);
 });
 
 test("the runs waiting to be seen by others are counted, whatever the visibility", async () => {

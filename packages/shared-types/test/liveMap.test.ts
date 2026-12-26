@@ -4,6 +4,7 @@ import { test } from "node:test";
 import view from "../fixtures/live-map.json" with { type: "json" };
 import pref from "../fixtures/live-map-pref.json" with { type: "json" };
 import request from "../fixtures/live-map-pref-request.json" with { type: "json" };
+import share from "../fixtures/live-map-share-request.json" with { type: "json" };
 import {
   LIVE_MAP_AUDIENCES,
   LIVE_MAP_CELL_M,
@@ -17,6 +18,7 @@ import {
   LIVE_PAUSED_UPDATE_EVERY_S,
   type LiveMapPref,
   type LiveMapPrefRequest,
+  type LiveMapShareRequest,
   type LiveMapView,
   RUN_ACTIVITIES,
 } from "../src/index.ts";
@@ -36,6 +38,11 @@ test("the example choice of everyone says 18 or older", () => {
   const answer = pref as LiveMapPref;
   assert.equal(answer.audience, body.audience);
   assert.equal(answer.adult_confirmed, true);
+});
+
+test("the live the app makes for the map is said to be so", () => {
+  const body = share as LiveMapShareRequest;
+  assert.deepEqual(body, { made_for_map: true });
 });
 
 test("the example map has a follower's dot and a stranger's", () => {

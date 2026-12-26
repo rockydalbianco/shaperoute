@@ -40,7 +40,8 @@ export type ActivitiesState = {
    * otherwise ask for page after page. Absent where there is no list of
    * the API (the doors of the tests): `loadMore` does. */
   loadOlder?: () => void;
-  remove: (id: string) => void;
+  /** Deletes a run; `onGone` once the API has said yes. */
+  remove: (id: string, onGone?: () => void) => void;
   clearProblem: () => void;
 };
 
@@ -233,7 +234,7 @@ export function useActivities(
   const loadOlder = useCallback(() => loadPage(MAX_ACTIVITIES_PAGE), [loadPage]);
 
   const remove = useCallback(
-    (id: string) => {
+    (id: string, onGone?: () => void) => {
       if (token === null || baseUrl === null) {
         return;
       }
@@ -249,6 +250,7 @@ export function useActivities(
       }));
       void removeActivity(baseUrl, token, id, { fetchFn, key }).then((outcome) => {
         if (outcome.kind === "ok") {
+          onGone?.();
           return;
         }
         // Back where it was, unless the list has it again in the meantime.

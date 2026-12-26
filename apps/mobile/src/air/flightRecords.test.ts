@@ -6,7 +6,7 @@ import {
   resumeTrack,
   type Track,
 } from "../navigation/trackRecorder";
-import { bestsAmong, flownFlight, recordsBeaten } from "./flightRecords";
+import { bestsAmong, countedByApi, flownFlight, recordsBeaten } from "./flightRecords";
 
 // TASK-665: the records of the air a flight beat, by the numbers the API
 // will keep for «Your best flights».
@@ -23,12 +23,12 @@ function best(value: number, id = "7c2e91a4b05d3f68"): FlightBest {
   return { id, started_at: "2026-11-08T09:12:04Z", value };
 }
 
-/** Due north at 10 m/s from `fromS` to `toS`, a fix every two seconds. */
-function north(track: Track, fromS: number, toS: number, metres = 0): Track {
+/** Due north at `mps` from `fromS` to `toS`, a fix every two seconds. */
+function north(track: Track, fromS: number, toS: number, metres = 0, mps = 10): Track {
   let next = track;
   for (let s = fromS; s <= toS; s += 2) {
     next = addFix(next, {
-      point: [45.73 + (metres + 10 * (s - fromS)) * METRE, 10.83],
+      point: [45.73 + (metres + mps * (s - fromS)) * METRE, 10.83],
       timeMs: s * 1000,
       accuracyM: 5,
       altitudeM: 1500,
@@ -53,6 +53,17 @@ test("a pause is no time of the flight", () => {
   track = resumeTrack(pauseTrack(track, 100_000), 160_000);
   track = north(track, 160, 200, 1000);
   expect(flownFlight(track, 1500, 10)?.bests.longest?.value).toBe(140);
+});
+
+test("a glide faster than the API believes, at the end, is not counted", () => {
+  const slow = north(emptyTrack(), 0, 100);
+  const track = north(slow, 102, 160, 1028, 14);
+  expect(track.distanceM).toBeCloseTo(1840, 0);
+  // The API ends the flight before it (track_score.py clean_track).
+  expect(countedByApi(track)).toEqual({ metres: 1000, seconds: 100 });
+  // The first fix of the glide is over the limit from the last one kept, and
+  // so is every one after it.
+  expect(flownFlight(track, 1500, 14)?.bests.farthest?.value).toBe(1000);
 });
 
 test("what is not known, or zero, is no number; no flight without a fix", () => {

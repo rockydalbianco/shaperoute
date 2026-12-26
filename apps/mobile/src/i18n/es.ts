@@ -5741,6 +5741,19 @@ export const ES: Table = {
   "Written by you. Kept on this phone only.":
     "Escrito por ti. Guardado solo en este teléfono.",
   // end of TASK-645
+  // TASK-693 A2: src/fishing/, approved by the user on 2026-12-25: «Sì, approvo»
+  Catch: "Captura",
+  "Before your first catch": "Antes de tu primera captura",
+  "MuW is your fishing diary. It does not replace your official catch record or the rules of the lake: check those yourself.":
+    "MuW es tu diario de pesca. No sustituye el registro oficial de capturas ni las normas del lago: compruébalas tú.",
+  "Your spots, catches and photos stay on this phone. If you delete the app or change phone without a backup, you lose them.":
+    "Tus sitios, capturas y fotos se quedan en este teléfono. Si eliminas la app o cambias de teléfono sin una copia, los pierdes.",
+  "Catch saved": "Captura guardada",
+  "No position yet: the catch is saved without a spot.":
+    "Aún no hay posición: la captura se ha guardado sin el sitio.",
+  "You already have 1000 catches: delete one to add this.":
+    "Ya tienes 1000 capturas: elimina una para añadir esta.",
+  // end of TASK-693 A2
   // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
   // (texts to be confirmed by the user, 2026-12-25)
   "Your highest flight": "Tu vuelo más alto",
@@ -5838,6 +5851,12 @@ export const ES: Table = {
   "On your back, one knee bent, the other leg straight. Lift your hips, then lower slowly.":
     "Boca arriba, una rodilla doblada y la otra pierna estirada. Sube la cadera y baja despacio.",
   // end of TASK-634 B
+  // TASK-634 D: the post of a «Prevention» routine done (block 3, approved 2026-12-21)
+  "Routine done": "Rutina terminada",
+  "People who see your posts will see the body area and the exercises.":
+    "Quien ve tus publicaciones verá la zona del cuerpo y los ejercicios.",
+  "Prevention · {zone} · {min} min": "Prevención · {zone} · {min} min",
+  // end of TASK-634 D
   // TASK-614: recent foods and same as yesterday in the diary
   Recent: "Recientes",
   "Same as yesterday": "Como ayer",
@@ -5891,6 +5910,25 @@ export const ES: Table = {
   "up to {altitude}": "hasta {altitude}",
   "last {date}": "última {date}",
   // end of TASK-625 B
+  // TASK-597 C1: «Safety contacts», src/safetyCheckin/ (texts approved
+  // 2026-12-25)
+  "Safety contacts": "Contactos de seguridad",
+  "Add a contact": "Añadir un contacto",
+  "From MuW": "De MuW",
+  "Email address": "Dirección de correo",
+  "Waiting for a yes": "A la espera de un sí",
+  "No longer gets MuW emails": "Ya no recibe los correos de MuW",
+  "No longer your contact": "Ya no es tu contacto",
+  "Send the invite again": "Reenviar la invitación",
+  "Invite sent": "Invitación enviada",
+  "Remove this contact?": "¿Quitar este contacto?",
+  "If {name} isn't back in time, MuW notifies you and shows you their last position.":
+    "Si {name} no vuelve a tiempo, MuW te avisa y te muestra su última posición.",
+  "You're a safety contact for": "Eres contacto de seguridad de",
+  "Stop being a contact": "Dejar de ser contacto",
+  "You won't be warned if {name} isn't back in time. {name} will see you're no longer a contact.":
+    "No recibirás avisos si {name} no vuelve a tiempo. {name} verá que ya no eres su contacto.",
+  // end of TASK-597 C1
   // TASK-642 A: «Import several flights»
   "Import several flights": "Importar varios vuelos",
   "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":
@@ -6132,6 +6170,10 @@ export const ES: Table = {
   "Post@@format": "Publicación",
   Story: "Historia",
   // end of TASK-669 A1
+  // TASK-699 A2: the ready looks of «Share» (texts approved 2026-12-25)
+  "Night map": "Mapa de noche",
+  Print: "Lámina",
+  // end of TASK-699 A2
   // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
   "Quick add": "Adición rápida",
   "Just the calories, no food or grams": "Solo las calorías, sin alimento ni gramos",

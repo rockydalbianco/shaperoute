@@ -85,6 +85,7 @@ import { PostViewer, type PostViewerPage } from "./PostViewer";
 import { postViewerOn } from "./postViewerOn";
 import { PlanPost } from "./PlanPostTile";
 import { PostActions } from "./PostActions";
+import { PreventionPost, preventionOfPost } from "./PreventionPost";
 import { RecipePost, recipeOfPost } from "./RecipePost";
 import { RoutinePost } from "./RoutinePostDetail";
 import type { PostReactionsHandle } from "./PostReactions";
@@ -556,8 +557,12 @@ export function FeedPost({ post, width, onOpen }: Props) {
       : null;
   // A recipe posted was never a sport: no emoji beside who wrote it
   // (TASK-564 part C2; the API sends it with no activity).
+  // Nor was a «Prevention» routine done (TASK-634 part D).
   const sport =
-    isShown(post) && recipeOfPost(post.drawing) !== null ? null : postSport(post);
+    isShown(post) &&
+    (recipeOfPost(post.drawing) !== null || preventionOfPost(post.drawing) !== null)
+      ? null
+      : postSport(post);
   const whoBody = (
     <>
       <View style={styles.avatar}>
@@ -927,6 +932,28 @@ export function FeedPost({ post, width, onOpen }: Props) {
       <View style={styles.card} testID="feed-recipe-post">
         {who}
         <RecipePost recipe={recipe} cover={photos[0]?.source ?? null} width={width} />
+        {menu !== null && <View style={styles.menu}>{menu}</View>}
+        {onOpen !== undefined && (
+          <>
+            <Hairline />
+            <PostActions post={post} mine={mine} reactionsHandle={reactions} />
+          </>
+        )}
+      </View>
+    );
+  }
+  // A «Prevention» routine done (TASK-634 part D): the zone, the minutes
+  // and the exercises in place of the drawing; it was never run.
+  const prevention = preventionOfPost(post.drawing);
+  if (prevention !== null) {
+    return (
+      <View style={styles.card} testID="feed-prevention-post">
+        {who}
+        <PreventionPost
+          done={prevention}
+          description={post.drawing.description ?? null}
+          width={width}
+        />
         {menu !== null && <View style={styles.menu}>{menu}</View>}
         {onOpen !== undefined && (
           <>

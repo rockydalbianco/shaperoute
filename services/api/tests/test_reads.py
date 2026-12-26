@@ -96,15 +96,16 @@ def test_the_app_of_today_reads_everything() -> None:
     # A pilates session (TASK-676) since part B, with the contract.
     # A run, a walk or a ride indoors (TASK-672 part S2) only from part A2
     # on: the server goes out first, as for the recipes. A «Prevention»
-    # routine posted (TASK-634 part C) only from part D on, the same way.
+    # routine posted (TASK-634 part C) since part D, which draws it and
+    # says `prevention`.
     assert reads == replace(
         EVERYTHING,
         recipes=False,
         sail_routes=False,
         indoor_run=False,
-        prevention=False,
     )
     assert not reads.indoor_run and reads_from(["indoor_run"]).indoor_run
+    assert reads.prevention
     assert reads.indoor_court
     assert reads.indoor
     assert reads.routines

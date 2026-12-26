@@ -8,6 +8,8 @@ import {
   type MessagePushKind,
   type Person,
   PLANNED_LIVE_PUSH_KIND,
+  type SafetyPushKind,
+  type SafetyRequestPushData,
   type YogaClassPushData,
 } from "@shaperoute/shared-types";
 
@@ -62,6 +64,9 @@ export type TapTarget =
    * classes, read again: the API lists no cancelled class, so it is no
    * longer there, and the others to book are. */
   | { kind: "yoga_classes" }
+  /** Somebody asks the account to be their safety contact (TASK-597 part
+   * C1): «Safety contacts», where the request is answered. */
+  | { kind: "safety_contacts" }
   /** The monthly reminder of the body measurements (TASK-674 part A), a
    * notification of the phone itself: the form of the measurements over
    * «Nutrition», only for the account `owner` it was set for. */
@@ -79,6 +84,14 @@ export const LIVE_STARTED_KIND: LiveStartedPushData["kind"] = "live_started";
 /** The kind of the push of a booked yoga class cancelled (docs/API.md). */
 export const YOGA_CLASS_CANCELLED_KIND: YogaClassPushData["kind"] =
   "yoga_class_cancelled";
+
+/** The kind of the push «… asks you to be a safety contact». */
+export const SAFETY_REQUEST_KIND: SafetyRequestPushData["kind"] = "safety_request";
+
+/** The warning of a safety check-in and what ends it, to its contacts
+ * (TASK-597): the live they were given. «Are you OK?» (`safety_check`) is
+ * for who is out, whose recording is the app itself: part C2. */
+const SAFETY_LIVE_KINDS: readonly SafetyPushKind[] = ["safety_alert", "safety_ok"];
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -207,6 +220,15 @@ export function tapTarget(data: unknown): TapTarget | null {
       : null;
   }
   if (kind === LIVE_STARTED_KIND) {
+    const share = field(data, "share_id");
+    return share !== null && ID.test(share)
+      ? { kind: "live", shareId: share, plannedLiveId: null }
+      : null;
+  }
+  if (kind === SAFETY_REQUEST_KIND) {
+    return { kind: "safety_contacts" };
+  }
+  if (kind !== null && (SAFETY_LIVE_KINDS as readonly string[]).includes(kind)) {
     const share = field(data, "share_id");
     return share !== null && ID.test(share)
       ? { kind: "live", shareId: share, plannedLiveId: null }

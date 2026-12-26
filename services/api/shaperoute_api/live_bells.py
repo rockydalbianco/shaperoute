@@ -15,10 +15,13 @@ followers or of everyone), and tells the bells of who began them. Who may
 be told is asked again at that moment, not when the bell was turned on: the
 follow still accepted, nobody kept apart. A bell is told at most once every
 BELL_EVERY for the same person, and its row is taken in one statement, so
-two processes never tell it twice. A bell turned on while the person is
+two processes never tell it twice. At most once may be never: the day is
+spent before the notification leaves, so a restart in between, or an Expo
+that does not answer, loses that one. A bell turned on while the person is
 already out tells nothing of that outing once STARTED_WITHIN has passed.
 Who asked «Remind me» of a planned live is told by planned_lives.py, not
-again here.
+again here, and the day of the bell is spent with it: another live of the
+same day rings nothing.
 
 Push only: no line in the bell of the app and none in the daily email,
 where «started» would be read when it is no longer true. The notification
@@ -63,11 +66,15 @@ log = logging.getLogger(__name__)
 # The user's choice 9 (tasks/TASK-592.md): at most one a day for a person.
 BELL_EVERY = timedelta(days=1)
 # A live is «started» for this long: the round finds it in its first
-# minute, and a round that failed has others to tell it.
+# minute. A round that failed before taking its bells has others to tell
+# them; bells already taken are not told again.
 STARTED_WITHIN = timedelta(minutes=10)
 ROUND_EVERY_S = 30.0
-# What one round tells; the rest waits for the next.
-MAX_TOLD = 500
+# What one round takes; the rest waits for the next, while the live is
+# «started»: some 1000 bells in STARTED_WITHIN. Few on purpose: every
+# notification of the API leaves from one thread (push.py), one event after
+# the other, and a message or a follow waits behind these.
+MAX_TOLD = 50
 CLEAN_EVERY = timedelta(minutes=10)
 MAX_CLEANED = 500
 
@@ -85,16 +92,11 @@ class LiveBellBody(BaseModel):
 
 # --- In the SQL ---
 
-# The bells to tell now, each taken by setting `told_at`: a row another
-# process is taking is skipped, and after its commit `told_at` says no.
-# The live is one that began in the last STARTED_WITHIN, still goes on and
-# is for the followers; the follow is accepted and nobody is kept apart,
-# read now; who asked «Remind me» of its planned live is left to that. A
-# live for the followers rings only who followed before it began, the ones
-# who may open it (TASK-592, the user's choice 16).
-DUE_SQL = (
-    "WITH due AS ("
-    "SELECT b.user_id, b.of_user_id, s.id AS share_id, s.activity"
+# The bells due now. The live is one that began in the last STARTED_WITHIN,
+# still goes on and is for the followers; the follow is accepted and nobody
+# is kept apart, read now. A live for the followers rings only who followed
+# before it began, the ones who may open it (TASK-592, the user's choice 16).
+_DUE_FROM_SQL = (
     " FROM live_shares s JOIN live_bells b ON b.of_user_id = s.user_id"
     " WHERE s.created_at > %(since)s AND s.created_at <= %(now)s"
     " AND s.stopped_at IS NULL AND s.finished_at IS NULL"
@@ -107,13 +109,32 @@ DUE_SQL = (
     + followed_by_sql("b.user_id", "b.of_user_id", "s.created_at")
     + ") AND NOT "
     + apart_sql("b.user_id", "b.of_user_id")
-    + " AND NOT EXISTS (SELECT 1 FROM planned_live_reminders m"
+)
+# Who asked «Remind me» of the planned live is told of it by that.
+_REMINDED_SQL = (
+    "EXISTS (SELECT 1 FROM planned_live_reminders m"
     " WHERE m.planned_live_id = s.planned_live_id AND m.user_id = b.user_id)"
-    " ORDER BY s.created_at, s.id, b.user_id LIMIT %(limit)s"
+)
+# Each bell taken by setting `told_at`, the reminded ones too: a row another
+# process is taking is skipped, and after its commit `told_at` says no.
+DUE_SQL = (
+    "WITH due AS ("
+    "SELECT b.user_id, b.of_user_id, s.id AS share_id, s.activity, "
+    + _REMINDED_SQL
+    + " AS reminded"
+    + _DUE_FROM_SQL
+    + " ORDER BY s.created_at, s.id, b.user_id LIMIT %(limit)s"
     " FOR UPDATE OF b SKIP LOCKED)"
     " UPDATE live_bells b SET told_at = %(now)s FROM due"
     " WHERE b.user_id = due.user_id AND b.of_user_id = due.of_user_id"
-    " RETURNING b.user_id, b.of_user_id, due.share_id, due.activity"
+    " RETURNING b.user_id, b.of_user_id, due.share_id, due.activity, due.reminded"
+)
+# The bells a full round left behind.
+LEFT_SQL = (
+    "SELECT count(DISTINCT (b.user_id, b.of_user_id)) AS n"
+    + _DUE_FROM_SQL
+    + " AND NOT "
+    + _REMINDED_SQL
 )
 # The bells left after their follow ended.
 STALE_SQL = (
@@ -146,20 +167,18 @@ class Started:
 
 def take_due(conn: Any, now: datetime, limit: int = MAX_TOLD) -> list[Started]:
     """The bells to ring now, taken in the transaction of `conn`: once it
-    commits they are told, and no other process takes them."""
-    rows = conn.execute(
-        DUE_SQL,
-        {
-            "now": now,
-            "since": now - STARTED_WITHIN,
-            "day": now - BELL_EVERY,
-            "limit": limit,
-        },
-    ).fetchall()
+    commits they are told, and no other process takes them. A full round
+    says in the log how many it left behind."""
+    values = {"now": now, "since": now - STARTED_WITHIN, "day": now - BELL_EVERY}
+    rows = conn.execute(DUE_SQL, {**values, "limit": limit}).fetchall()
+    if len(rows) >= limit:
+        left = conn.execute(LEFT_SQL, values).fetchone()["n"]
+        log.warning("live bells: a full round of %d, %d left behind", limit, left)
     # Two lives of one person in the same round are one row, taken once.
     return [
         Started(row["user_id"], row["of_user_id"], row["share_id"], row["activity"])
         for row in rows
+        if not row["reminded"]
     ]
 
 

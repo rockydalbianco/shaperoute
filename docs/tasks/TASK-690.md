@@ -137,15 +137,32 @@ Bozza, un push solo, revisione indipendente prima di unirla. File:
    (promemoria, Home, widget, orologio), non solo la scheda; la lista va al
    Coordinatore con i file di C3.
 
+### C3 — la settimana della gara (da TASK-704, 2026-12-26)
+
+TASK-704 (PR 4) scrive nel piano, in `custom`, la settimana della gara: la
+distanza di gara nel suo giorno e il giorno prima libero. I cambi della
+settimana si applicano **sopra**, gara compresa.
+
+- **Caso da coprire**: un «Salta» o uno «Sposta» messo su una domenica
+  *prima* che la gara finisca lì. Quando il piano si riscrive, il cambio
+  cadrebbe sulla gara e la salterebbe o la sposterebbe. Lo stesso se cambia
+  la data della gara.
+- **Proposta**: quando la guida scrive o sposta la settimana della gara,
+  toglie i cambi di quella settimana (sia la vecchia sia la nuova, se cambia
+  la data). Una prova con «Salta» messo prima, una col cambio di data.
+- Un cambio su un giorno che la settimana non ha più è già ignorato (C2).
+- **Da chiedere all'utente prima di C3**: se sul giorno della gara i tre
+  tasti si vedono. Proposta: no, la data della gara si cambia da «Modifica».
+
 ### Ordine
 
-- Il codice dell'app parte dopo che le due PR di TASK-704 sono in `main`
+- Il codice dell'app parte dopo che le quattro PR di TASK-704 sono in `main`
   (`GymPlanWizard.tsx`, `GymPlans.tsx`, `proposal.ts`, `plans.ts`): la lista
   dei file di C si fa su quel `main`.
 - I piani con una gara forse non offriranno più modo e numero di settimane
   (lo chiede TASK-704): guardare che cosa mostra «Settimane».
-- **C2** (server) può partire subito, in un contesto pulito.
+- **C2** (server): bozza #2571, resta bozza fino al passo 56.
 - **C1** (solo app): scheda nuova con «Inizia l'allenamento», giorni che si
-  toccano, icone, interruttore dentro «Modifica». Dopo TASK-704, al «tocca a
-  te».
+  toccano, icone, interruttore dentro «Modifica». Dopo che le quattro PR di
+  TASK-704 sono in `main`, al «tocca a te».
 - **C3** (app): «Sposta», «Cambia», «Salta», dopo il passo 56.

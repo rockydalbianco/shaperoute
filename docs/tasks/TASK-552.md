@@ -2565,8 +2565,11 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
 - **F6d** #2557: anche il golf nell'elenco. CI verde, in bozza: entra solo dopo la
   C8 (#2510) e prima della build 1.3.0.
 - **F6e** #2577 (solo `App/MatchView.swift`): le parole lunghe dei tasti intere.
-  Bozza finché non è compilata e fotografata nel secondo turno, in italiano,
-  tedesco, francese e spagnolo. Se entra la F6d, deve entrare anche questa.
+  Compilata e fotografata il 2026-12-26. Se entra la F6d, deve entrare anche
+  questa.
+- **F6f** (ramo `feat/TASK-552-f6f-missing-fields`): l'orologio legge i messaggi
+  del telefono anche senza i campi vuoti. **Deve entrare prima della build
+  1.3.0**, vedi sotto.
 
 **2026-12-25, compilazione sul Mac (turno del Coordinatore)**: il target
 `watch` compila con la F6a da sola (4c69cfc5) e con la F6a e la F6c unite
@@ -2594,6 +2597,31 @@ Apple Watch SE 3 da 40 mm, watchOS 27.
   due righe. (Deciso dall'agente su delega dell'utente.)
 - *Non ancora visti*: le pagine di calcio, calcetto, basket e golf, il giro
   completo nell'app vera, un orologio vero.
+
+**2026-12-26, secondo turno: una compilazione sola per l'orologio della 1.3.0**
+(`main` 9e186c19 + #2577 22e08858 + #2203 94321833 + #2580 bac3eab9 + #2557
+9527b36e, uniti in locale senza conflitti): `BUILD SUCCEEDED` con la firma
+locale, `swift test` 172 su 172. Poi l'SE 3 da 40 mm:
+
+- *F6e*: nessuna parola tagliata nelle cinque lingue, col testo normale e molto
+  grande. La pagina di tennis e padel approvata è uguale punto per punto (14
+  foto).
+- *App vera*: partita di tennis dall'avvio al riepilogo, con gli 8 tocchi nel
+  file dell'allenamento; aperte anche le pagine di calcio, basket e golf.
+- *Telefono imitato* (un aggancio di prova chiama le stesse funzioni): la sua
+  scheda si vede, un tocco rifiutato torna indietro da solo, un telefono senza
+  punti mostra i game. #2203: una fine vecchia viene ignorata. TASK-713: dal
+  riepilogo parte un avvio nuovo, non uno vecchio né uno di uno sport
+  sconosciuto; sei allenamenti di fila, sei file salvi.
+- *Difetto trovato*: la scheda di calcio non compariva. React Native toglie i
+  campi vuoti di quello che il telefono spedisce, e l'orologio rifiutava una
+  scheda senza `games` o `periodFromMs`: calcio, calcetto, basket e golf sempre,
+  tennis e padel fuori da un set. Lo corregge la F6f, nei tre lettori.
+- *Forse già in pubblico* (letto nel codice, da provare con un orologio vero):
+  allo stesso modo l'orologio rifiuta un percorso senza `word` o con una svolta
+  senza `street`, cioè quasi tutti quelli di «Send to watch». La F6f lo corregge
+  dalla 1.3.0; per la 1.2.2 servirebbe una correzione sul telefono.
+- *Ancora da vedere*: un iPhone vero che parla con un orologio vero.
 
 File della F6a: `src/watch/` (`watchMatch.ts`, `watchMessages.ts`,
 `watchTrack.ts`, `watchTexts.ts`, i loro test, `useWatchLiveMatch.test.tsx` e

@@ -150,11 +150,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; e-bike A1, A1b,
   A2, A2b in `main` (spenta). Prossimo: passi 52 (0120) e 53, poi la PR di
   accensione col sito e il sì dell'utente. File: — · `tasks/TASK-605.md`
-- **TASK-639 — «My takeoffs»: i decolli preferiti in cima alla mappa** ·
-  precisazione C di ADR-0400; parte 0 chiusa il 2026-12-22 (otto risposte,
-  testi approvati): stella sulla scheda, fila sopra la mappa, solo sul
-  telefono, al più 10. Prossimo: A dopo il via del Coordinatore sulla lista
-  dei file. File: — · `tasks/TASK-639.md`
 - **TASK-645 — Il libretto di volo: i voli di prima di MuW** · precisazione
   di ADR-0388; voli e ore di prima solo in «In totale» con «incl. … before
   MuW», riga in cima al CSV; solo telefono. A, B in `main` (spenta).

@@ -1,8 +1,8 @@
 # TASK-639 — «My takeoffs»: i decolli preferiti in cima alla mappa (parapendio)
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-22; A (#2414) e B (#2451)
-in `main`, spente; resta C (prova dell'utente nell'app di prova, poi il suo
-sì per l'accensione pubblica)
+**Stato**: Done · 2026-12-26: stella (A, #2414) e fila «My takeoffs» (B,
+#2451) accese per tutti (C, #2570, `91c20a5d`) col sì dell'utente; resta
+solo l'OTA, del Coordinatore col sì dell'utente
 **Fase**: 5 · **Branch**: `docs/TASK-639-part-0` (parte 0, senza PR: lo
 unisce il Coordinatore nel lotto dei documenti), poi
 `feat/TASK-639-<parte>-…` per ogni parte
@@ -191,6 +191,20 @@ test toccati, `tsc` e le guardie dei testi; la suite intera in CI.
   task», insieme ad altre funzioni finite) e l'utente lo giudica sul
   telefono. L'accensione per tutti (`true`) resta al suo sì; poi l'OTA dal
   Coordinatore.
+- **C**, esito (2026-12-25/26): l'utente ha detto «Accendilo già» prima
+  della prova sul telefono. PR #2570 (`feat/TASK-639-c-switch-on`):
+  `MY_TAKEOFFS_ON = true` e la sua voce tolta da
+  `updates/previewOnly.test.ts` (un merge di `main` per la voce di 642,
+  tolta accanto). In `main` `91c20a5d` il 2026-12-26.
+
+## Esito
+
+Fatto. Sul telefono, nella mappa dei decolli: la stella sulla scheda di un
+decollo lo tiene fra «My takeoffs» (al più 10, in ordine di aggiunta, solo
+sul telefono e dell'account); la fila sopra la mappa porta al decollo e ne
+apre la scheda col vento di 609; un decollo tolto da OpenStreetMap resta
+con la sua riga finché lo si toglie. Resta: l'OTA (Coordinatore, col sì
+dell'utente) e la prova sul telefono.
 
 ## Criteri di accettazione
 

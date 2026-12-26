@@ -8,6 +8,7 @@ import type { LiveShare, LiveUpdate } from "@shaperoute/shared-types";
 import type { LiveAnswer } from "./liveShareApi";
 import {
   FINISH_TRIES,
+  FINISH_WITHIN_MS,
   type LiveEnd,
   LiveSharer,
   POINTS_PER_UPDATE,
@@ -21,6 +22,8 @@ type Rig = {
   sent: LiveUpdate[];
   stops: number;
   ends: LiveEnd[];
+  /** What was said of each end: whether the server has it. */
+  told: boolean[];
   clock: { now: number };
   state: { paused: boolean };
   answers: LiveAnswer<LiveShare>[];
@@ -38,6 +41,7 @@ function rig(): Rig {
     sent: [],
     stops: 0,
     ends: [],
+    told: [],
     clock: { now: T0 },
     state: { paused: false },
     answers: [],
@@ -56,6 +60,7 @@ function rig(): Rig {
     state: () => (r.state.paused ? "paused" : "live"),
     now: () => r.clock.now,
     onEnd: (why) => r.ends.push(why),
+    onTold: (heard) => r.told.push(heard),
   });
   return r;
 }
@@ -248,6 +253,25 @@ test("an end that cannot go is tried again every 15 s, a few times", async () =>
   expect(r.ends).toEqual(["finished"]);
 });
 
+test("an end an hour old does not go as «finished»: it is given up, and that is said", async () => {
+  for (const [late, sent, heard] of [
+    [FINISH_WITHIN_MS - 1000, 3, true],
+    [FINISH_WITHIN_MS, 2, false],
+  ] as const) {
+    const r = rig();
+    await at(r, 0);
+    r.answers = [OFFLINE];
+    r.clock.now = T0 + 60_000;
+    await r.sharer.finish();
+    // Said once more, a little later: the end is the first one.
+    r.clock.now = T0 + 70_000;
+    await r.sharer.finish();
+    // The phone stops the app, and lets it go on after this long.
+    await at(r, (60_000 + late) / 1000);
+    expect([r.sent.length, r.ends, r.told]).toEqual([sent, ["finished"], [heard]]);
+  }
+});
+
 test("stop: over at once, the DELETE, and once more if the network was away", async () => {
   const r = rig();
   await at(r, 0);
@@ -277,6 +301,7 @@ test("stopped while an update is on its way: its answer changes nothing", async 
     state: () => "live",
     now: () => T0,
     onEnd: (why) => r.ends.push(why),
+    onTold: (heard) => r.told.push(heard),
   });
   const flight = slow.tick();
   await slow.stop();
@@ -301,6 +326,7 @@ test("one update at a time: a tick while one is on its way sends nothing", async
     state: () => "live",
     now: () => clock.now,
     onEnd: () => {},
+    onTold: () => {},
   });
   const first = sharer.tick();
   clock.now = T0 + 20_000;
@@ -341,4 +367,50 @@ test("a fix without its error goes as it comes, as before", () => {
     r.sharer.point(north(metres), 11.1, T0 + i * 5_000);
   }
   expect(r.sharer.waiting).toBe(4);
+});
+
+test("an end is said once, and whether the server has it", async () => {
+  const GONE: LiveAnswer<never> = { kind: "ended" };
+  const NO: LiveAnswer<never> = { kind: "rejected", status: 422 };
+  const over = { ...OK, value: { ...OK.value, status: "stopped" } } as typeof OK;
+  // «Stop sharing»: at once, at the second try, never; or not there.
+  for (const [answers, heard] of [
+    [[], true],
+    [[OFFLINE], true],
+    [[OFFLINE, OFFLINE], false],
+    [[GONE], false],
+  ] as [LiveAnswer<null>[], boolean][]) {
+    const r = rig();
+    await at(r, 0);
+    r.stopAnswers = [...answers];
+    await r.sharer.stop();
+    expect([r.ends, r.told]).toEqual([["stopped"], [heard]]);
+  }
+  // The end of the activity: heard, not taken, not there, never.
+  for (const [answer, heard] of [
+    [OK, true],
+    [NO, false],
+    [GONE, false],
+    [OFFLINE, false],
+  ] as const) {
+    const r = rig();
+    await at(r, 0);
+    r.answers = Array.from({ length: FINISH_TRIES }, () => answer);
+    await r.sharer.finish();
+    for (let s = 15; s <= 120; s += 15) {
+      await at(r, s);
+    }
+    expect(r.told).toEqual([heard]);
+  }
+  // While it goes on: gone, which may be the session's end; or over.
+  for (const [answer, heard] of [
+    [GONE, false],
+    [over, true],
+  ] as const) {
+    const r = rig();
+    r.answers = [answer];
+    await at(r, 0);
+    await at(r, 60);
+    expect([r.ends, r.told]).toEqual([["ended"], [heard]]);
+  }
 });

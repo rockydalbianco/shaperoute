@@ -57,3 +57,69 @@ test("opened without knowing whose, or over: no «Cheer»", async () => {
     expect(screen.queryByRole("button", { name: "Cheer" })).toBeNull();
   }
 });
+
+// TASK-667 part B: the live video at the top, only with the video on in
+// the app; the data under it, as it is.
+async function showVideo(
+  video: LiveViewState["video"],
+  videoOn: boolean | undefined,
+  videoMine = false,
+) {
+  mockView = {
+    ...EMPTY_VIEW,
+    status: "live",
+    stats: { distance_m: 1500, duration_s: 570 } as LiveViewState["stats"],
+    updatedAt: new Date(0).toISOString(),
+    video,
+    videoMine,
+  };
+  await render(
+    <LiveViewScreen
+      shareId="share"
+      apiUrl="http://api"
+      token="t"
+      name="Ada_runs"
+      onClose={() => {}}
+      now={() => 5_000}
+      videoOn={videoOn}
+    />,
+  );
+}
+
+const YOUTUBE = { platform: "youtube" as const, videoId: "dQw4w9WgXcQ" };
+
+test("off in the app: a live with a video shows none", async () => {
+  await showVideo(YOUTUBE, undefined);
+  expect(screen.queryByTestId("live-video-block")).toBeNull();
+  expect(screen.queryByTestId("live-video-webview")).toBeNull();
+  expect(screen.getByTestId("live-view-numbers")).toBeOnTheScreen();
+});
+
+test("on: the video under the title row, the numbers still there, no tabs", async () => {
+  await showVideo(YOUTUBE, true);
+  expect(screen.getByTestId("live-video-player")).toBeOnTheScreen();
+  expect(screen.getByRole("link", { name: "Watch on YouTube" })).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "Report video" })).toBeOnTheScreen();
+  expect(screen.getByTestId("live-view-numbers")).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
+  expect(screen.queryByText("Data")).toBeNull();
+  expect(screen.queryByText("Chat")).toBeNull();
+});
+
+test("on, a live without a video: the page as it was", async () => {
+  await showVideo(null, true);
+  expect(screen.queryByTestId("live-video-block")).toBeNull();
+  expect(screen.getByTestId("live-view-numbers")).toBeOnTheScreen();
+});
+
+test("on, a video of Twitch: the button, no player", async () => {
+  await showVideo({ platform: "twitch", channel: "muw_live" }, true);
+  expect(screen.queryByTestId("live-video-webview")).toBeNull();
+  expect(screen.getByRole("link", { name: "Watch on Twitch" })).toBeOnTheScreen();
+});
+
+test("on, one's own live: no «Report video»", async () => {
+  await showVideo(YOUTUBE, true, true);
+  expect(screen.getByTestId("live-video-player")).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Report video" })).toBeNull();
+});

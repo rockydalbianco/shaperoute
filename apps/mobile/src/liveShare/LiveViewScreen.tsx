@@ -9,6 +9,8 @@ import {
 import { CheerButton } from "../cheers/CheerButton";
 import { clockLabel } from "../feed/postSections";
 import { t } from "../i18n";
+import { LiveVideoBlock } from "../liveVideo/LiveVideoBlock";
+import { liveVideoOn } from "../liveVideo/liveVideoOn";
 import { MapView } from "../map/MapView";
 import {
   color,
@@ -39,6 +41,9 @@ type Props = {
   apiKey?: string | null;
   /** For the tests: the clock. */
   now?: () => number;
+  /** The live video at the top (TASK-667 part B): `liveVideoOn()`; the
+   * tests turn it on. */
+  videoOn?: boolean;
 };
 
 /** The line under the numbers: «Updated 10 s ago», «No update since
@@ -74,6 +79,12 @@ export function viewLine(view: LiveViewState, nowMs: number): string | null {
  * map with the route so far and where the person is now, distance, time
  * and pace, asked again every 10 s (useLiveView). Its heart rate only when
  * its owner turned it on (the API sends none otherwise).
+ *
+ * TASK-667 part B (ADR-0486, the user's choice 7): when its owner added a
+ * live video and the video is on in the app, it is at the top, under the
+ * title row; the map and the numbers follow under it, as they are. Nothing
+ * of the page is ever in front of the video. No row of tabs: «Data» and
+ * «Chat» come with the chat (part C; the user, 2026-12-25).
  */
 export function LiveViewScreen(props: Props) {
   return (
@@ -95,6 +106,7 @@ function Live({
   fetchFn,
   apiKey,
   now = Date.now,
+  videoOn = liveVideoOn(),
 }: Props) {
   const insets = useSafeAreaInsets();
   const api = useMemo(
@@ -128,6 +140,17 @@ function Live({
           <Text style={styles.closeText}>{t("Close")}</Text>
         </Pressable>
       </View>
+      {videoOn && view.video !== null && (
+        <LiveVideoBlock
+          video={view.video}
+          mine={view.videoMine}
+          shareId={shareId}
+          apiUrl={apiUrl}
+          token={token}
+          fetchFn={fetchFn}
+          apiKey={apiKey}
+        />
+      )}
       <View style={styles.map}>
         {points.length > 0 && (
           <MapView

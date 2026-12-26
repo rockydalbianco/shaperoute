@@ -244,7 +244,7 @@ PR #2576, SHA bfe8269c.
 
 Icona: `assets/ui/sports/fish.png` (48, 96 e 144 px, bianca), il pesce del
 bozzetto rifinito per MuW, griglia 24 e tratto 2 (chiesta dall'utente il
-2026-12-25; sorgente `out/TASK-693/icon/fish.svg`). In A3 è anche il segno
+2026-12-25, approvata il 2026-12-26: «Sì, mi piace»; sorgente `out/TASK-693/icon/fish.svg`). In A3 è anche il segno
 dello sport. Da rivedere con le foto: la vibrazione, quella leggera delle
 scelte.
 

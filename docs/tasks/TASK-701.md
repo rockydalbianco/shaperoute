@@ -1,6 +1,6 @@
 # TASK-701 — attività con più di 20.000 punti che non si salvano
 
-**Stato**: In lavorazione — PR #2560 (`fix/TASK-701-thin-long-tracks`)
+**Stato**: Done — PR #2560 in `main` (718e4184, 2026-12-26)
 **Fase**: 5 · numero dal Coordinatore il 2026-12-25
 
 ## Obiettivo
@@ -72,4 +72,4 @@ pausa). Prima quell'attività non si salvava proprio.
 
 ## Esito
 
-—
+Fatto: le attività oltre 20.000 punti o 1.000 pause partono sfoltite all'invio, anche quelle già rifiutate con «Try again». Esce con il prossimo OTA; resta da fare il lavoro a parte sopra (pausa vuota ogni 10 s).

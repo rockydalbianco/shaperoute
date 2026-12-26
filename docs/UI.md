@@ -4255,6 +4255,27 @@ cui tiene i numeri.
   ancora un'ora. Partono solo i punti da quando c'è il link: il server non
   ne prende di più vecchi di 5 minuti. «Keep running» dopo la fine vuole
   un link nuovo. Mai acceso da solo.
+  **Senza rete alla fine, o a «Stop sharing»** (TASK-592 parte G1-8), la
+  live resterebbe aperta sul server fino a 24 ore, ferma all'ultimo punto
+  arrivato. Il telefono la tiene scritta finché il server non ne ha sentito
+  la fine (`liveEnds.ts`: l'id, l'account, due orari e gli ultimi numeri
+  senza il battito; mai una posizione) e la rimanda quando l'app si apre e
+  quando torna davanti; finché è aperta ci riprova da sola, sempre più di
+  rado, dieci volte in tutto (`useLiveEnds.ts`). Entro un'ora dalla fine
+  manda `finished` coi numeri di allora, più tardi ferma la live: com'è
+  adesso se la rete ci fosse stata. Solo con dentro l'account che l'ha
+  fatta, e per un giorno al più. Non si vede niente e non c'è nessun
+  testo. Il telefono non sa quando la rete torna: ad app chiusa la fine
+  parte solo alla prossima apertura.
+  **Una live che nessuno ha finito** (l'app chiusa a metà attività, o la
+  live respinta dal server) resta com'è finché l'attività va avanti, in
+  corso o in pausa: chi segue tiene l'ultimo punto visto. Si ferma quando
+  l'attività finisce, o all'apertura se non c'è niente da riprendere
+  (`activityGoesOn.ts`: la corsa entro le sue 2 ore, l'allenamento in
+  palestra, la nuotata in piscina); subito, se si accende una live nuova.
+  Prima il telefono chiede se ha un controllo di sicurezza ancora aperto,
+  che finirebbe con lei: allora non la tocca. La live non riparte da sola
+  con l'attività ripresa.
 - **«Share live» in piscina e in palestra** (TASK-424 parte B2): lo
   stesso pulsante, lo stesso foglio e la stessa etichetta, sotto
   l'orologio (piscina: sotto la vasca e il tempo; palestra: sotto tempo,

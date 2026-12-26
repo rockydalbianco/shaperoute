@@ -207,9 +207,8 @@ export function Row({ label, detail, value, onPress, testID }: RowProps) {
       testID={testID}
     >
       <View style={styles.rowText}>
-        <Text style={styles.rowLabel} numberOfLines={1}>
-          {label}
-        </Text>
+        {/* As many lines as it needs: long names must not cut the score. */}
+        <Text style={styles.rowLabel}>{label}</Text>
         {detail !== null && (
           <Text style={styles.muted} numberOfLines={1}>
             {detail}

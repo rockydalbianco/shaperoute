@@ -4,6 +4,7 @@
  * same numbers «Share live» sends.
  */
 import { render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { newPoolSwim, pausePoolSwim } from "./poolSwim";
 import { PoolSwimScreen } from "./PoolSwimScreen";
@@ -54,4 +55,23 @@ test("a pause stops the lengths where they were", async () => {
     <PoolSwimScreen swim={paused} nowMs={START + 30 * MINUTE} apiKey={null} />,
   );
   expect(screen.getByTestId("pool-live-lengths")).toHaveTextContent("20");
+});
+
+test("with large text the two numbers and the name of the pool stay inside", async () => {
+  const swim = newPoolSwim("k", 25, START);
+  await render(
+    <PoolSwimScreen swim={swim} nowMs={START + 10 * MINUTE} apiKey={null} />,
+  );
+  // In one row wider than the card, the lengths went out on its left.
+  for (const label of ["Lengths: 20", /^Calories: /]) {
+    const figure = screen.getByLabelText(label);
+    expect(StyleSheet.flatten(figure.props.style).flexShrink).toBe(1);
+  }
+  for (const testID of ["pool-live-lengths", "pool-live-kcal"]) {
+    expect(screen.getByTestId(testID)).toHaveProp("numberOfLines", 1);
+    expect(screen.getByTestId(testID)).toHaveProp("adjustsFontSizeToFit", true);
+  }
+  // The name wraps, instead of pushing its square off the screen.
+  const name = StyleSheet.flatten(screen.getByTestId("pool-swim-name").props.style);
+  expect(name.flexShrink).toBe(1);
 });

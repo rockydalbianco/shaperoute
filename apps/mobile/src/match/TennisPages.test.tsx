@@ -1,6 +1,7 @@
 import type { CourtMatchList, CourtMatchRow } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
+import { saveLanguageChoice } from "../i18n/language";
 import { Doors } from "../sportmode/testing";
 import { TennisPage } from "./TennisPage";
 import { TennisToday } from "./TennisToday";
@@ -146,6 +147,28 @@ describe("«Matches»", () => {
     expect(screen.getByTestId("tennis-row-played")).toHaveTextContent(/6-4 3-6 7-6/);
     await fireEvent.press(screen.getByTestId("tennis-row-bare"));
     expect(open).toHaveBeenLastCalledWith({ id: "bare" });
+  });
+
+  test.each([
+    ["it", "Vinta"],
+    ["de", "Gewonnen"],
+  ] as const)("long names of two pairs never cut the sets (%s)", async (lang, won) => {
+    saveLanguageChoice(lang);
+    try {
+      const long = {
+        ...PLAYED,
+        team: "Bartolomeo Santacaterina / Massimiliano Dallapiccola",
+        opponent: "Schwarzenberger / Hinterholzer",
+      };
+      await page(courtApi({ ...SEASON, matches: [long] }));
+      const line = screen.getByText(/Santacaterina.*Hinterholzer · 6-4 3-6 7-6$/);
+      expect(line.props.numberOfLines).toBeUndefined();
+      expect(screen.getByTestId("tennis-row-played")).toHaveTextContent(
+        new RegExp(won),
+      );
+    } finally {
+      saveLanguageChoice("phone");
+    }
   });
 
   test("before the first match, no record", async () => {

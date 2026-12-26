@@ -68,7 +68,7 @@ export function PoolSwimScreen({
       <View style={[styles.head, { paddingTop: insets.top + space.xl }]}>
         <View style={styles.sport}>
           <EndSquare colour={colour} source={POOL_ICON} testID="pool-swim-square" />
-          <Text style={gymStyles.muted}>
+          <Text style={[gymStyles.muted, styles.sportName]} testID="pool-swim-name">
             {`${t("Pool swim")} · ${metresLabel(swim.poolLengthM)}`}
           </Text>
         </View>
@@ -147,10 +147,17 @@ function Figure({
       accessible
       accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ""}`}
     >
-      <Text style={[styles.value, energy && styles.energy]} testID={testID}>
+      <Text
+        style={[styles.value, energy && styles.energy]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        testID={testID}
+      >
         {unit ? `${value} ${unit}` : value}
       </Text>
-      <Text style={gymStyles.muted}>{label}</Text>
+      <Text style={gymStyles.muted} numberOfLines={1} adjustsFontSizeToFit>
+        {label}
+      </Text>
     </View>
   );
 }
@@ -167,6 +174,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
+  },
+  // Wraps beside the square with large text, instead of pushing it out.
+  sportName: {
+    flexShrink: 1,
   },
   hero: {
     alignSelf: "stretch",
@@ -187,7 +198,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: space.xl,
   },
+  // The two share the card's width: with large text they get smaller
+  // together, instead of the lengths going out on the left.
   figure: {
+    flexShrink: 1,
     alignItems: "center",
   },
   value: {

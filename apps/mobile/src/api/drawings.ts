@@ -85,15 +85,31 @@ export const NOT_CHOSEN: DrawingChoice = {
   visibility: "only_me",
 };
 
-/** The title as the API keeps it: without the spaces around; "" is none. */
+/** A control character, as a tab pasted with a text: the API refuses the whole
+ * choice for one (drawings.py, `checked_title`), and a run to narrow would
+ * stay open to everyone (TASK-705). */
+function isControl(character: string): boolean {
+  const code = character.charCodeAt(0);
+  return code < 0x20 || (code >= 0x7f && code < 0xa0);
+}
+
+/** `text` with a space for each control character, but for those `kept`. */
+function withoutControls(text: string, kept = ""): string {
+  return Array.from(text, (one) =>
+    isControl(one) && !kept.includes(one) ? " " : one,
+  ).join("");
+}
+
+/** The title as the API keeps it: without the spaces around, on one line; ""
+ * is none. */
 export function titleOf(text: string): string | null {
-  const title = text.trim();
+  const title = withoutControls(text).trim();
   return title === "" ? null : title;
 }
 
 /** The description as the API keeps it: lines and all, "" is none. */
 export function descriptionOf(text: string): string | null {
-  const description = text.trim();
+  const description = withoutControls(text, "\r\n").trim();
   return description === "" ? null : description;
 }
 
@@ -204,9 +220,10 @@ export function saveDrawing(
   options: Options = {},
 ): Promise<AccountOutcome<MyDrawing>> {
   const body: DrawingRequest = {
-    title: choice.title,
+    // Cleaned here too, for what waits on the phone from before.
+    title: choice.title === null ? null : titleOf(choice.title),
     visibility: choice.visibility,
-    description: choice.description,
+    description: choice.description === null ? null : descriptionOf(choice.description),
     activity: choice.activity,
     tags: choice.tags.map((tag) => tag.public_id),
   };

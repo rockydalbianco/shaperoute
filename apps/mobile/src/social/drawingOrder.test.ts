@@ -160,3 +160,17 @@ test("a run with no order chosen here asks nothing", async () => {
   ).resolves.toBe("done");
   expect(fetchFn).not.toHaveBeenCalled();
 });
+
+test("an order chosen while another goes is not taken for it (TASK-705)", async () => {
+  keepOrder(1, "a", ORDER);
+  const fetchFn = jest.fn(async () => {
+    keepOrder(1, "a", ["drawing", "photo:1"]);
+    return Response.json(myDrawing);
+  });
+  await expect(
+    syncOrder(URL, TOKEN, 1, "a", "everyone", options(fetchFn)),
+  ).resolves.toBe("this_waits");
+  expect(loadDrawingOrders()).toEqual([
+    { owner: 1, key: "a", order: ["drawing", "photo:1"], sent: false },
+  ]);
+});

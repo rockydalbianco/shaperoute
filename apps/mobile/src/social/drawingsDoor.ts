@@ -43,8 +43,8 @@ import {
   fetchUserDrawings,
   isSeen,
   saveDrawing,
-  worthAgain,
 } from "../api/drawings";
+import { notNow } from "../api/notNow";
 import {
   fetchFollowedResorts,
   fetchResortPosts,
@@ -78,7 +78,9 @@ import { sendEntry } from "../contest/sendEntry";
 import { t } from "../i18n";
 import { keepOrder, orderOnPhone, syncOrder } from "./drawingOrder";
 import {
+  type DrawingWaiting,
   forgetForDrawing,
+  isTakenDrawing,
   keepForDrawing,
   tellDrawingsPublished,
   waitingDrawing,
@@ -497,13 +499,21 @@ export function useDrawingsOf(
       }
       // What this phone chose and could not send yet is the choice.
       const waiting = waitingDrawing(owner, runKey);
-      if (waiting !== null) {
+      const shownHere = (one: DrawingWaiting): ChoiceShown => {
         // The API may still show them the one before.
         saw.current.set(runKey, true);
-        const { owner: _owner, key: _key, ...choice } = waiting;
+        const { owner: _owner, key: _key, ...choice } = one;
         return { kind: "known", choice, waiting: true, photos: [] };
+      };
+      // One the API has, with a photo left to send, is asked: hidden since from
+      // another phone, the form would show it to the others again (TASK-705).
+      if (waiting !== null && !isTakenDrawing(owner, runKey)) {
+        return shownHere(waiting);
       }
       const outcome = await fetchMyDrawing(baseUrl, token, runKey, { fetchFn, key });
+      if (waiting !== null && notNow(outcome) !== null && !sessionEnded(outcome)) {
+        return shownHere(waiting);
+      }
       if (outcome.kind === "ok") {
         saw.current.set(runKey, isSeen(choiceOfDrawing(outcome.value).visibility));
         // Entered in the monthly challenge: the switch of the form starts on.
@@ -518,6 +528,8 @@ export function useDrawingsOf(
           choice: {
             ...choiceOfDrawing(outcome.value),
             ...(entered ? { entry: { contest: contest.id, entered: true } } : {}),
+            // One still to go is the choice of this phone.
+            ...(waiting?.entry === undefined ? {} : { entry: waiting.entry }),
           },
           waiting: false,
           photos: outcome.value.photos ?? [],
@@ -573,11 +585,20 @@ export function useDrawingsOf(
           },
         );
         // What of it cannot go now waits with the choice, which the API has.
-        const left = {
-          owner,
-          key: runKey,
-          ...kept,
-          ...(choice.entry === undefined ? {} : { entry: choice.entry }),
+        // Anything the file has for the run by then was chosen after: a run
+        // hidden meanwhile is not to be shown again by this one.
+        const keepLeft = () => {
+          if (waitingDrawing(owner, runKey) === null) {
+            keepForDrawing(
+              {
+                owner,
+                key: runKey,
+                ...kept,
+                ...(choice.entry === undefined ? {} : { entry: choice.entry }),
+              },
+              { id: outcome.value.id },
+            );
+          }
         };
         // Then where the map stands among them (TASK-348), once they went.
         const order =
@@ -587,9 +608,9 @@ export function useDrawingsOf(
                 key,
               })
             : photos;
-        if (order !== "done") {
+        if (order !== "done" && order !== "not_seen") {
           // With the session over too: they go once signed in again.
-          keepForDrawing(left, { id: outcome.value.id });
+          keepLeft();
         }
         if (order === "session_ended") {
           endSession(token);
@@ -614,7 +635,7 @@ export function useDrawingsOf(
           key,
         });
         if (entry.kind === "session_ended" || entry.kind === "waits") {
-          keepForDrawing(left, { id: drawing.id });
+          keepLeft();
           if (entry.kind === "session_ended") {
             endSession(token);
           }
@@ -626,7 +647,8 @@ export function useDrawingsOf(
       if (ended(token, outcome)) {
         return { kind: "failed", problem: drawingProblem(outcome) ?? "" };
       }
-      if (worthAgain(outcome)) {
+      if (notNow(outcome) !== null) {
+        // Not a «no»: one to hide the run is not to be lost for it.
         if (keepForDrawing({ owner, key: runKey, ...choice })) {
           mark(token, runKey, isSeen(choice.visibility), choice.title);
           return { kind: "waiting" };

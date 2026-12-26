@@ -283,3 +283,97 @@ test("a photo taken off is not forgotten before the API has let it go", async ()
   );
   expect(loadDrawingPhotos()).toEqual([]);
 });
+
+describe("photos changed while they go (TASK-705)", () => {
+  /** Syncs the run «a»: `meanwhile` runs inside each answer, before it. */
+  async function syncWhile(meanwhile: (path: string) => Response | void) {
+    const calls: string[] = [];
+    const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+      const path = `${init?.method} ${url.slice(url.lastIndexOf("/") + 1)}`;
+      calls.push(path);
+      const answer = meanwhile(path) as Response | undefined;
+      return (
+        answer ??
+        (init?.method === "DELETE"
+          ? new Response(null, { status: 204 })
+          : Response.json(myDrawing))
+      );
+    });
+    const synced = await syncPhotos(URL, TOKEN, 1, "a", "everyone", options(fetchFn));
+    return { calls, synced };
+  }
+  const failing = () => Response.json(apiError("engine_error"), { status: 500 });
+
+  test("one taken off while it goes is taken off the API too", async () => {
+    keepPhotos(1, "a", ["AAAA", "BBBB"]);
+    const takeOff = (path: string) => {
+      if (path === "PUT 1") {
+        removePhoto(1, "a", 1, false);
+      }
+    };
+    const { calls, synced } = await syncWhile(takeOff);
+    expect(calls).toEqual(["PUT 1", "DELETE 1", "PUT 2"]);
+    expect(synced).toBe("done");
+    expect(loadDrawingPhotos()).toEqual([{ owner: 1, key: "a", n: 2, sent: true }]);
+
+    // When that does not go, the run still waits for it.
+    keepPhoto(1, "a", 1, "AAAA");
+    const later = await syncWhile((path) => {
+      takeOff(path);
+      return path.startsWith("DELETE") ? failing() : undefined;
+    });
+    expect(later.synced).toBe("this_waits");
+    expect(loadDrawingPhotos()).toContainEqual(
+      expect.objectContaining({ n: 1, removed: true }),
+    );
+    expect((await syncWhile(() => {})).calls).toEqual(["DELETE 1"]);
+  });
+
+  test("one changed while it goes is sent again, as it is now", async () => {
+    for (const answer of [
+      undefined,
+      Response.json(apiError("invalid_request"), { status: 422 }),
+    ]) {
+      files.clear();
+      keepPhotos(1, "a", ["AAAA"]);
+      const { synced } = await syncWhile(() => {
+        keepPhoto(1, "a", 1, "NEW");
+        return answer;
+      });
+      expect(synced).toBe("this_waits");
+      expect(photosOnPhone(1, "a")).toEqual([{ n: 1, base64: "NEW" }]);
+      expect((await syncWhile(() => {})).synced).toBe("done");
+    }
+  });
+
+  test("one put in a place while it is emptied stays, to be sent", async () => {
+    removePhoto(1, "a", 1, true);
+    const { synced } = await syncWhile(() => {
+      keepPhoto(1, "a", 1, "NEW");
+    });
+    expect(synced).toBe("this_waits");
+    expect(photosOnPhone(1, "a")).toEqual([{ n: 1, base64: "NEW" }]);
+  });
+
+  test("the places to empty go before the photos to send", async () => {
+    keepPhotos(1, "a", ["AAAA"]);
+    removePhoto(1, "a", 3, true);
+    const { calls } = await syncWhile((path) => {
+      if (path.startsWith("PUT")) {
+        throw new TypeError("Network request failed");
+      }
+    });
+    expect(calls).toEqual(["DELETE 3", "PUT 1"]);
+    expect(loadDrawingPhotos().map((item) => item.n)).toEqual([1]);
+  });
+
+  test("after two in a row that the API fails on, the others wait", async () => {
+    keepPhotos(1, "a", ["AAAA", "BBBB", "CCCC", "DDDD"]);
+    const all = await syncWhile(failing);
+    expect(all).toEqual({ calls: ["PUT 1", "PUT 2"], synced: "this_waits" });
+    // One that goes in between starts the count again.
+    const some = await syncWhile((path) => (path === "PUT 2" ? undefined : failing()));
+    expect(some.calls).toEqual(["PUT 1", "PUT 2", "PUT 3", "PUT 4"]);
+    expect(photosOnPhone(1, "a")).toHaveLength(4);
+  });
+});

@@ -14,7 +14,7 @@ import { tiePlannedPost } from "../liveShare/plannedPost";
 import { keptList } from "../storage/keptList";
 import { nextTurn } from "./drawingCounts";
 import { syncOrder } from "./drawingOrder";
-import { type Synced, syncPhotos } from "./drawingPhotos";
+import { hasPlaceToEmpty, type Synced, syncPhotos } from "./drawingPhotos";
 
 /**
  * The choices for the drawings still to reach the API (TASK-117, TASK-208),
@@ -99,13 +99,28 @@ function sameRun(a: DrawingWaiting, owner: number, key: string): boolean {
   return a.owner === owner && a.key === key;
 }
 
+/** Without one more than the phone holds: of those before the last, the
+ * oldest the API has already, then the oldest most see. Never one to hide a
+ * run, which would stay for the others to see (TASK-705). */
+function withinLimit(list: DrawingKept[]): DrawingKept[] {
+  if (list.length <= MAX_DRAWINGS_WAITING) {
+    return list;
+  }
+  const before = list.slice(0, -1);
+  const drop =
+    before.find((item) => item.taken !== undefined && isSeen(item.visibility)) ??
+    before.find((item) => item.visibility === "everyone") ??
+    before.find((item) => isSeen(item.visibility));
+  return drop === undefined ? list : withinLimit(list.filter((item) => item !== drop));
+}
+
 /** Adds `choice` in place of any earlier one for its run; false when the
  * file could not be written. `taken` when the API has it already, and what
  * goes after it is left. */
 export function keepForDrawing(choice: DrawingWaiting, taken?: Taken): boolean {
   const others = loadKept().filter((item) => !sameRun(item, choice.owner, choice.key));
   return saveDrawingOutbox(
-    [
+    withinLimit([
       ...others,
       {
         owner: choice.owner,
@@ -121,13 +136,21 @@ export function keepForDrawing(choice: DrawingWaiting, taken?: Taken): boolean {
         ...(choice.entry === undefined ? {} : { entry: choice.entry }),
         ...(taken === undefined ? {} : { taken }),
       },
-    ].slice(-MAX_DRAWINGS_WAITING),
+    ]),
   );
 }
 
 /** The choice for the run `key` of `owner` still waiting; null when none. */
 export function waitingDrawing(owner: number, key: string): DrawingWaiting | null {
   return loadDrawingOutbox().find((item) => sameRun(item, owner, key)) ?? null;
+}
+
+/** Whether the API has the choice still in the file for the run `key`, and
+ * only what goes after it is left: another phone may have changed it since. */
+export function isTakenDrawing(owner: number, key: string): boolean {
+  return loadKept().some(
+    (item) => sameRun(item, owner, key) && item.taken !== undefined,
+  );
 }
 
 /** Takes `choice` out of the file, unless a newer one took its place. */
@@ -201,17 +224,17 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
 
 /**
  * Sends the choices of `owner` that wait: first those that hide a run from the
- * others, which no photo of another is to hold (TASK-705), then the oldest
- * first, each followed by the photos of its run (drawingPhotos.ts). With no
- * network, or the API silent or busy, they wait on; an answer that is not a
- * «no» for one alone (notNow.ts) leaves that one, and the next go. A choice
- * whose photos still wait stays too, and one whose entry in a monthly challenge
- * could not go yet: marked as taken, it is not sent again before them. A choice
- * the API refuses leaves the file: sending it again would change nothing; so
- * does an entry refused, the drawing stays published. A run too short to
- * publish keeps the rest of its choice, for its owner only (ADR-0159, point 4).
- * "session_ended" when the token opens no session any more. A round in which
- * the API took a drawing others see is told once, at its end
+ * others or narrow it, then the oldest first, each followed by the photos of
+ * its run (drawingPhotos.ts). With no network, or the API silent or busy, they
+ * wait on; an answer that is not a «no» for one alone (notNow.ts) leaves that
+ * one, and the next go. A choice whose photos still wait stays too, and one
+ * whose entry in a monthly challenge could not go yet: marked as taken, it is
+ * not sent again before them. A choice the API refuses leaves the file: sending
+ * it again would change nothing; so does an entry refused, the drawing stays
+ * published. A run too short to publish keeps the rest of its choice, for its
+ * owner only (ADR-0159, point 4), and one to hide is never let go
+ * (`insteadOf`). "session_ended" when the token opens no session any more. A
+ * round in which the API took a drawing others see is told once, at its end
  * (`onDrawingsPublished`); one left in the file for its photos is not told
  * again until they have gone.
  */
@@ -243,6 +266,27 @@ function markTaken(choice: DrawingWaiting, taken: Taken): void {
   );
 }
 
+/** Whether `choice` is still the one in the file for its run. */
+function isStillKept(choice: DrawingWaiting): boolean {
+  return loadKept().some(
+    (item) => sameRun(item, choice.owner, choice.key) && sameChoice(item, choice),
+  );
+}
+
+/** What goes first: a run to hide, one to narrow to the followers, then a
+ * photo to take off. The others see each until it has gone, and no upload of
+ * another run is to hold it (TASK-705). */
+function turnOf(item: DrawingKept): number {
+  switch (item.visibility) {
+    case "only_me":
+      return 0;
+    case "followers":
+      return 1;
+    case "everyone":
+      return hasPlaceToEmpty(item.owner, item.key) ? 2 : 3;
+  }
+}
+
 /** The round; `onSeen` for each drawing others see that the API took, and
  * again once what it waited for is there too. */
 async function sendRound(
@@ -252,10 +296,23 @@ async function sendRound(
   options: Options,
   onSeen: () => void,
 ): Promise<"done" | "session_ended"> {
-  const mine = loadKept()
-    .filter((item) => item.owner === owner)
-    .sort((a, b) => Number(isSeen(a.visibility)) - Number(isSeen(b.visibility)));
-  for (const { taken: before, ...choice } of mine) {
+  const tried: DrawingWaiting[] = [];
+  for (;;) {
+    // Read again each time: a run hidden while another went is not to be
+    // shown by what the file had before, and goes next if it waits here.
+    const next = loadKept()
+      .filter(
+        (item) =>
+          item.owner === owner &&
+          !tried.some((one) => sameRun(one, owner, item.key) && sameChoice(one, item)),
+      )
+      .map((item) => ({ item, turn: turnOf(item) }))
+      .sort((a, b) => a.turn - b.turn)[0]?.item;
+    if (next === undefined) {
+      return "done";
+    }
+    const { taken: before, ...choice } = next;
+    tried.push(choice);
     const sent =
       before === undefined
         ? await sendChoice(baseUrl, token, choice, options)
@@ -264,7 +321,7 @@ async function sendRound(
       return "session_ended";
     }
     if (sent.kind === "all_wait") {
-      break;
+      return "done";
     }
     if (sent.kind === "this_waits") {
       continue;
@@ -273,15 +330,19 @@ async function sendRound(
       if (before === undefined && isSeen(choice.visibility)) {
         onSeen();
       }
+      if (!isStillKept(choice)) {
+        // Chosen anew while it went: its photos follow the new one.
+        continue;
+      }
       const rest = await sendRest(baseUrl, token, sent.taken, choice, options);
       if (rest === "session_ended") {
         return "session_ended";
       }
       if (rest === "waits") {
-        break;
+        return "done";
       }
       // Hidden, or its run deleted, from another phone since: nothing of it is
-      // left to do, and its photos stay here as with «Only me».
+      // left to do, and its photos stay here.
       if (rest === "this_waits" || (rest === "not_seen" && before === undefined)) {
         continue;
       }
@@ -292,7 +353,6 @@ async function sendRound(
     }
     dropForDrawing(choice);
   }
-  return "done";
 }
 
 type ChoiceSent =
@@ -302,54 +362,63 @@ type ChoiceSent =
   | { kind: "let_go" }
   | { kind: NotNow | "session_ended" };
 
-/** Sends a choice whole. */
+/** What to send, in turn, for a choice the API will not take as it is
+ * (422). One others were to see, a run too short to publish, keeps the rest
+ * for its owner only. One to hide its run goes all the same: without the
+ * tags, as one may be of an account since deleted, then without its texts. */
+function insteadOf(choice: DrawingWaiting): DrawingWaiting[] {
+  if (isSeen(choice.visibility)) {
+    const own = { ...choice, visibility: "only_me" as const };
+    return isChosen(own) ? [own] : [];
+  }
+  return [
+    ...(choice.tags.length > 0 ? [{ ...choice, tags: [] }] : []),
+    ...(choice.title !== null || choice.description !== null
+      ? [{ ...choice, tags: [], title: null, description: null }]
+      : []),
+  ];
+}
+
+/** Sends a choice whole, or what of it the API takes. */
 async function sendChoice(
   baseUrl: string,
   token: string,
   choice: DrawingWaiting,
   options: Options,
 ): Promise<ChoiceSent> {
-  const outcome = await saveDrawing(baseUrl, token, choice.key, choice, options);
-  if (outcome.kind === "ok") {
-    const taken = { id: outcome.value.id };
-    markTaken(choice, taken);
-    // A planned live that was to become this post (TASK-468 part B2b2).
-    void tiePlannedPost(
-      { baseUrl, token, ...options },
-      outcome.value.id,
-      isSeen(choice.visibility),
-    );
-    return { kind: "taken", taken };
-  }
-  if (sessionEnded(outcome)) {
-    return { kind: "session_ended" };
-  }
-  const waits = notNow(outcome);
-  if (waits !== null) {
-    return { kind: waits };
-  }
-  if (
-    outcome.kind === "api_error" &&
-    outcome.code === "invalid_request" &&
-    isSeen(choice.visibility) &&
-    isChosen({ ...choice, visibility: "only_me" })
-  ) {
-    const own = await saveDrawing(
-      baseUrl,
-      token,
-      choice.key,
-      { ...choice, visibility: "only_me" },
-      options,
-    );
-    if (sessionEnded(own)) {
+  for (const one of [choice, ...insteadOf(choice)]) {
+    const outcome = await saveDrawing(baseUrl, token, one.key, one, options);
+    if (outcome.kind === "ok") {
+      if (one.visibility !== choice.visibility) {
+        return { kind: "let_go" };
+      }
+      const taken = { id: outcome.value.id };
+      markTaken(choice, taken);
+      // A planned live that was to become this post (TASK-468 part B2b2).
+      void tiePlannedPost(
+        { baseUrl, token, ...options },
+        outcome.value.id,
+        isSeen(choice.visibility),
+      );
+      return { kind: "taken", taken };
+    }
+    if (sessionEnded(outcome)) {
       return { kind: "session_ended" };
     }
-    const ownWaits = notNow(own);
-    if (ownWaits !== null) {
-      return { kind: ownWaits };
+    const waits = notNow(outcome);
+    if (waits !== null) {
+      return { kind: waits };
+    }
+    if (outcome.kind !== "api_error" || outcome.code !== "invalid_request") {
+      return { kind: "let_go" };
+    }
+    if (!isStillKept(choice)) {
+      // Chosen anew while it was refused: the new one goes, not a part of it.
+      return { kind: "let_go" };
     }
   }
-  return { kind: "let_go" };
+  // Refused every way: one to hide its run is never let go.
+  return { kind: isSeen(choice.visibility) ? "let_go" : "this_waits" };
 }
 
 /** What goes after a choice the API has: the photos of its run, where the

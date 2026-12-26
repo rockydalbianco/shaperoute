@@ -51,7 +51,17 @@ Perciò sempre prima il server, poi l'app.
    file resta il segno, e si mandano solo le foto, l'ordine o l'iscrizione che
    mancano. Così non annulla una modifica fatta dopo da un altro telefono; se
    lì la corsa è stata nascosta o cancellata, la scelta esce dalla coda e le
-   foto restano sul telefono.
+   foto restano sul telefono. Dalla rilettura della #2581 (2026-12-26), una
+   corsa nascosta non torna pubblica:
+   - ogni giro rilegge il file prima di ogni invio;
+   - «Solo io» non si perde mai: né per una risposta che non è un no, né per
+     un 422 (riparte senza tag, poi senza testi), né per il tetto di 20;
+   - una scelta o una foto finita in ritardo non prende il posto di quella
+     fatta intanto;
+   - il modulo chiede al server una scelta che il server ha già;
+   - partono prima le corse da nascondere, poi quelle ai soli follower, poi le
+     foto da togliere, poi il resto;
+   - dopo due errori di fila le foto di quella corsa aspettano il giro dopo.
 
 ## Criteri di accettazione
 
@@ -134,6 +144,22 @@ e numeri li decide il Coordinatore.
    rimandarla se è la stessa.
 4. **Il ritorno in primo piano** per palestra, piscina, stretching e partite
    al chiuso: oggi partono solo all'apertura, all'accesso o a un nuovo «Salva».
+
+Dalla rilettura della #2581 (2026-12-26), anche questi non sono nella PR 2:
+
+- **«Elimina» senza rete** cancella le foto dal telefono anche se la corsa
+  torna (`activities/activitiesDoor.ts`): perdita vera, PR sua subito dopo.
+- Una corsa nascosta da un altro telefono lascia segnate «inviate» le foto che
+  il server ha buttato: riaperta da qui, non ripartono. I capi taggati che
+  aspettavano si perdono.
+- L'iscrizione alla sfida aspetta le foto della sua corsa: può arrivare a
+  sfida chiusa.
+- Una scelta per tutti, o per i follower, con il tag di un conto cancellato
+  viene rifiutata e lasciata andare: potrebbe ripartire senza quel tag.
+- Cambiando conto durante un giro, ciò che aspetta per il conto nuovo parte
+  solo al ritorno in primo piano.
+- Una corsa nascosta nell'istante in cui la sua scelta di prima è già in
+  viaggio può tornare com'era: il server non sa quale delle due è l'ultima.
 
 ## Esito
 

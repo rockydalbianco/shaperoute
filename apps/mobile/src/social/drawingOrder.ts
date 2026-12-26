@@ -3,7 +3,7 @@ import type { Visibility } from "@shaperoute/shared-types";
 import { sessionEnded } from "../account/messages";
 import { saveDrawingOrder } from "../api/drawingOrder";
 import { isSeen } from "../api/drawings";
-import { notNow } from "../api/notNow";
+import { isOwnRefusal, notNow } from "../api/notNow";
 import { keptList } from "../storage/keptList";
 import type { Synced } from "./drawingPhotos";
 
@@ -115,7 +115,13 @@ export async function syncOrder(
     return "done";
   }
   const outcome = await saveDrawingOrder(baseUrl, token, key, mine.order, options);
+  const now = orderOnPhone(owner, key);
+  const unchanged = JSON.stringify(now) === JSON.stringify(mine.order);
   if (outcome.kind === "ok") {
+    if (!unchanged) {
+      // Another chosen while this one went: that one is to go.
+      return now === null ? "done" : "this_waits";
+    }
     const list = loadDrawingOrders().filter((item) => !same(item, owner, key));
     kept.save([...list, { ...mine, sent: true }]);
     return "done";
@@ -125,11 +131,16 @@ export async function syncOrder(
   }
   if (outcome.kind === "api_error" && outcome.code === "invalid_request") {
     // An order the API will never take: the post keeps the map first.
+    if (!unchanged) {
+      return now === null ? "done" : "this_waits";
+    }
     forgetOrderOf(owner, key);
     return "done";
   }
   // No network, the API busy, or the drawing only the owner's for it (409):
   // it waits, as the photos do.
-  const waits = notNow(outcome);
-  return waits === "all_wait" ? "waits" : (waits ?? "not_seen");
+  if (notNow(outcome) === "all_wait") {
+    return "waits";
+  }
+  return isOwnRefusal(outcome) ? "not_seen" : "this_waits";
 }

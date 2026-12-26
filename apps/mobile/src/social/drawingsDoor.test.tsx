@@ -7,7 +7,11 @@ import { act, renderHook } from "@testing-library/react-native";
 import { answers, apiError } from "../account/testing";
 import type { Account } from "../account/useAccount";
 import { type DrawingChoice, NOT_CHOSEN } from "../api/drawings";
-import { loadDrawingOutbox, sendWaitingDrawings } from "./drawingOutbox";
+import {
+  keepForDrawing,
+  loadDrawingOutbox,
+  sendWaitingDrawings,
+} from "./drawingOutbox";
 import { keepPhoto } from "./drawingPhotos";
 import { holdDrawing, onDrawingsPublished, useDrawingsOf } from "./drawingsDoor";
 
@@ -357,6 +361,86 @@ describe("what cannot go after the choice waits with it (TASK-705)", () => {
     const failed = { status: 500, body: apiError("engine_error") };
     const { outcome } = await chosen({ ...ON, entry: ENTRY }, SAVED, failed);
     expect(outcome).toMatchObject({ kind: "saved", entryProblem: expect.any(String) });
+    expect(loadDrawingOutbox()).toEqual([]);
+  });
+});
+
+describe("a run hidden stays hidden (TASK-705)", () => {
+  const SAVED = { status: 200, body: { ...myDrawing, key: "a", public: true } };
+  const HIDDEN = {
+    status: 200,
+    body: { ...myDrawing, key: "a", public: false, visibility: "only_me" },
+  };
+  const FAILS = { status: 500, body: apiError("engine_error") };
+  const doorTo = async (fetchFn: jest.Mock) =>
+    (await renderHook(() => useDrawingsOf(URL, account(), doors, options(fetchFn))))
+      .result;
+
+  test("«Only me» waits after an answer that is not the API's «no»", async () => {
+    for (const reply of [
+      FAILS,
+      { status: 503, body: apiError("accounts_unavailable") },
+      // The page of a public Wi-Fi.
+      { status: 200, body: "Log in" },
+    ]) {
+      const door = await doorTo(answers(new Error("offline"), reply));
+      await act(async () => {
+        await door.current.choose("a", OFF);
+      });
+      const renamed = { ...OFF, title: "Lake" };
+      await act(async () => {
+        expect(await door.current.choose("a", renamed)).toEqual({ kind: "waiting" });
+      });
+      expect(loadDrawingOutbox()).toEqual([{ owner: OWNER, key: "a", ...renamed }]);
+    }
+  });
+
+  test("the form asks for a choice the API has, and keeps the entry to send", async () => {
+    const entry = { contest: "the-contest", entered: true };
+    keepForDrawing({ owner: OWNER, key: "a", ...ON, entry }, { id: myDrawing.id });
+    // Hidden from another phone since.
+    const door = await doorTo(answers(HIDDEN, new Error("offline"), FAILS));
+    await act(async () => {
+      expect(await door.current.choiceOf("a")).toMatchObject({
+        kind: "known",
+        waiting: false,
+        choice: { visibility: "only_me", entry },
+      });
+      // Without an answer, the one on the phone.
+      for (let i = 0; i < 2; i += 1) {
+        expect(await door.current.choiceOf("a")).toMatchObject({
+          waiting: true,
+          choice: { visibility: "everyone", entry },
+        });
+      }
+    });
+  });
+
+  test("a photo that ends late does not take the place of «Only me»", async () => {
+    keepPhoto(OWNER, "a", 1, "AAAA");
+    const hide = { owner: OWNER, key: "a", ...OFF };
+    const replies = [
+      () => Response.json(SAVED.body),
+      () => {
+        // Kept from the form opened again, with the API away.
+        keepForDrawing(hide);
+        return new Response("Bad gateway", { status: 502 });
+      },
+    ];
+    const door = await doorTo(jest.fn(async () => replies.shift()?.()));
+    await act(async () => {
+      await door.current.choose("a", ON);
+    });
+    expect(loadDrawingOutbox()).toEqual([hide]);
+  });
+
+  test("a run hidden elsewhere while its photo goes is not kept as seen", async () => {
+    keepPhoto(OWNER, "a", 1, "AAAA");
+    const no = { status: 409, body: apiError("http_error", "Only you see it.") };
+    const door = await doorTo(answers(SAVED, no));
+    await act(async () => {
+      await door.current.choose("a", ON);
+    });
     expect(loadDrawingOutbox()).toEqual([]);
   });
 });

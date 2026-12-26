@@ -3,7 +3,7 @@ import { File, Paths } from "expo-file-system";
 
 import { sessionEnded } from "../account/messages";
 import { isSeen, removeDrawingPhoto, saveDrawingPhoto } from "../api/drawings";
-import { notNow } from "../api/notNow";
+import { isOwnRefusal, notNow } from "../api/notNow";
 import { keptList } from "../storage/keptList";
 import { forgetAllOrdersOf, forgetOrderOf } from "./drawingOrder";
 import {
@@ -223,14 +223,14 @@ export type Synced = "done" | "waits" | "this_waits" | "not_seen" | "session_end
 
 /**
  * Makes the API's photos of the run `key` those chosen here, right after
- * its drawing went with `visibility`. With "only_me" the API dropped them
- * all: they stay on the phone, to be sent again when the drawing opens to
- * the others. Otherwise each photo kept here and not there goes (a 409,
- * the drawing still "only_me" for the API, leaves it waiting), and each
- * place emptied here is emptied there. A file the API will never take
- * (not a photo, 422) is let go. One the API fails on waits alone: the photos
- * after it go (TASK-705). Once the photos are there, the items tagged on
- * them (TASK-394, outfit/outfitKept.ts).
+ * its drawing went with `visibility`. With "only_me" the API dropped them all:
+ * they stay on the phone, to be sent again when the drawing opens to the
+ * others. Otherwise each place emptied here is emptied there, then each photo
+ * kept here and not there goes. A file the API will never take (not a photo,
+ * 422) is let go. One the API fails on waits alone, the photos after it go;
+ * after two in a row they wait too (TASK-705). A photo taken off or changed
+ * while it goes is as it is after the answer. Once the photos are there, the
+ * items tagged on them (TASK-394, outfit/outfitKept.ts).
  */
 export async function syncPhotos(
   baseUrl: string,
@@ -246,6 +246,41 @@ export async function syncPhotos(
     : photos;
 }
 
+/** The photos of one run in a row that the API may fail on: the others wait
+ * for the next round, or each would go up again at every return to the app. */
+const MAX_FAILED_IN_A_ROW = 2;
+
+function photoOf(owner: number, key: string, n: number): PhotoKept | undefined {
+  return loadDrawingPhotos().find((item) => same(item, owner, key, n));
+}
+
+/** Empties the place `n` on the API; null when it is, or no run is there. */
+async function emptyPlace(
+  baseUrl: string,
+  token: string,
+  owner: number,
+  key: string,
+  n: number,
+  options: Options,
+): Promise<Exclude<Synced, "done"> | null> {
+  const outcome = await removeDrawingPhoto(baseUrl, token, key, n, options);
+  if (sessionEnded(outcome)) {
+    return "session_ended";
+  }
+  const waits = notNow(outcome);
+  if (waits !== null) {
+    // Forgotten here, the photo would stay for the others to see.
+    return waits === "all_wait" ? "waits" : waits;
+  }
+  // A photo put in its place meanwhile stays, to be sent.
+  save(
+    loadDrawingPhotos().filter(
+      (other) => !(same(other, owner, key, n) && other.removed === true),
+    ),
+  );
+  return null;
+}
+
 async function syncPhotosOnly(
   baseUrl: string,
   token: string,
@@ -254,9 +289,13 @@ async function syncPhotosOnly(
   visibility: Visibility,
   options: Options,
 ): Promise<Synced> {
+  // The places to empty first: the others still see those photos, and no
+  // upload is to hold them (TASK-705).
   const mine = loadDrawingPhotos()
     .filter((item) => same(item, owner, key))
-    .sort((a, b) => a.n - b.n);
+    .sort(
+      (a, b) => Number(b.removed === true) - Number(a.removed === true) || a.n - b.n,
+    );
   if (mine.length === 0) {
     return "done";
   }
@@ -273,62 +312,81 @@ async function syncPhotosOnly(
     );
     return "done";
   }
-  let synced: Synced = "done";
-  for (const item of mine) {
+  let failed = 0;
+  for (const { n } of mine) {
+    // As it is now: taken off or changed while another went, it is that.
+    const item = photoOf(owner, key, n);
+    if (item === undefined || (item.sent && item.removed !== true)) {
+      continue;
+    }
     if (item.removed === true) {
-      const outcome = await removeDrawingPhoto(baseUrl, token, key, item.n, options);
-      if (sessionEnded(outcome)) {
-        return "session_ended";
+      const left = await emptyPlace(baseUrl, token, owner, key, n, options);
+      if (left === "waits" || left === "session_ended") {
+        return left;
       }
-      const waits = notNow(outcome);
-      if (waits === "all_wait") {
-        return "waits";
-      }
-      if (waits === "this_waits") {
-        // Forgotten here, the photo would stay for the others to see.
-        synced = waits;
-        continue;
-      }
-      // Emptied, or no run to empty it on any more.
-      save(loadDrawingPhotos().filter((other) => !same(other, owner, key, item.n)));
       continue;
     }
-    if (item.sent) {
-      continue;
-    }
-    const base64 = readFile(photoFile(owner, key, item.n));
+    const base64 = readFile(photoFile(owner, key, n));
     if (base64 === null || base64 === "") {
-      save(loadDrawingPhotos().filter((other) => !same(other, owner, key, item.n)));
+      save(loadDrawingPhotos().filter((other) => !same(other, owner, key, n)));
       continue;
     }
-    const outcome = await saveDrawingPhoto(
-      baseUrl,
-      token,
-      key,
-      item.n,
-      base64,
-      options,
-    );
+    const outcome = await saveDrawingPhoto(baseUrl, token, key, n, base64, options);
+    const now = photoOf(owner, key, n);
+    const unchanged =
+      now !== undefined &&
+      now.removed !== true &&
+      readFile(photoFile(owner, key, n)) === base64;
     if (outcome.kind === "ok") {
-      save(withEntry(loadDrawingPhotos(), { owner, key, n: item.n, sent: true }));
+      failed = 0;
+      if (unchanged) {
+        save(withEntry(loadDrawingPhotos(), { owner, key, n, sent: true }));
+      } else if (now === undefined || now.removed === true) {
+        // Taken off while it went: the API has it now, and is to let it go.
+        save(
+          withEntry(loadDrawingPhotos(), { owner, key, n, sent: true, removed: true }),
+        );
+        const left = await emptyPlace(baseUrl, token, owner, key, n, options);
+        if (left === "waits" || left === "session_ended") {
+          return left;
+        }
+      }
       continue;
     }
     if (sessionEnded(outcome)) {
       return "session_ended";
     }
     if (outcome.kind === "api_error" && outcome.code === "invalid_request") {
-      deleteFile(photoFile(owner, key, item.n));
-      save(loadDrawingPhotos().filter((other) => !same(other, owner, key, item.n)));
+      if (unchanged) {
+        deleteFile(photoFile(owner, key, n));
+        save(loadDrawingPhotos().filter((other) => !same(other, owner, key, n)));
+      }
       continue;
     }
-    const waits = notNow(outcome);
-    if (waits === "this_waits") {
-      synced = waits;
-      continue;
+    if (notNow(outcome) === "all_wait") {
+      // No network, or the API busy: whatever is sent now waits.
+      return "waits";
     }
-    // No network or the API busy: whatever is sent now waits. Or the drawing
-    // is only the owner's for it (409), or gone: no photo of this run goes.
-    return waits === "all_wait" ? "waits" : "not_seen";
+    if (isOwnRefusal(outcome)) {
+      // The drawing is only the owner's for the API (409), or gone (404).
+      return "not_seen";
+    }
+    failed += 1;
+    if (failed === MAX_FAILED_IN_A_ROW) {
+      return "this_waits";
+    }
   }
-  return synced;
+  // Something is left: one that failed, or put here while the others went.
+  return loadDrawingPhotos().some(
+    (item) => same(item, owner, key) && (!item.sent || item.removed === true),
+  )
+    ? "this_waits"
+    : "done";
+}
+
+/** Whether a photo of the run is still to be taken off on the API. */
+export function hasPlaceToEmpty(owner: number, key: string): boolean {
+  return loadDrawingPhotos().some(
+    (item) => same(item, owner, key) && item.removed === true,
+  );
 }

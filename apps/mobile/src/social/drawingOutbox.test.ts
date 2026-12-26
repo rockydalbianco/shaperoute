@@ -9,6 +9,7 @@ import { nextTurn } from "./drawingCounts";
 import {
   DRAWING_OUTBOX_FILE,
   dropForDrawing,
+  forgetForDrawing,
   keepForDrawing,
   loadDrawingOutbox,
   MAX_DRAWINGS_WAITING,
@@ -18,7 +19,7 @@ import {
   waitingDrawing,
 } from "./drawingOutbox";
 import { keepOrder } from "./drawingOrder";
-import { keepPhoto, loadDrawingPhotos } from "./drawingPhotos";
+import { keepPhoto, loadDrawingPhotos, removePhoto } from "./drawingPhotos";
 
 // The phone's documents folder, in memory.
 jest.mock("expo-file-system", () => {
@@ -571,5 +572,169 @@ describe("what is not a «no» of the API (TASK-705)", () => {
       ]);
       expect(loadDrawingOutbox()).toEqual([]);
     }
+  });
+});
+
+describe("a choice made while others go (TASK-705)", () => {
+  const OK = { status: 200, body: myDrawing };
+  const B = { ...HEART, key: "b" };
+  type Call = { path: string; body: Record<string, unknown> };
+
+  /** Sends what waits: `meanwhile` runs inside each answer, before it. */
+  async function sendWhile(meanwhile: (call: Call) => Response | void) {
+    const calls: Call[] = [];
+    const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+      const path = `${init?.method} ${url.slice(`${URL}/me/activities/`.length)}`;
+      const call = {
+        path,
+        body: init?.body === undefined ? {} : JSON.parse(String(init.body)),
+      };
+      calls.push(call);
+      const answer = meanwhile(call) as Response | undefined;
+      return (
+        answer ??
+        (init?.method === "DELETE"
+          ? new Response(null, { status: 204 })
+          : Response.json(OK.body))
+      );
+    });
+    await sendWaitingDrawings(URL, TOKEN, 1, options(fetchFn));
+    return calls;
+  }
+  const said = (status: number, code: string) =>
+    Response.json(apiError(code), { status });
+  const drawings = (calls: Call[]) =>
+    calls
+      .filter(({ path }) => path.endsWith("/drawing"))
+      .map(({ path, body }) => `${path} ${String(body.visibility)}`);
+
+  test("a run hidden while the photo of another goes is not shown again", async () => {
+    keepForDrawing(HEART);
+    keepPhoto(1, "a", 1, "AAAA");
+    keepForDrawing(B);
+    keepPhoto(1, "b", 1, "BBBB");
+    const calls = await sendWhile(({ path }) => {
+      if (path === "PUT a/drawing/photos/1") {
+        // As the form does once the API took «Only me».
+        forgetForDrawing(1, "b");
+      }
+    });
+    expect(calls.map(({ path }) => path)).toEqual([
+      "PUT a/drawing",
+      "PUT a/drawing/photos/1",
+    ]);
+  });
+
+  test("one hidden meanwhile without a network goes next, in the same round", async () => {
+    keepForDrawing(HEART);
+    keepPhoto(1, "a", 1, "AAAA");
+    keepForDrawing(B);
+    const calls = await sendWhile(({ path }) => {
+      if (path === "PUT a/drawing/photos/1") {
+        keepForDrawing({ ...B, visibility: "only_me" });
+      }
+    });
+    expect(drawings(calls)).toEqual([
+      "PUT a/drawing everyone",
+      "PUT b/drawing only_me",
+    ]);
+    expect(loadDrawingOutbox()).toEqual([]);
+  });
+
+  test("one hidden while it goes itself is not taken for the one sent", async () => {
+    keepForDrawing(HEART);
+    keepPhoto(1, "a", 1, "AAAA");
+    let first = true;
+    const calls = await sendWhile(() => {
+      if (first) {
+        first = false;
+        keepForDrawing({ ...HEART, visibility: "only_me" });
+      }
+    });
+    // No photo of a run its owner hid.
+    expect(calls.map(({ path }) => path)).toEqual(["PUT a/drawing", "PUT a/drawing"]);
+    expect(drawings(calls)[1]).toBe("PUT a/drawing only_me");
+    expect(loadDrawingOutbox()).toEqual([]);
+  });
+
+  test("a run to hide with a tag of an account since deleted is hidden without it", async () => {
+    const hide = { ...HEART, visibility: "only_me" as const };
+    keepForDrawing(hide);
+    const calls = await sendWhile(({ body }) =>
+      (body.tags as string[]).length > 0 ? said(422, "invalid_request") : undefined,
+    );
+    expect(calls.map(({ body }) => [body.visibility, body.title, body.tags])).toEqual([
+      ["only_me", "Heart", ["adam-id"]],
+      ["only_me", "Heart", []],
+    ]);
+    expect(loadDrawingOutbox()).toEqual([]);
+
+    // Its texts go only when they are what the API refuses.
+    keepForDrawing(hide);
+    const texts = await sendWhile(({ body }) =>
+      body.title === null ? undefined : said(422, "invalid_request"),
+    );
+    expect(texts.at(-1)?.body).toMatchObject({
+      visibility: "only_me",
+      title: null,
+      description: null,
+      tags: [],
+    });
+    expect(loadDrawingOutbox()).toEqual([]);
+
+    // Refused every way, it still waits: it is never let go.
+    keepForDrawing(hide);
+    await sendWhile(() => said(422, "invalid_request"));
+    expect(loadDrawingOutbox()).toEqual([hide]);
+  });
+
+  test("first the runs to hide, then to narrow, then a photo to take off", async () => {
+    keepForDrawing(HEART);
+    keepPhoto(1, "a", 1, "AAAA");
+    keepForDrawing(B);
+    keepPhoto(1, "b", 1, "BBBB");
+    removePhoto(1, "b", 2, true);
+    keepForDrawing({ ...HEART, key: "c", visibility: "followers" });
+    keepForDrawing({ ...HEART, key: "d", visibility: "only_me" });
+    // The first upload finds the API busy: the round stops there.
+    const calls = await sendWhile(({ path }) =>
+      path.startsWith("PUT") && path.includes("/photos/")
+        ? said(429, "too_many_requests")
+        : undefined,
+    );
+    expect(calls.map(({ path }) => path)).toEqual([
+      "PUT d/drawing",
+      "PUT c/drawing",
+      "PUT b/drawing",
+      "DELETE b/drawing/photos/2",
+      "PUT b/drawing/photos/1",
+    ]);
+  });
+
+  test("more than the phone holds never lets go of a run to hide", () => {
+    const hide = { ...HEART, key: "hide", visibility: "only_me" as const };
+    keepForDrawing(hide);
+    keepForDrawing({ ...HEART, key: "narrow", visibility: "followers" });
+    for (let i = 0; i < MAX_DRAWINGS_WAITING; i += 1) {
+      keepForDrawing(
+        { ...HEART, key: `run-${i}` },
+        i === 5 ? { id: myDrawing.id } : undefined,
+      );
+    }
+    const keys = loadDrawingOutbox().map((item) => item.key);
+    expect(keys).toHaveLength(MAX_DRAWINGS_WAITING);
+    // First the one the API has already, then the oldest for everyone.
+    expect(keys).toEqual(expect.arrayContaining(["hide", "narrow", "run-1"]));
+    expect(keys).not.toContain("run-5");
+    expect(keys).not.toContain("run-0");
+  });
+
+  test("runs to hide alone are all kept, past the limit too", () => {
+    for (let i = 0; i <= MAX_DRAWINGS_WAITING; i += 1) {
+      keepForDrawing({ ...HEART, key: `run-${i}`, visibility: "only_me" });
+    }
+    expect(loadDrawingOutbox()).toHaveLength(MAX_DRAWINGS_WAITING + 1);
+    keepForDrawing({ ...HEART, key: "last" });
+    expect(waitingDrawing(1, "last")).not.toBeNull();
   });
 });

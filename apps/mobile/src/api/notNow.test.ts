@@ -7,7 +7,7 @@ import codes from "@shaperoute/shared-types/fixtures/api-error-codes.json";
 
 import { answers, apiError } from "../account/testing";
 import { type AccountOutcome, ask } from "./accounts";
-import { notNow } from "./notNow";
+import { isOwnRefusal, notNow } from "./notNow";
 
 const isNull = (body: unknown): body is null => body === null;
 
@@ -86,4 +86,16 @@ test("of the API's codes, only these say that it is not a «no»", async () => {
     "too_many_requests",
     "unauthorized",
   ]);
+});
+
+test("a «no» in the API's own words: not a missing route, nor another code", async () => {
+  expect(isOwnRefusal(await asked(said(409, "http_error", "Only yours.")))).toBe(true);
+  for (const answer of [
+    said(404, "http_error", "Not Found"),
+    said(422, "invalid_request"),
+    said(503, "maintenance"),
+    { status: 204 },
+  ]) {
+    expect(isOwnRefusal(await asked(answer))).toBe(false);
+  }
 });

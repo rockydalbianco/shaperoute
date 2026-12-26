@@ -61,6 +61,7 @@ from pydantic import (
 from route_engine.geo import haversine_m
 from route_engine.pen_up import walks_problem
 from route_engine.track_score import (
+    MAX_SPEED_MPS,
     TrackNotScorableError,
     TrackPoint,
     clean_track,
@@ -87,9 +88,10 @@ from shaperoute_api.flight_legs import ActivityFlightBody, flight_of
 from shaperoute_api.flight_takeoffs import FLIGHT, refresh_takeoff
 from shaperoute_api.game import after_run_saved, notify_unlocked
 from shaperoute_api.insights import Insights
-from shaperoute_api.personal_bests import keep_run_bests, run_bests
+from shaperoute_api.personal_bests import RunBest, keep_run_bests, run_bests
 from shaperoute_api.places import KEY_VARIABLE, Fetch, fetch_json
 from shaperoute_api.reads import EVERYTHING, Reads, Shown
+from shaperoute_api.recent_runs import RecentRuns
 from shaperoute_api.recommended import preview
 from shaperoute_api.route_archive import count_run
 from shaperoute_api.run_climb import climb_m
@@ -103,6 +105,7 @@ from shaperoute_api.schemas import (
 )
 from shaperoute_api.ski_names import names_json, ski_names_from
 from shaperoute_api.sports import API_SPORTS
+from shaperoute_api.track_speeds import FAST_SPORTS_MPS, max_speed_mps
 
 # Years of a run a day, and one account cannot fill the database.
 MAX_ACTIVITIES = 2_000
@@ -682,10 +685,8 @@ def _stopped_between(pauses: Sequence[Pause], from_s: float, to_s: float) -> boo
     return any(not pause.auto and from_s <= pause.from_s < to_s for pause in pauses)
 
 
-def recorded(body: ActivityRequestBody, now: datetime) -> RecordedRun:
-    """The run in `body` as the API keeps it. AccountError, 422, for a track
-    with less than two positions to believe, or with times of no clock."""
-    fixes = [
+def _fixes(body: ActivityRequestBody) -> list[TrackPoint]:
+    return [
         TrackPoint(
             lat=fix.point[0],
             lon=fix.point[1],
@@ -694,11 +695,30 @@ def recorded(body: ActivityRequestBody, now: datetime) -> RecordedRun:
         )
         for fix in body.track
     ]
+
+
+def waits_for_its_sport(body: ActivityRequestBody, run: RecordedRun) -> bool:
+    """Whether `run` was kept as on foot and a faster sport would keep more of
+    it (TASK-707): its drawing may say one in a moment, as an app older than
+    that does, or its owner correct it (recent_runs.py)."""
+    on_foot = max_speed_mps(body.activity) <= MAX_SPEED_MPS
+    if not on_foot or len(run.track) == len(body.track):
+        return False
+    fastest_mps = max(FAST_SPORTS_MPS.values())
+    return len(clean_track(_fixes(body), fastest_mps)) > len(run.track)
+
+
+def recorded(body: ActivityRequestBody, now: datetime) -> RecordedRun:
+    """The run in `body` as the API keeps it. AccountError, 422, for a track
+    with less than two positions to believe, or with times of no clock."""
+    fixes = _fixes(body)
     # The heights of the fixes, by fix: the cleaning keeps the same objects.
     heights = {
         id(point): fix.altitude_m for point, fix in zip(fixes, body.track, strict=True)
     }
-    track = clean_track(fixes)
+    # Up to the most its sport goes (track_speeds.py, TASK-707).
+    fastest_mps = max_speed_mps(body.activity)
+    track = clean_track(fixes, fastest_mps)
     if len(track) < 2:
         raise AccountError(
             422,
@@ -744,7 +764,9 @@ def recorded(body: ActivityRequestBody, now: datetime) -> RecordedRun:
         try:
             # A word with the pen up is judged on its letters alone, as POST
             # /track-scores judges it (TASK-199).
-            scored = score_track(fixes, body.points, body.similarity, body.walks)
+            scored = score_track(
+                fixes, body.points, body.similarity, body.walks, fastest_mps
+            )
         except TrackNotScorableError:
             # Too short to judge against its route: kept, without a score.
             pass
@@ -760,6 +782,22 @@ def recorded(body: ActivityRequestBody, now: datetime) -> RecordedRun:
         fidelity=fidelity,
         climb_m=climbed,
     )
+
+
+def bests_of(run: RecordedRun, activity: RunActivity) -> list[RunBest]:
+    """The personal bests in the run (TASK-368, ADR-0312): none in a sport
+    recorded without a shape."""
+    return [] if activity in RECORD_ACTIVITIES else run_bests(run.track, run.pauses)
+
+
+def ski_names_of(
+    run: RecordedRun, activity: RunActivity, ski_dir: pathlib.Path | None
+) -> Jsonb | None:
+    """The lifts and pistes of a day of skiing, found once and kept with it
+    (TASK-375 part D2): the post shows them (ski_names_api.py)."""
+    if activity != "skiing" or ski_dir is None:
+        return None
+    return Jsonb(names_json(ski_names_from([p.latlon for p in run.track], ski_dir)))
 
 
 # --- The runs in the database ---
@@ -908,6 +946,8 @@ class Activities:
     ski_dir: pathlib.Path | None = None
     """The ski tiles of the cache (ski_names_api.install_ski_names); None:
     a day of skiing is saved without its lifts and pistes."""
+    recent: RecentRuns | None = None
+    """Where a run waits for its sport; None: it stays as it is saved."""
 
     def listing(
         self,
@@ -976,18 +1016,12 @@ class Activities:
         run = recorded(body, self.now())
         # Counted before the transaction, as the place: it keeps the lock
         # of the account short.
-        found = (
-            []
-            if body.activity in RECORD_ACTIVITIES
-            else run_bests(run.track, run.pauses)
-        )
-        # The lifts and pistes of a day of skiing, found once, here
-        # (TASK-375 part D2): the post shows them (ski_names_api.py).
-        ski_names = (
-            Jsonb(
-                names_json(ski_names_from([p.latlon for p in run.track], self.ski_dir))
-            )
-            if body.activity == "skiing" and self.ski_dir is not None
+        found = bests_of(run, body.activity)
+        ski_names = ski_names_of(run, body.activity, self.ski_dir)
+        # Its drawing may say a faster sport after it (run_recount.py).
+        waiting = (
+            body.model_dump_json(exclude_unset=True)
+            if self.recent is not None and waits_for_its_sport(body, run)
             else None
         )
         # Asked before the transaction: the service may take seconds.
@@ -1071,6 +1105,8 @@ class Activities:
             # (ADR-0256): the line's name only, never who ran it.
             if body.points is not None:
                 count_run(conn, line_key(body.points))
+            if self.recent is not None and waiting is not None:
+                self.recent.hold(user_id, key, row["id"], waiting)
             return _listed(row), True
 
     def keep_post(
@@ -1102,6 +1138,9 @@ class Activities:
             conn.execute(
                 "DELETE FROM runs WHERE user_id = %s AND key = %s", (user_id, key)
             )
+        # After it: a run is held before it can be found, and so deleted.
+        if self.recent is not None:
+            self.recent.take(user_id, key)
 
 
 def activities_of(
@@ -1110,7 +1149,8 @@ def activities_of(
     """In the database of the accounts, on the same clock."""
     places: PlaceNames = request.app.state.run_places
     ski_dir = getattr(request.app.state, "ski_dir", None)
-    return Activities(accounts.database, places, accounts.now, ski_dir)
+    recent: RecentRuns = request.app.state.recent_runs
+    return Activities(accounts.database, places, accounts.now, ski_dir, recent)
 
 
 def activity_routes() -> APIRouter:
@@ -1197,4 +1237,7 @@ def install_activities(
     `insights` hears of each new run saved with a score; None: nobody."""
     app.state.run_places = places if places is not None else PlaceNames.from_env()
     app.state.run_insights = insights if insights is not None else Insights(None)
+    # The runs that wait for their sport, gone with their account (TASK-707).
+    app.state.recent_runs = RecentRuns()
+    app.state.before_account_delete.append(app.state.recent_runs.forget_account)
     app.include_router(activity_routes())

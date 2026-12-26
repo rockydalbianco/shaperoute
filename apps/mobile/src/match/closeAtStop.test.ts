@@ -12,6 +12,7 @@ import { newBasket } from "./basketState";
 import {
   CLOSING_STEP_M,
   SERVER_MIN_STEP_M,
+  closingPoint,
   closeAtMatchEnd,
   closedAt,
   playedSets,
@@ -111,20 +112,22 @@ describe("closedAt", () => {
     const last = closed.fixes[2];
     expect(last).toEqual({
       ...track.fixes[1],
+      // South, in the north: never past a pole.
       point: [
-        track.fixes[1].point[0] + CLOSING_STEP_M / 111_195,
+        track.fixes[1].point[0] - CLOSING_STEP_M / 111_195,
         track.fixes[1].point[1],
       ],
       timeMs: T0 + 105 * MIN,
       gap: true,
     });
-    // Over the server's least step (MIN_STEP_M = 1.0 m in track_score.py
-    // clean_track): a closing fix on the same point is dropped there, the run
-    // ends at the fix before and the match is refused with 422
+    // Over twice the server's least step (MIN_STEP_M = 1.0 m in
+    // track_score.py clean_track): a closing fix on the same point is dropped
+    // there, the run ends at the fix before and the match is refused with
+    // 422; and the fix it keeps last may be 1 m from the phone's
     // (services/api/tests/test_match_closing_fix.py).
     const step = metresBetween(track.fixes[1].point, last.point);
-    expect(step).toBeGreaterThan(SERVER_MIN_STEP_M);
-    expect(step).toBeLessThan(2);
+    expect(step).toBeGreaterThan(2 * SERVER_MIN_STEP_M);
+    expect(step).toBeLessThan(3);
     expect(closed.distanceM).toBe(track.distanceM);
     // The time of the match, from the first fix to its end, with the
     // closing fix kept by the server: what the post and «My activities» show.
@@ -132,6 +135,32 @@ describe("closedAt", () => {
     const halves = football().halves;
     expect(weightedFixes(closed.fixes, halves)).toEqual(
       weightedFixes(track.fixes, halves),
+    );
+  });
+
+  test("north in the south", () => {
+    expect(closingPoint([-33.86, 151.2])[0]).toBeGreaterThan(-33.86);
+    expect(closingPoint([46.01, 11.3])[0]).toBeLessThan(46.01);
+  });
+
+  test("a GPS jump out and back in the last seconds: still over 1 m from the fix before", () => {
+    // 15:03 the bench; 15:03:01 20 m away; 15:03:02 back, 0.8 m south of it.
+    const bench = fix(T0 + 3 * MIN, 60);
+    const jumpy: Track = {
+      ...track,
+      fixes: [
+        track.fixes[0],
+        bench,
+        fix(T0 + 3 * MIN + 1000, 80),
+        fix(T0 + 3 * MIN + 2000, 59.2),
+      ],
+    };
+    const closing = closedAt(jumpy, T0 + 105 * MIN).fixes.at(-1);
+    expect(closing?.timeMs).toBe(T0 + 105 * MIN);
+    const point = closing?.point ?? bench.point;
+    expect(metresBetween(bench.point, point)).toBeGreaterThan(SERVER_MIN_STEP_M);
+    expect(metresBetween(jumpy.fixes[3].point, point)).toBeGreaterThan(
+      SERVER_MIN_STEP_M,
     );
   });
 
@@ -242,10 +271,12 @@ describe("«Stop» then «Save», the phone still", () => {
         ],
       };
       expect(playedSets(match)).toHaveLength(2);
-      // A point, a game or a tap in it: it counts.
-      expect(playedSets({ ...match, points: { us: 1, them: 0 } })).toHaveLength(3);
+      // A point tapped by mistake: it does not count; a game does, as in
+      // the request.
+      expect(playedSets({ ...match, points: { us: 1, them: 0 } })).toHaveLength(2);
+      const game = { ...match.sets[2], us: 1 };
       expect(
-        playedSets({ ...match, events: [{ kind: "ace", atMs: T0 + 91 * MIN }] }),
+        playedSets({ ...match, sets: [match.sets[0], match.sets[1], game] }),
       ).toHaveLength(3);
       saveTennisMatch(match);
       // «Stop» four hours after the last set.

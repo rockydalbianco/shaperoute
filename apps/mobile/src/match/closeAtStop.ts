@@ -1,4 +1,4 @@
-import { COURT_RULES, MATCH_HALF_MAX_S } from "@shaperoute/shared-types";
+import { COURT_RULES, MATCH_HALF_MAX_S, type LatLon } from "@shaperoute/shared-types";
 import { loadSport, runActivityOf } from "../settings/sport";
 import { openPause, type Track } from "../navigation/trackRecorder";
 import { saveRun, type SavedRun } from "../navigation/trackStore";
@@ -34,10 +34,18 @@ import { loadTennisMatch } from "./tennisStore";
  * (MIN_STEP_M in services/route-engine/route_engine/track_score.py,
  * clean_track), and the match would then end at the fix before. */
 export const SERVER_MIN_STEP_M = 1.0;
-/** How far the closing fix is from the last one, to the north: over
- * SERVER_MIN_STEP_M, and nothing on the phone (a gap). */
-export const CLOSING_STEP_M = 1.5;
+/** How far the closing fix is from the last one: over twice
+ * SERVER_MIN_STEP_M, as the fix the server keeps last may be up to 1 m from
+ * the phone's (a GPS jump out and back in the last seconds); nothing on the
+ * phone (a gap). Toward the equator, so never past a pole. */
+export const CLOSING_STEP_M = 2.2;
 const METRES_PER_DEGREE_LAT = 111_195;
+
+/** CLOSING_STEP_M from `point`, south in the north, north in the south. */
+export function closingPoint([lat, lon]: LatLon): LatLon {
+  const step = CLOSING_STEP_M / METRES_PER_DEGREE_LAT;
+  return [lat > 0 ? lat - step : lat + step, lon];
+}
 
 type Period = { fromMs: number | null; toMs: number | null };
 type Tap = { atMs: number | null };
@@ -65,26 +73,19 @@ export function playedUntil(
   return end === null ? null : Math.min(end, stopMs);
 }
 
-/** The sets of a tennis or padel match, less a last one still on with
- * nothing in it: tennisGame opens the next set by itself. */
+/** The sets of a tennis or padel match, less a last one still on without
+ * a game, as the request leaves it out: tennisGame opens the next set by
+ * itself, and one point tapped by mistake makes no match of hours. */
 export function playedSets(match: TennisUnderWay): LiveSet[] {
   const last = match.sets[match.sets.length - 1];
-  if (
-    last === undefined ||
-    last.toMs !== null ||
-    last.us + last.them > 0 ||
-    (match.points !== undefined && match.points.us + match.points.them > 0) ||
-    match.events.some(
-      (tap) => tap.atMs !== null && last.fromMs !== null && tap.atMs >= last.fromMs,
-    )
-  ) {
+  if (last === undefined || last.toMs !== null || last.us + last.them > 0) {
     return match.sets;
   }
   return match.sets.slice(0, -1);
 }
 
 /**
- * `track` with its closing fix at `endMs`: CLOSING_STEP_M north of the last
+ * `track` with its closing fix at `endMs`: CLOSING_STEP_M from the last
  * point, a gap (no metres, no weight in the heat map, no speed), only after
  * the last fix. A pause of the player's own still open at «Stop» ends it
  * there; an away pause (the app locked in the bag) it goes past is no
@@ -113,7 +114,7 @@ export function closedAt(track: Track, endMs: number | null): Track {
     fixes: [
       ...fixes,
       {
-        point: [last.point[0] + CLOSING_STEP_M / METRES_PER_DEGREE_LAT, last.point[1]],
+        point: closingPoint(last.point),
         timeMs: at,
         accuracyM: last.accuracyM,
         ...(last.altitudeM !== undefined ? { altitudeM: last.altitudeM } : {}),

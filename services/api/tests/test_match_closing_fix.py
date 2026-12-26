@@ -1,6 +1,6 @@
 """TASK-700, item 17 of the code review: a match played with the phone
 still. The app closes the run at the end of the match with one fix
-CLOSING_STEP_M (1.5 m) north of the last one (apps/mobile/src/match/
+CLOSING_STEP_M (2.2 m) south of the last one (apps/mobile/src/match/
 closeAtStop.ts). These are the requests the phone sends for it, through the
 server's own cleaning (recorded) and the rule of the halves and the periods
 (matches.py and court_matches.py save: none after the run's last second
@@ -25,7 +25,7 @@ MIN = 60_000
 LAT, LON = 46.0122, 11.2986
 M_PER_DEG = 111_195
 # As in closeAtStop.ts.
-CLOSING_STEP_M = 1.5
+CLOSING_STEP_M = 2.2
 
 
 def fix(at_ms: int, north_m: float = 0) -> dict[str, Any]:
@@ -36,14 +36,22 @@ def fix(at_ms: int, north_m: float = 0) -> dict[str, Any]:
     }
 
 
-def still_run(end_ms: int, closing_m: float, activity: str) -> dict[str, Any]:
-    """The walk to the bench (two fixes, 60 m), the phone in the bag, and
-    the closing fix the app adds at «Stop»."""
-    return {
-        "track": [fix(T0 + MIN), fix(T0 + 3 * MIN, 60), fix(end_ms, 60 + closing_m)],
-        "pauses": [],
-        "activity": activity,
-    }
+def still_run(
+    end_ms: int,
+    closing_m: float,
+    activity: str,
+    jump: bool = False,
+) -> dict[str, Any]:
+    """The walk to the bench (60 m), the phone in the bag, and the closing
+    fix the app adds at «Stop», `closing_m` south of the last. With `jump`,
+    a GPS jump out and back in the last seconds: 20 m away, then back 0.8 m
+    south of the bench."""
+    track = [fix(T0 + MIN), fix(T0 + 3 * MIN, 60)]
+    if jump:
+        track += [fix(T0 + 3 * MIN + 1000, 80), fix(T0 + 3 * MIN + 2000, 59.2)]
+    last_north = 59.2 if jump else 60
+    track.append(fix(end_ms, last_north - closing_m))
+    return {"track": track, "pauses": [], "activity": activity}
 
 
 def last_s(run: dict[str, Any]) -> float:
@@ -83,8 +91,8 @@ TENNIS = {
 }
 
 
-def test_the_closing_step_is_over_the_servers_least_step() -> None:
-    assert CLOSING_STEP_M > MIN_STEP_M
+def test_the_closing_step_is_over_twice_the_servers_least_step() -> None:
+    assert CLOSING_STEP_M > 2 * MIN_STEP_M
 
 
 @pytest.mark.parametrize(
@@ -110,6 +118,15 @@ def test_a_closing_fix_on_the_same_point_is_dropped_and_the_match_refused() -> N
     run = still_run(T0 + 105 * MIN, 0, "football")
     assert last_s(run) == 120
     assert not inside(MatchRequestBody.model_validate(FOOTBALL).halves, run)
+
+
+# 313aebff put it 1.5 m north (-1.5 here): 0.7 m from the bench, which the
+# server keeps last once the jump is cleaned away.
+@pytest.mark.parametrize(("closing_m", "kept"), [(CLOSING_STEP_M, True), (-1.5, False)])
+def test_a_gps_jump_in_the_last_seconds(closing_m: float, kept: bool) -> None:
+    run = still_run(T0 + 105 * MIN, closing_m, "football", jump=True)
+    halves = MatchRequestBody.model_validate(FOOTBALL).halves
+    assert inside(halves, run) is kept
 
 
 def test_a_match_across_midnight() -> None:

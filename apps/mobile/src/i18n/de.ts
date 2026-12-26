@@ -5776,6 +5776,19 @@ export const DE: Table = {
   "Written by you. Kept on this phone only.":
     "Von dir eingetragen. Nur auf diesem Telefon gespeichert.",
   // end of TASK-645
+  // TASK-693 A2: src/fishing/, approved by the user on 2026-12-25: «Sì, approvo»
+  Catch: "Fang",
+  "Before your first catch": "Vor deinem ersten Fang",
+  "MuW is your fishing diary. It does not replace your official catch record or the rules of the lake: check those yourself.":
+    "MuW ist dein Angeltagebuch. Es ersetzt weder das amtliche Fangbuch noch die Regeln des Sees: Prüfe sie selbst.",
+  "Your spots, catches and photos stay on this phone. If you delete the app or change phone without a backup, you lose them.":
+    "Deine Plätze, Fänge und Fotos bleiben auf diesem Handy. Wenn du die App löschst oder das Handy ohne Backup wechselst, sind sie weg.",
+  "Catch saved": "Fang gespeichert",
+  "No position yet: the catch is saved without a spot.":
+    "Noch keine Position: Der Fang ist ohne Ort gespeichert.",
+  "You already have 1000 catches: delete one to add this.":
+    "Du hast schon 1000 Fänge: Lösche einen, um diesen hinzuzufügen.",
+  // end of TASK-693 A2
   // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
   // (texts to be confirmed by the user, 2026-12-25)
   "Your highest flight": "Dein höchster Flug",

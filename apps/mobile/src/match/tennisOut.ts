@@ -2,6 +2,7 @@ import { COURT_MATCHES_ON } from "./courtOn";
 import { keepCourtMatchFor } from "./courtOut";
 import { isTennisSport, tennisBelongsToRun, tennisRequest } from "./tennisState";
 import { loadTennisMatch, saveTennisMatch } from "./tennisStore";
+import { untouchedTennis } from "./untouched";
 
 /**
  * At «Save» of the run `key` of `owner`, recorded as `activity` with these
@@ -32,6 +33,11 @@ export function keepTennisMatchOfRun(
     match.sport !== activity ||
     !tennisBelongsToRun(match, first, last, nowMs)
   ) {
+    return false;
+  }
+  if (untouchedTennis(match)) {
+    // Never touched: no 0–0 in the season, the run alone (TASK-700).
+    saveTennisMatch(null);
     return false;
   }
   const done = keepCourtMatchFor(owner, key, tennisRequest(match, first, last), nowMs);

@@ -91,6 +91,9 @@ beforeEach(() => {
   said = jest
     .spyOn(AccessibilityInfo, "announceForAccessibility")
     .mockImplementation(() => {});
+  // React Native's own stand-in is there already, and keeps what the tests
+  // before this one said.
+  said.mockClear();
 });
 
 afterEach(() => {

@@ -6,6 +6,7 @@ import { sendWaitingSleep } from "../activities/sleepOut";
 import { saveGymSession, showGymExercises } from "../api/gym";
 import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { sendWaitingRound } from "../api/sendWaitingRound";
+import { useSendOnReturn } from "../api/useSendOnReturn";
 import { keepForDrawing, sendWaitingDrawings } from "../social/drawingOutbox";
 import { keepOrder } from "../social/drawingOrder";
 import { keepPhotos } from "../social/drawingPhotos";
@@ -35,8 +36,13 @@ export type GymSaved = GymKept | "signed_out" | "nothing";
  * sent again. Its post (TASK-385 part D) goes after it: «Show exercises»
  * turned off first, then the drawing's choice with its photos and their
  * order, through the drawings' own file. `fetchFn` is for the tests.
+ * `onReturn` false: another is always there to send what waits when the app
+ * comes back, and two would send it twice.
  */
-export function useGymOutbox(fetchFn?: typeof fetch): {
+export function useGymOutbox(
+  fetchFn?: typeof fetch,
+  onReturn = true,
+): {
   /** With the stretching done at its end, if any (TASK-466 part C2). */
   save: (workout: Workout, post?: GymPost, stretch?: GymStretch | null) => GymSaved;
   /** «Save» of a request made already: a workout written by hand
@@ -128,6 +134,10 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
   useEffect(() => {
     void send();
   }, [send, token, owner]);
+  useSendOnReturn(
+    () => void send(),
+    () => onReturn && owner !== null && gymToSend(owner).length > 0,
+  );
 
   const saveRequest = useCallback(
     (key: string, request: GymSessionRequest, post?: GymPost): GymSaved => {

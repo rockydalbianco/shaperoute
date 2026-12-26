@@ -59,7 +59,7 @@ import {
   toStravaOf,
   type Waiting,
 } from "./outbox";
-import { type Drawn, type RecordedRun, recordedRun } from "./recordedRun";
+import { type Drawn, type RecordedRun, recordedRun, sentRequest } from "./recordedRun";
 import { runStatsRequest, sendRunStats } from "./runStatsOut";
 import { forgetSleepFor, keepSleepFor, sendWaitingSleep } from "./sleepOut";
 import { activityProblem, type ActivitiesState, useActivities } from "./useActivities";
@@ -362,10 +362,17 @@ export function useActivitiesOf(
           (item) => item.owner === owner && refusedOf(item) === null,
         );
         for (const run of toSend) {
-          const outcome = await saveActivity(baseUrl, token, run.id, run.request, {
-            fetchFn,
-            key,
-          });
+          // A track longer than the API takes goes thinned (TASK-701).
+          const outcome = await saveActivity(
+            baseUrl,
+            token,
+            run.id,
+            sentRequest(run.request),
+            {
+              fetchFn,
+              key,
+            },
+          );
           if (outcome.kind === "ok") {
             refused = 0;
             // To Strava now that the API has it: in the file of Strava

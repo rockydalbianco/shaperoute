@@ -1,5 +1,13 @@
 import type { MotionSample } from "./sample";
-import { detrended, G_MPS2, integrated, mean, peaks, verticalG } from "./signal";
+import {
+  detrended,
+  G_MPS2,
+  integrated,
+  largest,
+  mean,
+  peaks,
+  verticalG,
+} from "./signal";
 
 /** Provisional (TASK-627): to be set on the user's recordings. */
 export const GYM = {
@@ -51,7 +59,7 @@ export function gymMetrics(samples: readonly MotionSample[]): GymMetrics {
     };
   }
   const speeds = reps.map((rep) => rep.value);
-  const best = Math.max(...speeds);
+  const best = largest(speeds, speeds[0]);
   return {
     reps: reps.length,
     secondsPerRep:

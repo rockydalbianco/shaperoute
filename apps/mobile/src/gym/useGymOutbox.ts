@@ -18,7 +18,9 @@ import {
   refuseGymWaiting,
   stopGymWaiting,
 } from "./gymOutbox";
+import { keepWorkout } from "./gymHistoryCache";
 import { type GymPost, postPhotos } from "./GymPostForm";
+import { RECENT_EXERCISES_ON } from "./recentExercisesOn";
 import { sessionRequest, type Workout } from "./workout";
 
 /** What «Save» did with a workout: as a run's, or nobody signed in, or
@@ -74,8 +76,9 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
               waiting.request,
               options,
             );
-            // Hidden before anybody sees the post: if that does not go, the
-            // workout waits and is sent again, the same.
+            // Hidden before anybody sees the post: with any other answer the
+            // post does not go. The workout waits and is sent again, the same;
+            // a «no» of the API marks it refused.
             if (outcome.kind === "ok" && waiting.show === false) {
               const hidden = await showGymExercises(
                 url,
@@ -84,7 +87,7 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
                 false,
                 options,
               );
-              if (hidden.kind === "unreachable" || hidden.kind === "bad_answer") {
+              if (hidden.kind !== "ok") {
                 return hidden;
               }
             }
@@ -92,6 +95,10 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
           },
           {
             sent: (waiting) => {
+              if (RECENT_EXERCISES_ON) {
+                // It leaves the phone's file: «Recent» still knows it.
+                keepWorkout(who, waiting);
+              }
               if (waiting.drawing !== undefined) {
                 keepForDrawing({ owner: who, key: waiting.key, ...waiting.drawing });
                 posts = true;

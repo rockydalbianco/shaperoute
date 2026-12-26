@@ -4,6 +4,7 @@ import type { Activity } from "@shaperoute/shared-types";
 import type { FilePoint, FileTrack } from "../imports/fileTrack";
 import { positionOf } from "../imports/fileTrack";
 import { type KitWorkout, WORKOUT_TYPE, workoutFrom } from "./energyReader";
+import { HEALTH_TRACKLESS_ON } from "./tracklessWorkouts";
 
 type AppleLibrary = typeof import("@kingstinct/react-native-healthkit");
 
@@ -88,6 +89,11 @@ export type RouteWorkout = {
   sport: Activity | null;
   /** Whether Apple Health has a route for it. */
   hasRoute: boolean;
+  /** HKWorkoutActivityType as Health says it, and its active energy in
+   * kilocalories (null for none): what adding a workout with no route needs
+   * (TASK-672). Only while `HEALTH_TRACKLESS_ON` is on. */
+  activityType?: number;
+  kcal?: number | null;
 };
 
 export type HealthRoutes = {
@@ -245,6 +251,9 @@ export function appleHealthRoutes(kit: RouteKitModule): HealthRoutes {
             sourceName: workout.sourceName,
             sport: sportOfWorkout(workout.activityType),
             hasRoute: track !== null,
+            ...(HEALTH_TRACKLESS_ON
+              ? { activityType: workout.activityType, kcal: workout.kcal }
+              : {}),
           });
         }
         // The last page, or one that does not go further back.

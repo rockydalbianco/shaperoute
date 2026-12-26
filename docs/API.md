@@ -4407,6 +4407,13 @@ traccia**, come la palestra, con la routine fatta. Token richiesto; tipi in
   `X-MuW-Reads` e mostra una sessione altrui come ogni attività senza
   traccia, ma non ne salva finché Yoga non è acceso (parte B4). Test in
   `test_yoga_api.py`.
+- **Una sessione di pilates** (TASK-676 parte A, ADR-0492, migrazione
+  `0137`) si salva allo stesso modo, con `activity` `"pilates"`: corsa
+  dell'attività `pilates`, senza traccia, con la sessione fatta in
+  `routine`. La legge solo un'app che dice `pilates` **e** `trackless` in
+  `X-MuW-Reads`: nessuna di oggi. Nessuna uscita di gruppo, nessun record,
+  niente Strava. Il server la ha prima del contratto (`shared-types`), che
+  arriva con la parte B. Test in `test_pilates_api.py`.
 
 ### Sleep (TASK-467 parti B1, B1b ed E, ADR-0380)
 
@@ -5157,6 +5164,70 @@ in `planned_lives.py`, montato da `install_live_shares`; tipi in
   di nuovo; nessun giro periodico, nessuna migrazione. Le regole di
   `push.py` valgono come per le altre (push accese, token). Test in
   `test_planned_lives.py`.
+
+#### Il video di una live (TASK-667 parte B1, ADR-0486)
+
+Chi fa una live può aggiungerle un video dal vivo che sta **su YouTube o
+su Twitch**: MuW non riceve, non distribuisce e non conserva video, tiene
+solo dove si trova. Tipi in `shared-types/src/liveShare.ts`
+(`LiveShareVideo`, `LiveVideoRequest`, `LiveVideoState`, e `video` in
+`LiveView`), esempi in `fixtures/live-video-request.json`,
+`live-video-state.json`, `live-view-video.json` e i casi dei link in
+`live-video-links.json`; il codice in `live_videos.py` e
+`live_video_link.py`; la tabella `live_share_videos` (migrazione 0139).
+Nell'app tutto è dietro `LIVE_VIDEO_ON`, spento.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /me/live-shares/{id}/video` | il video che la propria live porta adesso, e se l'account ha già detto di avere 18 anni | `200` `LiveVideoState` (`video` o `null`, `adult_confirmed`); `404` se non è sua |
+| `PUT /me/live-shares/{id}/video` | `url` (il link incollato) e, facoltativo, `adult` («ho almeno 18 anni», detto adesso); un secondo `PUT` cambia il video | `200` `LiveVideoState`; `404` se non è sua; `410` se è finita, fermata o scaduta; `422` per un link non ammesso o senza la conferma; `429` oltre 20 al minuto per account |
+| `DELETE /me/live-shares/{id}/video` | toglie il video; la live continua | `204`, anche la seconda volta e a live finita; `404` se non è sua |
+
+- **Il link non si tiene.** Il server lo legge con le stesse regole
+  dell'app (`live_video_link.py` come `liveVideoLink.ts`: solo gli host di
+  YouTube e di Twitch, niente porta né credenziali, al più 500 caratteri)
+  e tiene **piattaforma e id**: l'id di 11 caratteri del video di YouTube,
+  il nome del canale di Twitch in minuscolo. L'indirizzo da aprire si
+  ricostruisce sempre dall'id, così nessuno viene mai mandato a un
+  indirizzo scelto da un altro. Tutto il resto è `422` «Use a YouTube or
+  Twitch link.», compresi `/embed/live_stream` (la diretta di un canale) e
+  `/embed/videoseries` (una playlist) di YouTube, che hanno la lunghezza di
+  un id ma non sono un video. I casi di `live-video-links.json` li leggono le prove
+  del server e quelle dell'app: i due lettori danno la stessa risposta su
+  ognuno.
+- **«I am 18 or older»** (scelta 10 dell'utente): senza, `422` «To add a
+  video, confirm that you are 18 or older.». È **la stessa conferma della
+  mappa Live** (`live_map_prefs.adult_confirmed_at`): detta una volta vale
+  per tutte e due, e resta la data della prima volta. Dirla qui **non
+  cambia chi vede l'account sulla mappa**: chi non ha mai scelto resta
+  `nobody` (la riga nuova nasce così), chi ha scelto resta com'è, e
+  nessuna live finisce sulla mappa. Un link rifiutato non registra la
+  conferma.
+- **Chi lo riceve** (scelta 2): chi può già aprire la live nell'app. `GET
+  /live-shares/{id}` porta `video`: `{platform, id, mine}` o `null`;
+  `platform` è `youtube` o `twitch`, `mine` vale per chi ha la live.
+  **`GET /live?t=`** (la pagina del sito) e la vista dei contatti di
+  sicurezza hanno il campo sempre `null`: il video sulla pagina è la parte
+  D. **`GET /live-map` non lo porta mai**: a uno sconosciuto della mappa
+  non arriva nemmeno l'id della live. Da `stopped` o `expired` non c'è
+  più; nell'ora dopo `finished` sì, e non se ne aggiunge uno nuovo.
+- **Segnalato** (`POST /reports` con `kind: "live_video"` e l'id della
+  live, sotto in «Block and report»): solo da chi può aprire la live.
+  «Hide» dell'email lo nasconde a tutti tranne a chi ha la live
+  (`live_share_videos.hidden_at`); la live resta. Quello che è nascosto
+  resta nascosto se chi ha la live cambia il video, e anche se lo toglie e
+  ne aggiunge un altro: togliere il video svuota la riga e la lascia lì,
+  così vale anche un «Hide» premuto dopo che il video è stato tolto. Lo
+  rimostra solo «Undo». Il video cambia sotto lo stesso id: chi aveva
+  segnalato quello di prima e segnala di nuovo fa una segnalazione
+  **nuova**, con la sua email (la riga in `reports` resta una).
+- **Quanto resta**: la riga va via con la live (un giorno dopo la fine) e
+  con l'account. Nella copia dei propri dati c'è il video delle proprie
+  live, non quello delle live degli altri. Il log non scrive il link né
+  l'id del video.
+- **Un'app o una pagina di prima** ignorano il campo `video`; un server di
+  prima non ha i tre endpoint (`404`). Il server esce prima dell'app.
+- Test in `test_live_videos.py` e `test_live_video_link.py`.
 
 ### Run stats (TASK-410 parte C, ADR-0340)
 
@@ -6014,7 +6085,10 @@ Tipi in `shared-types` (`ReportRequest`, `ReportKind`, `REPORT_KINDS`,
   `404` «Nothing to report with this id.»; se stessi, il proprio disegno o
   il proprio commento: `422` «You cannot report yourself or what you
   wrote.»; un `kind` o un `reason` fuori elenco: `422`. Si può segnalare
-  anche chi si è già bloccato.
+  anche chi si è già bloccato. `live_video` (TASK-667 parte B1, «Il video
+  di una live» sopra) è il video che una live porta: `id` è l'id della
+  live, e lo segnala solo chi può aprirla (`404` agli altri, e per una
+  live senza video).
 - **Nessun endpoint legge le segnalazioni**: restano nella tabella
   `reports` per chi gestisce l'app (ADR-0228: niente pannello e niente
   endpoint `/admin` per ora). Una segnalazione **nuova** arriva anche per
@@ -6079,7 +6153,13 @@ foto non sono nell'email: restano sul post.
     TASK-394) sparisce dalla sua foto per gli altri, e `open` e `shop`
     rispondono `404`; il post resta. L'email ha tipo, marca, modello, il
     link intero e il suo dominio, da mettere in `outfit_blocked_domains`
-    se va fermato per tutti.
+    se va fermato per tutti;
+  - un **video di una live** nascosto (`live_share_videos.hidden_at`,
+    TASK-667 parte B1) sparisce dalla live per gli altri: `GET
+    /live-shares/{id}` ha `video: null`; la live resta, e chi l'ha vede
+    ancora il suo video. L'email ha l'indirizzo del video sulla sua
+    piattaforma, ricostruito dall'id, la piattaforma e l'attività della
+    live; il video non è di MuW, quindi «Hide» lo toglie solo dalla live.
   Nessuno viene avvisato.
 
 ### Messages (TASK-319, ADR-0279)

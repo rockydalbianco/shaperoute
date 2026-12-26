@@ -135,6 +135,32 @@ export interface LiveShare {
   heart_visible?: boolean;
 }
 
+/** The live video of a share (TASK-667, ADR-0486): where it is on its
+ * platform, never a link. `id` is the video's id on YouTube, the channel's
+ * name on Twitch: the app builds the player's address from the two. `mine`
+ * when the viewer is the share's owner, who has nothing to report. */
+export interface LiveShareVideo {
+  platform: "youtube" | "twitch";
+  id: string;
+  mine?: boolean;
+}
+
+/** PUT /me/live-shares/{id}/video: fixtures/live-video-request.json. `url`
+ * is the link as it was pasted: the server reads it (only YouTube and
+ * Twitch, fixtures/live-video-links.json) and does not keep it. `adult` is
+ * «I am 18 or older» said now: the same word as the Live map's, kept once. */
+export interface LiveVideoRequest {
+  url: string;
+  adult?: boolean;
+}
+
+/** The answer to that PUT, and to GET /me/live-shares/{id}/video, for the
+ * owner's sheet: fixtures/live-video-state.json. */
+export interface LiveVideoState {
+  video: LiveShareVideo | null;
+  adult_confirmed: boolean;
+}
+
 /** GET /live?t=<token>&after=<seq>, without the API key:
  * fixtures/live-view.json. The same from GET /live-shares/{id}?after=<seq>
  * with the account's token (TASK-468): 404 to whoever may not see it, and
@@ -154,6 +180,9 @@ export interface LiveView {
   last_seq: number;
   /** More points than one answer holds: ask again at once. */
   more: boolean;
+  /** TASK-667: the share's live video, only from GET /live-shares/{id}
+   * (fixtures/live-view-video.json). Absent from a server of before. */
+  video?: LiveShareVideo | null;
 }
 
 // The planned lives (TASK-468 part A2a): exported from here, so index.ts

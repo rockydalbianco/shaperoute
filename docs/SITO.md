@@ -159,6 +159,15 @@ scaduto. L'API lascia leggere `/live` solo a `https://getmuw.app` (CORS).
   del telefono); «Finished at HH:MM»; «Sharing stopped»; «This link has
   expired», anche per un indirizzo senza token valido. Il tempo avanza fra
   due risposte solo mentre il link è `live`.
+- **Il link di un avviso del controllo di sicurezza**, `#c.<token>`
+  (TASK-597 parte B, ADR-0463): la stessa pagina chiede `GET
+  /live/checkin` e mette sopra la live perché i contatti sono stati
+  avvisati (l'ora di rientro passata, o il telefono fermo) e cosa fare;
+  poi «sta bene» o «è al sicuro», senza più mappa né numeri. Ad attività
+  finita dice solo a che ora: la posizione serviva per l'avviso. I testi
+  sono quelli dell'email (`safety_email.py`), senza lo sport; la frase in
+  fondo sulla durata del link non c'è, perché qui non vale. Finché il
+  controllo è spento, l'API risponde «scaduto».
 - **Da fuori** carica solo le tile e i font di OpenFreeMap, col credito
   OpenFreeMap, OpenMapTiles, OpenStreetMap sulla mappa. OpenFreeMap vede
   l'indirizzo IP di chi apre la pagina, non il token né la posizione (la

@@ -165,6 +165,12 @@ function pointOf(value: unknown): LatLon | null {
     : null;
 }
 
+/** A field left empty: null, or not there at all, since React Native leaves
+ * out the nulls of what the phone sends (TASK-552 part F6). */
+export function isEmptyField(value: unknown): value is null | undefined {
+  return value === null || value === undefined;
+}
+
 function directionOf(value: unknown): WatchDirection | null {
   if (!isFields(value)) {
     return null;
@@ -177,7 +183,7 @@ function directionOf(value: unknown): WatchDirection | null {
     !TURNS.includes(turn) ||
     !isReal(angle_deg) ||
     typeof joined !== "boolean" ||
-    (street !== null && typeof street !== "string") ||
+    (!isEmptyField(street) && typeof street !== "string") ||
     !isIndex(branches)
   ) {
     return null;
@@ -187,7 +193,7 @@ function directionOf(value: unknown): WatchDirection | null {
     turn: turn as Direction["turn"],
     angle_deg,
     joined,
-    street,
+    street: street ?? null,
     branches,
   };
 }
@@ -222,13 +228,13 @@ export function decodeWatchRoute(value: unknown): WatchRoute | null {
     activity === "" ||
     !isReal(distanceM) ||
     distanceM < 0 ||
-    (word !== null && typeof word !== "string") ||
+    (!isEmptyField(word) && typeof word !== "string") ||
     typeof anywhere !== "boolean" ||
     typeof ride !== "boolean" ||
     typeof paddle !== "boolean" ||
     !isReal(announceM) ||
     announceM <= 0 ||
-    (similarity !== undefined && similarity !== null && !isReal(similarity)) ||
+    (!isEmptyField(similarity) && !isReal(similarity)) ||
     !Array.isArray(value.points) ||
     !Array.isArray(value.directions) ||
     !Array.isArray(value.walks)
@@ -259,7 +265,7 @@ export function decodeWatchRoute(value: unknown): WatchRoute | null {
     points: line,
     directions: directions as WatchDirection[],
     walks: [...fit],
-    word,
+    word: word ?? null,
     anywhere,
     ride,
     paddle,

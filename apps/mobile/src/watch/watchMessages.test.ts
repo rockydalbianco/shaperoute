@@ -118,6 +118,40 @@ describe("the match's messages", () => {
     },
   );
 
+  // React Native leaves out the nulls of an object it hands to the iPhone's
+  // native code (RCTTurboModule.mm), so the watch never sees an empty field.
+  function asSent(value: unknown): unknown {
+    if (Array.isArray(value)) {
+      return value.map(asSent);
+    }
+    if (value === null || typeof value !== "object") {
+      return value;
+    }
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([, field]) => field !== null)
+        .map(([key, field]) => [key, asSent(field)]),
+    );
+  }
+
+  const withEmptyFields = [...MESSAGES.valid, ...MATCH_MESSAGES.valid].filter(
+    (entry) => JSON.stringify(asSent(entry.json)) !== JSON.stringify(entry.json),
+  );
+
+  it("have examples with empty fields, a route and a match", () => {
+    const types = withEmptyFields.map((entry) => (entry.json as { type: string }).type);
+    expect(new Set(types)).toEqual(new Set(["route", "match"]));
+  });
+
+  it.each(withEmptyFields.map((entry) => [entry.name, entry] as const))(
+    "say the same without their empty fields: %s",
+    (_name, entry) => {
+      const read = decodeWatchMessage(asSent(entry.json));
+      expect(read).toEqual(decodeWatchMessage(entry.json));
+      expect(read.ok).toBe(true);
+    },
+  );
+
   it("have every sport of the wrist and no more buttons than it takes", () => {
     expect([...WATCH_MATCH_SPORTS]).toEqual([
       "football",

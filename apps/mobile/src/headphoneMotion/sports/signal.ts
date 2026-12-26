@@ -22,6 +22,58 @@ export function rms(values: readonly number[]): number {
   return Math.sqrt(mean(values.map((value) => value * value)));
 }
 
+/** The largest of the values, and never less than `atLeast`. A loop, not
+ * `Math.max(...values)`: an hour of samples is too many arguments for one
+ * call on a phone. */
+export function largest(values: readonly number[], atLeast = 0): number {
+  let top = atLeast;
+  for (const value of values) {
+    if (value > top) {
+      top = value;
+    }
+  }
+  return top;
+}
+
+/** The value in the middle of the sorted ones; 0 with none. */
+export function median(values: readonly number[]): number {
+  if (values.length === 0) {
+    return 0;
+  }
+  const sorted = [...values].sort((one, other) => one - other);
+  const half = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
+}
+
+/** How far the values lie from their mean (root mean square). */
+export function spread(values: readonly number[]): number {
+  const middle = mean(values);
+  return rms(values.map((value) => value - middle));
+}
+
+/** How much two series go up and down together, from -1 (opposite) to 1
+ * (together); 0 when one of them does not move. */
+export function correlation(one: readonly number[], other: readonly number[]): number {
+  const count = Math.min(one.length, other.length);
+  if (count === 0) {
+    return 0;
+  }
+  const meanOne = mean(one.slice(0, count));
+  const meanOther = mean(other.slice(0, count));
+  let both = 0;
+  let squaresOne = 0;
+  let squaresOther = 0;
+  for (let index = 0; index < count; index += 1) {
+    const a = one[index] - meanOne;
+    const b = other[index] - meanOther;
+    both += a * b;
+    squaresOne += a * a;
+    squaresOther += b * b;
+  }
+  const size = Math.sqrt(squaresOne * squaresOther);
+  return size > 0 ? both / size : 0;
+}
+
 /** Angles without the jump at ±180°: each step is the short way round. */
 export function unwrapDeg(angles: readonly number[]): number[] {
   const out: number[] = [];
@@ -89,6 +141,17 @@ export function integrated(
   return out;
 }
 
+/** How fast the values change, a second, at each one (from the one
+ * before to the one after); 0 beside a hole in the flow. */
+export function slopes(values: readonly number[], times: readonly number[]): number[] {
+  return values.map((_, index) => {
+    const from = Math.max(0, index - 1);
+    const to = Math.min(values.length - 1, index + 1);
+    const step = times[to] - times[from];
+    return step > 0 && step <= 2 * HOLE_S ? (values[to] - values[from]) / step : 0;
+  });
+}
+
 export type Peak = { index: number; t: number; value: number };
 
 /** The local tops at least `minHeight` high; of two closer than `minGapS`
@@ -117,7 +180,13 @@ export function peaks(
   return out;
 }
 
-export type Lean = { side: "left" | "right"; t: number; peak: number };
+export type Lean = {
+  side: "left" | "right";
+  /** When, and at which sample, it was furthest. */
+  t: number;
+  index: number;
+  peak: number;
+};
 
 /**
  * The leans of a value swinging around zero: one each time it passes
@@ -134,12 +203,13 @@ export function leans(
     const side = value >= threshold ? "right" : value <= -threshold ? "left" : null;
     const last = out[out.length - 1];
     if (side !== null && (last === undefined || last.side !== side)) {
-      out.push({ side, t: times[index], peak: Math.abs(value) });
+      out.push({ side, t: times[index], index, peak: Math.abs(value) });
       return;
     }
     if (last !== undefined && side === last.side && Math.abs(value) > last.peak) {
       last.peak = Math.abs(value);
       last.t = times[index];
+      last.index = index;
     }
   });
   return out;
@@ -161,19 +231,24 @@ export function secondsWhere(
   return seconds;
 }
 
-/** The user's acceleration upwards, in g: against gravity, wherever the
- * headphone points. */
+/**
+ * How fast the headphone speeds up upwards, in g, wherever it points: 0 at
+ * rest, -1 falling. iOS gives the user's acceleration as the sensor feels
+ * it, the other way round from the movement: lying still it reads gravity
+ * alone, and gravity plus the user's acceleration is always what the
+ * sensor feels, so a push upwards (more weight) is a user's acceleration
+ * that points down, along gravity.
+ */
 export function verticalG(sample: MotionSample): number {
   const gravity = Math.hypot(sample.gravX, sample.gravY, sample.gravZ);
   if (gravity === 0) {
     return 0;
   }
   return (
-    -(
-      sample.accX * sample.gravX +
+    (sample.accX * sample.gravX +
       sample.accY * sample.gravY +
-      sample.accZ * sample.gravZ
-    ) / gravity
+      sample.accZ * sample.gravZ) /
+    gravity
   );
 }
 

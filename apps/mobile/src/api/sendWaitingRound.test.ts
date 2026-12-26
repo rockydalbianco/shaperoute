@@ -111,3 +111,18 @@ test("a refusal for good marks the item and goes on", async () => {
   expect(sent).toEqual(["c"]);
   expect(result).toEqual({ sent: 1, end: "done" });
 });
+
+test("an API without the route refuses nothing: the item waits (TASK-705)", async () => {
+  const said = (message: string) =>
+    ({ ...apiError("http_error"), message }) as AccountOutcome<unknown>;
+  const { asked, sent, refused, result } = await round({
+    a: said("Not Found"),
+    b: said("Method Not Allowed"),
+    c: said("This key is of a run, not of a swim in a pool."),
+    d: OK,
+  });
+  expect(asked).toEqual(["a", "b", "c", "d"]);
+  expect(refused).toEqual(["c http_error"]);
+  expect(sent).toEqual(["d"]);
+  expect(result).toEqual({ sent: 1, end: "done" });
+});

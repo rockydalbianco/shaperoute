@@ -1,5 +1,6 @@
+import { headingDeg } from "./mount";
 import type { MotionSample } from "./sample";
-import { detrended, peaks, unwrapDeg } from "./signal";
+import { detrended, peaks } from "./signal";
 
 /** Provisional (TASK-627): to be set on the user's recordings. */
 export const PADDLE = {
@@ -21,19 +22,17 @@ export type PaddleMetrics = {
 
 /**
  * Paddling (canoe, kayak, SUP) from a headphone in the ear: at each stroke
- * the body, and the head with it, twists to the paddle's side. A turn to
- * the left is a positive yaw: which stroke that is, to be checked on the
- * recordings.
+ * the body, and the head with it, twists to one side. The twist is the
+ * turning around the vertical added up, so it is the same however the
+ * headphone sits, and its sides are real: a twist to the left is a
+ * «left». Whether the paddle is then on that side or on the other, to be
+ * checked on the recordings.
  */
 export function paddleMetrics(samples: readonly MotionSample[]): PaddleMetrics {
   const times = samples.map((sample) => sample.t);
-  const twist = detrended(
-    unwrapDeg(samples.map((sample) => sample.yawDeg)),
-    times,
-    PADDLE.driftWindowS,
-  );
-  const left = peaks(twist, times, PADDLE.minTwistDeg, PADDLE.minStrokeGapS);
-  const right = peaks(
+  const twist = detrended(headingDeg(samples), times, PADDLE.driftWindowS);
+  const right = peaks(twist, times, PADDLE.minTwistDeg, PADDLE.minStrokeGapS);
+  const left = peaks(
     twist.map((value) => -value),
     times,
     PADDLE.minTwistDeg,

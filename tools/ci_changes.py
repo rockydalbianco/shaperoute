@@ -58,6 +58,7 @@ CROSS_READS = (
     "apps/mobile/src/explore/presets.ts",
     "apps/mobile/src/explore/themedIdeas.json",
     "apps/mobile/src/feed/sampleFeed.json",
+    "apps/mobile/src/liveVideo/liveVideoLink.ts",
     "apps/mobile/src/mapdraw/catalogueShapes.json",
     "apps/mobile/src/nutrition/foodTable.ts",
     "apps/mobile/src/paddle/",

@@ -2,11 +2,13 @@ import type { FeedPost } from "@shaperoute/shared-types";
 import type { ReactElement } from "react";
 import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";
 
+import { DRAWING_MAPS_ON } from "../activities/drawingMapsOn";
+import { CardMapsCredit } from "../explore/RouteCard";
 import { drawingName } from "../social/DrawingsGrid";
 import type { SamplePost } from "../feed/sampleFeed";
 import { space } from "../theme/tokens";
 import { Cascade } from "../ui/Cascade";
-import { DrawingResultCard } from "./DrawingResultCard";
+import { DrawingResultCard, hasMapLine } from "./DrawingResultCard";
 import { SkeletonCard } from "./SkeletonCard";
 
 /** A drawing found: a member's, from the API, or an example of «Feed». */
@@ -36,6 +38,17 @@ export function resultKey(result: Result): string {
   return `${result.kind}-${result.post.id}`;
 }
 
+/** Whether a drawing found is drawn on a map (TASK-670): where one is, the
+ * map's makers are named once. Never where the maps are off. */
+export function isResultOnMap(result: Result): boolean {
+  if (!DRAWING_MAPS_ON) {
+    return false;
+  }
+  return result.kind === "member"
+    ? hasMapLine(result.post.track_preview, result.post.activity)
+    : hasMapLine(result.post.line);
+}
+
 /** The card of a result: a member's by its title or day, an example's. */
 function card(result: Result, width: number, onPick: (result: Result) => void) {
   if (result.kind === "member") {
@@ -48,6 +61,7 @@ function card(result: Result, width: number, onPick: (result: Result) => void) {
         line={post.track_preview}
         rotationDeg={post.rotation_deg}
         activity={post.activity}
+        mapId={post.id}
         width={width}
         onPress={() => onPick(result)}
         testID={`result-${post.id}`}
@@ -62,6 +76,7 @@ function card(result: Result, width: number, onPick: (result: Result) => void) {
       distanceM={post.route_m}
       line={post.line}
       rotationDeg={post.rotation_deg}
+      mapId={post.id}
       width={width}
       onPress={() => onPick(result)}
       testID={`result-${post.id}`}
@@ -87,6 +102,8 @@ export function ResultsGrid({
   const width = (screen - space.lg * 2 - space.md) / COLUMNS;
   const placeholders =
     loading && results.length === 0 ? SKELETONS : loadingMore ? COLUMNS : 0;
+  // The makers of the maps under the drawings, once (TASK-670).
+  const credited = results.some(isResultOnMap);
   return (
     <FlatList
       data={results}
@@ -104,12 +121,17 @@ export function ResultsGrid({
       ListHeaderComponent={header}
       ListEmptyComponent={placeholders > 0 ? null : empty}
       ListFooterComponent={
-        placeholders > 0 ? (
-          <View style={[styles.row, styles.skeletons]}>
-            {Array.from({ length: placeholders }, (_, i) => (
-              <SkeletonCard key={i} width={width} />
-            ))}
-          </View>
+        placeholders > 0 || credited ? (
+          <>
+            {placeholders > 0 && (
+              <View style={[styles.row, styles.skeletons]}>
+                {Array.from({ length: placeholders }, (_, i) => (
+                  <SkeletonCard key={i} width={width} />
+                ))}
+              </View>
+            )}
+            {credited && <CardMapsCredit />}
+          </>
         ) : null
       }
       testID="search-results"

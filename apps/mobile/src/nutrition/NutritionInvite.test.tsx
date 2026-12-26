@@ -117,7 +117,7 @@ test("who uses «Nutrition» has the way to the diary, and is not counted", asyn
   expect(loadSettings().invite.seen).toBe(0);
   await fireEvent.press(screen.getByRole("button", { name: "Add what you ate" }));
   expect(screen.getByTestId("nutrition-page")).toBeOnTheScreen();
-  expect(screen.getByTestId("nutrition-diary")).toBeOnTheScreen();
+  expect(screen.getByTestId("nutrition-day")).toBeOnTheScreen();
 });
 
 test("with no calories known the line is the section's name", async () => {

@@ -32,6 +32,7 @@ from route_engine.models import (
 from route_engine.optimizer import ShapeNotDrawableError
 from route_engine.outline_edits import InvalidEditError
 from route_engine.swim_turns import with_turns
+from route_engine.words import MAX_WORD_LETTERS
 from shaperoute_ai.reading import (
     InvalidTextError,
     ModelUnavailableError,
@@ -99,6 +100,7 @@ from shaperoute_api.images import (
     with_placed,
 )
 from shaperoute_api.indoor_matches import install_indoor_matches
+from shaperoute_api.indoor_runs import install_indoor_runs
 from shaperoute_api.insights import Insights, route_fields
 from shaperoute_api.jobs import Job, JobEnd, Planner, RouteJobs
 from shaperoute_api.line_directions import (
@@ -245,14 +247,31 @@ def validation_message(errors: Sequence[Any]) -> str:
     return "; ".join(parts)
 
 
+def check_word_length(word: str) -> None:
+    """Refuse a word of too many letters before the engine is asked
+    (TASK-707): the ways to join its letters can double with each one
+    (words.choose_joins), hours of work for 30, in a thread nobody can stop.
+    Counted in capitals, where "ß" is two letters, and told as the engine
+    tells it (models.check_word). A word with something else wrong too is told
+    of its length first."""
+    letters = len(word.strip().upper())
+    if letters > MAX_WORD_LETTERS:
+        raise InvalidRequestError(
+            f"a word has at most {MAX_WORD_LETTERS} letters, got {letters}"
+        )
+
+
 def to_request(body: RouteRequestBody | ImageRouteRequestBody) -> AnyRequest:
     """The engine's RouteRequest checks the values, and ImageRequest those of
     an image route: InvalidRequestError. An image has the pen up only with
     its pieces (TASK-297 C2). The activity is one of the contract's: the
-    engine may draw more (TASK-190); a walk is asked as a run (TASK-371)."""
+    engine may draw more (TASK-190); a walk is asked as a run (TASK-371).
+    The length of a word is checked here first (TASK-707)."""
     check_supported(body.activity)
     if isinstance(body, ImageRouteRequestBody):
         return image_request(body)
+    if body.word is not None:
+        check_word_length(body.word)
     return route_request_of(body)
 
 
@@ -459,6 +478,7 @@ def create_app(
     # part B2); they need a token.
     install_matches(app)
     install_indoor_matches(app)  # their runs indoors, without a track (B6a)
+    install_indoor_runs(app)  # a run, walk or ride indoors from Health (TASK-672)
     install_match_posts(app)  # the match of a post, in the Feed (G1)
     install_court_match_posts(app)  # of basketball, tennis, padel (L)
     # The nights of sleep a person publishes, on the profile and in the

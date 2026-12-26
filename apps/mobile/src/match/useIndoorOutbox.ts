@@ -4,7 +4,9 @@ import { useActivitiesDoor } from "../activities/activitiesDoor";
 import type { AccountOutcome } from "../api/accounts";
 import { saveIndoorMatchOnApi } from "../api/indoorMatches";
 import { saveMatchOnApi } from "../api/matches";
+import { notNow } from "../api/notNow";
 import { oneRoundAtATime } from "../api/oneRoundAtATime";
+import { useSendOnReturn } from "../api/useSendOnReturn";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   type IndoorHeartSent,
@@ -26,12 +28,13 @@ import {
 export type IndoorSaved = IndoorKept | "signed_out" | "nothing";
 
 /** What the API said of a body it will never take (422, 404, 409); null
- * for any other answer. */
+ * for any other answer, and for one that is not a «no» (notNow.ts). */
 function refusalOf<T>(
   outcome: AccountOutcome<T>,
 ): { code: string; message: string } | null {
   return outcome.kind === "api_error" &&
-    (outcome.code === "invalid_request" || outcome.code === "http_error")
+    (outcome.code === "invalid_request" || outcome.code === "http_error") &&
+    notNow(outcome) === null
     ? { code: outcome.code, message: outcome.message }
     : null;
 }
@@ -89,7 +92,11 @@ export function useIndoorOutbox(fetchFn?: typeof fetch): {
                 continue;
               }
               // No network, or the API is away: they wait for the next time.
-              break;
+              // An answer about this one alone does not hold the others.
+              if (notNow(run) === "all_wait") {
+                break;
+              }
+              continue;
             }
             runOfIndoorSent(waiting.key);
             sent = true;
@@ -108,7 +115,7 @@ export function useIndoorOutbox(fetchFn?: typeof fetch): {
           } else if (refused !== null) {
             // The run is kept on the API; its match is not sent again.
             refuseIndoorWaiting(waiting.key, refused);
-          } else {
+          } else if (notNow(match) === "all_wait") {
             break;
           }
         }
@@ -125,6 +132,10 @@ export function useIndoorOutbox(fetchFn?: typeof fetch): {
   useEffect(() => {
     void send();
   }, [send, token, owner]);
+  useSendOnReturn(
+    () => void send(),
+    () => indoorToSend().length > 0,
+  );
 
   const save = useCallback(
     (

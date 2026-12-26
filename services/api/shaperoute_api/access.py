@@ -166,6 +166,16 @@ class RateLimiter:
             hits.append(now)
             return 0.0
 
+    def give_back(self, client: str) -> None:
+        """The last hit of `client` does not count: what it was for did not
+        happen."""
+        with self._lock:
+            hits = self._hits.get(client)
+            if hits:
+                hits.pop()
+            if not hits:
+                self._hits.pop(client, None)
+
 
 def refuse(status: int, code: ErrorCode, message: str, **headers: str) -> JSONResponse:
     body = ErrorBody.model_validate({"error": {"code": code, "message": message}})

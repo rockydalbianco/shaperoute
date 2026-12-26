@@ -1,0 +1,447 @@
+{
+  "about": "From a pasted link to the video MuW keeps (TASK-667, ADR-0486 point 7). The app (apps/mobile/src/liveVideo/liveVideoLink.ts) and the API (services/api/shaperoute_api/live_video_link.py) read the same cases: `video` is what both give, null when the link is refused; `id` is the video's id on YouTube and the channel's name on Twitch.",
+  "cases": [
+    {
+      "link": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://youtube.com/watch?v=dQw4w9WgXcQ",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://m.youtube.com/watch?v=dQw4w9WgXcQ",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://www.youtube.com/watch?feature=share&v=dQw4w9WgXcQ&t=42s",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://youtu.be/dQw4w9WgXcQ",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://youtu.be/dQw4w9WgXcQ?si=AbCdEf123",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://www.youtube.com/live/dQw4w9WgXcQ",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://youtube.com/live/dQw4w9WgXcQ?si=AbCdEf123",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "http://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "youtube.com/watch?v=dQw4w9WgXcQ",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "HTTPS://WWW.YouTube.com/watch?v=dQw4w9WgXcQ",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "  https://youtu.be/dQw4w9WgXcQ\n",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://www.youtube.com/watch?v=dQw4w9WgXcQ#t=10",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://YOUTU.BE/dQw4w9WgXcQ",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://youtu.be/dQw4w9WgXcQ?",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://www.youtube.com/watch/?v=dQw4w9WgXcQ",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://www.youtube.com/live/dQw4w9WgXcQ/",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&v=AAAAAAAAAAA",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "\ufeffhttps://youtu.be/dQw4w9WgXcQ\u00a0",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "\u2028https://youtu.be/dQw4w9WgXcQ\u3000",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://youtu.be/dQw4w9WgXcQ#\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+      "video": {
+        "platform": "youtube",
+        "id": "dQw4w9WgXcQ"
+      }
+    },
+    {
+      "link": "https://www.twitch.tv/muw_live",
+      "video": {
+        "platform": "twitch",
+        "id": "muw_live"
+      }
+    },
+    {
+      "link": "https://twitch.tv/muw_live",
+      "video": {
+        "platform": "twitch",
+        "id": "muw_live"
+      }
+    },
+    {
+      "link": "https://m.twitch.tv/muw_live",
+      "video": {
+        "platform": "twitch",
+        "id": "muw_live"
+      }
+    },
+    {
+      "link": "https://www.twitch.tv/muw_live/",
+      "video": {
+        "platform": "twitch",
+        "id": "muw_live"
+      }
+    },
+    {
+      "link": "https://www.twitch.tv/MuW_Live?sr=a",
+      "video": {
+        "platform": "twitch",
+        "id": "muw_live"
+      }
+    },
+    {
+      "link": "twitch.tv/muw_live",
+      "video": {
+        "platform": "twitch",
+        "id": "muw_live"
+      }
+    },
+    {
+      "link": "https://www.twitch.tv/MUW_LIVE",
+      "video": {
+        "platform": "twitch",
+        "id": "muw_live"
+      }
+    },
+    {
+      "link": "https://www.twitch.tv/muw_\u212aing",
+      "video": {
+        "platform": "twitch",
+        "id": "muw_king"
+      }
+    },
+    {
+      "link": "",
+      "video": null
+    },
+    {
+      "link": "   ",
+      "video": null
+    },
+    {
+      "link": "hello",
+      "video": null
+    },
+    {
+      "link": "https://vimeo.com/dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com.evil.example/watch?v=dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://evil.example/www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://evil.example/?u=https://youtu.be/dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://youtube.com@evil.example/watch?v=dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com:8080/watch?v=dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://notyoutube.com/watch?v=dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://player.twitch.tv/?channel=muw_live",
+      "video": null
+    },
+    {
+      "link": "https://clips.twitch.tv/muw_live",
+      "video": null
+    },
+    {
+      "link": "https://twitch.tv.evil.example/muw_live",
+      "video": null
+    },
+    {
+      "link": "https://youtu.be./dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "javascript:alert(1)//youtu.be/dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "file:///youtu.be/dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "data:text/html,https://youtu.be/dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "ftp://youtu.be/dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "//youtu.be/dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://youtu.be/dQw4w9WgXcQ https://evil.example",
+      "video": null
+    },
+    {
+      "link": "https://youtu.be/\ndQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "http\u017f://youtu.be/dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://youtu.be/dQw4w9WgXcQ\u0085",
+      "video": null
+    },
+    {
+      "link": "https://youtu.be/dQw4w9WgXcQ\u001c",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/@muw/live",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv/live",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/playlist?list=PL1234567890",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/watch",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/watch?v=",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/watch?v=short",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/watch?v=dQw4w9WgXcQx",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/watch?vv=dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/Watch?v=dQw4w9WgXcQ",
+      "video": null
+    },
+    {
+      "link": "https://youtu.be/abc\"onload=\"x",
+      "video": null
+    },
+    {
+      "link": "https://youtu.be/%3Cscript%3E",
+      "video": null
+    },
+    {
+      "link": "https://youtu.be/dQw4w9WgXcQ/more",
+      "video": null
+    },
+    {
+      "link": "https://www.twitch.tv/",
+      "video": null
+    },
+    {
+      "link": "https://www.twitch.tv/videos/123456789",
+      "video": null
+    },
+    {
+      "link": "https://www.twitch.tv/directory",
+      "video": null
+    },
+    {
+      "link": "https://www.twitch.tv/settings",
+      "video": null
+    },
+    {
+      "link": "https://www.twitch.tv/Settings",
+      "video": null
+    },
+    {
+      "link": "https://www.twitch.tv/muw_live/clip/Abc",
+      "video": null
+    },
+    {
+      "link": "https://www.twitch.tv/muw_live/videos",
+      "video": null
+    },
+    {
+      "link": "https://www.twitch.tv/abc",
+      "video": null
+    },
+    {
+      "link": "https://www.twitch.tv/_muw_live",
+      "video": null
+    },
+    {
+      "link": "https://www.twitch.tv/muw-live",
+      "video": null
+    },
+    {
+      "link": "https://www.twitch.tv/aaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "video": null
+    },
+    {
+      "link": "https://www.twitch.tv/muw\"x",
+      "video": null
+    },
+    {
+      "link": "https://youtu.be/dQw4w9WgXcQ?si=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "video": null
+    },
+    {
+      "link": "https://youtu.be/dQw4w9WgXcQ#\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/embed/live_stream?channel=UCabcdefghijklmnopqrstuv",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/embed/videoseries?list=PL1234567890",
+      "video": null
+    },
+    {
+      "link": "https://youtu.be/live_stream",
+      "video": null
+    },
+    {
+      "link": "https://www.youtube.com/watch?v=videoseries",
+      "video": null
+    }
+  ]
+}

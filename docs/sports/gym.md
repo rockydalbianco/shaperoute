@@ -542,6 +542,8 @@ il 2026-11-04 («Sì, approvo tutto»).
 | rear_delt_fly | Rear delt fly | Alzate posteriori | Reverse Flys | Oiseau | Pájaros | Shoulders | L-XS |
 | reverse_pec_deck | Reverse pec deck | Reverse pectoral machine | Reverse-Butterfly | Pec deck inversé | Contractor inverso | Shoulders | L-S |
 | face_pull | Face pull | Face pull | Face Pulls | Face pull | Face pull | Shoulders | L-S |
+| shoulder_internal_rotation | Shoulder internal rotation | Rotazione interna della spalla | Schulter-Innenrotation | Rotation interne de l'épaule | Rotación interna de hombro | Shoulders | L-XS |
+| shoulder_external_rotation | Shoulder external rotation | Rotazione esterna della spalla | Schulter-Außenrotation | Rotation externe de l'épaule | Rotación externa de hombro | Shoulders | L-XS |
 | upright_row | Upright row | Tirate al mento | Aufrechtes Rudern | Rowing menton | Remo al mentón | Shoulders | L-S |
 | shrug | Shrugs | Scrollate | Shrugs | Shrugs | Encogimientos | Shoulders | L-M |
 | barbell_curl | Barbell curl | Curl con bilanciere | Langhantel-Curls | Curl barre | Curl con barra | Arms | L-S |
@@ -589,7 +591,7 @@ il 2026-11-04 («Sì, approvo tutto»).
 | arm_ergometer | Arm bike | Ergometro per braccia | Armergometer | Ergomètre à bras | Ergómetro de brazos | Cardio | C-time (tempo, livello) |
 | jump_rope | Jump rope | Salto della corda | Seilspringen | Corde à sauter | Comba | Cardio | C-time (tempo) |
 
-106 esercizi; un nome libero («Add "{name}"») per quello che manca, con il
+108 esercizi; un nome libero («Add "{name}"») per quello che manca, con il
 tipo scelto da chi lo scrive. Le aggiunte al catalogo dopo il task sono righe
 nuove qui e nel file del catalogo dell'app.
 

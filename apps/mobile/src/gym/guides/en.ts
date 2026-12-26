@@ -362,6 +362,18 @@ export const GUIDES_EN: Guides = {
     "Let it go back slowly.",
     "Pull the ends apart at the end.",
   ],
+  shoulder_internal_rotation: [
+    "Band or cable at elbow height. Stand side-on, working arm next to it, elbow at 90° by your side.",
+    "Pull your hand in across your belly, elbow glued to your side.",
+    "Let it go back slowly.",
+    "Light resistance: your body must not twist.",
+  ],
+  shoulder_external_rotation: [
+    "Band or cable at elbow height. Stand side-on, working arm away from it, elbow at 90° by your side.",
+    "Turn your hand outward, away from your belly, elbow glued to your side.",
+    "Come back slowly.",
+    "Light resistance: stop if your shoulder pinches.",
+  ],
   upright_row: [
     "Stand with the bar in front of your thighs, hands close.",
     "Pull it up along your body to your chest, elbows high.",

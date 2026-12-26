@@ -123,6 +123,7 @@ export function HoldButton({
         style={[styles.label, docked && styles.labelDocked]}
         numberOfLines={2}
         adjustsFontSizeToFit
+        maxFontSizeMultiplier={LABEL_GROWS}
       >
         {tapped ? t("Hold to stop") : t("Stop")}
       </Text>
@@ -181,6 +182,9 @@ function HoldRing({ fill }: { fill: Animated.Value }) {
  * (TASK-511). */
 const LABEL_WIDTH = ROUND_BUTTON + 2 * space.lg;
 const LABEL_LINE = Math.round(fontSize.small * 1.3);
+/** The label's box has a fixed height, so the button never moves: larger text
+ * than this did not fit in it, and iOS drew nothing at all. */
+const LABEL_GROWS = 1.3;
 
 const styles = StyleSheet.create({
   box: {

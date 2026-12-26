@@ -47,6 +47,7 @@ import { GROUP_SERIES_ON } from "./groupSeriesOn";
 import { askStopRepeating, askWhichDates } from "./RepeatChoice";
 import { askRecord } from "./recordDoor";
 import { RidesSection } from "./rides/RidesSection";
+import { OutingWeather } from "./weather/OutingWeather";
 
 /** The group run as the map shows it, as a favorite: «Start» runs it. */
 export function favoriteOfGroupRun(run: GroupOutingDetail): FavoriteDetail {
@@ -401,6 +402,14 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
             {!free && run.distance_m !== null && (
               <Text style={styles.facts}>{distanceLabel(run.distance_m)}</Text>
             )}
+            {/* The weather at the meeting point (TASK-616 part B): off, nothing. */}
+            <OutingWeather
+              run={run}
+              apiUrl={apiUrl}
+              token={token}
+              fetchFn={fetchFn}
+              apiKey={apiKey}
+            />
             {run.description !== null && (
               <Text style={styles.notes}>{run.description}</Text>
             )}

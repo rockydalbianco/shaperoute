@@ -7,9 +7,9 @@ import {
 
 import { keptList } from "../storage/keptList";
 import { type AccountOutcome, ask } from "./accounts";
-import { worthAgain } from "./drawings";
 import { isStretchRoutinePosted } from "./stretchRoutines";
 import { isRecord } from "./guards";
+import { notNow } from "./notNow";
 
 /**
  * A stretching routine as a post (TASK-466 part EB, ADR-0378, docs/API.md
@@ -48,8 +48,10 @@ export function isMyRoutinePost(body: unknown): body is MyRoutinePost {
   );
 }
 
-function isNothing(body: unknown): body is null {
-  return body === null || body === undefined || body === "";
+/** The API's 204, and no other: a page of a public Wi-Fi answers 200, and the
+ * post would stay on the API with its deletion forgotten (TASK-705). */
+function isNothing(body: unknown, status: number): body is null {
+  return status === 204 && body === null;
 }
 
 /** PUT /me/routine-posts/{key}: made and published the first time; sent
@@ -218,8 +220,9 @@ export type RoutinePostsSent = { sent: boolean; stopped: boolean };
 
 /**
  * Sends the posts of `owner` still waiting, the oldest first, and tells the
- * API of those deleted here. A round stops at the first call that may work
- * later (no network, the API busy): the rest waits for the next.
+ * API of those deleted here. An answer that is not a «no» (notNow.ts) leaves
+ * the post, or its deletion, in the file: the round goes on to the next, or
+ * stops where none would go (no network, the API busy, the session ended).
  */
 export async function sendWaitingRoutinePosts(
   url: string,
@@ -235,8 +238,12 @@ export async function sendWaitingRoutinePosts(
   for (const one of waiting) {
     if (one.state === "deleted") {
       const gone = await removeRoutinePost(url, token, one.key, options);
-      if (gone.kind !== "ok" && worthAgain(gone)) {
+      const waits = notNow(gone);
+      if (waits === "all_wait") {
         return { sent, stopped: true };
+      }
+      if (waits === "this_waits") {
+        continue;
       }
       update(owner, one.key, () => null);
       sent = true;
@@ -253,13 +260,12 @@ export async function sendWaitingRoutinePosts(
       sent = true;
       continue;
     }
-    // No network, the API busy, or a session ended: it waits.
-    if (
-      worthAgain(post) ||
-      (post.kind === "api_error" &&
-        (post.code === "session_expired" || post.code === "not_signed_in"))
-    ) {
+    const waits = notNow(post);
+    if (waits === "all_wait") {
       return { sent, stopped: true };
+    }
+    if (waits === "this_waits") {
+      continue;
     }
     if (post.kind === "api_error") {
       // Refused (a routine the API will not take, a key of another post):

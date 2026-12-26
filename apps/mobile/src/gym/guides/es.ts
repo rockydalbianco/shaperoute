@@ -362,6 +362,18 @@ export const GUIDES_ES: Guides = {
     "Déjala ir despacio.",
     "Separa los extremos al final del movimiento.",
   ],
+  shoulder_internal_rotation: [
+    "Banda o polea a la altura del codo. De lado, el brazo que trabaja de ese lado, codo a 90° pegado al costado.",
+    "Lleva la mano hacia el abdomen, el codo sigue pegado al costado.",
+    "Vuelve despacio.",
+    "Resistencia ligera: el tronco no debe girar.",
+  ],
+  shoulder_external_rotation: [
+    "Banda o polea a la altura del codo. De lado, el brazo que trabaja en el lado opuesto, codo a 90° al costado.",
+    "Gira la mano hacia fuera, lejos del abdomen, el codo sigue pegado al costado.",
+    "Vuelve despacio.",
+    "Resistencia ligera: para si el hombro pellizca.",
+  ],
   upright_row: [
     "De pie, con la barra delante de los muslos y las manos juntas.",
     "Súbela pegada al cuerpo hasta el pecho, con los codos altos.",

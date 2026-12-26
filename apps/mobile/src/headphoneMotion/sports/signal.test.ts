@@ -1,10 +1,15 @@
 import {
+  correlation,
   detrended,
   integrated,
+  largest,
   leans,
+  median,
   movingMean,
   peaks,
   secondsWhere,
+  slopes,
+  spread,
   totalG,
   unwrapDeg,
   verticalG,
@@ -39,10 +44,39 @@ test("the tops: high enough, and of two close ones the higher", () => {
 test("a lean for each change of side, with its furthest point", () => {
   const times = [0, 1, 2, 3, 4, 5, 6];
   expect(leans([0, 12, 20, 5, -11, -30, 15], times, 10)).toEqual([
-    { side: "right", t: 2, peak: 20 },
-    { side: "left", t: 5, peak: 30 },
-    { side: "right", t: 6, peak: 15 },
+    { side: "right", t: 2, index: 2, peak: 20 },
+    { side: "left", t: 5, index: 5, peak: 30 },
+    { side: "right", t: 6, index: 6, peak: 15 },
   ]);
+});
+
+test("the largest value, however many there are", () => {
+  expect(largest([])).toBe(0);
+  expect(largest([-3, -1])).toBe(0);
+  expect(largest([-3, -1], -5)).toBe(-1);
+  expect(largest([2, 9, 4])).toBe(9);
+  // Half a million values: too many to hand to one call as arguments.
+  expect(largest(Array.from({ length: 500000 }, (_, index) => index % 977))).toBe(976);
+});
+
+test("how fast the values change, and nothing beside a hole", () => {
+  const fast = slopes([0, 1, 4, 9], [0, 0.1, 0.2, 0.3]);
+  [10, 20, 40, 50].forEach((want, index) => expect(fast[index]).toBeCloseTo(want, 6));
+  const holed = slopes([0, 1, 50, 51], [0, 0.1, 9, 9.1]);
+  [10, 0, 0, 10].forEach((want, index) => expect(holed[index]).toBeCloseTo(want, 6));
+  expect(slopes([], [])).toEqual([]);
+});
+
+test("the middle value, the spread, and how two series go together", () => {
+  expect(median([])).toBe(0);
+  expect(median([5, 1, 9])).toBe(5);
+  expect(median([4, 1, 9, 2])).toBe(3);
+  expect(spread([2, 2, 2])).toBe(0);
+  expect(spread([1, 3])).toBeCloseTo(1, 6);
+  expect(correlation([1, 2, 3, 4], [2, 4, 6, 8])).toBeCloseTo(1, 6);
+  expect(correlation([1, 2, 3, 4], [8, 6, 4, 2])).toBeCloseTo(-1, 6);
+  expect(correlation([1, 2, 3, 4], [5, 5, 5, 5])).toBe(0);
+  expect(correlation([], [])).toBe(0);
 });
 
 test("a hole in the flow counts for no time", () => {
@@ -50,9 +84,18 @@ test("a hole in the flow counts for no time", () => {
 });
 
 test("up is against gravity, wherever the headphone points", () => {
-  const [lying] = series(0, () => ({ gravX: 1, gravZ: 0, accX: -0.5 }));
-  expect(verticalG(lying)).toBeCloseTo(0.5, 6);
-  expect(totalG(lying)).toBeCloseTo(0.5, 6);
+  // Half a g lighter: the headphone is speeding up downwards.
+  const [sinking] = series(0, () => ({ gravX: 1, gravZ: 0, accX: -0.5 }));
+  expect(verticalG(sinking)).toBeCloseTo(-0.5, 6);
+  expect(totalG(sinking)).toBeCloseTo(0.5, 6);
+  // Pushed upwards at half a g: half a g heavier.
+  const [pushed] = series(0, () => ({ gravX: 1, gravZ: 0, accX: 0.5 }));
+  expect(verticalG(pushed)).toBeCloseTo(0.5, 6);
+  expect(totalG(pushed)).toBeCloseTo(1.5, 6);
+  // Falling: nothing is felt.
+  const [falling] = series(0, () => ({ accZ: 1 }));
+  expect(verticalG(falling)).toBeCloseTo(-1, 6);
+  expect(totalG(falling)).toBeCloseTo(0, 6);
   const [still] = series(0);
   expect(verticalG(still)).toBeCloseTo(0, 6);
   expect(totalG(still)).toBeCloseTo(1, 6);

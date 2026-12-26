@@ -2234,6 +2234,62 @@ export const MOVES = {
       { kind: "cable", via: [[71, 72]], to: "hand" },
     ],
   },
+  shoulder_internal_rotation: {
+    // TASK-634: the elbow stays at the side, the arm next to the pulley
+    // turns the hand in across the belly.
+    poses: [
+      {
+        ...STAND,
+        ...FRONT_LEGS,
+        elbow: [36, 33],
+        hand: [40, 43],
+        elbow2: [46, 32],
+        hand2: [57, 33],
+      },
+      {
+        ...STAND,
+        ...FRONT_LEGS,
+        elbow: [36, 33],
+        hand: [40, 43],
+        elbow2: [46, 32],
+        hand2: [38, 35],
+      },
+    ],
+    front: true,
+    machine: [
+      { kind: "tube", from: [77, 2], to: [77, 74] },
+      { kind: "stack", at: [70, 40], size: [6, 30], by: "hand2" },
+      { kind: "cable", via: [[71, 33]], to: "hand2" },
+    ],
+  },
+  shoulder_external_rotation: {
+    // TASK-634: the arm far from the pulley turns the hand out, away from
+    // the belly, the elbow at the side.
+    poses: [
+      {
+        ...STAND,
+        ...FRONT_LEGS,
+        elbow: [36, 33],
+        hand: [46, 35],
+        elbow2: [46, 32],
+        hand2: [48, 43],
+      },
+      {
+        ...STAND,
+        ...FRONT_LEGS,
+        elbow: [36, 33],
+        hand: [25, 33],
+        elbow2: [46, 32],
+        hand2: [48, 43],
+      },
+    ],
+    front: true,
+    machine: [
+      { kind: "tube", from: [77, 2], to: [77, 74] },
+      { kind: "stack", at: [70, 40], size: [6, 30], by: "hand" },
+      { kind: "cable", via: [[71, 34]], to: "hand" },
+    ],
+  },
   torso_rotation: {
     // Seated, the chest on the pads: the upper body turns one way, then
     // the other.
@@ -2347,6 +2403,8 @@ export const MOVE_OF: Readonly<Record<string, MoveKey | "adduction">> = {
   rear_delt_fly: "rear_fly",
   reverse_pec_deck: "rear_fly_machine",
   face_pull: "face_pull",
+  shoulder_internal_rotation: "shoulder_internal_rotation",
+  shoulder_external_rotation: "shoulder_external_rotation",
   upright_row: "upright_row",
   shrug: "shrug",
   barbell_curl: "curl",

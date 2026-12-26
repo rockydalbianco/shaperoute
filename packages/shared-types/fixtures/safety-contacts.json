@@ -28,6 +28,17 @@
       "person": null,
       "email": "giulia.neri@example.com",
       "state": "pending"
+    },
+    {
+      "id": "9e5c6f70-8192-4da4-8ebf-3a4b5c6d7e8f",
+      "person": {
+        "public_id": "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+        "username": "sara_trails",
+        "photo": null,
+        "photo_url": null
+      },
+      "email": null,
+      "state": "left"
     }
   ]
 }

@@ -14,7 +14,7 @@ test("the catalog is the API's, in its order", () => {
   expect(GYM_EXERCISES.map(({ key, group, kind }) => ({ key, group, kind }))).toEqual(
     catalog.exercises.map(({ key, group, kind }) => ({ key, group, kind })),
   );
-  expect(GYM_EXERCISES).toHaveLength(106);
+  expect(GYM_EXERCISES).toHaveLength(108);
 });
 
 test("the four exercises without equipment are in the app, with their names", () => {

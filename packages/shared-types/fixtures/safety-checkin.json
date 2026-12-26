@@ -13,12 +13,16 @@
         "photo": null,
         "photo_url": null
       },
-      "email": null
+      "email": null,
+      "state": "ok",
+      "told": false
     },
     {
       "id": "2",
       "person": null,
-      "email": "anna.rossi@example.com"
+      "email": "anna.rossi@example.com",
+      "state": "ok",
+      "told": false
     }
   ]
 }

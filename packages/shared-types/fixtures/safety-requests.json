@@ -10,5 +10,17 @@
       },
       "asked_at": "2026-12-16T09:30:00Z"
     }
+  ],
+  "accepted": [
+    {
+      "id": "af6d7081-92a3-4eb5-9fc0-4b5c6d7e8f90",
+      "person": {
+        "public_id": "7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a",
+        "username": "marco_runs",
+        "photo": null,
+        "photo_url": null
+      },
+      "asked_at": "2026-12-12T18:05:00Z"
+    }
   ]
 }

@@ -85,3 +85,19 @@ test("the evenings' board is asked for the season's days", async () => {
   expect(url).toBe(`${API}/me/ski-evenings-board?from=2026-11-01&to=2027-04-30`);
   expect(init.method).toBe("GET");
 });
+
+test("an API without the route yet has not refused the notes (TASK-705)", async () => {
+  const ask = (status: number, message: string) =>
+    shareSkiNotes(API, "tok", KEY, notes, {
+      fetchFn: replies({ status, body: apiError("http_error", message) }),
+    });
+  expect(notesSentOf(await ask(404, "Not Found"))).toBe("later");
+  expect(notesSentOf(await ask(422, "Only a day of skiing…"))).toBe("refused");
+  const gone = await unshareSkiNotes(API, "tok", KEY, {
+    fetchFn: replies({
+      status: 405,
+      body: apiError("http_error", "Method Not Allowed"),
+    }),
+  });
+  expect(notesSentOf(gone)).toBe("later");
+});

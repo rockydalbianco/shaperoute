@@ -464,13 +464,17 @@ export function cycleWeeks(mode: GymPlanMode, weeks: number): number {
 
 /** The program with another mode or length: the first week stays, the
  * weeks written by hand that still fit stay, «alternate» gets its second
- * week. */
+ * week. A plan toward a target keeps its own: its weeks climb to it, and
+ * fewer would take the last one's distance to the first ones (TASK-704). */
 export function withCycle(
   program: GymProgram,
   mode: GymPlanMode,
   weeks: number,
   naming: Naming,
 ): GymProgram {
+  if (program.target !== undefined) {
+    return program;
+  }
   const length = cycleWeeks(mode, weeks);
   let custom = program.custom.filter((week) => week.week <= length);
   if (mode === "alternate" && !custom.some((week) => week.week === 2)) {

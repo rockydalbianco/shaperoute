@@ -1,7 +1,7 @@
 import type { ActivitySleepRequest } from "@shaperoute/shared-types";
 
 import { sessionEnded } from "../account/messages";
-import { worthAgain } from "../api/drawings";
+import { notNow } from "../api/notNow";
 import { isSleepSummary, saveActivitySleep } from "../api/sleep";
 import { loadGymOutbox } from "../gym/gymOutbox";
 import { loadPoolOutbox } from "../pool/poolOutbox";
@@ -153,9 +153,14 @@ export async function sendWaitingSleep(
     if (sessionEnded(outcome)) {
       return "session_ended";
     }
-    if (worthAgain(outcome)) {
+    const waits = notNow(outcome);
+    if (waits === "all_wait") {
       // No network, or the API is away: this night and the rest wait.
       return "done";
+    }
+    if (waits === "this_waits") {
+      // Not a «no» (an API without the route yet): it alone waits.
+      continue;
     }
     forgetSleepFor(owner, item.key);
   }

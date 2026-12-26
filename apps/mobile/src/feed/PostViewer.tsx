@@ -30,6 +30,7 @@ import {
   space,
 } from "../theme/tokens";
 import { NativeGlass } from "../ui/NativeGlass";
+import { useOpenOver } from "../ui/openOver";
 import { useGlassMode } from "../ui/useGlassMode";
 import { cachedPhotoName, type Download, type PhotoSource } from "./PhotoViewer";
 import { useDoubleTap } from "./useDoubleTap";
@@ -98,6 +99,7 @@ type Props = {
  * sheet as `PhotoViewer` does. Android's back closes it.
  */
 export function PostViewer(props: Props) {
+  useOpenOver();
   return (
     <Modal
       visible

@@ -362,6 +362,18 @@ export const GUIDES_FR: Guides = {
     "Laisse-la revenir lentement.",
     "Écarte les extrémités de la corde à la fin.",
   ],
+  shoulder_internal_rotation: [
+    "Élastique ou poulie à hauteur du coude. De profil, le bras qui travaille de ce côté, coude à 90° au flanc.",
+    "Ramène la main vers le ventre, le coude reste collé au flanc.",
+    "Reviens lentement.",
+    "Résistance légère : le buste ne doit pas tourner.",
+  ],
+  shoulder_external_rotation: [
+    "Élastique ou poulie à hauteur du coude. De profil, le bras qui travaille à l'opposé, coude à 90° au flanc.",
+    "Tourne la main vers l'extérieur, loin du ventre, le coude reste collé au flanc.",
+    "Reviens lentement.",
+    "Résistance légère : arrête si l'épaule pince.",
+  ],
   upright_row: [
     "Tiens-toi debout, barre devant les cuisses, mains rapprochées.",
     "Tire-la le long du corps jusqu'à la poitrine, coudes hauts.",

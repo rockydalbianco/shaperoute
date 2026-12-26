@@ -10,7 +10,10 @@ import { forgetNutrition, mealsOn, seeNotice, writeDay } from "./useNutrition";
 
 // The turn of the day with «Nutrition» open (TASK-678): a page left open
 // stayed on the day before, and what was added in the morning went there.
+// Here with the «Diary» of before, the way back from the new one; the same
+// nights on the new page are in day/NutritionPageLook.test.tsx.
 
+jest.mock("./nutritionLookOn", () => ({ NUTRITION_LOOK_ON: false }));
 jest.mock("../ui/useReduceMotion", () => ({ useReduceMotion: () => true }));
 
 jest.mock(

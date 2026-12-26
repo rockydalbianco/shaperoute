@@ -17,13 +17,22 @@ enum class WatchMatchSport(val raw: String) {
     ;
 
     /** The buttons, in the order the wrist shows them: the phone's, as the
-     * API names the taps, and «us» and «them» for a game of tennis or padel. */
+     * API names the taps, and «us» and «them» for a point of tennis or padel. */
     val keys: List<String>
         get() = when (this) {
             FOOTBALL, FUTSAL -> listOf("goal", "assist", "yellow", "red")
             BASKETBALL -> listOf("two", "three", "free_throw", "rebound", "assist", "foul")
             TENNIS, PADEL -> listOf("us", "them", "ace", "double_fault", "winner", "error")
             GOLF -> listOf("stroke", "putt", "fairway_hit", "fairway_missed", "next_hole", "previous_hole")
+        }
+
+    /** The most sets of tennis and padel, the phone's COURT_RULES; null for
+     * a sport without sets. */
+    val setsMost: Int?
+        get() = when (this) {
+            TENNIS -> 5
+            PADEL -> 3
+            FOOTBALL, FUTSAL, BASKETBALL, GOLF -> null
         }
 
     companion object {
@@ -45,9 +54,6 @@ enum class WatchMatchPhase(val raw: String) {
     }
 }
 
-/** The games of the set on, in tennis and padel. */
-data class MatchGames(val us: Int, val them: Int)
-
 /**
  * What the phone says of the match it records: the wrist writes its own
  * texts from it. The phone's WatchMatchCard, field for field.
@@ -65,7 +71,11 @@ data class WatchMatchCard(
     val baseMinutes: Int,
     val scoreUs: Int,
     val scoreThem: Int,
-    val games: MatchGames?,
+    /** Tennis and padel: the games of the set on; null otherwise. */
+    val games: MatchPair?,
+    /** Tennis and padel (part F6): the points of the game on, counted one by
+     * one. Null from a phone that counts games alone, and in other sports. */
+    val points: MatchPair? = null,
 ) {
     /** The count of `key`; 0 for a button the card does not have. */
     fun count(key: String): Int {
@@ -93,7 +103,9 @@ data class MatchTapRecord(val id: String, val key: String, val atMs: Long) {
  * it records it: each tap goes to it, and its card puts the wrist right.
  * Without the phone, the wrist counts on its own and the taps go with the
  * workout's file. A tap counts at once on the wrist, and «Undo» takes back
- * the wrist's last one. Pure: the app sends what it returns.
+ * the wrist's last one. In tennis and padel «us» and «them» are points (part
+ * F6), and the score closes its games and sets on its own. Pure: the app
+ * sends what it returns.
  */
 class MatchPad(val sport: WatchMatchSport, val startedAtMs: Long) {
     /** The phone's last card; null while it sent none. */
@@ -119,6 +131,16 @@ class MatchPad(val sport: WatchMatchSport, val startedAtMs: Long) {
     var hole = 1
         private set
 
+    /** Tennis and padel: the score by points, the phone's or, without it, the
+     * wrist's own. Null in the other sports, and with a phone that counts
+     * games alone: «us» and «them» are then games, in the counts. */
+    var score: TennisScore? = TennisScore.of(sport)
+        private set
+
+    /** The score before the wrist's last point, which «Undo» shows again;
+     * null when the phone's match went on without it. */
+    private var scoreBefore: TennisScore? = null
+
     /** The buttons: the phone's, else the sport's own. */
     val keys: List<String> get() = card?.keys ?: sport.keys
 
@@ -132,16 +154,38 @@ class MatchPad(val sport: WatchMatchSport, val startedAtMs: Long) {
         val counts = LinkedHashMap<String, Int>()
         card.keys.zip(card.counts).forEach { (key, count) -> counts.putIfAbsent(key, count) }
         countOf = counts
+        score = TennisScore.of(card)
+        forgetScoreBefore()
+    }
+
+    /** The phone's score has the wrist's last point, or does not have it yet;
+     * any other came after it (a point given on the phone), and «Undo» leaves
+     * the score to the phone's next card. */
+    private fun forgetScoreBefore() {
+        val before = scoreBefore ?: return
+        val side = last?.let { TennisSide.of(it.key) }
+        if (side == null || (score != before && score != before.withPoint(side))) scoreBefore = null
     }
 
     /** A button pressed at `atMs`: counted on the wrist, kept, and the
-     * message for the phone. Null for a button the match does not have. */
+     * message for the phone. Null for a button the match does not have, and
+     * for a point once the match is over. */
     fun tap(key: String, id: String, atMs: Long): WatchMessage? {
         if (key !in keys || id.isEmpty() || id.length > MatchTapRecord.ID_MAX) return null
+        val before = score
+        val side = if (before == null) null else TennisSide.of(key)
+        if (side != null && before?.isOver == true) return null
         val record = MatchTapRecord(id, key, atMs)
         tapList.add(record)
-        flash = record
-        if (sport == WatchMatchSport.GOLF && key in GOLF_MOVES) {
+        // A point has no text of its own: the score shows it at once.
+        flash = if (side == null) record else null
+        scoreBefore = null
+        if (side != null) {
+            scoreBefore = before
+            score = before?.withPoint(side)
+            countGames()
+            last = record
+        } else if (sport == WatchMatchSport.GOLF && key in GOLF_MOVES) {
             // Another hole: its counts begin at nothing, and «Undo» waits for
             // the next tap, as on the phone (watchMatch.ts).
             hole = (hole + if (key == "next_hole") 1 else -1).coerceIn(1, GOLF_HOLES_MAX)
@@ -163,12 +207,26 @@ class MatchPad(val sport: WatchMatchSport, val startedAtMs: Long) {
      * phone. Null when there is none to take back. */
     fun undo(atMs: Long): WatchMessage? {
         val record = last ?: return null
-        countOf[record.key] = maxOf(0, count(record.key) - 1)
+        if (score != null && TennisSide.of(record.key) != null) {
+            // Back to the score before, also when the point had closed a game
+            // or a set.
+            score = scoreBefore ?: score
+            countGames()
+        } else {
+            countOf[record.key] = maxOf(0, count(record.key) - 1)
+        }
         val index = tapList.lastIndexOf(record)
         if (index >= 0) tapList.removeAt(index)
         last = null
+        scoreBefore = null
         if (flash == record) flash = null
         return WatchMessage.MatchUndo(record.id, atMs)
+    }
+
+    /** The counts of «us» and «them» are the games, as on the phone's card. */
+    private fun countGames() {
+        val games = score?.games ?: return
+        for (side in TennisSide.entries) countOf[side.raw] = games[side]
     }
 
     /** The tap whose text shows at `nowMs`, for about a second. */

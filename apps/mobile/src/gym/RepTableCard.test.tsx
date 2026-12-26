@@ -4,6 +4,7 @@
  * number over the chart is no estimate, none with the switch off.
  */
 import type { GymHistory, GymHistoryPoint } from "@shaperoute/shared-types";
+import catalog from "@shaperoute/shared-types/fixtures/gym-exercises.json";
 import example from "@shaperoute/shared-types/fixtures/gym-history.json";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
@@ -123,6 +124,19 @@ test("none where the number over the chart is no estimate", async () => {
   // A set of the body, a timed one, a cardio block.
   for (const measure of ["reps", "duration_s", "distance_m"] as const) {
     await none({ ...estimated, measure });
+  }
+});
+
+test("none on the machines whose weight helps: more reps ask for more of it", async () => {
+  const helped = catalog.exercises.filter(
+    (exercise) => exercise.kind === "load" && exercise.scale === null,
+  );
+  expect(helped).toHaveLength(2);
+  for (const { key } of helped) {
+    await render(
+      <RepTableCard history={lastOf(50.67, { exercise: key })} units="km" />,
+    );
+    expect(screen.queryByTestId("rep-table")).toBeNull();
   }
 });
 

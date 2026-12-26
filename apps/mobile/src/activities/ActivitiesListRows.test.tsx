@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { useEffect, useState } from "react";
 
 import type { ActivitiesPage, Activity } from "../api/activities";
+import { cardMapsCredit } from "../explore/RouteCard";
 import { ActivitiesList } from "./ActivitiesList";
 import {
   ActivitiesContext,
@@ -15,6 +16,19 @@ import {
 
 /** Called with the run's id each time its row is drawn. */
 const mockDrawn = jest.fn();
+
+// The maps are on only in the testers' preview (`DRAWING_MAPS_ON`): on here,
+// and off in the tests that say what everybody else sees.
+const mockMaps = { on: true };
+jest.mock("./drawingMapsOn", () => ({
+  get DRAWING_MAPS_ON() {
+    return mockMaps.on;
+  },
+}));
+
+beforeEach(() => {
+  mockMaps.on = true;
+});
 
 jest.mock("./ActivityRow", () => {
   const { createElement } = jest.requireActual<typeof import("react")>("react");
@@ -85,4 +99,26 @@ test("a run opening draws its row again, and a tap opens its own run", async () 
   expect(screen.getByText(`${TWO.id} opening`)).toBeOnTheScreen();
   await fireEvent.press(screen.getByText(ONE.id));
   expect(open).toHaveBeenCalledWith(ONE);
+});
+
+test("under rows drawn on a map the map's makers are named once, under none not at all", async () => {
+  // TASK-670: the drawings of the rows lie on pictures of the map.
+  await render(<WithDoor />);
+  expect(screen.getAllByText(cardMapsCredit())).toHaveLength(1);
+  // A workout at the gym has no line: nothing of a map to credit.
+  const gym = {
+    ...ONE,
+    id: "gym-only",
+    activity: "gym",
+    route_preview: null,
+    track_preview: [],
+  } as Activity;
+  await act(async () => app.set({ list: [gym] }));
+  expect(screen.queryByText(cardMapsCredit())).toBeNull();
+});
+
+test("where the maps are off no makers of a map are named, as before", async () => {
+  mockMaps.on = false;
+  await render(<WithDoor />);
+  expect(screen.queryByText(cardMapsCredit())).toBeNull();
 });

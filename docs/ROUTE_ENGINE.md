@@ -1526,8 +1526,13 @@ sono quelli di «Off the route» nell'app (ADR-0070): il marciapiede opposto
 più l'errore del GPS fra le case; la via parallela resta fuori.
 
 Prima la traccia si pulisce (`clean_track`): via le posizioni con errore
-oltre 40 m, quelle a meno di 1 m dalla precedente e i salti oltre 12 m/s,
-quando la traccia ha gli orari. Una traccia con meno di 2 posizioni buone,
+oltre 40 m, quelle a meno di 1 m dalla precedente e i salti oltre la velocità
+massima, quando la traccia ha gli orari. La velocità massima è 12 m/s, di una
+corsa; chi chiama può dare quella dello sport (ADR-0511, l'API la prende da
+`track_speeds.py`). In uno sport più veloce una posizione oltre i 12 m/s resta,
+a meno che sia un salto: passare da lì allunga la strada di oltre metà, e la
+svolta chiederebbe più di 2 g, o andata e ritorno superano i 72 km/h
+(`_is_jump`). Una traccia con meno di 2 posizioni buone,
 o più corta del 10% del percorso, non ha punteggio
 (`TrackNotScorableError`, con il motivo).
 

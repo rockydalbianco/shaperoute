@@ -765,8 +765,115 @@ lasciando le righe d'indice.
 - ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 - ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 - ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
+- ADR-0511 — Il limite di velocità di ogni sport nella pulizia della traccia (TASK-707): 12 m/s resta di chi va a piedi, sui pattini o in carrozzina; bici e sci di fondo 90 km/h, acqua 70 nodi, parapendio 180 km/h, sci 200 km/h (`track_speeds.py`); sotto il limite un salto del GPS sparisce perché la traccia torna indietro; nessun ricalcolo · 2026-12-26 · Attiva
 
 ## Voci nuove
+
+## ADR-0511 — Il limite di velocità di ogni sport nella pulizia della traccia
+
+**Stato**: Attiva · 2026-12-26 · TASK-707. Numero dal Coordinatore (fork 7).
+La direzione è **dell'utente** («Sì, passale», 2026-12-25; «Sì, contali»,
+2026-12-26, con davanti i numeri prima e dopo e gli avvisi delle
+conseguenze); i valori e la regola sono **decisi dall'agente su delega
+dell'utente**. Precisa ADR-0090 (la pulizia prima del punteggio) e la nota di
+ADR-0312 sulla bici.
+
+**Contesto**: `clean_track` scarta come salto del GPS ogni posizione che
+chiede più di 12 m/s (43 km/h) dall'ultima tenuta. Il numero è di una corsa,
+ma da TASK-172 pulisce ogni attività salvata. Misurato con la funzione vera
+su tracce finte: sci su pista veloce 25,4 km salvati come 21,6; parapendio
+41,0 come 35,5; una bici che finisce con 10 minuti di discesa a 50 km/h 28,4
+come 19,7, con 10 minuti in meno; un volo di un'ora col vento a 32 km/h 56,8
+come 2,3.
+
+**Decisione**:
+1. **Il limite è un parametro** di `clean_track` e di `score_track`, 12 m/s se
+   non è detto. L'API passa quello dello sport: `track_speeds.py`, una riga
+   per sport, il motivo accanto.
+2. **I valori sono numeri che il telefono o l'API prendono già altrove per un
+   errore del GPS**:
+
+   | Sport | Limite | Da dove |
+   |---|---|---|
+   | bici, MTB, gravel, e-bike, sci di fondo | 90 km/h | il salto del GPS dei record in bici (ADR-0312) |
+   | sci, sci alpinismo | 200 km/h | `snowDay.ts`, `MAX_SKI_MPS` |
+   | vela, windsurf, kite, surf | 70 nodi (130 km/h) | `topSpeed.ts`, `MAX_WATER_MPS` |
+   | parapendio | 180 km/h | `air/wind.ts`: 25 m/s di vela più 25 di vento |
+   | tutti gli altri, e uno sport nuovo | 43 km/h | una corsa, come prima |
+
+   In bici un limite più alto terrebbe passi oltre i 90 km/h, e i record
+   personali scartano tutto il tratto che ne ha uno.
+3. **Sotto il limite un salto si riconosce perché la traccia torna indietro**
+   (`_is_jump`): per una posizione più veloce di 12 m/s si guardano fino a 10
+   posizioni dopo. È un salto se passare da lì allunga la strada di oltre
+   metà, e la svolta chiederebbe più di 2 g oppure andata e ritorno superano
+   tutte e due i 72 km/h (serve quando le posizioni sono rade). Fra lei e
+   quella dopo si toglie quella senza cui la strada è più corta. L'ultima, che
+   non ha niente dopo, si crede se non è oltre il doppio più veloce del passo
+   prima. Con una posizione al secondo un salto isolato da 60 m in su sparisce
+   in ogni direzione, uno più piccolo lascia meno di 30 m; con una ogni 5–10 s
+   ne può restare uno, fino a circa 280 m.
+4. **A piedi, sulle ciaspole, sui pattini e in carrozzina resta 12 m/s**:
+   `game_rules.py` conta su quel limite. Con 12 m/s la pulizia è identica a
+   prima, posizione per posizione.
+5. **Nessun ricalcolo delle attività già salvate**: `runs` tiene solo la
+   traccia già pulita.
+6. **Senza sport è una corsa, finché lo sport arriva.** Le app prima di
+   TASK-707 mandano lo sport col disegno, dopo l'attività, e nessun disegno per
+   una corsa senza niente di scelto (ADR-0159). L'attività si salva come una
+   corsa. Se così restano fuori tratti veloci, la richiesta aspetta in memoria
+   (`recent_runs.py`); quando il disegno dice uno sport veloce si riconta
+   intera (`run_recount.py`), dopo la risposta e una volta sola. Sono posizioni:
+   mai su disco né nei log, via appena usate, con l'attività o con l'account, e
+   comunque dopo un'ora; al massimo 16 MB in tutto. L'API è un processo solo:
+   con più processi, o dopo un riavvio, l'attività resta come era salvata.
+   Il riconteggio è in due passi: la traccia, i chilometri e il tempo con la
+   riga dell'attività bloccata (qualche decina di millisecondi), così Strava,
+   chiesto subito dopo, aspetta e la manda intera; parziali, record e nomi di
+   impianti e piste dopo, perché con molte pause i parziali prendono secondi.
+
+**Alternative scartate**:
+- *Un limite più alto per tutti*: cambierebbe le corse e il gioco.
+- *Il solo limite, senza la regola del ritorno*: in una giornata di sci con
+  dieci salti di 40–80 m sugli impianti restavano 0,4–1,4 km in più.
+- *Una finestra di tempo fissa* (la traccia torna entro 4–5 s): con una
+  posizione ogni 4 s toglieva punti veri nei tornanti, e dopo una sosta
+  lasciava il salto.
+- *La soglia a 1 g*: puliva meglio gli spostamenti di 5 secondi sugli impianti,
+  ma toglieva metri veri a chi scia in conduzione stretta (fino a un terzo),
+  nelle sponde di un bike park e nelle strambate del kite. A 2 g quelle curve
+  restano intere.
+- *Senza sport, un limite largo*: una corsa col GPS pulito resta uguale, ma chi
+  corre 7 km e torna in auto senza fermare ne avrebbe 24 per sempre, perché di
+  quella corsa non arriva altro.
+- *La traccia intera nel database finché arriva lo sport*: posizioni in più su
+  disco e una migrazione, per un caso che dura secondi.
+- *Un campo nel registro degli sport* (`ApiSport`): undici file, alcuni in mano
+  ad altri task. Si può spostare lì più avanti.
+
+**Conseguenze**:
+- I record personali che nascono dai metri salvati (tempi in bici, volo più
+  lungo e più lontano, uscite sull'acqua) mettono attività nuove, intere,
+  accanto a vecchie salvate corte: una nuova può battere una vecchia che era
+  più lunga davvero. Le classifiche con altri non cambiano: quella delle
+  stazioni di sci conta il dislivello, che manda il telefono.
+- Una bici lasciata accesa sulla via di casa in auto ora conta quei
+  chilometri: prima i tratti sopra i 43 km/h sparivano per caso.
+- Una spirale stretta in parapendio, l'unica svolta vera oltre 2 g, perde
+  qualche posizione: circa il 3% della spirale a 65 gradi di inclinazione, un
+  terzo a 72.
+- L'app manda lo sport con l'attività (TASK-707, PR 3a): nessun riconteggio. Se
+  il server non conosce quello sport, l'attività riparte senza, una volta sola.
+- Dove un numero corto può cambiare: «My activities» di chi ha salvato, se la
+  apre fra i due invii. Gli altri vedono l'attività solo dopo il disegno, cioè
+  una frazione di secondo prima del riconteggio. Con la traccia cambiano linea
+  del post, parziali, record, punto di decollo, nomi di impianti e piste e la
+  riga in campana dell'attrezzatura che supera un limite; totali, calendario e
+  chilometri dell'attrezzatura si contano alla lettura. Restano le calorie, che
+  calcola il telefono, il meteo, chiesto per la fine che aveva, e «Play», che
+  giudica al salvataggio: né una forma sbloccata né un chilometro contato va via.
+- `POST /track-scores` non sa lo sport e i pezzi delle forme di gruppo
+  passano da `score_track` senza limite: restano a 12 m/s.
 
 ## ADR-0492 — Pilates come sport a sé, con attrezzi, sulla strada delle sessioni di stretching
 

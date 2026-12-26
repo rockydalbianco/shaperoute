@@ -64,8 +64,13 @@ gioco non c'è pubblicità (ADR-0351).
 - **Lo sport è quello che il telefono dice quando salva** (TASK-707). Prima
   arrivava dopo, col disegno, e ogni attività era giudicata come una corsa: una
   camminata poteva sbloccare forme col ritmo, una sciata tranquilla dava metri.
-  Le forme sbloccate e i metri contati così restano a tutti. Uno sport corretto
-  dopo il salvataggio non si rigiudica.
+  Le forme sbloccate e i metri contati così restano a tutti.
+- **Uno sport corretto dopo si rigiudica** (`sport_corrected.py`, TASK-707): i
+  metri e i tempi contano, o smettono di contare, come se l'attività fosse stata
+  salvata così. Non si toglie niente di ciò che ha già dato: forme, tappe delle
+  sfide personali, metri alla squadra, che non si danno due volte. Sovrapposizione
+  e tetto del giorno guardano tutte le altre corse, che però non si rigiudicano,
+  come quando una corsa si cancella. Nessuna push, nemmeno alla squadra.
 - Solo le corse **registrate dall'app** (`runs.source = 'muw'`, TASK-312,
   ADR-0272). Un'attività aggiunta dal file di un'altra app (`file`, con
   «Imported») non entra in `after_run_saved` né in `game_backfill`: niente
@@ -90,7 +95,7 @@ gioco non c'è pubblicità (ADR-0351).
 
 Lavora sulla traccia già pulita da `clean_track`: al salvataggio sono già
 scartate le posizioni con precisione oltre 40 m, quelle ripetute e i
-salti oltre 12 m/s. La traccia salvata non ha più la precisione, quindi
+salti oltre 12 m/s (il limite degli sport a piedi, ADR-0511). La traccia salvata non ha più la precisione, quindi
 le regole sotto usano solo posizioni e tempi (`M`) e le pause della corsa.
 
 1. **Tratti da veicolo.** Una finestra di passi consecutivi lunga almeno

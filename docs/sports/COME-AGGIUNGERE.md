@@ -140,6 +140,9 @@ Punti fissi, scritti a mano:
   quando non coincidono con il registro.
 - **`reads.py`**: le attività che una lettura accetta. **(pilota)**
   `NEWER_ACTIVITIES` va nell'ordine di `RunActivity`, non in fondo.
+- **La velocità.** Uno sport che supera i 43 km/h vuole la sua riga in
+  `track_speeds.py` (ADR-0511): senza, i suoi tratti veloci sono presi per
+  salti del GPS e tolti dalla traccia salvata.
 - **(pilota) Le zone.** Uno sport su una rete nuova dichiara le sue `Zones`
   nel file dello sport: lo vuole
   `test_every_sport_on_roads_has_zones_and_no_other`.

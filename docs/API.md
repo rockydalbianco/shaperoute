@@ -1996,8 +1996,13 @@ tipi dell'app in `apps/mobile/src/api/activities.ts`; il codice in
 - **Km, tempo, dislivello e punteggio li conta l'API**, e l'app non li
   può mandare (`distance_m`, `duration_s`, `score` nel corpo sono `422`):
   - la traccia tenuta è quella **pulita dal motore** (`clean_track`,
-    ADR-0090): senza le posizioni troppo incerte, ripetute o che nessun
-    corridore raggiunge. Con meno di 2 posizioni buone la corsa non si
+    ADR-0090): senza le posizioni troppo incerte, ripetute o troppo
+    veloci per lo sport in `activity` (`track_speeds.py`, ADR-0511):
+    43 km/h a piedi, sui pattini, in carrozzina e quando `activity`
+    manca, 90 in bici e nello sci di fondo, 130 sull'acqua, 180 in
+    volo, 200 sugli sci. Quando `activity` manca e il disegno dice poi
+    uno sport veloce, l'attività si riconta intera, una volta sola, dopo
+    la risposta al disegno (`run_recount.py`). Con meno di 2 posizioni buone la corsa non si
     salva: `422 invalid_request`, «This run cannot be saved: …»;
   - `distance_m` è la lunghezza di quella traccia, in metri interi, senza
     il passo a cavallo di una pausa chiesta dal corridore (dove sia stato
@@ -5361,7 +5366,10 @@ dell'app in `apps/mobile/src/api/runStats.ts`.
   3 ore dalla fine (l'ultimo punto della traccia). Va a MET il primo punto
   arrotondato a 2 decimali (~1 km), senza altitudine. L'ora tenuta è quella
   che contiene la fine o, MET non dando le ore passate, la più vicina entro
-  3 ore. Si chiede **una volta**: senza risposta resta `weather: null` e non
+  3 ore. Si chiede **solo quando qualcuno ha detto lo sport** (TASK-707): il
+  telefono al salvataggio (`sport_said.py`) o il disegno. Se manca, il server
+  riguarda una volta dopo cinque minuti; se non c'è ancora, niente meteo: per un
+  giorno sulla neve a MET Norway non va mai la posizione dell'utente. Si chiede **una volta**: senza risposta resta `weather: null` e non
   si riprova; un altro `PUT …/stats` lo conserva. Lo vede chi vede il post
   (non dice niente del corpo). Solo il server avviato da `__main__`
   (`install_run_weather`) chiede: un'app di `create_app`, come nei test,

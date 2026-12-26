@@ -459,6 +459,9 @@ class AccountEmails:
             if row is None:
                 return False
             conn.execute("DELETE FROM sessions WHERE user_id = %s", (account["id"],))
+            # The phones of those sessions too: a push token outlives its
+            # session (TASK-567 part B2).
+            conn.execute("DELETE FROM push_tokens WHERE user_id = %s", (account["id"],))
         accounts.failed.succeeded(account["email"])
         return True
 

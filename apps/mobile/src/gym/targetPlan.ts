@@ -18,7 +18,10 @@ import {
   roundClimb,
   roundDistance,
   weeksNeeded,
+  weekdayOf,
 } from "./targetWeeks";
+
+export { weekdayOf };
 
 /**
  * A plan toward a distance or a climb (TASK-461 B and C, ADR-0371), made
@@ -185,13 +188,6 @@ export function laterDate(on: string, weeks: number): string {
 export function dateOf(iso: string): Date {
   const [year, month, day] = iso.split("-").map(Number);
   return new Date(year, month - 1, day);
-}
-
-/** The ISO day of the week (1 Monday) of YYYY-MM-DD. */
-export function weekdayOf(on: string): number {
-  const [year, month, day] = on.split("-").map(Number);
-  const weekday = new Date(year, month - 1, day).getDay();
-  return weekday === 0 ? 7 : weekday;
 }
 
 /** Where one starts: today's level in the sport's steps, or the start

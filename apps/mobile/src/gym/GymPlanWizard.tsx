@@ -51,7 +51,6 @@ import {
   programDays,
   programItemCount,
   programOfPlan,
-  sessionsOfWeek,
 } from "./program";
 import {
   canStartOn,
@@ -62,6 +61,7 @@ import {
   settled,
   type SettledPlan,
   weeksByHand,
+  weekToChange,
   withLaterDate,
   withNearerTarget,
   withoutWeek,
@@ -250,6 +250,14 @@ function ownRunner(program: GymProgram | null): GymPlanRunner | undefined {
       : undefined;
 }
 
+/** A target as it reads: «21.1 km», «1000 m». */
+function targetText(target: GymPlanTarget): string {
+  return aimText({
+    kind: target.climb_m !== undefined ? "climb" : "distance",
+    metres: target.climb_m ?? target.distance_m ?? 0,
+  });
+}
+
 /** `after`, with the runs `before` had not as long as `runner` says. */
 function withRunsFitted(
   before: GymProgram,
@@ -392,9 +400,9 @@ export function GymPlanWizard({
   // The days as the guide last made them: what differs in the program was
   // changed by hand, and stays when a step is gone through again (TASK-704).
   const [made, setMade] = useState<GymPlanSession[]>([]);
-  // The weeks by hand gone with another goal, or fewer weeks: said on the
-  // last page (TASK-704).
-  const [fallen, setFallen] = useState(0);
+  // The weeks by hand taken out by another goal, a target or fewer weeks:
+  // said on the last page, unless they are there again (TASK-704).
+  const [fallen, setFallen] = useState<readonly number[]>([]);
   // «Ricordamelo alle 8» (TASK-461 B): one for all the plans, on at first
   // for a new plan (the user's «Sì, alle 8» of 2026-11-11).
   const [remind, setRemind] = useState(withDoor || planReminderOn());
@@ -553,7 +561,10 @@ export function GymPlanWizard({
       naming,
       runs,
       bodyDays,
-      outingDaysOn(again, daysOf),
+      // A long hike of «Mountains» is a walk by its name.
+      outingDaysOn(again, (sport) =>
+        sport === "walk" ? [...moreDays.walk, ...moreDays.mountain] : daysOf(sport),
+      ),
       bodyDaysOf,
     );
     return withRunsFitted(
@@ -676,7 +687,7 @@ export function GymPlanWizard({
   function putMade(fresh: GymProgram) {
     if (kept !== null) {
       // A plan kept has them already: its days are moved, not made again.
-      setProgram(fresh);
+      putProgram(fresh);
       return;
     }
     const sessions = withEdits(fresh.sessions, made, program?.sessions ?? []);
@@ -686,7 +697,7 @@ export function GymPlanWizard({
       fresh.mode === "alternate" && !fresh.custom.some((one) => one.week === 2)
         ? withCycle(fresh, fresh.mode, fresh.weeks, naming)
         : fresh;
-    setProgram(inBothTurns({ ...turns, sessions }, outs));
+    putProgram(inBothTurns({ ...turns, sessions }, outs));
     setMade(fresh.sessions);
   }
 
@@ -702,9 +713,10 @@ export function GymPlanWizard({
   }
 
   /** `next` in the place of the program, whose weeks by hand it can leave. */
-  function changeCycle(next: GymProgram) {
-    const before = program === null ? 0 : weeksByHand(program).length;
-    setFallen(fallen + Math.max(0, before - weeksByHand(next).length));
+  function putProgram(next: GymProgram) {
+    const there = new Set(next.custom.map((one) => one.week));
+    const gone = program === null ? [] : weeksByHand(program);
+    setFallen([...fallen, ...gone.filter((one) => !there.has(one))]);
     setProgram(next);
   }
 
@@ -1630,10 +1642,7 @@ export function GymPlanWizard({
     const n = String(weeks);
     return heading(
       t("Toward {target}", {
-        target: aimText({
-          kind: climb ? "climb" : "distance",
-          metres: target.climb_m ?? target.distance_m ?? 0,
-        }),
+        target: targetText(target),
       }),
       climb
         ? t(
@@ -1657,8 +1666,10 @@ export function GymPlanWizard({
     // Toward a target the weeks climb to it: neither how they change nor how
     // many is a choice (the user's «sì, nascondili» of 2026-12-25, TASK-704).
     const target = current.target;
-    const counted =
-      target === undefined && (current.mode === "load" || current.mode === "reps");
+    // With the target still in the draft, its days taken off, it can come
+    // back with them: until then no choice here would hold.
+    const chosen = made.target === undefined;
+    const counted = chosen && (current.mode === "load" || current.mode === "reps");
     // Without the gym: no kg, the reps and seconds grow (TASK-461 A2).
     const gym = hasGym(current);
     const lighterLast =
@@ -1726,7 +1737,7 @@ export function GymPlanWizard({
               : t("Touch a week to change it.")}
           </Text>
         </View>
-        {(target !== undefined ? [] : gym ? MODES : BODY_MODES).map((one) => {
+        {(!chosen ? [] : gym ? MODES : BODY_MODES).map((one) => {
           const on = one.mode === current.mode;
           return (
             <Pressable
@@ -1736,9 +1747,7 @@ export function GymPlanWizard({
                 on && styles.optionOn,
                 pressed && styles.pressed,
               ]}
-              onPress={() =>
-                changeCycle(withCycle(made, one.mode, weeksChoice, naming))
-              }
+              onPress={() => putProgram(withCycle(made, one.mode, weeksChoice, naming))}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
               testID={`wizard-mode-${one.mode}`}
@@ -1767,7 +1776,7 @@ export function GymPlanWizard({
                     style={[styles.count, styles.countSmall, on && styles.optionOn]}
                     onPress={() => {
                       setWeeksChoice(count);
-                      changeCycle(withCycle(made, made.mode, count, naming));
+                      putProgram(withCycle(made, made.mode, count, naming));
                     }}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: on }}
@@ -1790,9 +1799,7 @@ export function GymPlanWizard({
       comesTo.byHand.includes(number) || (current.mode === "alternate" && number === 2);
     // The week of the race too is as it will be saved; changed here, it is
     // by hand.
-    const sessions =
-      current.custom.find((one) => one.week === number)?.sessions ??
-      sessionsOfWeek(current, number);
+    const sessions = weekToChange(comesTo, number);
     const shown = Math.min(weekTab, Math.max(0, sessions.length - 1));
     const session = sessions[shown];
     function write(patch: Partial<GymPlanSession>) {
@@ -1854,7 +1861,8 @@ export function GymPlanWizard({
     const { program: current, skipped } = comesTo;
     const mondayLabel = t("Monday {day}", { day: String(monday.getDate()) });
     const startToday = today.getDay() === 1;
-    const lost = fallen + comesTo.lost;
+    const there = new Set(made.custom.map((one) => one.week));
+    const lost = new Set(fallen.filter((one) => !there.has(one))).size + comesTo.lost;
     const choices = (
       startToday
         ? [{ iso: todayIso, label: t("Today") }]
@@ -1947,7 +1955,17 @@ export function GymPlanWizard({
             {[
               { n: current.sessions.length, label: t("days a week") },
               { n: current.weeks, label: current.weeks === 1 ? t("week") : t("weeks") },
-              { n: programItemCount(current), label: t("exercises") },
+              {
+                // Without the week of the race: nobody wrote it.
+                n: programItemCount({
+                  ...current,
+                  custom: current.custom.filter(
+                    (one) =>
+                      current.target === undefined || comesTo.byHand.includes(one.week),
+                  ),
+                }),
+                label: t("exercises"),
+              },
             ].map((one, i) => (
               <View
                 key={one.label}
@@ -1974,8 +1992,8 @@ export function GymPlanWizard({
             <View style={styles.summaryRow}>
               <Text style={styles.summaryKey}>{t("Weeks")}</Text>
               <Text style={styles.summaryValue}>
-                {current.target !== undefined && aim !== null
-                  ? t("Toward {target}", { target: aimText(aim) })
+                {current.target !== undefined
+                  ? t("Toward {target}", { target: targetText(current.target) })
                   : modeLine}
               </Text>
             </View>

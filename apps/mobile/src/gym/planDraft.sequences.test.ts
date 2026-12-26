@@ -26,6 +26,7 @@ import {
   withLaterDate,
   withNearerTarget,
   withoutWeek,
+  weekToChange,
   withWeek,
 } from "./planDraft";
 import { planFromPosted, postedPlan } from "./planCopy";
@@ -187,6 +188,19 @@ function anyPlan(roll: Dice, today: string): GymProgram {
       )
       .sort((a, b) => a.day - b.day),
     custom: [],
+    ...(roll.below(3) === 0
+      ? {
+          adapt: {
+            off: false,
+            days: days.map((day) => ({
+              day,
+              steps: roll.below(7) - 2,
+              hard: 0,
+              last: "easy" as const,
+            })),
+          },
+        }
+      : {}),
     target: {
       ...toward,
       // The dates of the guide are Sundays; a race can be on any day.
@@ -209,6 +223,9 @@ type Now = {
   steps: string[];
   /** A workout the last step lost while its sport had a day for it. */
   gone?: string | null;
+  /** Made by an app of before in «Weeks A / B»: until its weeks are counted
+   * again they do not lead to its race, and may be too few after that. */
+  turns?: boolean;
 };
 
 const come = (now: Now): SettledPlan => settled(now.draft, now.opened, now.today);
@@ -221,6 +238,14 @@ const withLong = (program: GymProgram, by: number): GymProgram => {
   }
   const key = target.climb_m !== undefined ? "climb_m" : "distance_m";
   const least = stepOf(target);
+  // Never under another long one, which would grow past the race: so it does
+  // in the app of before too, and it is not of the steps' order.
+  const other = Math.max(
+    0,
+    ...program.sessions
+      .filter((one) => one !== long && isLongDay(one, target))
+      .map((one) => measureOf((one.run ?? one.outing)!, target) ?? 0),
+  );
   const grown = <T extends object>(one: T | undefined) =>
     one === undefined
       ? {}
@@ -229,6 +254,7 @@ const withLong = (program: GymProgram, by: number): GymProgram => {
           duration_s: undefined,
           [key]: Math.max(
             least * 4,
+            other,
             ((one as Record<string, number>)[key] ?? 0) + by * least,
           ),
         };
@@ -275,6 +301,26 @@ function goneFrom(draft: PlanDraft, next: PlanDraft, opened: OpenedPlan) {
     }
   }
   return null;
+}
+
+/** Another workout whose kg changed with the one of `day`: the steps of the
+ * answers were added twice. */
+function heavierIn(before: SettledPlan, after: SettledPlan, day: number) {
+  if (
+    before.program.adapt === undefined ||
+    before.program.weeks !== after.program.weeks
+  ) {
+    return null;
+  }
+  const kg = (plan: SettledPlan) =>
+    Array.from({ length: plan.program.weeks }, (_, i) =>
+      sessionsOfWeek(plan.program, i + 1)
+        .filter((one) => one.day !== day)
+        .map((one) => [one.day, one.items[0]?.load_kg]),
+    );
+  return JSON.stringify(kg(before)) === JSON.stringify(kg(after))
+    ? null
+    : "other kg than before, in a workout not touched";
 }
 
 /** One more step of the guide, any of them. */
@@ -352,29 +398,50 @@ function step(now: Now, roll: Dice): Now {
       };
     }
     case 6: {
-      const week = 2 + roll.below(Math.max(1, comes.program.weeks - 1));
-      const sessions =
-        comes.program.custom.find((one) => one.week === week)?.sessions ??
-        sessionsOfWeek(comes.program, week);
+      const week = 1 + roll.below(comes.program.weeks);
+      const sessions = weekToChange(comes, week);
       const target = comes.program.target;
-      if (comes.program.weeks < 2 || sessions.length === 0) {
+      if (sessions.length === 0) {
         return now;
       }
       const which = roll.below(sessions.length);
-      const next = sessions.map((one, i): GymPlanSession => {
+      // Never one that goes further than the long one: that is a jump of its
+      // owner's.
+      const lead = Math.max(
+        0,
+        ...sessions
+          .filter((one) => target !== undefined && isLongDay(one, target))
+          .map((one) => one.run?.distance_m ?? 0),
+      );
+      // In the plan itself a second long one after the first would lead to the
+      // race in its place, with the first growing past it: so does the app of
+      // before, and a plan kept is not changed by itself.
+      const leads = longDayOf(comes.program)?.day ?? 0;
+      const asLong =
+        roll.below(3) === 0 &&
+        (sessions[which].run?.distance_m ?? 0) <= lead &&
+        (week > 1 || sessions[which].day < leads);
+      const changed = sessions.map((one, i): GymPlanSession => {
         if (i !== which) {
           return one;
         }
         if (one.items.length > 0) {
           return { ...one, items: [{ ...one.items[0], reps: 5 }] };
         }
-        // An easy one shorter: a long one by hand is its owner's to jump.
+        // An easy one shorter, or a second long one: the one that leads to
+        // the race, changed by hand, is its owner's to jump.
         const long = target !== undefined && isLongDay(one, target);
         return long || one.run?.distance_m === undefined
           ? { ...one, name: `${one.name} mine` }
-          : { ...one, run: { ...one.run, distance_m: 1000 } };
+          : asLong
+            ? { ...one, run: { ...one.run, kind: "long" } }
+            : { ...one, run: { ...one.run, distance_m: 1000 } };
       });
-      return did(`week ${week} by hand`, withWeek(draft, comes, week, next));
+      const next = withWeek(draft, comes, week, changed);
+      return {
+        ...did(`week ${week} by hand${asLong ? ", as long" : ""}`, next),
+        gone: heavierIn(comes, settled(next, opened, today), sessions[which].day),
+      };
     }
     case 9: {
       // The exercises of a workout changed for those of the other kind.
@@ -394,7 +461,10 @@ function step(now: Now, roll: Dice): Now {
       // The long run said in minutes, or a workout's name typed badly.
       const { program } = draft;
       const long = longDayOf(program);
-      const minutes = roll.below(2) === 0 && long?.run !== undefined;
+      const minutes =
+        roll.below(2) === 0 &&
+        long?.run !== undefined &&
+        !program.sessions.some((one) => one !== long && one.run?.kind === "long");
       const name = roll.of(["", " ", "Push "]);
       const which = roll.below(program.sessions.length);
       const sessions = program.sessions.map((one, i): GymPlanSession =>
@@ -438,6 +508,7 @@ function step(now: Now, roll: Dice): Now {
         const copy = openedPlan(program, true);
         return {
           ...now,
+          gone: null,
           opened: copy,
           draft: draftOf(copy.program, program.starts_on),
           steps: [...now.steps, "copied"],
@@ -447,6 +518,8 @@ function step(now: Now, roll: Dice): Now {
       const then = roll.below(2) === 0 ? today : daysLater(today, roll.below(20));
       const again = openedPlan(JSON.parse(JSON.stringify(comes.program)), false);
       return {
+        ...now,
+        gone: null,
         today: then,
         opened: again,
         draft: draftOf(again.program, again.program.starts_on),
@@ -507,6 +580,9 @@ function wrongWith(now: Now): string | null {
   if (target === undefined) {
     return longDayOf(had) === null ? null : "the target is gone, its day is not";
   }
+  if (program.mode === "alternate") {
+    return null; // As it was made: nothing counted its weeks again.
+  }
   const week = Array.from({ length: weeks }, (_, i) => sessionsOfWeek(program, i + 1));
   const longs = week.map((sessions) =>
     sessions.filter((one) => isLongDay(one, target)),
@@ -535,7 +611,11 @@ function wrongWith(now: Now): string | null {
     if (weeks >= 2) {
       const day = weekdayOf(on);
       const before = day === 1 ? week[weeks - 2] : week[weeks - 1];
-      if (longs[weeks - 1].map((one) => one.day).join() !== String(day)) {
+      // Another long one can be there, by hand.
+      const race = longs[weeks - 1].find(
+        (one) => measureOf((one.run ?? one.outing)!, target) === goal,
+      );
+      if (race?.day !== day) {
         return `the race is not on its day: ${JSON.stringify(week[weeks - 1])}`;
       }
       if (
@@ -554,13 +634,27 @@ function wrongWith(now: Now): string | null {
   ) {
     return "counted again under way, from its old first day";
   }
+  const start = longDayOf(program);
+  const needed = weeksNeeded(
+    measureOf((start?.run ?? start?.outing)!, target) ?? 0,
+    target.climb_m ?? target.distance_m ?? 0,
+  );
+  if (
+    (on === undefined || on < now.today) &&
+    !now.opened.copied &&
+    needed !== null &&
+    needed <= now.opened.program.weeks &&
+    weeks !== now.opened.program.weeks
+  ) {
+    return "counted again, though it had weeks enough";
+  }
   let longest = metres[0];
   for (const [i, one] of metres.entries()) {
     // The last long day before a race of Monday is the day before it.
     if (metres[i - 1] === 0) {
       continue;
     }
-    if (one > longest * 1.12 + stepOf(target)) {
+    if (one > longest * 1.12 + stepOf(target) && now.turns !== true) {
       return `a jump: ${metres}`;
     }
     longest = Math.max(longest, one);
@@ -584,7 +678,7 @@ function wrongWith(now: Now): string | null {
 function play(seed: number): { steps: string[]; wrong: string | null } {
   const roll = dice(seed);
   const today = daysLater("2026-12-21", roll.below(28));
-  const kept = settled(
+  const sound = settled(
     (() => {
       const program = anyPlan(roll, today);
       return draftOf(program, program.starts_on);
@@ -592,11 +686,22 @@ function play(seed: number): { steps: string[]; wrong: string | null } {
     null,
     today,
   ).program;
+  const turns = roll.below(6) === 0;
+  const { adapt: _adapt, ...plain } = sound;
+  const kept: GymProgram = turns
+    ? {
+        ...plain,
+        mode: "alternate",
+        weeks: 2,
+        custom: [{ week: 2, sessions: sound.sessions }],
+      }
+    : sound;
   const opened = openedPlan(kept, false);
   let now: Now = {
     today,
     opened,
     draft: draftOf(opened.program, opened.program.starts_on),
+    turns,
     steps: [JSON.stringify(kept)],
   };
   // Opened and saved without a change: the same.
@@ -627,4 +732,5 @@ test(`${COUNT} plans, ${STEPS} steps each, in any order`, () => {
     }
   }
   expect([...kinds, ...wrong].join("\n")).toBe("");
-});
+  // Seconds, not milliseconds: more than jest gives a test by itself.
+}, 600_000);

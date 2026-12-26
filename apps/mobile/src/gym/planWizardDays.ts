@@ -5,7 +5,7 @@ import { isLongKind, isRunDay, type Naming, placedOn, withDays } from "./proposa
 import { sessionsOfWeek } from "./program";
 import { type PlanSport, sportOfSession } from "./SportsDoor";
 import { MAX_TARGET_DAYS, sportDays } from "./targetPlan";
-import { isLongDay, longDayOf } from "./targetWeeks";
+import { longDayOf, raceOf } from "./targetWeeks";
 import { targetSportOf } from "./TargetSteps";
 
 /**
@@ -204,6 +204,8 @@ export function keptOnDays(
   bodyDays: readonly number[],
 ): GymProgram {
   const bodyThen = bodyDaysIn(opened);
+  // As written, without the steps of the answers.
+  const { adapt: _adapt, ...plain } = opened;
   const back = BACK_DOORS.filter(
     (door) =>
       daysOf(door).length > 0 &&
@@ -252,23 +254,35 @@ export function keptOnDays(
         const target = program.target ?? opened.target;
         // One written when they were off had none to begin with.
         const guides = sessionsOfWeek(
-          { ...opened, target, custom: [] },
+          { ...plain, target, custom: [] },
           Math.min(opened.weeks, Math.max(1, week.week)),
         );
-        const isRace = (one: GymPlanSession) =>
-          target !== undefined &&
-          week.week === opened.weeks &&
-          isLongDay(one, target) &&
-          back.some((door) => isOf(door, one, bodyThen));
+        const written = then?.sessions ?? guides;
         // The race can be on a day of no other week; its distance is that of
-        // the target now.
-        const race = guides.find(isRace);
-        const sessions = (then?.sessions ?? guides).map((one) =>
-          race !== undefined && isRace(one) ? { ...race, day: one.day } : one,
+        // the target now, and only its own.
+        const guidesRace = guides.find((one) => one.day === longDayOf(opened)?.day);
+        const found =
+          week.week === opened.weeks
+            ? then === undefined
+              ? guidesRace
+              : raceOf(then.sessions, opened)
+            : undefined;
+        const race =
+          found !== undefined && back.some((door) => isOf(door, found, bodyThen))
+            ? found
+            : undefined;
+        const nowRace =
+          race === undefined || guidesRace === undefined
+            ? race
+            : { ...guidesRace, day: race.day };
+        const sessions = written.map((one) =>
+          one === race && nowRace !== undefined ? nowRace : one,
         );
         // Toward a date it comes first: on its day nothing else is done.
         const dated =
-          then !== undefined && target?.on !== undefined ? sessions.filter(isRace) : [];
+          then !== undefined && target?.on !== undefined && nowRace !== undefined
+            ? [nowRace]
+            : [];
         return returned.length === 0
           ? week
           : {

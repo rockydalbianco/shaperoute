@@ -21,7 +21,7 @@ import {
 import { type GymGroup, gymExercise } from "./catalog";
 import { groupName } from "./groups";
 import { DEFAULT_STEP_KG } from "./program";
-import { isLongDay, longDayOf } from "./targetWeeks";
+import { isLongDay, longDayOf, raceOf } from "./targetWeeks";
 
 /**
  * The plan the guide proposes (docs/sports/gym.md «Le schede guidate», the
@@ -384,6 +384,18 @@ export function placedOn(
       placed.set(one.day, day);
     }
   }
+  // Of two long ones the last leads to the target: it is still the same one.
+  const lead = long === undefined ? undefined : placed.get(long.day);
+  if (toTarget && long !== undefined && lead !== undefined) {
+    const after = own
+      .filter((one) => isLongKind(one) && (placed.get(one.day) ?? 0) > lead)
+      .sort((a, b) => (placed.get(a.day) ?? 0) - (placed.get(b.day) ?? 0))
+      .at(-1);
+    if (after !== undefined) {
+      placed.set(long.day, placed.get(after.day) ?? lead);
+      placed.set(after.day, lead);
+    }
+  }
   return placed;
 }
 
@@ -651,7 +663,7 @@ export function withDays(
     const race =
       target === undefined || week.week !== program.weeks
         ? undefined
-        : week.sessions.find((one) => isLongDay(one, target));
+        : raceOf(week.sessions, program);
     const aside = race !== undefined && race.day !== long?.day;
     const stays =
       target !== undefined &&

@@ -7,8 +7,8 @@ import {
 
 import { t } from "../i18n";
 import { bodyDaysIn, mended, withoutLostTarget } from "./planWizardDays";
-import { programItemCount, sessionsOfWeek } from "./program";
-import { dayLetter } from "./proposal";
+import { DEFAULT_STEP_KG, programItemCount, sessionsOfWeek } from "./program";
+import { dayLetter, isGymDay } from "./proposal";
 import {
   placedByHand,
   raceWeeksOf,
@@ -29,12 +29,14 @@ import {
 import {
   distanceStep,
   isLightWeek,
-  isLongDay,
+  isTargetDay,
+  leadingDay,
   type Ladder,
   ladderOf,
   longDayOf,
   MAX_TARGET_WEEKS,
   measureOf,
+  raceOf,
   weeksNeeded,
 } from "./targetWeeks";
 
@@ -160,7 +162,10 @@ function weeksFrom(
       : weeksUntil(dateOf(startsOn), on);
   }
   const enough = needed !== null && needed <= program.weeks;
-  return ladder === null || (asOpened && (enough || opened?.copied === false))
+  const own = opened !== null && !opened.copied;
+  // One's own that has enough goes on as it is: counted again it would start
+  // again, weeks already done with it.
+  return ladder === null || (own && (enough || asOpened)) || (enough && asOpened)
     ? program.weeks
     : (needed ?? MAX_TARGET_WEEKS);
 }
@@ -171,11 +176,12 @@ function weeksFrom(
  * when it has enough from its own first day. Always without a date.
  */
 export function canStartOn(
-  program: GymProgram,
+  made: GymProgram,
   startsOn: string,
   opened: OpenedPlan | null,
   today: string,
 ): boolean {
+  const program = inMetres(made);
   const on = dateAhead(program, today);
   if (on === null || startsOn === program.starts_on) {
     return true;
@@ -215,10 +221,11 @@ export function settled(
       shift: 0,
     };
   }
-  const base = withoutLostTarget(inMetres(withNames(made)), opened?.program ?? null);
-  const own = base.starts_on;
-  const first = canStartOn(base, startsOn, opened, today) ? startsOn : own;
-  const weeks = weeksFrom(base, first, opened, today);
+  const plain = withoutLostTarget(inMetres(withNames(made)), opened?.program ?? null);
+  const own = plain.starts_on;
+  const first = canStartOn(plain, startsOn, opened, today) ? startsOn : own;
+  const weeks = weeksFrom(plain, first, opened, today);
+  const base = weeks === plain.weeks ? plain : withoutTurns(plain);
   const dated = dateAhead(base, today) !== null;
   // Counted again under way, it starts again: from its first day this week
   // could be that of the race already.
@@ -254,10 +261,24 @@ export function settled(
   return {
     ...raced,
     short,
-    lost: lost + made.custom.length - base.custom.length,
+    lost: lost + made.custom.length - plain.custom.length,
     byHand: weeksByHand(program),
     shift,
   };
+}
+
+/** `program` toward a target without «Weeks A / B in turn», which an app of
+ * before offered it: its two weeks are counted again, and B is no week of a
+ * plan that grows. */
+function withoutTurns(program: GymProgram): GymProgram {
+  return program.target === undefined || program.mode !== "alternate"
+    ? program
+    : {
+        ...program,
+        mode: program.sessions.some(isGymDay) ? "load" : "reps",
+        step_kg: program.step_kg || DEFAULT_STEP_KG,
+        custom: program.custom.filter((one) => one.week !== 2),
+      };
 }
 
 /** `program` with its race on its day, unless the plan opened had it aside
@@ -308,18 +329,31 @@ function fittingWeeks(
   const target = program.target;
   const ladder = ladderOf(program);
   const plain = { ...program, custom: [] };
+  const longDay = longDayOf(program)?.day;
   const measure = (sessions: readonly GymPlanSession[]): number => {
     const long =
-      target === undefined
-        ? undefined
-        : sessions.filter((one) => isLongDay(one, target)).at(-1);
+      target === undefined ? undefined : leadingDay(sessions, target, longDay);
     const day = long?.run ?? long?.outing;
     return day === undefined || target === undefined
       ? 0
       : (measureOf(day, target) ?? 0);
   };
   // The target as the last week says it: in whole steps.
-  const race = measure(sessionsOfWeek(plain, program.weeks));
+  const race = sessionsOfWeek(plain, program.weeks).find((one) => one.day === longDay);
+  const goal = race === undefined ? 0 : measure([race]);
+  /** Whether another workout of the race's week goes further than the race:
+   * it was written for a longer one. */
+  const furtherThan = (sessions: readonly GymPlanSession[], metres: number) =>
+    target !== undefined &&
+    sessions.some((one) => {
+      const day = one.run ?? one.outing;
+      return (
+        day !== undefined &&
+        one !== raceOf(sessions, program) &&
+        isTargetDay(one, target) &&
+        (measureOf(day, target) ?? 0) > metres
+      );
+    });
   const custom: GymPlanWeek[] = [];
   let longest = 0;
   for (let week = 1; week <= program.weeks; week += 1) {
@@ -345,9 +379,11 @@ function fittingWeeks(
       const next = last ? 0 : measure(sessionsOfWeek(plain, after));
       if (
         asWritten ||
-        last ||
-        own === 0 ||
-        (own < race &&
+        (last &&
+          (toward?.goal === ladder.goal || !furtherThan(hand.sessions, ladder.goal))) ||
+        (!last && own === 0) ||
+        (!last &&
+          own < goal &&
           own <= Math.max(measure(auto), reach(0)) &&
           (next <= reach(own) || next > reach(measure(auto))))
       ) {
@@ -356,12 +392,11 @@ function fittingWeeks(
           ladder !== null &&
           toward?.goal !== ladder.goal &&
           target !== undefined
-            ? hand.sessions.map((one) => {
-                const now = auto.find((other) => isLongDay(other, target));
-                return now !== undefined && isLongDay(one, target)
-                  ? { ...now, day: one.day }
-                  : one;
-              })
+            ? hand.sessions.map((one) =>
+                one === raceOf(hand.sessions, program) && race !== undefined
+                  ? { ...race, day: one.day }
+                  : one,
+              )
             : hand.sessions;
         custom.push({ ...hand, week, sessions: now });
       }
@@ -404,6 +439,17 @@ function withNames(program: GymProgram): GymProgram {
     sessions: named(program.sessions),
     custom: program.custom.map((week) => ({ ...week, sessions: named(week.sessions) })),
   };
+}
+
+/** The workouts of `week` of `now` to be changed, as they are written: the
+ * steps of the answers («How did it go?») are added when a week is read, and
+ * would be added again. */
+export function weekToChange(now: SettledPlan, week: number): GymPlanSession[] {
+  const { adapt: _adapt, ...plain } = now.program;
+  return (
+    plain.custom.find((one) => one.week === week)?.sessions ??
+    sessionsOfWeek(plain, week)
+  );
 }
 
 /** The draft with `week` of `now`, what it came to, written by hand. The

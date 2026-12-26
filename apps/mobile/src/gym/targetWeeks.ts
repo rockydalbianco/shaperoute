@@ -144,6 +144,43 @@ export function longDayOf(program: GymProgram): GymPlanSession | null {
   return longs.at(-1) ?? null;
 }
 
+/** The workout of a week that leads to the target, `day` being where it is
+ * looked for first: another can be a long one too, changed by hand. */
+export function leadingDay(
+  sessions: readonly GymPlanSession[],
+  target: GymPlanTarget,
+  day: number | undefined,
+): GymPlanSession | undefined {
+  const longs = sessions
+    .filter((one) => isLongDay(one, target))
+    .sort((a, b) => a.day - b.day);
+  return longs.find((one) => one.day === day) ?? longs.at(-1);
+}
+
+/** The ISO day of the week (1 Monday) of YYYY-MM-DD. */
+export function weekdayOf(on: string): number {
+  const [year, month, day] = on.split("-").map(Number);
+  const weekday = new Date(year, month - 1, day).getDay();
+  return weekday === 0 ? 7 : weekday;
+}
+
+/** The race in the last week of `program`, `sessions`: on the day of its
+ * date, or on that of the long day while there is none (TASK-704). The one
+ * place that says which workout it is. */
+export function raceOf(
+  sessions: readonly GymPlanSession[],
+  program: GymProgram,
+): GymPlanSession | undefined {
+  const target = program.target;
+  return target === undefined
+    ? undefined
+    : leadingDay(
+        sessions,
+        target,
+        target.on === undefined ? longDayOf(program)?.day : weekdayOf(target.on),
+      );
+}
+
 /** The ladder of a program with a target; null without a target or a
  * long day that measures it. */
 export function ladderOf(program: GymProgram): Ladder | null {

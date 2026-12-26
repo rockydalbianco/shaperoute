@@ -515,9 +515,11 @@ test("the weeks by hand stay as far from the race as they were, longer or shorte
     [longer.weeks, "8"],
   ]);
   const shorter = weeksOf(8000);
-  expect(shorter.weeks).toBeLessThan(7);
+  // One's own with weeks enough keeps them (the review of 2026-12-27).
+  expect(shorter.weeks).toBe(8);
   expect(shorter.custom).toEqual([
-    [shorter.weeks - 1, "7"],
-    [shorter.weeks, "8"],
+    [3, "3"],
+    [7, "7"],
+    [8, "8"],
   ]);
 });

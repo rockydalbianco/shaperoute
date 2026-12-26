@@ -29,6 +29,14 @@ test.each([
   expect(Object.fromEntries(placedOn(own, days, true))).toEqual(where);
 });
 
+test("of two long rides the one that leads to the race stays the last", () => {
+  const own = [ride(1, "long", 20), ride(5, "long", 30)];
+  expect([...placedOn(own, [5, 7], true)].sort()).toEqual([
+    [1, 5],
+    [5, 7],
+  ]);
+});
+
 test("without a race the easy ride keeps its day too", () => {
   const own = [ride(3, "easy", 15), ride(7, "long", 30)];
   expect([...placedOn(own, [3], false)]).toEqual([[3, 3]]);

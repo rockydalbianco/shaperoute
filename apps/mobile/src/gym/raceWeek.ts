@@ -2,7 +2,7 @@ import type { GymPlanSession, GymPlanWeek, GymProgram } from "@shaperoute/shared
 
 import { sessionsOfWeek } from "./program";
 import { dateOf, weekdayOf, weeksUntil } from "./targetPlan";
-import { isLongDay, isTargetDay, longDayOf } from "./targetWeeks";
+import { isLongDay, isTargetDay, longDayOf, raceOf } from "./targetWeeks";
 
 /**
  * The week of the race (TASK-704, the user's choice of 2026-12-25): in the
@@ -138,9 +138,7 @@ export function placedByHand(program: GymProgram): {
   let moved = false;
   const custom = program.custom.map((week) => {
     const race =
-      week.week === program.weeks
-        ? week.sessions.filter((one) => isLongDay(one, target)).at(-1)
-        : undefined;
+      week.week === program.weeks ? raceOf(week.sessions, program) : undefined;
     // The day before a Monday is the Sunday of the week before.
     const free =
       race !== undefined
@@ -179,12 +177,15 @@ export function withLostRace(program: GymProgram): GymProgram {
   const ofSport = (sessions: readonly GymPlanSession[]) =>
     sessions.filter((one) => isTargetDay(one, target)).length;
   if (
-    last.sessions.some((one) => isLongDay(one, target) || one.day === day) ||
+    last.sessions.some(
+      (one) => one.day === day || (one.day === long.day && isLongDay(one, target)),
+    ) ||
     ofSport(last.sessions) >= ofSport(program.sessions)
   ) {
     return program;
   }
-  const race = sessionsOfWeek({ ...program, custom: [] }, program.weeks).find(
+  const { adapt: _adapt, ...plain } = program;
+  const race = sessionsOfWeek({ ...plain, custom: [] }, program.weeks).find(
     (one) => one.day === long.day,
   );
   return race === undefined

@@ -133,14 +133,19 @@ test("a plan without a date under way starts again from today when counted again
     target: { sport: "run", distance_m: 42_195 },
   });
   const { opened, draft } = open(marathon, false, "2026-10-19");
-  const now = come(withLong(draft, 21.5), opened);
+  const now = come(withLong(draft, 10), opened);
   expect(now.program.starts_on).toBe(TODAY);
-  expect(longs(now.program)[0]).toBe(21.5);
+  expect(longs(now.program)[0]).toBe(10);
   // The first day chosen wins; and one not changed goes on as it was.
   expect(
-    come({ ...withLong(draft, 21.5), startsOn: "2026-12-28" }, opened).program,
+    come({ ...withLong(draft, 10), startsOn: "2026-12-28" }, opened).program,
   ).toMatchObject({ starts_on: "2026-12-28" });
   expect(come(draft, opened).program).toEqual(opened.asKept);
+  // With weeks enough it goes on, whatever its long run: week 10 stays 10.
+  expect(come(withLong(draft, 21.5), opened).program).toMatchObject({
+    starts_on: "2026-10-19",
+    weeks: 18,
+  });
 });
 
 test("someone else's race plan, a nearer target: no old race at the end", () => {
@@ -177,6 +182,15 @@ test("a nearer target is in the last week by hand too, and back", () => {
   expect(lastWeek(come(nearer, opened).program)).toContain(`7:${short!.reachable}`);
   const back = withLong(withNearerTarget(nearer, 21_097), 8);
   expect(lastWeek(come(back, opened).program)).toContain("7:21000");
+});
+
+test("a race's week by hand written for a longer race goes with a shorter one, and says so", () => {
+  const { opened, draft } = open(half());
+  // Its easy run is 7.5 km: too much beside a race of 6.
+  const nearer = withNearerTarget(raceByHand(draft, opened), 6000);
+  const now = come(nearer, opened);
+  expect(now).toMatchObject({ byHand: [], lost: 1 });
+  expect(lastWeek(now.program).at(-1)).toBe("7:6000");
 });
 
 test("the race's week by hand, then the days and on: the race is there", () => {

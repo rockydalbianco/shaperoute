@@ -2574,6 +2574,14 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
 - **F6g** #2586, **chiusa senza unire** (2026-12-27): il telefono avrebbe mandato
   i percorsi con testi vuoti, mai `null`. L'app pubblica non ne ha bisogno, vedi
   sotto.
+- **F6h** (ramo `feat/TASK-552-f6h-keep-phone-match`): aprendo un allenamento
+  fatto solo con l'orologio, `seedWatchMatch` scriveva la sua partita sopra una
+  più vecchia del telefono non ancora salvata, in silenzio, in tutti e sei gli
+  sport. Ora quella giocata resta nel suo file per la fine della sua corsa, e
+  quella dell'orologio le sta davanti in memoria (`matchInFront.ts`) finché si
+  salva o si elimina. Nessuna domanda e nessun testo nuovo. Una mai toccata si
+  sovrascrive come prima. Meglio dopo la TASK-702, che dice quando l'allenamento
+  è finito. (Deciso dall'agente su delega dell'utente.)
 
 **2026-12-25, compilazione sul Mac (turno del Coordinatore)**: il target
 `watch` compila con la F6a da sola (4c69cfc5) e con la F6a e la F6c unite

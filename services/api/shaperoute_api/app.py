@@ -89,6 +89,7 @@ from shaperoute_api.gym_history import install_gym_history
 from shaperoute_api.gym_leaderboard import install_gym_leaderboard
 from shaperoute_api.gym_plans import install_gym_plans
 from shaperoute_api.gym_sessions import install_gym_sessions
+from shaperoute_api.ice_hockey_matches import install_ice_hockey_matches
 from shaperoute_api.images import (
     AnyRequest,
     decode_image,
@@ -478,6 +479,7 @@ def create_app(
     # part B2); they need a token.
     install_matches(app)
     install_indoor_matches(app)  # their runs indoors, without a track (B6a)
+    install_ice_hockey_matches(app)  # run and match together (TASK-692)
     install_indoor_runs(app)  # a run, walk or ride indoors from Health (TASK-672)
     install_match_posts(app)  # the match of a post, in the Feed (G1)
     install_court_match_posts(app)  # of basketball, tennis, padel (L)

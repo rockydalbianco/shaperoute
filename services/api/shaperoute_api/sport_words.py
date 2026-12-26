@@ -232,6 +232,13 @@ SPORT_WORDS: Mapping[str, Mapping[str, str]] = {
         "es": "Pilates",
         "fr": "Pilates",
     },
+    "ice_hockey": {
+        "en": "Ice hockey",
+        "de": "Eishockey",
+        "it": "Hockey su ghiaccio",
+        "es": "Hockey sobre hielo",
+        "fr": "Hockey sur glace",
+    },
 }
 
 

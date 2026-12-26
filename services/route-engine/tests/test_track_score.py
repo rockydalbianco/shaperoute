@@ -266,6 +266,19 @@ def test_a_jump_after_standing_still_goes_too() -> None:
     ]
 
 
+def test_the_last_position_is_judged_by_the_step_before_it() -> None:
+    # Nothing after it says whether it is a jump: a ride that ends downhill
+    # keeps it, a skier who stood still for half a minute does not.
+    ride = _going((60, 8, 0), (60, 15, 0))
+    assert clean_track(ride, 25.0) == ride
+    lift = _going((60, 5, 0))
+    away = _off(lift[-1], 900.0, 0.0)
+    indoors = TrackPoint(away.lat, away.lon, time_s=90.0, accuracy_m=30.0)
+    lost = TrackPoint(away.lat, away.lon, time_s=91.0, accuracy_m=90.0)
+    assert clean_track([*lift, indoors], SKI_MPS) == lift
+    assert clean_track([*lift, indoors, lost], SKI_MPS) == lift
+
+
 @pytest.mark.parametrize("fixes", [2, 3])
 @pytest.mark.parametrize("size_m", [60.0, 150.0, 1000.0])
 def test_a_jump_of_a_few_seconds_on_a_lift_goes_whole(
@@ -279,37 +292,71 @@ def test_a_jump_of_a_few_seconds_on_a_lift_goes_whole(
     ]
 
 
-@pytest.mark.parametrize(
-    "track",
-    [
-        # A hairpin by bike: 58 km/h, brakes, 10 m of radius at 25 km/h.
-        _going(
-            (30, 16, 0), (1, 13, 0), (1, 9, 0), (4.5, 7, 40), (3, 10, 0), (30, 16, 0)
-        ),
-        # Wide turns on a piste at 72 km/h, 45 degrees a second at the most.
-        _going(*[(2, 20, 45), (2, 20, -45)] * 20),
-        # A gybe at speed: half a turn in four seconds.
-        _going((30, 14, 0), (4, 8, 45), (30, 14, 0)),
-        # A thermal, a turn in 16 seconds, with the wind behind the glide.
-        _going((160, 11, 22.5), (120, 19, 0)),
-        # A sprint and a dead stop.
-        _going((30, 18, 0), (30, 0, 0)),
+def test_a_jump_between_sparse_positions_leaves_little() -> None:
+    # A flight as an IGC file has it, a position every 5 to 10 seconds. A jump
+    # that goes and comes back faster than 72 km/h is gone; a slower one is
+    # within what a wing does.
+    flight = _going((600, 13, 0))
+    for every in (5, 8, 10):
+        sparse = flight[::every]
+        for size_m in (150, 300, 450, 700):
+            for turn in range(12):
+                angle = 2 * math.pi * turn / 12
+                jump = _off(
+                    sparse[30], size_m * math.sin(angle), size_m * math.cos(angle)
+                )
+                cleaned = clean_track([*sparse[:30], jump, *sparse[31:]], 50.0)
+                added_m = _metres(cleaned) - _metres(sparse)
+                assert added_m < 2 * 20.0 * every, (every, size_m, turn)
+
+
+# (seconds, metres a second, degrees a second): the ways of sports that go
+# over 43 km/h and turn hard, none a jump; each ends straight.
+TURNS = {
+    # By road bike: 58 km/h, brakes, 10 m of radius at 25 km/h.
+    "hairpin": [
+        *[(30, 16, 0), (1, 13, 0), (1, 9, 0), (4.5, 7, 40)],
+        *[(3, 10, 0), (30, 16, 0)],
     ],
-    ids=["hairpin", "piste", "gybe", "thermal", "stop"],
-)
-def test_a_real_turn_is_no_jump(track: list[TrackPoint]) -> None:
-    # Whole at a position a second, and at one every two, three or four.
-    for every in (1, 2, 3, 4):
+    # In a bike park: banked half turns on 8 m of radius at 42 km/h, 1.7 g.
+    "berms": [
+        *[(5, 13, 0), (2.1, 11.7, 84), (5, 13, 0), (2.1, 11.7, -84)] * 10,
+        (40, 13, 0),
+    ],
+    # On skis at 72 km/h, 45 degrees a second at the most.
+    "piste": [*[(2, 20, 45), (2, 20, -45)] * 20, (40, 20, 0)],
+    # Carved across the whole piste on a board: 50 km/h, 1.9 g.
+    "carved": [*[(2.1, 14, 77), (2.1, 14, -77)] * 20, (40, 14, 0)],
+    # A windsurfer's gybe: half a turn in four seconds.
+    "gybe": [(30, 14, 0), (4, 8, 45), (40, 14, 0)],
+    # A kite's: 65 km/h on 17 m of radius, 1.9 g.
+    "kite": [
+        *[(12, 18, 0), (3, 18, 60), (12, 18, 0), (3, 18, -60)] * 10,
+        (40, 18, 0),
+    ],
+    # A thermal, a turn in 16 seconds, then a glide with the wind behind.
+    "thermal": [(160, 11, 22.5), (120, 19, 0)],
+    # A sprint and a dead stop.
+    "stop": [(30, 18, 0), (30, 0, 0)],
+}
+
+
+@pytest.mark.parametrize("name", TURNS)
+def test_a_real_turn_is_no_jump(name: str) -> None:
+    # Whole at a position a second, and at one every two to ten.
+    track = _going(*TURNS[name])
+    for every in (1, 2, 3, 4, 5, 8, 10):
         thinner = track[::every]
         cleaned = clean_track(thinner, SKI_MPS)
-        assert _metres(cleaned) == pytest.approx(_metres(thinner), abs=1.0)
+        assert _metres(cleaned) == pytest.approx(_metres(thinner), abs=1.0), every
 
 
 def test_a_steep_spiral_loses_little() -> None:
-    # The one real turn harder than 1 g: half a minute of it on 10 m of radius.
-    flight = _going((600, 11, 22.5), (600, 14, 0), (30, 14, 80))
+    # The one real turn harder than 2 g: half a minute of it, 80 degrees a
+    # second on 13 m of radius, at the end of a flight.
+    flight = _going((600, 11, 22.5), (600, 14, 0), (30, 18, 80))
     kept_m = _metres(clean_track(flight, 50.0))
-    assert 0.99 * _metres(flight) < kept_m <= _metres(flight)
+    assert 0.98 * _metres(flight) < kept_m <= _metres(flight)
 
 
 def test_only_a_few_positions_are_looked_at_after_each(

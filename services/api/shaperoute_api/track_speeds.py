@@ -5,14 +5,15 @@ The engine cleans every track with a runner's limit unless it is told
 another (track_score.clean_track, 12 m/s): a day on fast pistes was kept a
 seventh shorter, and a ride that ended downhill ended ten minutes before.
 
-A sport that goes faster has its own here, and each is a number MuW already
-believes elsewhere, so what the phone shows as a top speed is in the track
-kept. It need not be close: under it a jump of the GPS still goes, because
-the track comes back from it (track_score._is_jump).
+A sport that goes faster has its own here, each a number the phone or the API
+already takes for the GPS's mistake elsewhere. It need not be close to what
+people do: under it a jump still goes, because the track comes back from it
+(track_score._is_jump).
 
-Every other sport keeps a runner's, a new one too until it has a line here.
-So do a run, a walk, a hike, snowshoes, a skate and a wheelchair: the rules
-of the game count on it (game_rules.py).
+Every other sport keeps a runner's, a new one too until it has a line here
+(test_track_speeds.py asks for the choice). So do a run, a walk, a hike,
+snowshoes, a skate and a wheelchair: the rules of the game count on it
+(game_rules.py).
 """
 
 from __future__ import annotations

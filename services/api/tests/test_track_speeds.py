@@ -127,26 +127,64 @@ def test_a_fast_sport_keeps_its_metres_and_its_time(name: str) -> None:
 def test_a_jump_of_the_gps_still_goes_from_a_day_on_skis() -> None:
     fixes = ridden(FAST, error_m=0.5)
     whole = saved(fixes, "skiing")
-    # One position out of place every two minutes, on lifts and pistes alike.
+    # One position out of place every two minutes, on lifts and pistes alike,
+    # by less than the limit of the sport: only the way back gives it away.
     rnd = random.Random(7)
     jumped = list(fixes)
     for n in range(60, len(fixes) - 60, 120):
-        size, angle = rnd.uniform(60, 3000), rnd.uniform(0, 2 * math.pi)
+        size, angle = rnd.uniform(30, 55), rnd.uniform(0, 2 * math.pi)
         (lat, lon), second = fixes[n]
         east, north = at(size * math.sin(angle), size * math.cos(angle))
         jumped[n] = ((lat + east - LAT, lon + north - LON), second)
     run = saved(jumped, "skiing")
-    assert run.distance_m == pytest.approx(whole.distance_m, rel=1e-3)
+    assert run.distance_m == pytest.approx(whole.distance_m, rel=5e-3)
     assert run.duration_s == whole.duration_s
 
 
-def test_every_sport_has_the_limit_written_for_it() -> None:
+# The most each sport goes, in km/h, and those that keep a runner's 43: said
+# here again, so that a number cannot change alone, and a new sport with a track
+# cannot come in without the choice (track_speeds.py).
+KMH = {
+    "cycling": 90,
+    "mountain_biking": 90,
+    "gravel_biking": 90,
+    "e_biking": 90,
+    "xc_skiing": 90,
+    "skiing": 200,
+    "ski_touring": 200,
+    "sailing": 129.6,
+    "windsurfing": 129.6,
+    "kitesurfing": 129.6,
+    "surfing": 129.6,
+    "paragliding": 180,
+}
+AS_A_RUNNER = {
+    "running",
+    "walking",
+    "hiking",
+    "snowshoeing",
+    "inline_skating",
+    "wheelchair",
+    "alpinism",
+    "paddling",
+    "swimming",
+    "football",
+    "futsal",
+    "basketball",
+    "golf",
+    "tennis",
+    "padel",
+}
+
+
+def test_every_sport_with_a_track_has_its_limit() -> None:
     known = {sport.activity for sport in API_SPORTS if not sport.trackless}
-    assert set(FAST_SPORTS_MPS) <= known
-    for activity in known:
-        expected = FAST_SPORTS_MPS.get(activity, MAX_SPEED_MPS)
-        assert max_speed_mps(activity) == expected >= MAX_SPEED_MPS
-    assert max_speed_mps("a sport of tomorrow") == MAX_SPEED_MPS
+    assert known == KMH.keys() | AS_A_RUNNER
+    assert set(FAST_SPORTS_MPS) == set(KMH)
+    for activity, kmh in KMH.items():
+        assert max_speed_mps(activity) == pytest.approx(kmh / 3.6), activity
+    for activity in [*AS_A_RUNNER, "a sport of tomorrow"]:
+        assert max_speed_mps(activity) == MAX_SPEED_MPS == 12.0, activity
 
 
 def test_on_foot_and_on_skates_the_limit_stays_a_runners() -> None:

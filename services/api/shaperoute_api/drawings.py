@@ -39,7 +39,16 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    FastAPI,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+)
 from psycopg import errors as pg_errors
 from psycopg.rows import DictRow
 from pydantic import (
@@ -87,6 +96,7 @@ from shaperoute_api.reads import (
     Shown,
 )
 from shaperoute_api.recommended import preview
+from shaperoute_api.run_recount import count_again
 from shaperoute_api.run_stats import (
     FlightSplitBody,
     RunStatsBody,
@@ -1223,12 +1233,25 @@ def drawing_routes() -> APIRouter:
         drawings: Annotated[Drawings, Depends(drawings_of)],
         user: Annotated[UserBody, Depends(current_user)],
         request: Request,
+        background: BackgroundTasks,
     ) -> MyDrawingBody:
         before = tagged_before(request, user.id, key)
         kept = drawings.keep(user.id, key, body)
         if kept is None:
             raise HTTPException(404, UNKNOWN_ACTIVITY)
         pushed_tags(request, user, kept, before)
+        # A fast sport that comes only now: its run is counted again, whole,
+        # once this answer has gone (TASK-707, ADR-0511).
+        if body.activity is not None:
+            background.add_task(
+                count_again,
+                request.app.state.recent_runs,
+                drawings.database,
+                drawings.now,
+                user.id,
+                key,
+                body.activity,
+            )
         return kept
 
     @router.get("/users/{public_id}/drawings", responses={404: {"model": ErrorBody}})

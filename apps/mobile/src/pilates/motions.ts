@@ -1,15 +1,20 @@
 import { BRIDGE_BALL } from "../figure/bridgeBall";
 import { BRIDGE_RING } from "../figure/bridgeRing";
 import { DOUBLE_LEG_STRETCH } from "../figure/doubleLegStretch";
+import { ELEPHANT } from "../figure/elephant";
 import { FOOTWORK } from "../figure/footwork";
 import { HUNDRED } from "../figure/hundred";
 import { HUNDRED_RING } from "../figure/hundredRing";
+import { KNEE_STRETCH } from "../figure/kneeStretch";
+import { LEG_CIRCLES_STRAPS } from "../figure/legCirclesStraps";
 import { LEG_LOWERS_BALL } from "../figure/legLowersBall";
 import { LEG_PRESS_BAND } from "../figure/legPressBand";
+import { LONG_STRETCH } from "../figure/longStretch";
 import type { Motion } from "../figure/motion";
 import { ROLL_DOWN_BAND } from "../figure/rollDownBand";
 import { ROLLING_LIKE_A_BALL } from "../figure/rollingLikeABall";
 import { ROLL_UP } from "../figure/rollUp";
+import { RUNNING_IN_PLACE } from "../figure/runningInPlace";
 import { SEATED_ROW } from "../figure/seatedRow";
 import { SHOULDER_BRIDGE } from "../figure/shoulderBridge";
 import { SIDE_KICK } from "../figure/sideKick";
@@ -49,4 +54,9 @@ export const MOTIONS: Readonly<Record<string, Motion>> = {
   seatedRow: SEATED_ROW,
   legPressBand: LEG_PRESS_BAND,
   footwork: FOOTWORK,
+  legCirclesStraps: LEG_CIRCLES_STRAPS,
+  elephant: ELEPHANT,
+  kneeStretch: KNEE_STRETCH,
+  longStretch: LONG_STRETCH,
+  runningInPlace: RUNNING_IN_PLACE,
 };

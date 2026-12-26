@@ -77,7 +77,12 @@ import { enteredIn, keptContest } from "../contest/contestKept";
 import { sendEntry } from "../contest/sendEntry";
 import { t } from "../i18n";
 import { keepOrder, orderOnPhone, syncOrder } from "./drawingOrder";
-import { forgetForDrawing, keepForDrawing, waitingDrawing } from "./drawingOutbox";
+import {
+  forgetForDrawing,
+  keepForDrawing,
+  tellDrawingsPublished,
+  waitingDrawing,
+} from "./drawingOutbox";
 import {
   keepPhoto,
   loadDrawingPhotos,
@@ -86,6 +91,9 @@ import {
   removePhoto,
   syncPhotos,
 } from "./drawingPhotos";
+
+/** For «Feed» (TASK-679): a drawing chosen here, or left on the phone, is out. */
+export { onDrawingsPublished } from "./drawingOutbox";
 
 /** What the owner chose for a run, as a run of «My activities» shows it. */
 export type ChoiceShown =
@@ -478,6 +486,10 @@ export function useDrawingsOf(
     [],
   );
 
+  // Whether others saw each run when its form asked for it (TASK-679): one
+  // hidden from them leaves «Feed» too.
+  const saw = useRef(new Map<string, boolean>());
+
   const choiceOf = useCallback(
     async (runKey: string): Promise<ChoiceShown | null> => {
       if (token === null || owner === null || baseUrl === null) {
@@ -486,11 +498,14 @@ export function useDrawingsOf(
       // What this phone chose and could not send yet is the choice.
       const waiting = waitingDrawing(owner, runKey);
       if (waiting !== null) {
+        // The API may still show them the one before.
+        saw.current.set(runKey, true);
         const { owner: _owner, key: _key, ...choice } = waiting;
         return { kind: "known", choice, waiting: true, photos: [] };
       }
       const outcome = await fetchMyDrawing(baseUrl, token, runKey, { fetchFn, key });
       if (outcome.kind === "ok") {
+        saw.current.set(runKey, isSeen(choiceOfDrawing(outcome.value).visibility));
         // Entered in the monthly challenge: the switch of the form starts on.
         const kept = keptContest();
         const contest = kept === null ? null : themedOf(kept.contest);
@@ -575,6 +590,13 @@ export function useDrawingsOf(
             ...(choice.entry === undefined ? {} : { entry: choice.entry }),
           });
         }
+        // Others see it, or did until now: told with its photos gone, or
+        // left to wait (TASK-679).
+        const seen = isSeen(kept.visibility);
+        if (order !== "session_ended" && (seen || saw.current.get(runKey) === true)) {
+          tellDrawingsPublished();
+        }
+        saw.current.set(runKey, seen);
         // The answer came before the photos went: without the places
         // emptied since, which the API has let go or will.
         const drawing: MyDrawing = {

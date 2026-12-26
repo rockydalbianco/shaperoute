@@ -113,11 +113,6 @@ const NOT_READ_BY_THE_APP = new Set([
   "shape-reading-limits",
   // Bodies the app sends, despite the name.
   "gym-session-heart",
-  // A workout, a session and a swim added from Apple Health (TASK-672
-  // part S): the form that sends them is part A.
-  "gym-session-health",
-  "pool-swim-health",
-  "stretch-session-health",
   "gym-session-stretch",
   "pool-swim-heart",
   "yoga-session",
@@ -137,6 +132,7 @@ const NOT_READ_BY_THE_APP = new Set([
   "sign-in-providers",
   // The safety check-in has no app screen yet (TASK-597 part C reads them).
   "safety-checkin",
+  "safety-checkin-open",
   "safety-contacts",
   "safety-live-view",
   "safety-requests",

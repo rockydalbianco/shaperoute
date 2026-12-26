@@ -14,6 +14,7 @@ import {
   MAX_TARGET_WEEKS,
   type TargetSport,
   distanceStep,
+  ladderOf,
   reachable,
   roundClimb,
   roundDistance,
@@ -143,6 +144,56 @@ export function weeksUntil(startsOn: Date, on: string): number {
   const end = mondayNumber(new Date(year, month - 1, day));
   const start = mondayNumber(startsOn);
   return end < start ? 0 : (end - start) / 7 + 1;
+}
+
+/**
+ * `program` started on another day (TASK-704): toward a date, its weeks are
+ * those up to that date, so the last one stays the target's; the weeks
+ * written by hand stay on their days. Without a date only the start moves.
+ * Null when it cannot start then: after the target's day, more than 24
+ * weeks before it, or with too few weeks left to get there step by step.
+ * A date gone by, on `today`, is no date any more: the plan starts again
+ * with the weeks it has.
+ * On the day it starts already it is the program as it is, whatever its
+ * weeks: a plan kept never changes by itself.
+ */
+export function startingOn(
+  program: GymProgram,
+  startsOn: string,
+  today: string,
+): GymProgram | null {
+  const on = program.target?.on;
+  // YYYY-MM-DD: in the order of the days.
+  if (on === undefined || on < today || startsOn === program.starts_on) {
+    return { ...program, starts_on: startsOn };
+  }
+  const weeks = weeksUntil(dateOf(startsOn), on);
+  if (startsOn > on || weeks > MAX_TARGET_WEEKS) {
+    return null;
+  }
+  const ladder = ladderOf(program);
+  if (weeks < program.weeks && ladder !== null) {
+    const needed = weeksNeeded(ladder.start, ladder.goal);
+    if (needed === null || weeks < needed) {
+      return null;
+    }
+  }
+  const later =
+    (mondayNumber(dateOf(program.starts_on)) - mondayNumber(dateOf(startsOn))) / 7;
+  return {
+    ...program,
+    starts_on: startsOn,
+    weeks,
+    custom: program.custom
+      .map((one) => ({ ...one, week: one.week + later }))
+      .filter((one) => one.week >= 2 && one.week <= weeks),
+  };
+}
+
+/** YYYY-MM-DD as a day on the phone's calendar. */
+function dateOf(iso: string): Date {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(year, month - 1, day);
 }
 
 /** The ISO day of the week (1 Monday) of YYYY-MM-DD. */

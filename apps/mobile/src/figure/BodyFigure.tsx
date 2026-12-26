@@ -99,7 +99,7 @@ function MovingFigure({
           />
         )}
         {tracks.carriage !== null && (
-          <Reformer carriage={tracks.carriage} place={place} />
+          <Reformer carriage={tracks.carriage} straps={pose.straps} place={place} />
         )}
         {pose.trail.map((p, i) => (
           <View

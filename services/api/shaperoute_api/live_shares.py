@@ -67,6 +67,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse
 from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
@@ -135,6 +136,7 @@ SENDS_PER_MINUTE = 20
 UNKNOWN_SHARE = "No live share with this id."
 TOO_MANY_SENDS = "Too many live shares sent in a minute: wait a moment."
 SHARE_ENDED = "This live share has ended: make a new one."
+CHECKIN_OPEN = "A safety check-in is still open: say you are OK first."
 TOO_MANY_SHARES = f"At most {MAX_SHARES_PER_DAY} live shares a day: try again tomorrow."
 TOO_MANY_VIEWS = "Too many requests for this link in a minute: wait a moment."
 POINT_OUT_OF_TIME = "A point is from before the link or from the future."
@@ -394,9 +396,11 @@ def phone_until_sql(share: str) -> str:
 
 
 def viewer_until_sql(viewer: str, share: str, owner: str) -> str:
-    """As contacts_until_sql, for the signed-in viewer `viewer` only: one
-    the warning reached (told_at), still a contact of the owner who said
-    yes. Anybody else, NULL: the share ends at its expires_at."""
+    """As contacts_until_sql, for the signed-in viewer `viewer` only: a
+    contact of this check-in, still one of the owner's who said yes,
+    whether a push reached a phone of theirs or not (without one, the chat
+    and the bell told them). Anybody else, NULL: the share ends at its
+    expires_at."""
     return (
         f"(SELECT c.alerted_at + {_WINDOW_SQL} FROM safety_checkins c"
         " JOIN live_shares x ON x.id = c.share_id"
@@ -404,12 +408,48 @@ def viewer_until_sql(viewer: str, share: str, owner: str) -> str:
         " AND c.closed_at IS NULL"
         " AND x.finished_at IS NULL AND x.stopped_at IS NULL"
         " AND EXISTS (SELECT 1 FROM safety_checkin_contacts cc"
-        f" WHERE cc.share_id = c.share_id AND cc.contact_user_id = {viewer}"
-        " AND cc.told_at IS NOT NULL)"
+        f" WHERE cc.share_id = c.share_id AND cc.contact_user_id = {viewer})"
         " AND EXISTS (SELECT 1 FROM safety_contacts sc"
         f" WHERE sc.owner_id = {owner} AND sc.contact_user_id = {viewer}"
         " AND sc.accepted_at IS NOT NULL AND sc.declined_at IS NULL))"
     )
+
+
+class CheckinOpen(Exception):
+    """A new share while a safety check-in of the account is still open
+    (TASK-597, the user's choice of 2026-12-23): nothing closes it but its
+    owner's yes. The app asks «Are you OK?», ends that one with DELETE
+    /me/live-shares/{share_id}/checkin, and asks for the share again."""
+
+    def __init__(self, share_id: UUID) -> None:
+        super().__init__(CHECKIN_OPEN)
+        self.share_id = share_id
+
+
+class CheckinOpenDetail(BaseModel):
+    """Its own code, not one of schemas.ErrorCode: that file is in the
+    engine the phone carries, which has nothing to do with this."""
+
+    code: Literal["checkin_open"] = "checkin_open"
+    message: str = CHECKIN_OPEN
+    share_id: str
+
+
+class CheckinOpenBody(BaseModel):
+    """409 checkin_open: fixtures/safety-checkin-open.json."""
+
+    error: CheckinOpenDetail
+
+
+def checkin_open_answer(_: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, CheckinOpen)
+    detail = CheckinOpenDetail(share_id=str(exc.share_id))
+    return JSONResponse(
+        status_code=409, content=CheckinOpenBody(error=detail).model_dump()
+    )
+
+
+CHECKIN_OPEN_ANSWER: dict[int | str, dict[str, Any]] = {409: {"model": CheckinOpenBody}}
 
 
 def insert_share(
@@ -420,12 +460,15 @@ def insert_share(
     planned_live_id: UUID | None = None,
 ) -> LiveShareCreatedBody:
     """A new share in the transaction of `conn`: at most MAX_SHARES_PER_DAY a
-    day, and the account's shares of activities never finished stop. A
+    day, and the account's shares of activities never finished stop, but
+    CheckinOpen while one of them has a safety check-in still open. A
     planned live (TASK-468 part A2a) starts its share here too."""
     token = secrets.token_urlsafe(TOKEN_BYTES) if body.link else None
     pool = body.pool_length_m if body.activity == "swimming" else None
-    # One account's links change one at a time: the count is right.
-    conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (user_id,))
+    # One account's links change one at a time: the count is right. Not
+    # FOR UPDATE: a message of theirs with a live checks its sender's row
+    # while it holds the share, and the two would wait for each other.
+    conn.execute("SELECT 1 FROM users WHERE id = %s FOR NO KEY UPDATE", (user_id,))
     made = conn.execute(
         "SELECT count(*) AS n FROM live_shares"
         " WHERE user_id = %s AND created_at > %s",
@@ -435,8 +478,7 @@ def insert_share(
     if made["n"] >= MAX_SHARES_PER_DAY:
         raise AccountError(429, "too_many_requests", TOO_MANY_SHARES)
     # The links of earlier activities never finished: one at a time. Also
-    # one past its end that a safety check-in keeps (phone_until_sql): a new
-    # recording would leave its contacts a position that no longer moves.
+    # one past its end that a safety check-in keeps (phone_until_sql).
     open_ids = [
         r["id"]
         for r in conn.execute(
@@ -449,6 +491,18 @@ def insert_share(
             (user_id, now),
         ).fetchall()
     ]
+    # Read once the shares are locked, as arming and the round lock them: a
+    # check-in is there or not, never about to be. One past its share's end
+    # too: that share is never stopped here, so it still reads «expired» and
+    # nobody learns there was a check-in.
+    watched = conn.execute(
+        "SELECT c.share_id FROM safety_checkins c WHERE c.share_id = ANY(%s)"
+        " AND c.state IN ('armed', 'asking', 'alerted')"
+        " ORDER BY c.armed_at DESC, c.share_id LIMIT 1",
+        (open_ids,),
+    ).fetchone()
+    if watched is not None:
+        raise CheckinOpen(watched["share_id"])
     for share_id in open_ids:
         _stop(conn, share_id, now)
     row = conn.execute(
@@ -861,7 +915,7 @@ VIEW_HEADERS = {
 def live_share_routes() -> APIRouter:
     router = APIRouter(tags=["live"], responses=ACCOUNT_ERRORS)
 
-    @router.post("/me/live-shares", status_code=201)
+    @router.post("/me/live-shares", status_code=201, responses=CHECKIN_OPEN_ANSWER)
     def create_live_share(
         body: LiveShareRequestBody, shares: Shares, user: Me
     ) -> LiveShareCreatedBody:
@@ -1001,6 +1055,7 @@ def install_live_shares(app: FastAPI) -> None:
         sweep = LiveShareSweep(LiveShares(accounts.database, accounts.now))
         app.state.live_share_sweep = sweep
         _around_lifespan(app, sweep)
+    app.add_exception_handler(CheckinOpen, checkin_open_answer)
     app.include_router(live_share_routes())
     # The planned lives (TASK-468 part A2a) are mounted from here, so
     # app.py stays as it is; imported here, as they import this module.

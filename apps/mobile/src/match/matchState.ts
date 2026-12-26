@@ -23,6 +23,7 @@ import {
   undoWhistle,
   withOwnPoints,
 } from "./play/liveScore";
+import { placeOfTap, type SentPeriod } from "./tapTimes";
 
 /**
  * A football or five-a-side match as it goes (TASK-552 part B3, ADR-0436):
@@ -60,6 +61,11 @@ export type MatchUnderWay = {
   sport: MatchSport;
   /** When the sheet opened, at the start of the recording. */
   startedMs: number;
+  /** The time of the recording's first fix, kept as it comes (TASK-700):
+   * the match is that recording's even when the GPS took more than
+   * BEFORE_FIRST_FIX_MS after the sheet (a sports hall). Absent in a match
+   * kept before, and before the first fix. */
+  firstFixMs?: number;
   /** False until «Done» on the sheet before the whistle. */
   set: boolean;
   setup: MatchSetup;
@@ -135,6 +141,9 @@ export function belongsToRun(
 ): boolean {
   if (firstMs === null || lastMs === null) {
     return match.endedMs === null && nowMs - match.startedMs <= BEFORE_FIRST_FIX_MS;
+  }
+  if (match.firstFixMs === firstMs) {
+    return true;
   }
   return match.startedMs >= firstMs - BEFORE_FIRST_FIX_MS && match.startedMs <= lastMs;
 }
@@ -480,29 +489,26 @@ export function matchRequest(
   runEndMs: number,
 ): MatchRequest {
   const halves = endMatch(match, runEndMs)
-    .halves.map((half) => {
+    .halves.map((half, index): SentPeriod => {
       const from = Math.min(Math.max(half.fromMs, runStartMs), runEndMs);
       const to = Math.min(
         half.toMs ?? runEndMs,
         runEndMs,
         from + MATCH_HALF_MAX_S * 1000,
       );
-      return { fromMs: from, toMs: to };
+      return { fromMs: from, toMs: to, index, cutMs: from - half.fromMs };
     })
     .filter((half) => half.toMs > half.fromMs);
   const events = match.events.map((event) => {
-    const at = event.atMs;
-    const index =
-      at === null
-        ? -1
-        : halves.findIndex((half) => at >= half.fromMs && at <= half.toMs);
-    if (at === null || index === -1) {
+    // The minute of the second half counts on from the first (TASK-700).
+    const place = placeOfTap(event.atMs, halves, true);
+    if (place === null) {
       return { kind: event.kind, half: null, second: null };
     }
     return {
       kind: event.kind,
-      half: (index + 1) as 1 | 2,
-      second: round3((at - halves[index].fromMs) / 1000),
+      half: place.period as 1 | 2,
+      second: round3(place.secondMs / 1000),
     };
   });
   return {

@@ -8,8 +8,9 @@ import { ExerciseFigureBox, FIGURE_BOX } from "./ExerciseFigureBox";
 import { historyKey } from "./exerciseHistory";
 import type { Entry } from "./setKinds";
 
-/** The width of a tile: its figure's square and room for the name. */
-const TILE = FIGURE_BOX + space.xxl;
+/** The width of a tile: its figure's square and room for the name, which in
+ * three lines, as in the grid, is whole for nearly every exercise. */
+const TILE = FIGURE_BOX + space.xxl + space.lg;
 
 /**
  * «Recent» over the groups of «+ Exercise» (TASK-653): the
@@ -53,7 +54,7 @@ export function RecentExercisesRow({
               exercise={"exercise" in entry ? entry.exercise : undefined}
               still
             />
-            <Text style={styles.name} numberOfLines={2}>
+            <Text style={styles.name} numberOfLines={3}>
               {exerciseName(entry, language)}
             </Text>
           </Pressable>

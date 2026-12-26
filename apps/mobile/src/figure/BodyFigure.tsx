@@ -6,6 +6,7 @@ import { figureColour } from "../theme/figureColours";
 import { ArmPart, BackPart, HeadPart, LegPart, type Place } from "./BodyParts";
 import { type Motion, tracksOf } from "./motion";
 import { Reformer } from "./Reformer";
+import { BandLine, RoundTool } from "./Tools";
 import { useMotionClock } from "./useMotionClock";
 
 /**
@@ -98,7 +99,7 @@ function MovingFigure({
           />
         )}
         {tracks.carriage !== null && (
-          <Reformer carriage={tracks.carriage} place={place} />
+          <Reformer carriage={tracks.carriage} straps={pose.straps} place={place} />
         )}
         {pose.trail.map((p, i) => (
           <View
@@ -116,7 +117,16 @@ function MovingFigure({
         ))}
         <ArmPart arm={tracks.armFar} place={place} far />
         {tracks.legFar !== null && <LegPart leg={tracks.legFar} place={place} far />}
+        {tracks.ring !== null && (
+          <RoundTool tool="ring" track={tracks.ring} place={place} />
+        )}
+        {tracks.ball !== null && (
+          <RoundTool tool="ball" track={tracks.ball} place={place} />
+        )}
         {pose.legsInFront ? [back, leg] : [leg, back]}
+        {tracks.bands.map((band, i) => (
+          <BandLine key={i} track={band} place={place} />
+        ))}
         <HeadPart
           neck={tracks.neck}
           facing={pose.facing}

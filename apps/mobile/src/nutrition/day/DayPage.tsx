@@ -85,12 +85,12 @@ type Open = { meal: Meal; index: number | null; photo?: boolean };
 type Sheet = "target" | "energy" | "weight" | "weigh-in" | "water" | "photo-list";
 
 /**
- * The new «Diary» (TASK-694 part A1, ADR-0502), off until
- * NUTRITION_LOOK_ON: the day and its week over the rings with what is
- * «Left», the water and the weight, and the four meals in one card. It
- * shows and writes what `DiaryView.tsx` does, with the same functions and
- * under the same rules (its notes say them): only the page is another, and
- * «Add food» with it (part A2, `add/AddFoodPage.tsx`).
+ * The new «Diary» (TASK-694 part A1, ADR-0502), with NUTRITION_LOOK_ON:
+ * the day and its week over the rings with what is «Left», the water and
+ * the weight, and the four meals in one card. It shows and writes what
+ * `DiaryView.tsx` does, with the same functions and under the same rules
+ * (its notes say them): only the page is another, and «Add food» with it
+ * (part A2, `add/AddFoodPage.tsx`).
  */
 export function DayPage({ today, now, onLogIn, handle }: Props) {
   const language = useLanguage();

@@ -73,8 +73,9 @@ def test_stretching_is_a_sport_without_a_track_after_the_gym() -> None:
     sport = SPORTS_BY_ACTIVITY["stretching"]
     assert sport.trackless and not sport.record_only
     assert sport.zones is None and sport.bests is None
-    # A yoga session after it, on the same engine (TASK-531 part B1).
-    assert TRACKLESS_ACTIVITIES == ("gym", "stretching", "yoga")
+    # A yoga session after it, on the same engine (TASK-531 part B1), and a
+    # pilates session after that (TASK-676 part A).
+    assert TRACKLESS_ACTIVITIES == ("gym", "stretching", "yoga", "pilates")
     assert "stretching" not in RECORD_ACTIVITIES
 
 
@@ -193,7 +194,7 @@ def test_a_session_goes_without_a_track_and_a_run_still_needs_one(
             conn.execute(
                 "INSERT INTO runs (user_id, key, track, started_at, distance_m,"
                 " duration_s, created_at, activity) VALUES"
-                " (%s, 'abcdefgh12345678', NULL, now(), 0, 60, now(), 'running')",
+                " (%s, 'abcdefgh12345678', NULL, now(), 0, 60, now(), 'hiking')",
                 (row["user_id"],),
             )
 

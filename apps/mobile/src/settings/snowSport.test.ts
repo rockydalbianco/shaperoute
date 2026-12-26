@@ -98,8 +98,15 @@ test("a day on the snow is saved as its own activity, the others as their route"
   expect(runActivityOf("stretch")).toBe("stretching");
   // And a yoga session (TASK-531 part B2).
   expect(runActivityOf("yoga")).toBe("yoga");
+  // And a pilates session (TASK-676 part B).
+  expect(runActivityOf("pilates")).toBe("pilates");
   for (const sport of EVERY.filter(
-    (id) => !isRecordOnly(id) && id !== "gym" && id !== "stretch" && id !== "yoga",
+    (id) =>
+      !isRecordOnly(id) &&
+      id !== "gym" &&
+      id !== "stretch" &&
+      id !== "yoga" &&
+      id !== "pilates",
   )) {
     expect(runActivityOf(sport)).toBe(activityOf(sport));
   }

@@ -53,6 +53,8 @@ export const FAMILY_OF: { readonly [S in Sport]: SportFamily } = {
   stretch: "other",
   // A yoga session (TASK-531), after the stretching.
   yoga: "other",
+  // A pilates session (TASK-676), after the yoga.
+  pilates: "other",
 };
 
 export function familyOf(sport: Sport): SportFamily {

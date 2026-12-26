@@ -43,7 +43,9 @@ import { profileOf } from "../sports";
  * match, a five-a-side match, a basketball game, a round of golf, a tennis
  * or a padel match («Football», «Five-a-side», «Basketball», «Golf»,
  * «Tennis», «Padel», TASK-552 part B1, ADR-0436) is recorded without a
- * shape, «Soon» until the six are turned on together. */
+ * shape, «Soon» until the six are turned on together. A pilates session
+ * («Pilates», TASK-676 part B, ADR-0492) has no route and no GPS, as a yoga
+ * session: «Soon» until part E. */
 export type Sport =
   | "run"
   | "bike"
@@ -74,7 +76,8 @@ export type Sport =
   | "golf"
   | "tennis"
   | "padel"
-  | "yoga";
+  | "yoga"
+  | "pilates";
 
 export type SportOption = {
   id: Sport;
@@ -139,6 +142,7 @@ const ACTIVITY: { readonly [S in Sport]?: RunActivity } = {
   tennis: "tennis",
   padel: "padel",
   yoga: "yoga",
+  pilates: "pilates",
 };
 
 /** A sport of «Settings» as its profile says it (TASK-376 part B3c,
@@ -259,6 +263,11 @@ export const ALL_SPORTS: readonly SportOption[] = [
   // the user says yes on the screens: turning it on is a small PR of its
   // own (part B4).
   fromProfile("yoga", true),
+  // A pilates session, saved as "pilates" without a track by the same
+  // endpoint (TASK-676 part B, ADR-0492). «Soon» until the server has part A
+  // and its migration 0137, its screen is in (part D) and the user says yes
+  // on it: part E turns it on.
+  fromProfile("pilates", false),
 ];
 
 /** The sports offered only once «Settings» has them ready. */
@@ -458,7 +467,9 @@ export function withoutRouteLabel(sport: Sport): string {
       // No route to stretch (TASK-475): the routine chosen on «Draw».
       return t("Start stretching");
     case "yoga":
-      // No route for a practice (TASK-531): its own pages start it.
+    case "pilates":
+      // No route for a practice (TASK-531) nor for a pilates session
+      // (TASK-676): their own pages start them.
       return t("Start");
     case "paragliding":
       // No shapes in the air yet (TASK-305 parts R): the flight only.

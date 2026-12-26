@@ -43,6 +43,10 @@ export const SLEEVE = 0.45;
 export type Arm = { shoulder: Point; elbow: Point; hand: Point };
 export type Leg = { hip: Point; knee: Point; ankle: Point; foot: number };
 
+/** A ring or a ball at one moment: its middle, half its two sizes as they are
+ * seen, and how it leans. */
+export type Round = { at: Point; turn: number; wide: number; tall: number };
+
 /** The body at one moment. */
 export type Body = {
   /** The hip, two points of the back and its top. */
@@ -61,6 +65,11 @@ export type Body = {
   back?: number;
   /** The hip's place along the reformer. */
   carriage?: number;
+  /** What it holds, in every moment of the cycle or in none. */
+  ring?: Round;
+  ball?: Round;
+  /** A band or a strap, from a point to another. */
+  bands?: readonly { from: Point; to: Point }[];
 };
 
 export type Motion = {
@@ -83,6 +92,8 @@ export type Motion = {
   /** The mat, seen from its side or, lying on the side, from above. */
   mat?: { left: number; right: number; top: number; bottom: number };
   reformer?: boolean;
+  /** With the straps, which come from a post behind the head. */
+  straps?: boolean;
   /** Where the hand or the foot passes. */
   trail: readonly Point[];
   at: (t: number) => Body;
@@ -193,6 +204,25 @@ function pointing(from: readonly Point[], turns: readonly number[], length: numb
   );
 }
 
+/** A ring or a ball along the cycle. */
+export type RoundTrack = {
+  x: number[];
+  y: number[];
+  turn: number[];
+  wide: number[];
+  tall: number[];
+};
+
+function round(rounds: readonly Round[]): RoundTrack {
+  return {
+    x: rounds.map(({ at }) => at.x),
+    y: rounds.map(({ at }) => at.y),
+    turn: rounds.map(({ turn }) => turn),
+    wide: rounds.map(({ wide }) => wide),
+    tall: rounds.map(({ tall }) => tall),
+  };
+}
+
 export type LegTracks = { thigh: Track; shin: Track; foot: Track };
 export type ArmTracks = { upper: Track; lower: Track };
 export type Tracks = {
@@ -207,6 +237,9 @@ export type Tracks = {
   /** The yellow of the back; null in an exercise where it does not work. */
   spine: number[] | null;
   carriage: number[] | null;
+  ring: RoundTrack | null;
+  ball: RoundTrack | null;
+  bands: Track[];
 };
 
 /**
@@ -254,6 +287,8 @@ export function tracksOf(motion: Motion, moments = MOMENTS): Tracks {
   const bodies = moments.map(motion.at);
   const curves = bodies.map(backCurve);
   const far = bodies.flatMap((b) => (b.legFar === undefined ? [] : [b.legFar]));
+  const rings = bodies.flatMap((b) => (b.ring === undefined ? [] : [b.ring]));
+  const balls = bodies.flatMap((b) => (b.ball === undefined ? [] : [b.ball]));
   const carriage = bodies.flatMap((b) =>
     b.carriage === undefined ? [] : [b.carriage],
   );
@@ -279,6 +314,14 @@ export function tracksOf(motion: Motion, moments = MOMENTS): Tracks {
       ? bodies.map((b) => glow(b.back ?? 0))
       : null,
     carriage: carriage.length === bodies.length ? carriage : null,
+    ring: rings.length === bodies.length ? round(rings) : null,
+    ball: balls.length === bodies.length ? round(balls) : null,
+    bands: (bodies[0].bands ?? []).map((_, i) =>
+      limb(
+        bodies.map((b) => (b.bands ?? [])[i].from),
+        bodies.map((b) => (b.bands ?? [])[i].to),
+      ),
+    ),
   };
 }
 

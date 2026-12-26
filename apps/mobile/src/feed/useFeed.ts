@@ -3,7 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { sessionEnded } from "../account/messages";
 import { fetchFeed } from "../api/feed";
+import { useCommentsDoor } from "../social/commentsDoor";
+import { feedRead, nextTurn } from "../social/drawingCounts";
+import { publishedSince } from "../social/drawingOutbox";
 import { useFollowsDoor } from "../social/followsDoor";
+import { useReactionsDoor } from "../social/reactionsDoor";
 import {
   forgetSavedFeed,
   reopenSavedFeed,
@@ -45,6 +49,14 @@ export type Feed = {
   refreshing: boolean;
   /** Reads the first page again. */
   refresh: () => void;
+  /**
+   * Reads the first page again, unseen, when the one that shows is
+   * `FEED_OLD_MS` old or more, or a drawing was published after it (TASK-679):
+   * the list stays until the new one comes, and when it does not. `free` is
+   * asked now and when it comes: nothing changes under who is reading further
+   * down.
+   */
+  refreshIfOld: (free: () => boolean) => void;
   /** Reads the next page, when there is one and none is on its way. */
   more: () => void;
 };
@@ -53,15 +65,41 @@ const OFF: FeedShown = { kind: "off" };
 const LOADING: FeedShown = { kind: "loading" };
 const FAILED: FeedShown = { kind: "failed" };
 
-type Options = { fetchFn?: typeof fetch; key?: string | null };
+/** How old the page that shows may be, in milliseconds, before the app back
+ * from the background reads it again by itself (TASK-679). */
+export const FEED_OLD_MS = 15 * 60_000;
+
+type Options = {
+  fetchFn?: typeof fetch;
+  key?: string | null;
+  /** The clock: the tests give a fixed one. */
+  now?: () => number;
+};
 
 /** What was read, with the token it was read with: another account's
  * feed is not this one's. */
-type Read = { token: string; shown: FeedShown };
+type Read = {
+  token: string;
+  shown: FeedShown;
+  /** When its first page came, and the turn it was asked at
+   * (drawingCounts.ts); none for the one kept on the phone from before. */
+  came?: { at: number; turn: number };
+};
 
 // The last read of each tab, kept while the app is open: «Feed» is built
 // again after a drawing on the map, and shows what it had without asking again.
 const kept = new Map<FeedFilter, Read>();
+
+/** The page read is from `FEED_OLD_MS` ago or more, or a drawing was
+ * published after it was asked. */
+function isOld({ came }: Read, nowMs: number): boolean {
+  if (came === undefined) {
+    return true;
+  }
+  const age = nowMs - came.at;
+  // Below zero the phone's clock went back: nobody knows how old it is.
+  return age < 0 || age >= FEED_OLD_MS || publishedSince(came.turn);
+}
 
 /** Forgets the reads kept, and the pages on the phone: for the tests. */
 export function forgetFeed(): void {
@@ -95,7 +133,8 @@ function savedShown(page: SavedPage): FeedShown {
  * off; when the first page does not come it has failed, and a pull asks again.
  * The first page of the account is kept on the phone (TASK-502): the tab
  * shows it at once, and in place of a failure, until the page read now
- * comes; the account gone, it goes.
+ * comes; the account gone, it goes. Each page read also brings up to date the
+ * reactions and the comments the open posts share (TASK-679, `feedRead`).
  */
 export function useFeed(
   active: boolean,
@@ -106,11 +145,14 @@ export function useFeed(
   const { state, sessionEnded: endSession } = account;
   const token = state.status === "signedIn" ? state.session.token : null;
   const owner = state.status === "signedIn" ? state.session.user.id : null;
-  const { fetchFn, key } = options;
+  const { fetchFn, key, now = Date.now } = options;
+  const reactionsDoor = useReactionsDoor();
+  const commentsDoor = useCommentsDoor();
   const [read, setRead] = useState<Read | null>(kept.get(filter) ?? null);
   const [refreshing, setRefreshing] = useState(false);
   // The request on its way: its answer is the only one kept.
   const asking = useRef(0);
+  const readingFirst = useRef(false);
   const loadingMore = useRef(false);
   // The token the first page was asked for: once per account.
   const askedFor = useRef<string | null>(kept.get(filter)?.token ?? null);
@@ -133,23 +175,39 @@ export function useFeed(
   }, [owner, filter]);
 
   const first = useCallback(
-    (of: string, url: string, pull: boolean, whose: number | null) => {
+    (
+      of: string,
+      url: string,
+      pull: boolean,
+      whose: number | null,
+      // A read nobody asked for: whether its page may still take the place
+      // of the list when it comes.
+      unseen?: () => boolean,
+    ) => {
       const request = ++asking.current;
+      const turn = nextTurn();
+      readingFirst.current = true;
       loadingMore.current = false;
       askedFor.current = of;
-      if (pull) {
+      if (pull && unseen === undefined) {
         setRefreshing(true);
       }
       void fetchFeed(url, of, { filter }, { fetchFn, key }).then((outcome) => {
         if (request !== asking.current) {
           return;
         }
+        readingFirst.current = false;
         setRefreshing(false);
         if (outcome.kind === "ok") {
+          if (unseen !== undefined && (!unseen() || loadingMore.current)) {
+            return;
+          }
+          feedRead(reactionsDoor, commentsDoor, outcome.value.posts, turn);
           const followsAnyone = outcome.value.follows_anyone;
           const filtered = outcome.value.filter === filter;
           setRead({
             token: of,
+            came: { at: now(), turn },
             shown: {
               kind: "ready",
               posts: outcome.value.posts,
@@ -182,7 +240,7 @@ export function useFeed(
         );
       });
     },
-    [endSession, fetchFn, filter, key],
+    [commentsDoor, endSession, fetchFn, filter, key, now, reactionsDoor],
   );
 
   useEffect(() => {
@@ -201,6 +259,25 @@ export function useFeed(
     }
   }, [apiUrl, first, owner, token]);
 
+  const refreshIfOld = useCallback(
+    (free: () => boolean) => {
+      if (
+        token !== null &&
+        apiUrl !== null &&
+        read !== null &&
+        read.token === token &&
+        read.shown.kind === "ready" &&
+        !readingFirst.current &&
+        !loadingMore.current &&
+        free() &&
+        isOld(read, now())
+      ) {
+        first(token, apiUrl, true, owner, free);
+      }
+    },
+    [apiUrl, first, now, owner, read, token],
+  );
+
   const more = useCallback(() => {
     if (
       token === null ||
@@ -214,6 +291,7 @@ export function useFeed(
       return;
     }
     const request = asking.current;
+    const turn = nextTurn();
     const { next } = read.shown;
     loadingMore.current = true;
     void fetchFeed(apiUrl, token, { cursor: next, filter }, { fetchFn, key }).then(
@@ -224,10 +302,11 @@ export function useFeed(
         loadingMore.current = false;
         if (outcome.kind === "ok") {
           const { posts, next: after } = outcome.value;
+          feedRead(reactionsDoor, commentsDoor, posts, turn);
           setRead((was) =>
             was !== null && was.token === token && was.shown.kind === "ready"
               ? {
-                  token,
+                  ...was,
                   shown: {
                     ...was.shown,
                     posts: [...was.shown.posts, ...posts],
@@ -245,12 +324,22 @@ export function useFeed(
         }
         setRead((was) =>
           was !== null && was.token === token && was.shown.kind === "ready"
-            ? { token, shown: { ...was.shown, moreFailed: true } }
+            ? { ...was, shown: { ...was.shown, moreFailed: true } }
             : was,
         );
       },
     );
-  }, [apiUrl, endSession, fetchFn, filter, key, read, token]);
+  }, [
+    apiUrl,
+    commentsDoor,
+    endSession,
+    fetchFn,
+    filter,
+    key,
+    reactionsDoor,
+    read,
+    token,
+  ]);
 
   const signedIn = token !== null && apiUrl !== null;
   // Nothing read for this account yet: the first page is on its way, or
@@ -263,7 +352,7 @@ export function useFeed(
         ? (savedView ?? LOADING)
         : OFF;
   return useMemo(
-    () => ({ shown, signedIn, refreshing, refresh, more }),
-    [shown, signedIn, refreshing, refresh, more],
+    () => ({ shown, signedIn, refreshing, refresh, refreshIfOld, more }),
+    [shown, signedIn, refreshing, refresh, refreshIfOld, more],
   );
 }

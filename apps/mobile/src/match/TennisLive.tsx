@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import type { Track } from "../navigation/trackRecorder";
+import { freshStart, runSpan, useFirstFixKept } from "./runSpan";
 import {
   color,
   fontSize,
@@ -56,13 +57,6 @@ import { startCourtIndoor } from "./useCourtIndoor";
  * each change (tennisStore.ts): an app closed in the middle finds it again.
  */
 
-function firstAndLast(track: Track): [number | null, number | null] {
-  const { fixes } = track;
-  return fixes.length === 0
-    ? [null, null]
-    : [fixes[0].timeMs, fixes[fixes.length - 1].timeMs];
-}
-
 type Update = (change: (match: TennisUnderWay) => TennisUnderWay) => void;
 
 /** The match of this recording, kept at each change: the one in the file
@@ -74,7 +68,7 @@ export function useTennisUnderWay(
 ): [TennisUnderWay, Update] {
   const [match, setMatch] = useState<TennisUnderWay>(() => {
     const kept = loadTennisMatch();
-    const [first, last] = firstAndLast(track);
+    const [first, last] = runSpan(track, now());
     if (
       kept !== null &&
       kept.sport === sport &&
@@ -86,7 +80,7 @@ export function useTennisUnderWay(
       saveTennisMatch(resumed);
       return resumed;
     }
-    const fresh = newTennis(sport, now());
+    const fresh = newTennis(sport, freshStart(track, now()));
     saveTennisMatch(fresh);
     return fresh;
   });
@@ -99,6 +93,7 @@ export function useTennisUnderWay(
       return next;
     });
   }, []);
+  useFirstFixKept(track, match, update);
   return [match, update];
 }
 

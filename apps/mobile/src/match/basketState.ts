@@ -18,6 +18,7 @@ import {
   undoWhistle,
   withOwnPoints,
 } from "./play/liveScore";
+import { placeOfTap, type SentPeriod } from "./tapTimes";
 
 /**
  * A basketball match as it goes (TASK-552 part D2a, ADR-0436, part 0
@@ -67,6 +68,11 @@ export type BasketUnderWay = {
   sport: "basketball";
   /** When the sheet opened, at the start of the recording. */
   startedMs: number;
+  /** The time of the recording's first fix, kept as it comes (TASK-700):
+   * the match is that recording's even when the GPS took more than
+   * BEFORE_FIRST_FIX_MS after the sheet (a sports hall). Absent in a match
+   * kept before, and before the first fix. */
+  firstFixMs?: number;
   /** False until «Done» on the sheet before the whistle. */
   set: boolean;
   setup: BasketSetup;
@@ -133,6 +139,9 @@ export function basketBelongsToRun(
 ): boolean {
   if (firstMs === null || lastMs === null) {
     return match.endedMs === null && nowMs - match.startedMs <= BEFORE_FIRST_FIX_MS;
+  }
+  if (match.firstFixMs === firstMs) {
+    return true;
   }
   return match.startedMs >= firstMs - BEFORE_FIRST_FIX_MS && match.startedMs <= lastMs;
 }
@@ -442,30 +451,27 @@ export function basketRequest(
   runEndMs: number,
 ): CourtMatchRequest {
   const quarters = endBasket(match, runEndMs)
-    .quarters.map((quarter) => {
+    .quarters.map((quarter, index): SentPeriod => {
       const from = Math.min(Math.max(quarter.fromMs, runStartMs), runEndMs);
       const to = Math.min(
         quarter.toMs ?? runEndMs,
         runEndMs,
         from + RULES.maxPeriodS * 1000,
       );
-      return { fromMs: from, toMs: to };
+      return { fromMs: from, toMs: to, index, cutMs: from - quarter.fromMs };
     })
     .filter((quarter) => quarter.toMs > quarter.fromMs)
     .slice(0, RULES.maxPeriods);
   const events = match.events.slice(0, MATCH_EVENTS_MAX).map((event) => {
-    const at = event.atMs;
-    const index =
-      at === null
-        ? -1
-        : quarters.findIndex((quarter) => at >= quarter.fromMs && at <= quarter.toMs);
-    if (at === null || index === -1) {
+    // No minute that a late first fix would make wrong (TASK-700).
+    const place = placeOfTap(event.atMs, quarters, false);
+    if (place === null) {
       return { kind: event.kind, period: null, second: null };
     }
     return {
       kind: event.kind,
-      period: index + 1,
-      second: round3((at - quarters[index].fromMs) / 1000),
+      period: place.period,
+      second: round3(place.secondMs / 1000),
     };
   });
   return {

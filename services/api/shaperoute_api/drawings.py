@@ -39,7 +39,16 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    FastAPI,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+)
 from psycopg import errors as pg_errors
 from psycopg.rows import DictRow
 from pydantic import (
@@ -87,6 +96,7 @@ from shaperoute_api.reads import (
     Shown,
 )
 from shaperoute_api.recommended import preview
+from shaperoute_api.run_recount import count_again
 from shaperoute_api.run_stats import (
     FlightSplitBody,
     RunStatsBody,
@@ -95,6 +105,7 @@ from shaperoute_api.run_stats import (
 )
 from shaperoute_api.schemas import ErrorBody
 from shaperoute_api.sleep_seen import SEEN_SLEEP_SQL, SleepSummaryBody, seen_sleep
+from shaperoute_api.sport_corrected import sport_changed
 
 # A shorter track is a rounding of a fix, not a drawing.
 MIN_LEFT_M = 1.0
@@ -926,9 +937,10 @@ class Drawings:
 
     def keep(
         self, user_id: int, key: str, body: DrawingRequestBody
-    ) -> MyDrawingBody | None:
-        """The run's drawing as `body` wants it; None: no such run. 422 for a
-        field refused, or a run too short to publish."""
+    ) -> tuple[MyDrawingBody, bool] | None:
+        """The run's drawing as `body` wants it, and whether the run is of
+        another sport now; None: no such run. 422 for a field refused, or a run
+        too short to publish."""
         title = checked_title(body.title)
         visibility = body.chosen()
         description = checked_description(body.description)
@@ -1039,7 +1051,8 @@ class Drawings:
                             for position, tagged_id in enumerate(tagged, start=1)
                         ],
                     )
-                return _mine_of_run(conn, run["id"])
+                other_sport = body.activity not in (None, run["activity"])
+                return _mine_of_run(conn, run["id"]), other_sport
         except pg_errors.ForeignKeyViolation:
             # A member tagged deleted its account while this was written.
             raise AccountError(422, "invalid_request", TAG_UNKNOWN) from None
@@ -1223,12 +1236,36 @@ def drawing_routes() -> APIRouter:
         drawings: Annotated[Drawings, Depends(drawings_of)],
         user: Annotated[UserBody, Depends(current_user)],
         request: Request,
+        background: BackgroundTasks,
     ) -> MyDrawingBody:
         before = tagged_before(request, user.id, key)
-        kept = drawings.keep(user.id, key, body)
-        if kept is None:
+        written = drawings.keep(user.id, key, body)
+        if written is None:
             raise HTTPException(404, UNKNOWN_ACTIVITY)
+        kept, other_sport = written
         pushed_tags(request, user, kept, before)
+        # A fast sport that comes only now, or is corrected: its run is counted
+        # again, whole, once this answer has gone (TASK-707, ADR-0511).
+        if body.activity is not None:
+            background.add_task(
+                count_again,
+                request,
+                drawings.database,
+                drawings.now,
+                user.id,
+                key,
+                body.activity,
+            )
+        # And what its first sport made of it: «Play», its bests, its weather.
+        if other_sport:
+            background.add_task(
+                sport_changed,
+                drawings.database,
+                drawings.now,
+                getattr(request.app.state, "ski_dir", None),
+                user.id,
+                key,
+            )
         return kept
 
     @router.get("/users/{public_id}/drawings", responses={404: {"model": ErrorBody}})

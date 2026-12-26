@@ -314,6 +314,20 @@ def test_a_route_request_checks_its_word(
         RouteRequest(**{"start": TRENTO, "distance_m": 15000, **fields})
 
 
+@pytest.mark.parametrize("letters", [9, 30, 5000])
+def test_a_word_too_long_is_refused_before_it_is_composed(
+    letters: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The ways to join its letters can double with each one (TASK-707): 30 of
+    # them are hours of work, so `compose` fails here and is never waited for.
+    def compose(*args: object, **kwargs: object) -> None:
+        raise AssertionError("a word too long must never be composed")
+
+    monkeypatch.setattr("route_engine.models.compose", compose)
+    with pytest.raises(InvalidRequestError, match=f"at most 8 letters, got {letters}$"):
+        RouteRequest(start=TRENTO, distance_m=15000, word="H" * letters)
+
+
 def test_a_route_request_is_named_by_its_word_in_capitals() -> None:
     request = RouteRequest(start=TRENTO, distance_m=12000, word=" ciao ")
     assert request.shape is None

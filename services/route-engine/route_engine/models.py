@@ -249,16 +249,18 @@ def check_distance(distance_m: int, activity: str = "running") -> None:
 
 
 def check_word(word: str, distance_m: int) -> None:
-    """Letters the alphabet has, not too many, and enough distance for
-    each (words.MAX_WORD_LETTERS, words.LETTER_DISTANCE_M)."""
-    try:
-        letters = len(compose(word).letters)
-    except InvalidWordError as exc:
-        raise InvalidRequestError(str(exc)) from None
+    """Not too many letters, all in the alphabet, and enough distance for
+    each (words.MAX_WORD_LETTERS, words.LETTER_DISTANCE_M). Counted before the
+    word is composed, whose work can double with every letter (TASK-707)."""
+    letters = len(word.strip().upper())
     if letters > MAX_WORD_LETTERS:
         raise InvalidRequestError(
             f"a word has at most {MAX_WORD_LETTERS} letters, got {letters}"
         )
+    try:
+        compose(word)
+    except InvalidWordError as exc:
+        raise InvalidRequestError(str(exc)) from None
     needed_m = letters * LETTER_DISTANCE_M
     if distance_m < needed_m:
         raise InvalidRequestError(

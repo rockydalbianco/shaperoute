@@ -276,6 +276,13 @@ SAME_ROUTES_AS: dict[str, str] = {
     "49a3e9ee2993": "0b00925addc1",  # every route but a swim
     "b96773a566ad": "73b653bb3dc1",  # the swims
     "0eb31ad6aeed": "3321a6b785ab",  # the app's paddling examples
+    # TASK-707 (ADR-0511): a word's letters counted before it is composed
+    # (models.check_word), and the most a sport goes a parameter of the
+    # cleaning of a track (track_score.py), which draws no route; every route
+    # of the proof drawn the same.
+    "fde65438f2d0": "49a3e9ee2993",  # every route but a swim
+    "dec8c3f4e1f0": "b96773a566ad",  # the swims
+    "7bb61c7ebe68": "0eb31ad6aeed",  # the app's paddling examples
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those

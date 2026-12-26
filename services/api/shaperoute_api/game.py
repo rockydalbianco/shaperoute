@@ -284,6 +284,30 @@ def after_run_saved(
     return unlocked
 
 
+def after_sport_changed(
+    conn: Connection[DictRow],
+    user_id: int,
+    run_id: int,
+    game: RunGame,
+    now: datetime,
+) -> None:
+    """A run judged again as the sport it has now, `game`, by the caller who
+    holds its row and its account's (sport_corrected.py, TASK-707). Its metres
+    and its times count, or no longer do; the shapes, the steps and the metres
+    of its teams stay, as when a run is deleted, and no other run is judged
+    again for it. Nothing for a run without a game (one from another app's
+    file). No push, as for the backfill."""
+    row = conn.execute(
+        "SELECT started_at FROM game_runs WHERE run_id = %s", (run_id,)
+    ).fetchone()
+    if row is None:
+        return
+    record(conn, user_id, run_id, row["started_at"], game, now)
+    _fill_pieces(conn, user_id, run_id, row["started_at"], now)
+    record_personal(conn, user_id, run_id, now)
+    record_editions(conn, user_id, run_id, now)
+
+
 def _fill_pieces(
     conn: Connection[DictRow],
     user_id: int,
@@ -364,9 +388,10 @@ def _overlaps(
     started_at: datetime,
     ended_at: datetime,
 ) -> bool:
-    """Whether a run saved before this one, and counted, shares its time."""
+    """Whether another run, counted, shares its time: one saved before it, or
+    after it when this one is judged again."""
     row = conn.execute(
-        "SELECT 1 FROM game_runs WHERE user_id = %s AND run_id < %s AND counted"
+        "SELECT 1 FROM game_runs WHERE user_id = %s AND run_id <> %s AND counted"
         " AND started_at < %s AND ended_at > %s LIMIT 1",
         (user_id, run_id, ended_at, started_at),
     ).fetchone()
@@ -376,12 +401,11 @@ def _overlaps(
 def _counted_on(
     conn: Connection[DictRow], user_id: int, run_id: int, started_at: datetime
 ) -> int:
-    """The metres the account's runs saved before this one counted on its
-    day (UTC)."""
+    """The metres the account's other runs counted on its day (UTC)."""
     day = started_at.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
     row = conn.execute(
         "SELECT coalesce(sum(counted_m), 0) AS m FROM game_runs"
-        " WHERE user_id = %s AND run_id < %s AND counted"
+        " WHERE user_id = %s AND run_id <> %s AND counted"
         " AND started_at >= %s AND started_at < %s",
         (user_id, run_id, day, day + timedelta(days=1)),
     ).fetchone()

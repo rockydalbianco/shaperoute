@@ -267,10 +267,9 @@ test("«Solo tenermi in forma»: a cycle of 4 weeks with no target", () => {
   });
 });
 
-test("the days: 1 to 5 of the target's sport, another sport's, each once", () => {
+test("the days: 1 to 5 of the target's sport, each once", () => {
   expect(() => targetPlan(answers({ days: [] }))).toThrow("1 to 5");
   expect(() => targetPlan(answers({ days: [2, 3, 4, 5, 6, 7] }))).toThrow("1 to 5");
-  expect(() => targetPlan(answers({ others: [] }))).toThrow("two sports");
   expect(() => targetPlan(answers({ days: [1, 6] }))).toThrow("once");
 });
 
@@ -415,4 +414,13 @@ test("a race gone by is no date any more: the plan starts again, as long as it w
   });
   // On the race's day it is not gone by yet.
   expect(startingOn(program, "2027-01-25", RACE)).toBeNull();
+});
+
+test("one sport is enough for a target (TASK-506 B, TASK-704)", () => {
+  const program = programOf(targetPlan(answers({ others: [] })));
+  expect(program.sessions.map((one) => [one.day, one.run?.kind])).toEqual([
+    [3, "easy"],
+    [6, "long"],
+  ]);
+  expect(program).toMatchObject({ weeks: 8, target: { distance_m: 10_000 } });
 });

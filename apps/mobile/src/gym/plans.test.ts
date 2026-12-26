@@ -216,6 +216,51 @@ test("a change made while the one before is on its way is sent after it", async 
   expect(api.remote().map((plan) => plan.name)).toEqual(["Pull v2"]);
 });
 
+test("a plan the API refuses says so, and is asked again as it is (TASK-704)", async () => {
+  const twice = { name: "Twice", days: [4], items: [] };
+  const { key } = keepPlan(OWNER, null, twice, T0);
+  const mine = () => plansOf(OWNER)[0];
+  const answering = (status: number, body: unknown) =>
+    jest.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === "PUT"
+        ? Response.json(body, { status })
+        : Response.json({ plans: [] }),
+    );
+  const sync = (fetchFn: jest.Mock) =>
+    syncPlans("http://api", "t", OWNER, fetchFn as unknown as typeof fetch);
+  const error = (code: string) => ({
+    error: { code, message: "no", suggested_distance_m: null },
+  });
+
+  // No network, or an API in trouble: it only waits.
+  await sync(jest.fn().mockRejectedValue(new Error("no network")));
+  await sync(answering(503, error("accounts_unavailable")));
+  expect(mine()).toMatchObject({ state: "waiting" });
+  expect(mine().refused).toBeUndefined();
+
+  await sync(answering(422, error("invalid_request")));
+  expect(mine()).toMatchObject({ key, state: "waiting", refused: true });
+  // Kept in the file, and never sent with the plan.
+  forgetPlans();
+  expect(mine().refused).toBe(true);
+  const again = answering(422, error("invalid_request"));
+  await sync(again);
+  const put = again.mock.calls.find((call) => call[1]?.method === "PUT");
+  expect(Object.keys(JSON.parse(String(put?.[1]?.body))).sort()).toEqual([
+    "days",
+    "items",
+    "name",
+    "position",
+    "updated_at",
+  ]);
+
+  // Changed, it is to be seen again; taken, it is the account's.
+  keepPlan(OWNER, key, { ...twice, refused: true } as typeof twice, T0 + 1000);
+  expect(mine().refused).toBeUndefined();
+  await sync(answering(200, { ...mine(), owner: undefined, state: undefined }));
+  expect(mine()).toMatchObject({ key, state: "sent" });
+});
+
 test("a plan dropped here does not come back from an older change of the API", async () => {
   mergePlans(OWNER, [PUSH]);
   dropPlan(OWNER, PUSH.key, Date.UTC(2026, 10, 8, 11));

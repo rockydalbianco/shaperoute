@@ -161,9 +161,8 @@ test.each([
   expect(program).toEqual({ ...KEPT.program, starts_on: days[1] });
 });
 
-test("a first day that is no longer enough: the day shown is the day saved", async () => {
-  // 20 weeks to Sunday 16 May; from Monday 11 January 18 are left, enough
-  // from 8 km but not from 5.5.
+test("a shorter long run after another first day: the day shown is the day saved", async () => {
+  // 20 weeks to Sunday 16 May; from Monday 11 January 18 are left.
   onDay(2027, 1, 8);
   const program = KEPT.program as GymProgram;
   const plan = {
@@ -190,12 +189,12 @@ test("a first day that is no longer enough: the day shown is the day saved", asy
   }
   await press("wizard-next");
   await press("wizard-next");
-  expect(screen.queryByTestId("wizard-start-2027-01-11")).toBeNull();
-  expect(screen.getByTestId("wizard-start-2026-12-28")).toBeChecked();
+  // Going back kept the first day chosen, with its 18 weeks.
+  expect(screen.getByTestId("wizard-start-2027-01-11")).toBeChecked();
   await press("wizard-next");
   expect(onSave.mock.calls[0][0].program).toMatchObject({
-    starts_on: "2026-12-28",
-    weeks: 20,
+    starts_on: "2027-01-11",
+    weeks: 18,
   });
 });
 

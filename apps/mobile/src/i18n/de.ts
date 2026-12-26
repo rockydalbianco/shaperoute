@@ -5961,6 +5961,9 @@ export const DE: Table = {
     "{count} von Hand geschriebene Woche passt nicht mehr in den Plan und wird nicht gespeichert.",
   "{count} weeks you wrote by hand no longer fit in the plan and will not be saved.":
     "{count} von Hand geschriebene Wochen passen nicht mehr in den Plan und werden nicht gespeichert.",
+  // The workouts the week of the race has no room for (approved 2026-12-26)
+  "In the week of the race you skip: {workouts}. The day before the race is a rest day.":
+    "In der Woche des Rennens entfällt: {workouts}. Der Tag vor dem Rennen ist ein Ruhetag.",
   // end of TASK-704
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Körpermaße",

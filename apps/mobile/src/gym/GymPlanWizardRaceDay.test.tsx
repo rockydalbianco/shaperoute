@@ -188,3 +188,42 @@ test("the date moved for a shorter long run: the old week of the race is gone", 
   expect(runDays(program, 14).at(-1)?.[0]).toBe(6);
   expect(runDays(program, 19).at(-1)).toEqual([7, 21_000]);
 });
+
+/** The gym on Saturday and Sunday too, the long run on Thursday. */
+const CROWDED: GymProgram = {
+  ...BEFORE,
+  sessions: [
+    { ...BEFORE.sessions[1] },
+    { ...BEFORE.sessions[2], day: 4 },
+    { ...BEFORE.sessions[0], day: 6 },
+    { ...BEFORE.sessions[0], day: 7, name: "Full body B" },
+  ],
+};
+
+test("the workouts with no room in the week of the race are said before saving", async () => {
+  const first = await opened(CROWDED);
+  await times(2, "wizard-next");
+  // Kept before and not touched: nothing is skipped, and nothing said.
+  expect(screen.queryByTestId("plan-race-skips")).toBeNull();
+  await press("wizard-start-2026-12-25");
+  const said =
+    "In the week of the race you skip: Full body A · Sat, Full body B · Sun. The day before the race is a rest day.";
+  expect(screen.getByTestId("plan-race-skips")).toHaveTextContent(said);
+  await press("wizard-next");
+  const program = first.saved();
+  expect(sessionsOfWeek(program, 15).map((one) => one.day)).toEqual([2, 7]);
+  expect(sessionsOfWeek(program, 14).map((one) => one.day)).toEqual([2, 4, 6, 7]);
+  await first.unmount();
+
+  // Opened again it is said again: the week is still so.
+  await opened(program);
+  await times(2, "wizard-next");
+  expect(screen.getByTestId("plan-race-skips")).toHaveTextContent(said);
+});
+
+test("nothing is said when the week of the race has room for all", async () => {
+  await opened(BEFORE);
+  await times(2, "wizard-next");
+  await press("wizard-start-2026-12-25");
+  expect(screen.queryByTestId("plan-race-skips")).toBeNull();
+});

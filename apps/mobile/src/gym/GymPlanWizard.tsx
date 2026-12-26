@@ -126,7 +126,7 @@ import {
   type When,
 } from "./TargetSteps";
 import { SHAPE_PLANS_ON } from "./shapePlansOn";
-import { withoutRaceWeek, withRaceWeek } from "./raceWeek";
+import { raceWeeksOf, withoutRaceWeek, withRaceWeek } from "./raceWeek";
 import { ladderOf, roundClimb, roundDistance } from "./targetWeeks";
 import { runDistanceText, runTitle } from "./runDay";
 import { DEFAULT_RUNNER, LEVELS, raceText, referenceText, withRunner } from "./runPace";
@@ -1818,6 +1818,8 @@ export function GymPlanWizard({
     const mondayLabel = t("Monday {day}", { day: String(monday.getDate()) });
     const startToday = today.getDay() === 1;
     const lost = fallen + lostByHand();
+    // The workouts the week of the race has no room for, when it is written.
+    const skipped = whole(current) === current ? [] : raceWeeksOf(current).leftOut;
     const choices = (
       startToday
         ? [{ iso: todayIso, label: t("Today") }]
@@ -1850,6 +1852,18 @@ export function GymPlanWizard({
       <>
         {heading(t("All set"))}
         {shortWarning(short)}
+        {skipped.length > 0 && (
+          <Text style={styles.small} testID="plan-race-skips">
+            {t(
+              "In the week of the race you skip: {workouts}. The day before the race is a rest day.",
+              {
+                workouts: skipped
+                  .map((one) => `${one.name} · ${t(WEEK_DAYS[one.day - 1])}`)
+                  .join(", "),
+              },
+            )}
+          </Text>
+        )}
         {lost > 0 && (
           <Text style={styles.small} testID="plan-weeks-lost">
             {tPlural(

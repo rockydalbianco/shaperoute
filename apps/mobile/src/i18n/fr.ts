@@ -5940,6 +5940,9 @@ export const FR: Table = {
     "{count} semaine écrite à la main n'entre plus dans le plan et ne sera pas enregistrée.",
   "{count} weeks you wrote by hand no longer fit in the plan and will not be saved.":
     "{count} semaines écrites à la main n'entrent plus dans le plan et ne seront pas enregistrées.",
+  // The workouts the week of the race has no room for (approved 2026-12-26)
+  "In the week of the race you skip: {workouts}. The day before the race is a rest day.":
+    "La semaine de la course, tu sautes : {workouts}. La veille de la course est un jour de repos.",
   // end of TASK-704
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Mensurations",

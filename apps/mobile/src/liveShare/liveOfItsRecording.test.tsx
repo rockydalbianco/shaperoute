@@ -9,7 +9,7 @@
 import type { LiveUpdate, Session } from "@shaperoute/shared-types";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import { act, render, screen } from "@testing-library/react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { setCurrentOwner } from "../account/currentOwner";
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
@@ -118,7 +118,9 @@ function trackTo(seconds: number): Track {
 let run: (track: Track | null) => void = () => {};
 function App() {
   const [track, setTrack] = useState<Track | null>(null);
-  run = setTrack;
+  useEffect(() => {
+    run = setTrack;
+  }, []);
   return (
     <FollowsContext.Provider value={DOOR}>
       <ActivitiesContext.Provider value={ACTIVITIES}>

@@ -72,7 +72,14 @@ partita della registrazione; **una partita mai toccata non si salva** (mai
 chiuso il foglio con «Done», nessun tempo, nessun tocco, 0–0; nel golf
 nessuna buca): la registrazione sì, come sempre. Uno 0–0 vero (orologio o
 tocchi usati, o foglio chiuso con «Done») si salva. Scelta di Luca del
-2026-12-25 («no no» al salvare lo 0–0 mai toccato).
+2026-12-25 («no no» al salvare lo 0–0 mai toccato). Confermata il 2026-12-26: «Sì, la partita mai toccata non va
+salvata».
+
+Dopo la rilettura della PR 3 (`out/coordinatore/review-700-3.md`): con la
+posizione negata dopo che la partita aveva già una traccia («Keep running»,
+app riaperta) i punti si contano dal file della registrazione, sempre da
+`startedMs`; la partita spostata al chiuso perde campo, mappa del calore e
+campo da gioco, che l'API rifiuta al chiuso.
 
 Restano aperti:
 - **app chiusa prima del primo punto** e «Start» di nuovo dopo più di 5
@@ -81,6 +88,16 @@ Restano aperti:
 - **prima della build 20 dell'iPhone**, una PR piccola: la partita preparata
   dall'orologio con il suo `firstFixMs` (il primo punto che il telefono
   tiene) e lo stesso confronto in `keeps()` (`watch/watchMatchSeed.ts`).
+
+## Caso noto (PR 3)
+
+Un solo posto per la partita al chiuso di ogni tipo (calcio e calcetto; basket,
+tennis e padel). Se è già occupato, «Stop» su una partita senza GPS non fa
+niente: la registrazione va avanti, niente si sposta né si cancella. Quella al
+chiuso è già sopra l'app; salvata o scartata, il «Stop» dopo porta questa alla
+sua fine, una volta sola. Succede solo mentre quella al chiuso è nascosta da
+«Sign up or log in». Deciso dal Coordinatore il 2026-12-25; prova in
+`match/endWithoutGps.test.ts`.
 
 ## Golf
 
@@ -100,3 +117,21 @@ lascia il giro nel file, senza salvarlo né dirlo.
 ## Esito
 
 —
+
+## Testi di «corsa» nelle fini degli sport senza percorso (da scegliere con Luca)
+
+Visti nella prova al simulatore (2026-12-26), non cambiati qui: sono testi
+di oggi, il testo nuovo lo sceglie Luca.
+
+- Chiave `"Keep running"` («Continua a correre»), tasto della fine: le
+  partite `match/MatchEnd.tsx`, `match/BasketEnd.tsx`, `match/TennisEnd.tsx`,
+  `golf/GolfEnd.tsx`; al chiuso `match/IndoorMatchEnd.tsx`,
+  `match/CourtIndoorEnd.tsx`; l'acqua `water/WaterEnd.tsx`; il volo
+  `air/FlightFinishCard.tsx`; la neve `screens/SnowFinishCard.tsx`, lo
+  scialpinismo `screens/SkiTourFinishCard.tsx`; la corsa
+  `screens/FreeRunScreen.tsx` e `screens/FinishScreen.tsx` (qui è giusto).
+- Chiave `"Sign up or log in to keep your runs and share them as drawings."`
+  (`SIGN_IN_TO_KEEP_RUNS`, `activities/activitiesDoor.ts`), la riga sotto la
+  fine senza account: `activities/RunEnd.tsx` (sotto tutte le fini senza
+  percorso qui sopra, partite comprese), `match/IndoorMatchEnd.tsx`,
+  `match/CourtIndoorEnd.tsx`, `gym/GymEnd.tsx`, `pool/PoolSwimEnd.tsx`.

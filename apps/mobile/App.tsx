@@ -50,6 +50,8 @@ import { useRecordAsked } from "./src/groupRuns/recordDoor";
 import { GymWorkoutHost } from "./src/gym/GymWorkoutHost";
 import { WorkoutBar } from "./src/gym/WorkoutBar";
 import type { DayShape } from "./src/gym/shapePlan";
+import { stopFreeRun } from "./src/match/endWithoutGps";
+import { forgetMatchOfRunInFile } from "./src/match/forgetMatchOfRun";
 import { IndoorMatchHost } from "./src/match/IndoorMatchHost";
 import { useIndoorHandover } from "./src/match/useIndoorHandover";
 import { PoolSwimHost } from "./src/pool/PoolSwimHost";
@@ -1306,12 +1308,18 @@ function MuW() {
 
   /** Stop on a run without a route: its end, when there is a line to show. */
   function onStopFreeRun() {
-    const run = endFreeRun();
-    if (run === null) {
+    // A match with no line from the GPS goes to its end indoors (TASK-700),
+    // never lost in silence. With one indoors there already, nothing moves
+    // and the recording goes on: that one is over the app, to finish first.
+    const stop = stopFreeRun(endFreeRun, clearRun);
+    if (stop.kind === "stay") {
+      return;
+    }
+    if (stop.kind === "choose") {
       setScreen("choose");
       return;
     }
-    setFreeFinished(freeFinishedRun(run, true));
+    setFreeFinished(freeFinishedRun(stop.run, true));
     setStretchAsked(true);
     setScreen("runFinish");
   }
@@ -1343,6 +1351,7 @@ function MuW() {
   /** «Done», with nobody signed in: with no score to wait for, the run
    * leaves the phone at once. */
   function onFreeDone() {
+    forgetMatchOfRunInFile();
     clearRun();
     leaveFreeFinish();
   }
@@ -1367,6 +1376,7 @@ function MuW() {
   /** «Done», with nobody signed in: with no score to wait for (TASK-241),
    * the run leaves the phone at once. */
   function onFinishDone() {
+    forgetMatchOfRunInFile();
     clearRun();
     leaveFinish();
   }
@@ -1422,6 +1432,8 @@ function MuW() {
     // A workout of the watch was never in the file: a run of the phone left
     // there stays (TASK-533 part F1b).
     if (clearsPhoneRun(end.route ?? end.free)) {
+      // Its match goes with it (TASK-700).
+      forgetMatchOfRunInFile();
       clearRun();
     }
     if (end.route !== null) {

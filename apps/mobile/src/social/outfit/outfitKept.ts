@@ -3,7 +3,7 @@ import { OUTFIT_TAG_REASONS } from "@shaperoute/shared-types";
 
 import { sessionEnded } from "../../account/messages";
 import { isSeen } from "../../api/drawings";
-import { notNow } from "../../api/notNow";
+import { isOwnRefusal, notNow } from "../../api/notNow";
 import { saveOutfitTags } from "../../api/outfitTags";
 import { keptList } from "../../storage/keptList";
 import type { Synced } from "../drawingPhotos";
@@ -171,6 +171,14 @@ export function forgetAllOutfitsOf(owner: number): void {
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
 
+/** What the API says with a 409 of a run only its owner sees (drawings.py,
+ * PHOTOS_ON_THE_PHONE): an answer does not carry its status, and a photo not
+ * there has the same code. services/api/tests/test_missing_route_words.py
+ * holds the words. */
+const ONLY_YOURS =
+  "Photos stay on the phone while only you see this run: choose Everyone or" +
+  " Followers first.";
+
 /**
  * Sends the items of the photos of the run `key` that the API does not have,
  * right after its photos went with `visibility`. With "only_me" the API
@@ -248,6 +256,14 @@ export async function syncOutfits(
       const reason = isReason(outcome.reason) ? outcome.reason : "blocked";
       kept.save(withEntry(loadOutfits(), { ...item, refused: reason }));
       continue;
+    }
+    if (
+      outcome.kind === "api_error" &&
+      isOwnRefusal(outcome) &&
+      outcome.message === ONLY_YOURS
+    ) {
+      // Hidden from another phone: the items stay, to go when it is shown.
+      return "not_seen";
     }
     // Never taken as it is (no photo there any more, an id not of it): the
     // API keeps what it had.

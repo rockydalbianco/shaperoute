@@ -139,6 +139,20 @@ social/drawingOutbox.ts
 social/drawingsDoor.ts
 ```
 
+PR B, con le prove accanto:
+
+```
+apps/mobile/src/feed/PhotoPostSettings.tsx
+apps/mobile/src/social/photoPostOutbox.ts
+apps/mobile/src/social/drawingOrder.ts
+apps/mobile/src/social/drawingOutbox.ts
+apps/mobile/src/social/drawingPhotos.ts
+apps/mobile/src/social/drawingsDoor.ts
+apps/mobile/src/social/outfit/outfitKept.ts
+apps/mobile/src/api/useSendOnReturn.test.tsx
+services/api/tests/test_missing_route_words.py
+```
+
 PR 2:
 
 ```
@@ -188,30 +202,33 @@ Scelte di Luca per la PR A (2026-12-25 e 26):
    basta ignorare ogni `http_error`, un 409 vero ripartirebbe per sempre.
    Vedere un vecchio post comparire tardi nel Feed è una scelta di prodotto.
 3. **Il post di sole foto rimandato intero a ogni giro** finché una sua foto
-   aspetta: può rimettere un post cancellato o cambiato da un altro
-   dispositivo. Tenere nel file la scelta che il server ha già preso, e non
-   rimandarla se è la stessa.
+   aspettava: poteva rimettere un post cancellato o cambiato da un altro
+   dispositivo. **Fatto nella PR B**: ciò che il server ha già resta segnato
+   nel file e non si rimanda.
 4. **Il ritorno in primo piano** per palestra, piscina, stretching e partite
    al chiuso, che partivano solo all'apertura, all'accesso o a un nuovo
    «Salva». **Fatto nella PR C**; basket, tennis e padel al chiuso
    (`match/useCourtIndoorOutbox.ts`) nella PR D.
 
 Dalle due riletture della #2581 (2026-12-26), anche questi non sono nella PR 2.
-Quelli senza «Fatto» vanno nella PR B.
+Dove non dice «Fatto», resta da decidere.
 
 - **Restringere ai follower con il tag di un conto cancellato**: il server
   diceva di no, la scelta veniva lasciata andare e la corsa restava visibile a
   tutti. **Fatto nella PR D**: riparte senza quel tag, poi «Solo io». Toglie
   però tutti i tag, anche quelli buoni: il server non dice quale manca.
-- Una foto cambiata o tolta durante l'ultima richiesta di un giro esce dalla
-  coda con la scelta: prima di togliere la scelta va riguardato se restano foto
-  o un ordine da mandare.
-- Una corsa ristretta, o una foto da togliere, aspetta dietro le foto dei post
-  per i follower: il turno va dato solo a ciò che il server non ha ancora.
-- Un «Solo io» scelto di nuovo nello stesso giro aspetta il giro dopo.
-- Due foto che il server rifiuta sempre fermano le altre della stessa corsa.
-- Il tetto di 20 può ancora buttare una corsa ristretta ai follower o una foto
-  da togliere.
+- Una foto cambiata o tolta durante l'ultima richiesta di un giro usciva dalla
+  coda con la scelta. **Fatto nella PR B**: la scelta resta finché ha foto o un
+  ordine da mandare.
+- Una corsa ristretta, o una foto da togliere, aspettava dietro le foto dei
+  post per i follower. **Fatto nella PR B**: prima le scelte che nascondono o
+  restringono e le foto da togliere, poi le foto da caricare.
+- Un «Solo io» scelto di nuovo nello stesso giro aspettava il giro dopo.
+  **Fatto nella PR B**, con al massimo sei scelte per corsa in un giro.
+- Due foto che il server rifiuta sempre fermavano le altre della stessa corsa.
+  **Fatto nella PR B**: la volta dopo vanno per ultime.
+- Il tetto di 20 buttava una corsa ristretta ai follower o una foto da
+  togliere. **Fatto nella PR B**: escono solo se non c'è altro.
 - **«Elimina» senza rete** cancellava le foto dal telefono anche se la corsa
   tornava. **Fatto nella PR D**: le foto, e ciò che aspetta del disegno,
   lasciano il telefono solo quando il server ha cancellato la corsa. Dalla
@@ -225,9 +242,10 @@ Quelli senza «Fatto» vanno nella PR B.
   - un carattere di controllo incollato in titolo o descrizione diventa uno
     spazio, invece di far rifiutare tutta la scelta;
   - riaggiunta mentre «Elimina» è in viaggio, quella nuova resta intera.
-- Una corsa nascosta da un altro telefono lascia segnate «inviate» le foto che
-  il server ha buttato: riaperta da qui, non ripartono. I capi taggati che
-  aspettavano si perdono.
+- Una corsa nascosta da un altro telefono, o da questo con la risposta persa,
+  lasciava segnate «inviate» le foto che il server aveva buttato: riaperta, non
+  ripartivano, e i capi taggati si perdevano. **Fatto nella PR B** quando il
+  telefono lo viene a sapere: se non aveva niente in coda, non lo sa.
 - L'iscrizione alla sfida aspetta le foto della sua corsa: può arrivare a
   sfida chiusa.
 - Cambiando conto durante un giro, ciò che aspetta per il conto nuovo parte

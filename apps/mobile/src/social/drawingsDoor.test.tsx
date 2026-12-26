@@ -2,7 +2,7 @@ import drawingDetails from "@shaperoute/shared-types/fixtures/drawing-details.js
 import myDrawing from "@shaperoute/shared-types/fixtures/my-drawing.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { Session } from "@shaperoute/shared-types";
-import { act, renderHook } from "@testing-library/react-native";
+import { act, renderHook, waitFor } from "@testing-library/react-native";
 
 import { answers, apiError } from "../account/testing";
 import type { Account } from "../account/useAccount";
@@ -12,7 +12,7 @@ import {
   loadDrawingOutbox,
   sendWaitingDrawings,
 } from "./drawingOutbox";
-import { keepPhoto } from "./drawingPhotos";
+import { keepPhoto, loadDrawingPhotos, removePhoto } from "./drawingPhotos";
 import { holdDrawing, onDrawingsPublished, useDrawingsOf } from "./drawingsDoor";
 
 // The phone's documents folder, in memory.
@@ -567,5 +567,24 @@ describe("a run hidden stays hidden (TASK-705)", () => {
       });
       expect(loadDrawingOutbox()).toEqual(left);
     }
+  });
+
+  test("a hide answered late does not forget a photo taken off since", async () => {
+    const { calls, fetchFn } = slow();
+    const door = await doorTo(fetchFn);
+    await act(async () => {
+      const hide = door.current.choose("a", OFF);
+      const show = door.current.choose("a", ON);
+      removePhoto(OWNER, "a", 2);
+      calls[0].answer(taken(HIDDEN));
+      await hide;
+      expect(loadDrawingPhotos()).toMatchObject([{ n: 2, removed: true }]);
+      calls[1].answer(taken(SAVED));
+      await waitFor(() => expect(calls).toHaveLength(3));
+      calls[2].answer(new Response(null, { status: 204 }));
+      await show;
+    });
+    expect(String(fetchFn.mock.calls[2][0])).toContain("/photos/2");
+    expect(loadDrawingPhotos()).toEqual([]);
   });
 });

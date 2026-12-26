@@ -283,6 +283,52 @@ test.each(QUEUES)(
   },
 );
 
+test.each(QUEUES)(
+  "$name goes once when the app comes back twice in a hurry",
+  async ({ keep, left, outbox, answers }) => {
+    const calls: string[] = [];
+    let release: () => void = () => {};
+    let held: Promise<void> | null = null;
+    const fetchFn = jest.fn(async (url: string) => {
+      const path = url.slice(API.length);
+      calls.push(path);
+      if (held === null) {
+        throw new TypeError("Network request failed");
+      }
+      await held;
+      return Response.json(answers.find(([to]) => to === path)?.[1]);
+    }) as unknown as typeof fetch;
+    keep();
+    await renderHook(() => outbox(fetchFn), { wrapper });
+    await waitFor(() => expect(calls).toHaveLength(1));
+    held = new Promise((resolve) => {
+      release = resolve;
+    });
+    await goTo("active");
+    await goTo("inactive");
+    await goTo("active");
+    // One on its way: the second return starts none beside it.
+    expect(calls).toHaveLength(2);
+    await act(async () => release());
+    await waitFor(() => expect(left()).toBe(0));
+    expect(calls).toEqual([answers[0][0], ...answers.map(([path]) => path)]);
+  },
+);
+
+test.each(QUEUES)(
+  "$name waits with the session over",
+  async ({ keep, left, outbox }) => {
+    const over = { error: { code: "session_expired", message: "Log in again." } };
+    const fetchFn = jest.fn(async () => Response.json(over, { status: 401 }));
+    keep();
+    await renderHook(() => outbox(fetchFn as unknown as typeof fetch), { wrapper });
+    await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(1));
+    await goTo("active");
+    await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(2));
+    expect(left()).toBe(1);
+  },
+);
+
 test("the page of a workout by hand leaves the return to the other", async () => {
   const fetchFn = jest.fn(async () => {
     throw new TypeError("Network request failed");

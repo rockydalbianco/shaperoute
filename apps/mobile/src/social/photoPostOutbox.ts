@@ -1,7 +1,7 @@
 import { File, Paths } from "expo-file-system";
 
 import type { AccountOutcome } from "../api/accounts";
-import { type NotNow, notNow } from "../api/notNow";
+import { isOwnRefusal, type NotNow, notNow } from "../api/notNow";
 import {
   type PhotoPostChoice,
   isPhotoPostVisibility,
@@ -46,6 +46,10 @@ export type PhotoPostWaiting = {
   removed: number[];
   /** The order to send, `photo:2`…; null: none chosen since last sent. */
   order: string[] | null;
+  /** The API has the choice, and only photos, places or the order are left:
+   * it is not sent again, or it would make again a post deleted since from
+   * another phone, or undo a change made there (TASK-705). */
+  taken?: boolean;
   /** Deleted on this phone: the API is to delete it too. */
   deleted?: boolean;
   /** The API will not take it: it is not sent again. */
@@ -260,12 +264,25 @@ type Options = { fetchFn?: typeof fetch };
  * stopped for want of a network. */
 export type PhotoPostsSent = { sent: boolean; stopped: boolean };
 
+/** What the API said to a post it will never take: a text or a tag of it
+ * (422), or a key of another post (409). */
 function refusal(
   outcome: AccountOutcome<unknown>,
 ): { code: string; message: string } | null {
-  return outcome.kind === "api_error" && outcome.code === "invalid_request"
+  return outcome.kind === "api_error" && notNow(outcome) === null
     ? { code: outcome.code, message: outcome.message }
     : null;
+}
+
+/** Whether `item` is still the post to send: neither deleted here nor chosen
+ * otherwise since. */
+function isStillSame(item: PhotoPostWaiting): boolean {
+  const now = waitingPost(item.owner, item.key);
+  return (
+    now !== null &&
+    now.deleted !== true &&
+    JSON.stringify(now.choice) === JSON.stringify(item.choice)
+  );
 }
 
 /** Takes `n` out of the photos still to send, or of the places to empty. */
@@ -276,14 +293,15 @@ function done(owner: number, key: string, part: "photos" | "removed", n: number)
   }));
 }
 
-/** What became of the parts of a post: whether some must wait (notNow.ts),
- * and whether a photo went. */
-type PartsSent = { waits: NotNow | null; went: boolean };
+/** What became of the parts of a post: whether some must wait (notNow.ts), or
+ * the API has no such post any more, and whether a photo went. */
+type PartsSent = { waits: NotNow | "gone" | null; went: boolean };
 
 /** What goes after a post: its photos one by one, the places emptied, and
  * the order once all the rest went. A photo or a place that must wait stays
  * alone in the file: those after it go, or one photo the API fails on would
- * keep the post from being seen. What concerns all of them stops here. */
+ * keep the post from being seen. What concerns all of them stops here, and so
+ * does the post deleted, or chosen otherwise, while they go. */
 async function sendParts(
   url: string,
   token: string,
@@ -293,9 +311,15 @@ async function sendParts(
 ): Promise<PartsSent> {
   const parts: PartsSent = { waits: null, went: false };
   for (const n of item.photos) {
+    if (!isStillSame(item)) {
+      return { ...parts, waits: "this_waits" };
+    }
     const base64 = readFile(photoFile(owner, item.key, n));
     if (base64 !== null) {
       const photo = await savePhotoPostPhoto(url, token, item.key, n, base64, options);
+      if (isOwnRefusal(photo)) {
+        return { ...parts, waits: "gone" };
+      }
       const waits = notNow(photo);
       if (waits === "all_wait") {
         return { ...parts, waits };
@@ -305,13 +329,22 @@ async function sendParts(
         continue;
       }
       parts.went ||= photo.kind === "ok";
+      if (readFile(photoFile(owner, item.key, n)) !== base64) {
+        // Changed or taken off while it went: as it is now goes next.
+        parts.waits = "this_waits";
+        continue;
+      }
     }
     // Sent, refused (not a picture) or lost: it waits no more.
     deleteFile(photoFile(owner, item.key, n));
     done(owner, item.key, "photos", n);
   }
   for (const n of item.removed) {
-    const waits = notNow(await removePhotoPostPhoto(url, token, item.key, n, options));
+    const emptied = await removePhotoPostPhoto(url, token, item.key, n, options);
+    if (isOwnRefusal(emptied)) {
+      return { ...parts, waits: "gone" };
+    }
+    const waits = notNow(emptied);
     if (waits === "all_wait") {
       return { ...parts, waits };
     }
@@ -322,9 +355,8 @@ async function sendParts(
     done(owner, item.key, "removed", n);
   }
   if (parts.waits === null && item.order !== null) {
-    parts.waits = notNow(
-      await savePhotoPostOrder(url, token, item.key, item.order, options),
-    );
+    const order = await savePhotoPostOrder(url, token, item.key, item.order, options);
+    parts.waits = isOwnRefusal(order) ? "gone" : notNow(order);
   }
   return parts;
 }
@@ -333,7 +365,8 @@ async function sendParts(
  * Sends the posts of `owner` still waiting: the deletions first, as a post
  * deleted here is still seen by others and nothing of another post is to
  * hold it; then the others, the oldest first, each whole, then its photos
- * one by one, the places emptied, the order. An answer that is not a «no»
+ * one by one, the places emptied, the order; one the API has already is not
+ * sent again before its photos. An answer that is not a «no»
  * (notNow.ts) leaves the post in the file, its deletion and its photos too:
  * the round goes on to the next, or stops where none would go (no network,
  * the API busy, the session ended).
@@ -349,7 +382,12 @@ export async function sendWaitingPhotoPosts(
     .load()
     .filter((item) => item.owner === owner && item.refused === undefined)
     .sort((a, b) => Number(b.deleted === true) - Number(a.deleted === true));
-  for (const item of waiting) {
+  for (const { key } of waiting) {
+    // As it is now: deleted or changed while another went, it is that.
+    const item = waitingPost(owner, key);
+    if (item === null || item.refused !== undefined) {
+      continue;
+    }
     if (item.deleted === true) {
       const waits = notNow(await removePhotoPost(url, token, item.key, options));
       if (waits === "all_wait") {
@@ -361,24 +399,29 @@ export async function sendWaitingPhotoPosts(
       }
       continue;
     }
-    const post = await savePhotoPost(url, token, item.key, item.choice, options);
-    const refused = refusal(post);
-    if (refused !== null) {
-      // The «no» is to the post as it was sent. Deleted or changed while it
-      // went, it is not marked: its deletion, or the change, still goes.
-      update(owner, item.key, (other) =>
-        other.deleted === true ||
-        JSON.stringify(other.choice) !== JSON.stringify(item.choice)
-          ? other
-          : { ...other, refused },
-      );
-      continue;
-    }
-    if (post.kind !== "ok") {
-      if (notNow(post) === "all_wait") {
-        return { sent, stopped: true };
+    if (item.taken !== true) {
+      const post = await savePhotoPost(url, token, item.key, item.choice, options);
+      const refused = refusal(post);
+      if (refused !== null) {
+        // The «no» is to the post as it was sent. Deleted or changed while it
+        // went, it is not marked: its deletion, or the change, still goes.
+        if (isStillSame(item)) {
+          update(owner, item.key, (other) => ({ ...other, refused }));
+        }
+        continue;
       }
-      continue;
+      if (post.kind !== "ok") {
+        if (notNow(post) === "all_wait") {
+          return { sent, stopped: true };
+        }
+        continue;
+      }
+      if (!isStillSame(item)) {
+        // It goes as it is now with the next round.
+        sent = true;
+        continue;
+      }
+      update(owner, item.key, (other) => ({ ...other, taken: true }));
     }
     const { waits, went } = await sendParts(url, token, owner, item, options);
     // A photo published the post: the Feed is to read it again.
@@ -387,6 +430,17 @@ export async function sendWaitingPhotoPosts(
       return { sent, stopped: true };
     }
     if (waits === "this_waits") {
+      continue;
+    }
+    if (waits === "gone") {
+      // Deleted from another phone: nothing of it goes any more.
+      if (isStillSame(item)) {
+        for (const n of waitingPost(owner, item.key)?.photos ?? []) {
+          deleteFile(photoFile(owner, item.key, n));
+        }
+        stop(owner, item.key);
+      }
+      sent = true;
       continue;
     }
     // A change made while this one went stays for the next round, whole:

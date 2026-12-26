@@ -246,3 +246,14 @@ test("an answer that is not a «no» lets no items go, nor holds the next (TASK-
     expect(outfitOnPhone(1, "a", 1)?.sent).toBe(true);
   }
 });
+
+test("of a run hidden from another phone they stay, to go when it is shown", async () => {
+  keepOutfit(1, "a", 1, [SHOES]);
+  const words =
+    "Photos stay on the phone while only you see this run: choose Everyone or Followers first.";
+  const no = answers({ status: 409, body: apiError("http_error", words) });
+  expect(await syncOutfits(URL, TOKEN, 1, "a", "everyone", options(no))).toBe(
+    "not_seen",
+  );
+  expect(outfitOnPhone(1, "a", 1)).toMatchObject({ tags: [SHOES], sent: false });
+});

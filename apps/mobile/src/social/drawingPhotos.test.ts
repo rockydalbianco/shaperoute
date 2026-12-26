@@ -375,10 +375,25 @@ describe("photos changed while they go (TASK-705)", () => {
     keepPhotos(1, "a", ["AAAA", "BBBB", "CCCC", "DDDD"]);
     const all = await syncWhile(failing);
     expect(all).toEqual({ calls: ["PUT 1", "PUT 2"], synced: "this_waits" });
-    // One that goes in between starts the count again.
-    const some = await syncWhile((path) => (path === "PUT 2" ? undefined : failing()));
-    expect(some.calls).toEqual(["PUT 1", "PUT 2", "PUT 3", "PUT 4"]);
+    // The next time those go last: two that always fail hold no other.
+    const some = await syncWhile((path) =>
+      path === "PUT 1" || path === "PUT 2" ? failing() : undefined,
+    );
+    expect(some.calls).toEqual(["PUT 3", "PUT 4", "PUT 1", "PUT 2"]);
+    expect(loadDrawingPhotos().filter((item) => item.sent)).toHaveLength(2);
     expect(photosOnPhone(1, "a")).toHaveLength(4);
+  });
+
+  test("one that goes in between starts the count again", async () => {
+    keepPhotos(1, "c", ["AAAA", "BBBB", "CCCC", "DDDD"]);
+    const calls: string[] = [];
+    const fetchFn = jest.fn(async (url: string) => {
+      const n = url.slice(-1);
+      calls.push(n);
+      return n === "2" ? Response.json(myDrawing) : failing();
+    });
+    await syncPhotos(URL, TOKEN, 1, "c", "everyone", options(fetchFn));
+    expect(calls).toEqual(["1", "2", "3", "4"]);
   });
 
   test("one taken off whose upload had no answer is still taken off", async () => {

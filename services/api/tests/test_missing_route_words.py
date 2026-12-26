@@ -17,6 +17,7 @@ from route_engine.network import FileSource
 
 import shaperoute_api
 from shaperoute_api.app import create_app
+from shaperoute_api.drawings import PHOTOS_ON_THE_PHONE
 from shaperoute_api.web_limits import BODY_TOO_LATE
 
 REPO = Path(__file__).resolve().parents[3]
@@ -38,6 +39,15 @@ def test_a_missing_route_and_a_missing_method_say_so_in_these_words() -> None:
 
 def test_a_body_too_late_says_so_in_these_words() -> None:
     assert BODY_TOO_LATE == "The request's body did not arrive in time."
+
+
+def test_photos_of_a_run_only_its_owner_sees_are_refused_in_these_words() -> None:
+    """By these words the app keeps the items tagged on them, to send when the
+    run is shown again (apps/mobile/src/social/outfit/outfitKept.ts)."""
+    assert PHOTOS_ON_THE_PHONE == (
+        "Photos stay on the phone while only you see this run: choose Everyone or"
+        " Followers first."
+    )
 
 
 def test_no_true_refusal_borrows_these_words() -> None:

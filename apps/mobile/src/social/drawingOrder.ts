@@ -69,6 +69,11 @@ export function orderOnPhone(owner: number, key: string): string[] | null {
   return loadDrawingOrders().find((item) => same(item, owner, key))?.order ?? null;
 }
 
+/** Whether the order chosen here for the run `key` is still to go. */
+export function hasOrderToSend(owner: number, key: string): boolean {
+  return loadDrawingOrders().some((item) => same(item, owner, key) && !item.sent);
+}
+
 /** The run is gone: its order goes with it. */
 export function forgetOrderOf(owner: number, key: string): void {
   const list = loadDrawingOrders();

@@ -5,7 +5,13 @@ import { sessionEnded } from "../account/messages";
 import { isSeen, removeDrawingPhoto, saveDrawingPhoto } from "../api/drawings";
 import { isOwnRefusal, notNow } from "../api/notNow";
 import { keptList } from "../storage/keptList";
-import { forgetAllOrdersOf, forgetOrderOf } from "./drawingOrder";
+import {
+  forgetAllOrdersOf,
+  forgetOrderOf,
+  hasOrderToSend,
+  keepOrder,
+  orderOnPhone,
+} from "./drawingOrder";
 import {
   forgetAllOutfitsOf,
   forgetOutfit,
@@ -251,6 +257,15 @@ export async function syncPhotos(
  * for the next round, or each would go up again at every return to the app. */
 const MAX_FAILED_IN_A_ROW = 2;
 
+/** The photos the API failed on at their last try, while the app is open: the
+ * next time they go after the others, or two it always fails on would keep
+ * those from ever going (TASK-705). */
+const failedLast = new Set<string>();
+
+function nameOf(item: Pick<PhotoKept, "owner" | "key" | "n">): string {
+  return `${item.owner}/${item.key}/${item.n}`;
+}
+
 function photoOf(owner: number, key: string, n: number): PhotoKept | undefined {
   return loadDrawingPhotos().find((item) => same(item, owner, key, n));
 }
@@ -293,11 +308,11 @@ async function syncPhotosOnly(
 ): Promise<Synced> {
   // The places to empty first: the others still see those photos, and no
   // upload is to hold them (TASK-705).
+  const turnOf = (item: PhotoKept) =>
+    item.removed === true ? 0 : failedLast.has(nameOf(item)) ? 2 : 1;
   const mine = loadDrawingPhotos()
     .filter((item) => same(item, owner, key))
-    .sort(
-      (a, b) => Number(b.removed === true) - Number(a.removed === true) || a.n - b.n,
-    );
+    .sort((a, b) => turnOf(a) - turnOf(b) || a.n - b.n);
   if (mine.length === 0) {
     return "done";
   }
@@ -343,6 +358,7 @@ async function syncPhotosOnly(
       now !== undefined &&
       now.removed !== true &&
       readFile(photoFile(owner, key, n)) === base64;
+    failedLast.delete(nameOf({ owner, key, n }));
     if (outcome.kind === "ok") {
       failed = 0;
       if (now?.removed === true) {
@@ -374,17 +390,45 @@ async function syncPhotosOnly(
       // The drawing is only the owner's for the API (409), or gone (404).
       return "not_seen";
     }
+    failedLast.add(nameOf({ owner, key, n }));
     failed += 1;
     if (failed === MAX_FAILED_IN_A_ROW) {
       return "this_waits";
     }
   }
   // Something is left: one that failed, or put here while the others went.
+  return hasPhotosToSend(owner, key) ? "this_waits" : "done";
+}
+
+/**
+ * The API let go of the photos of the run, their items and the order, as with
+ * «Only me», or may have: one sent whose answer was lost, or chosen on
+ * another phone. They go again when the run is shown again, at worst twice;
+ * marked as sent they would be missing there, with nobody told (TASK-705). A
+ * photo taken off stays to be taken off.
+ */
+export function sendAllAgain(owner: number, key: string): void {
+  const list = loadDrawingPhotos();
+  const sent = list.filter(
+    (item) => same(item, owner, key) && item.sent && item.removed !== true,
+  );
+  if (sent.length > 0) {
+    save(list.map((item) => (sent.includes(item) ? { ...item, sent: false } : item)));
+    sent.forEach((item) => outfitToSendAgain(owner, key, item.n));
+  }
+  if (!hasOrderToSend(owner, key)) {
+    const order = orderOnPhone(owner, key);
+    if (order !== null) {
+      keepOrder(owner, key, order);
+    }
+  }
+}
+
+/** Whether a photo of the run is still to go, or to be taken off. */
+export function hasPhotosToSend(owner: number, key: string): boolean {
   return loadDrawingPhotos().some(
     (item) => same(item, owner, key) && (!item.sent || item.removed === true),
-  )
-    ? "this_waits"
-    : "done";
+  );
 }
 
 /** Whether a photo of the run is still to be taken off on the API. */

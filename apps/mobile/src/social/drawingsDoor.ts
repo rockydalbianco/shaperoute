@@ -92,6 +92,7 @@ import {
   phonePhotoUri,
   photosOnPhone,
   removePhoto,
+  sendAllAgain,
   syncPhotos,
 } from "./drawingPhotos";
 
@@ -579,18 +580,25 @@ export function useDrawingsOf(
       // a run hidden (TASK-705). Not with nothing there: the file may be full.
       const before = keptDrawing(owner, runKey);
       const inPlace = before !== null && keepForDrawing(mine);
+      if (!isSeen(choice.visibility)) {
+        // Whatever its answer, the API may take it and let the photos go.
+        sendAllAgain(owner, runKey);
+      }
       const outcome = await saveDrawing(baseUrl, token, runKey, choice, {
         fetchFn,
         key,
       });
       if (outcome.kind === "ok") {
         const kept = choiceOfDrawing(outcome.value);
-        if (isLatest()) {
-          // The API has this choice: an older one still waiting on the phone
-          // would undo it when it is sent (TASK-252).
-          forgetForDrawing(owner, runKey);
-          mark(token, runKey, isSeen(kept.visibility), kept.title);
+        if (!isLatest()) {
+          // Another was chosen since: the photos, the order and the entry are
+          // that one's to send, as it finds them (TASK-705).
+          return { kind: "saved", drawing: outcome.value };
         }
+        // The API has this choice: an older one still waiting on the phone
+        // would undo it when it is sent (TASK-252).
+        forgetForDrawing(owner, runKey);
+        mark(token, runKey, isSeen(kept.visibility), kept.title);
         // Then the photos (TASK-208): those the phone has and the API has
         // not, while others see the run, and the places emptied here. A
         // photo that cannot go now goes with the next round of what waits.
@@ -637,7 +645,9 @@ export function useDrawingsOf(
                 key,
               })
             : photos;
-        if (order !== "done" && order !== "not_seen") {
+        if (order === "not_seen") {
+          sendAllAgain(owner, runKey);
+        } else if (order !== "done") {
           // With the session over too: they go once signed in again.
           keepLeft();
         }

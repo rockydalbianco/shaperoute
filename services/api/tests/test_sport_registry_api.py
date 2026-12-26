@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import ast
 import json
+from collections.abc import Iterable
 from pathlib import Path
 from typing import get_args
 
@@ -121,6 +122,19 @@ FIELD: tuple[str, ...] = (
     "padel",
 )
 
+# The sports the API saves before the contract of packages/shared-types has
+# them, as the water sports and yoga before (TASK-533 and TASK-531): pilates
+# (TASK-676 part A, ADR-0492), saved without a track, the last of the
+# activities. No app says it in X-MuW-Reads, so none receives a session. The
+# part of the contract (B) empties this; every test that holds the API to the
+# contract's lists reads them through `in_the_contract`.
+SERVER_FIRST: tuple[str, ...] = ("pilates",)
+
+
+def in_the_contract(names: Iterable[str]) -> list[str]:
+    """`names` but the sports the contract does not have yet, in order."""
+    return [name for name in names if name not in SERVER_FIRST]
+
 
 # Drawn by the API before the app plans it: sailing since TASK-533 part G2b,
 # planned by the app with part G3, which moves it in the contract of the app
@@ -139,7 +153,7 @@ def test_the_sports_are_those_of_the_contract_in_its_order() -> None:
     names = [sport.activity for sport in API_SPORTS]
     contract = json.loads(RUN_ACTIVITIES_JSON.read_text("utf-8"))
     # A workout at the gym the last of them (TASK-385).
-    assert names == contract["run_activities"]
+    assert in_the_contract(names) == contract["run_activities"]
     assert list(SPORTS_BY_ACTIVITY) == names
     planned = [s.activity for s in API_SPORTS if not s.record_only and not s.trackless]
     assert tuple(planned) == APP_ACTIVITIES

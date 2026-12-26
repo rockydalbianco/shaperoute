@@ -2,6 +2,7 @@ import type { ResortSnow, SkiDay, SkiDayRequest } from "@shaperoute/shared-types
 import { SNOW_TYPES } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { notNow } from "./notNow";
 
 /**
  * A day of skiing's resort, gear and snow (TASK-406 part D, ADR-0338,
@@ -67,7 +68,8 @@ export function sentOf(outcome: AccountOutcome<SkiDay>): SkiDaySent {
   if (
     outcome.kind === "api_error" &&
     (outcome.code === "invalid_request" ||
-      (outcome.code === "http_error" && outcome.message !== UNKNOWN_DAY))
+      (outcome.code === "http_error" && outcome.message !== UNKNOWN_DAY)) &&
+    notNow(outcome) === null
   ) {
     return "refused";
   }

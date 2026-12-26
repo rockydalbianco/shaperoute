@@ -77,8 +77,9 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
               waiting.request,
               options,
             );
-            // Hidden before anybody sees the post: if that does not go, the
-            // workout waits and is sent again, the same.
+            // Hidden before anybody sees the post: with any other answer the
+            // post does not go. The workout waits and is sent again, the same;
+            // a «no» of the API marks it refused.
             if (outcome.kind === "ok" && waiting.show === false) {
               const hidden = await showGymExercises(
                 url,
@@ -87,7 +88,7 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
                 false,
                 options,
               );
-              if (hidden.kind === "unreachable" || hidden.kind === "bad_answer") {
+              if (hidden.kind !== "ok") {
                 return hidden;
               }
             }

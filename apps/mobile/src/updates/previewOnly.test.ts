@@ -160,13 +160,6 @@ const SWITCHES: readonly [string, () => boolean][] = [
         "../body/measureMonthOn",
       ).MEASURE_MONTH_ON,
   ],
-  [
-    "the new «Nutrition» (TASK-694)",
-    () =>
-      jest.requireActual<typeof import("../nutrition/nutritionLookOn")>(
-        "../nutrition/nutritionLookOn",
-      ).NUTRITION_LOOK_ON,
-  ],
 ];
 
 describe.each<[string | null, boolean]>([

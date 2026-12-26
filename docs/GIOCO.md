@@ -57,6 +57,15 @@ gioco non c'è pubblicità (ADR-0351).
   metri»). I suoi metri entrano però nella corsa più lunga (`longest_m`), che
   muove la barra di una forma col ritmo finché la distanza non è stata
   corsa: la barra si muove, la forma non si sblocca.
+- Come una camminata contano, coi soli metri, escursioni, ciaspole, carrozzina
+  e pattini in linea (`game_rules.ON_FOOT`). **Partite, alpinismo, sci alpinismo
+  e surf no** (scelta dell'utente, «ok si», 2026-12-27, TASK-707), come ogni
+  sport che non è in quell'elenco.
+- **Lo sport è quello che il telefono dice quando salva** (TASK-707). Prima
+  arrivava dopo, col disegno, e ogni attività era giudicata come una corsa: una
+  camminata poteva sbloccare forme col ritmo, una sciata tranquilla dava metri.
+  Le forme sbloccate e i metri contati così restano a tutti. Uno sport corretto
+  dopo il salvataggio non si rigiudica.
 - Solo le corse **registrate dall'app** (`runs.source = 'muw'`, TASK-312,
   ADR-0272). Un'attività aggiunta dal file di un'altra app (`file`, con
   «Imported») non entra in `after_run_saved` né in `game_backfill`: niente

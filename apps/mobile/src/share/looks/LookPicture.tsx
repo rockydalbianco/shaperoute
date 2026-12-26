@@ -319,27 +319,28 @@ function VeilOver({
   down?: boolean;
 }) {
   return (
-    <>
+    // One share for the two together: each see-through by itself, they
+    // showed a line where they met.
+    <View
+      style={[styles.absolute, styles.whole, { opacity: share }]}
+      needsOffscreenAlphaCompositing
+      testID="look-veil"
+    >
       <View
-        style={[
-          styles.absolute,
-          boxStyle(veil.whole),
-          { backgroundColor: colour, opacity: share },
-        ]}
-        testID="look-veil"
+        style={[styles.absolute, boxStyle(veil.whole), { backgroundColor: colour }]}
       />
       <Image
         source={FADE}
         style={[
           styles.absolute,
           boxStyle(veil.fade),
-          { tintColor: colour, opacity: share },
+          { tintColor: colour },
           down && styles.upsideDown,
         ]}
         resizeMode="stretch"
         fadeDuration={0}
       />
-    </>
+    </View>
   );
 }
 
@@ -472,17 +473,24 @@ const LookLines = memo(function LookLines({
 }) {
   return (
     <>
-      {segments.map((segment, index) => (
-        <View
-          key={`edge-${index}`}
-          style={[
-            styles.absolute,
-            styles.edge,
-            laid(segment, line * 2),
-            { backgroundColor: edge },
-          ]}
-        />
-      ))}
+      {/* See-through as a whole: segment by segment, the edge was darker
+          wherever two of them met. */}
+      <View
+        style={[styles.absolute, styles.whole, styles.edge]}
+        needsOffscreenAlphaCompositing
+        testID="look-edge"
+      >
+        {segments.map((segment, index) => (
+          <View
+            key={index}
+            style={[
+              styles.absolute,
+              laid(segment, line * 2),
+              { backgroundColor: edge },
+            ]}
+          />
+        ))}
+      </View>
       {segments.map((segment, index) => (
         <View
           key={index}
@@ -494,11 +502,14 @@ const LookLines = memo(function LookLines({
   );
 });
 
-function laid(segment: Segment, thickness: number) {
+/** A segment with a round end about each of its two points. Longer by the
+ * same at both ends: a View turns about its middle, and one made longer at
+ * one end alone lies off the line. */
+export function laid(segment: Segment, thickness: number) {
   return {
-    left: segment.left,
+    left: segment.left - thickness / 2,
     top: segment.top - thickness / 2,
-    width: segment.length + thickness / 2,
+    width: segment.length + thickness,
     height: thickness,
     borderRadius: thickness / 2,
     transform: [{ rotate: `${segment.angle}deg` }],
@@ -511,6 +522,12 @@ const styles = StyleSheet.create({
   },
   absolute: {
     position: "absolute",
+  },
+  whole: {
+    left: 0,
+    top: 0,
+    right: 0,
+    bottom: 0,
   },
   upsideDown: {
     transform: [{ scaleY: -1 }],

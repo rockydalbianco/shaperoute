@@ -2430,7 +2430,7 @@ pubblica: dalla build 20 `WATCH_MATCH_ON` è acceso da solo, parte F6c):
    torna 40–0. Tre «Them» e un «Us»: 40–40 e vantaggio. «Ace»: la scritta
    per un secondo, i punti non cambiano. Chiudi un set: il set dopo comincia
    su tutti e due.
-4. *Golf* (solo se la build ha la F6d #2557): giro avviato sul
+4. *Golf* (non nella 1.3.0, che esce senza golf): giro avviato sul
    telefono; dal polso «Stroke» due volte, «Putt», «›»: il telefono è alla
    buca 2 con 3 colpi alla 1; sopra i tasti «Hole 2»; fairway ● / ○.
 5. *Telefono lontano*: telefono in un'altra stanza, due «Goal» dal polso,
@@ -2562,12 +2562,11 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
 - **F6b** #2530: Wear OS. In `main` 108b31e2 (2026-12-25).
 - **F6c** #2548: i cinque sport nell'elenco dell'orologio e l'interruttore dalla
   build 20. In `main` c4d637cf (2026-12-25).
-- **F6d** #2557: anche il golf nell'elenco. CI verde, in bozza: entra solo dopo la
-  C8 (#2510) e prima della build 1.3.0. L'utente ha detto sì alla C8 il
-  2026-12-27, in questa sessione: «accendi il golf per tutti». Ordine del
-  Coordinatore: C10 corretta, C11, #2510, #2557; se non fanno in tempo, il golf
-  arriva con l'uscita dopo. L'uscita pubblica vuole il suo sì; la prova del golf
-  sul telefono (C7) non risulta fatta.
+- **F6d** #2557, **ferma in bozza: non si unisce e non si chiude**. Metteva anche
+  il golf nell'elenco. Il 2026-12-27 l'utente ha deciso che golf e pilates non si
+  accendono in MuW, e questo annulla il suo «accendi il golf per tutti» della
+  stessa mattina. Ferma anche la C8 (#2510). L'orologio della 1.3.0 esce con
+  calcio, calcetto, basket, tennis e padel.
 - **F6e** #2577 (solo `App/MatchView.swift`): le parole lunghe dei tasti intere.
   In `main` 18391bd6.
 - **F6f** #2585: l'orologio legge i messaggi del telefono anche senza i campi
@@ -2584,16 +2583,12 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
   sovrascrive come prima. Meglio dopo la TASK-702, che dice quando l'allenamento
   è finito. (Deciso dall'agente su delega dell'utente.)
 
-**Da fare per la 1.3.0, sull'orologio** (oltre alla F6d e alla F6h):
+**Da fare per la 1.3.0, sull'orologio**: la F6h, poi la prova al polso.
 
-- [ ] *Golf: «Fine» dall'orologio, poi «Riprendi» sul telefono* (rilettura della
-      #2599). Senza una traccia del GPS il telefono chiede; con «Riprendi» lui
-      continua, ma l'orologio resta sul riepilogo: niente battito né colpi dal
-      polso, e una seconda «Fine» dal polso viene ignorata (`ended` resta vero in
-      `followWatch`). Basta il telefono: su «Riprendi» rimanda l'avvio
-      (`useWatch.ts` e una riga nella domanda della C10), e l'orologio della
-      1.3.0 lascia il riepilogo e riparte (TASK-713). In Apple Salute restano due
-      allenamenti. Si fa con la F6d, dopo la C10 e la C11.
+*Fermo col golf* (rilettura della #2599): senza una traccia del GPS, «Fine»
+dall'orologio e poi «Riprendi» sul telefono lasciano l'orologio sul riepilogo.
+Basterebbe rimandargli l'avvio (`useWatch.ts` e una riga nella domanda della
+C10): l'orologio della 1.3.0 sa ripartire da lì (TASK-713).
 
 **2026-12-25, compilazione sul Mac (turno del Coordinatore)**: il target
 `watch` compila con la F6a da sola (4c69cfc5) e con la F6a e la F6c unite
@@ -2690,12 +2685,9 @@ della build 1.3.0, o la partita dal polso aspetta un'altra build. L'utente ha
 detto: «sì, scrivi la PR per i cinque sport sull'orologio» (2026-12-25).
 
 - Calcio, calcetto, basket, tennis e padel escono da `NOT_ON_WATCH`.
-- **Il golf** (F6d, #2557): l'utente ha detto «Sì, col golf» (2026-12-25), se lo
-  accende nell'app prima della build 1.3.0. La PR si unisce quindi solo dopo la
-  C8 (#2510): da sola metterebbe al polso uno sport che l'app non offre. Se la
-  1.3.0 esce senza, il golf al polso aspetta la build seguente e vuole un suo
-  numero minimo: dalla build 20 il telefono sveglierebbe un orologio che non
-  lo conosce.
+- **Il golf** resta fuori (F6d, ferma). Se un giorno arriva al polso vuole un suo
+  numero minimo di build: dalla build 20 il telefono sveglierebbe un orologio che
+  non lo conosce.
 - `WATCH_MATCH_ON` è vero dalla build 20 del telefono in su
   (`MIN_PHONE_BUILD_FOR_MATCH`; la 1.2.2 è la 19). Il controllo è quello degli
   sport d'acqua, ora in `phoneBuild.ts`: legge il numero di build dell'app

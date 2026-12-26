@@ -17,6 +17,7 @@ import { EnterOnPost } from "../contest/EnterOnPost";
 import { WinnerBadge } from "../contest/WinnerBadge";
 import { ExploreStart } from "../explore/ExploreStart";
 import { PlanPost } from "../feed/PlanPostTile";
+import { PreventionPost, preventionOfPost } from "../feed/PreventionPost";
 import { RecipePost, recipeOfPost } from "../feed/RecipePost";
 import { RoutinePost } from "../feed/RoutinePostDetail";
 import { SleepPostCard } from "../feed/SleepPostCard";
@@ -167,7 +168,10 @@ export function DrawingCard({
   // not sent to a friend from here.
   const recipe = recipeOfPost(drawing);
   // A post that is a copy of something, not a run: its line is in its tile.
-  const posted = plan !== null || routine !== null || recipe !== null;
+  // A «Prevention» routine done (TASK-634 part D): its tile, the same.
+  const prevention = preventionOfPost(drawing);
+  const posted =
+    plan !== null || routine !== null || recipe !== null || prevention !== null;
   const runless = photosOnly || night || posted;
   // The tile's width is the card's, known once it is laid out.
   const [planWidth, setPlanWidth] = useState(0);
@@ -234,6 +238,20 @@ export function DrawingCard({
               description={drawing.description ?? null}
               mine={copySendable(drawing, me)}
               drawingId={drawing.id}
+              width={planWidth}
+            />
+          )}
+        </View>
+      )}
+      {prevention !== null && (
+        <View
+          onLayout={(event) => setPlanWidth(event.nativeEvent.layout.width)}
+          testID="drawing-prevention"
+        >
+          {planWidth > 0 && (
+            <PreventionPost
+              done={prevention}
+              description={drawing.description ?? null}
               width={planWidth}
             />
           )}

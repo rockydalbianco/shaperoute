@@ -1,5 +1,5 @@
 import type { GolfRoundList, GolfRoundRow } from "@shaperoute/shared-types/src/golf";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { dayLabel } from "../activities/activityText";
@@ -9,11 +9,13 @@ import { pageStyles as styles } from "../match/matchPageStyles";
 import { Tile } from "../screens/RunPanel";
 import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
-import { space } from "../theme/tokens";
+import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { Hairline } from "../ui/Hairline";
+import { Tap } from "../ui/Tap";
 import { runDistanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { golfColours, GolfResultBar } from "./GolfColors";
 import { CountLine } from "./GolfEnd";
 import { averageToParText, HOLE_COUNT_LABELS, toParText } from "./golfText";
 import { golfYearOf, useGolfRounds } from "./useGolfRounds";
@@ -80,9 +82,19 @@ export function GolfYear({
       </Text>
       <CountLine label={t("Rounds played")} count={totals.rounds} />
       <CountLine label={t("Holes played")} count={totals.holes_played} />
-      <CountLine label={t("Birdies or better")} count={totals.birdies_or_better} />
-      <CountLine label={t("Pars")} count={totals.pars} />
-      <CountLine label={t("Bogeys")} count={totals.bogeys} />
+      <GolfResultBar
+        birdies={totals.birdies_or_better}
+        pars={totals.pars}
+        bogeys={totals.bogeys}
+        played={totals.holes_played}
+      />
+      <CountLine
+        label={t("Birdies or better")}
+        count={totals.birdies_or_better}
+        colour={golfColours.birdie}
+      />
+      <CountLine label={t("Pars")} count={totals.pars} colour={golfColours.par} />
+      <CountLine label={t("Bogeys")} count={totals.bogeys} colour={golfColours.bogey} />
       <Tile label={t("Distance")} value={runDistanceLabel(totals.distance_m, units)} />
     </View>
   );
@@ -110,12 +122,10 @@ export function GolfBests({
           ? t("Best round")
           : `${t("Best round")} · ${t(HOLE_COUNT_LABELS[holes])}`}
       </Text>
-      <Row
-        label={t("Best round")}
+      <BestRow
         detail={round === undefined ? null : dayLabel(round.started_at)}
         value={`${best.strokes} (${toParText(best.to_par)})`}
         onPress={() => onOpen(best.id)}
-        testID="golf-best"
       />
       {average !== null && (
         <>
@@ -129,6 +139,40 @@ export function GolfBests({
         </>
       )}
     </View>
+  );
+}
+
+/** «Best round», a row as the others (match/MatchesPage's `Row`) with its
+ * score on the brand's yellow (part C9). */
+function BestRow({
+  detail,
+  value,
+  onPress,
+}: {
+  detail: string | null;
+  value: string;
+  onPress: () => void;
+}) {
+  const label = t("Best round");
+  return (
+    <Tap
+      style={styles.row}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={[label, detail, value].filter(Boolean).join(", ")}
+      testID="golf-best"
+    >
+      <View style={styles.rowText}>
+        <Text style={styles.rowLabel}>{label}</Text>
+        {detail !== null && <Text style={styles.muted}>{detail}</Text>}
+      </View>
+      <View style={own.best} testID="golf-best-score">
+        <Text style={own.bestText}>{value}</Text>
+      </View>
+      <Text style={styles.muted} importantForAccessibility="no">
+        ›
+      </Text>
+    </Tap>
   );
 }
 
@@ -173,3 +217,17 @@ export function AllRounds({
     </View>
   );
 }
+
+const own = StyleSheet.create({
+  best: {
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
+  },
+  bestText: {
+    color: color.onAccent,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.bold,
+  },
+});

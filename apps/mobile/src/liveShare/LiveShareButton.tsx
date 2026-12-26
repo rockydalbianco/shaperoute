@@ -411,11 +411,11 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.semibold,
   },
   signIn: {
-    minHeight: MIN_TAP_SIZE,
-    textAlignVertical: "center",
-    lineHeight: MIN_TAP_SIZE,
+    flexShrink: 1,
+    paddingVertical: space.md,
     color: color.textMuted,
     fontSize: fontSize.small,
+    textAlign: "center",
   },
   fill: {
     flex: 1,

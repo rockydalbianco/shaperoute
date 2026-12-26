@@ -123,6 +123,27 @@ test("a workout still on the phone counts: its point, its records, first in the 
   expect(withWaiting(history, [waiting("hw2", 15, [])], BENCH)).toBe(history);
 });
 
+test("a warm-up set on the phone is in the list, and makes no point and no record", () => {
+  const warmup = (reps: number, kg: number) => load(reps, kg, { warmup: true });
+  // It would be the heaviest, the most reps and the best volume.
+  const sets = [warmup(20, 100), load(5, 80)];
+  const merged = withWaiting(history, [waiting("hw1", 15, sets)], BENCH);
+  expect(merged.workouts[0]).toEqual({
+    id: "hw1",
+    started_at: "2026-11-15T17:00:00.000Z",
+    source: "muw",
+    value: 93.33,
+    sets,
+  });
+  expect(merged.points.at(-1)).toMatchObject({ value: 93.33, record: false });
+  expect(merged.records).toEqual(history.records);
+  // Nothing but warm-ups: a workout of the list, with no value.
+  const only = withWaiting(history, [waiting("hw2", 16, [warmup(5, 40)])], BENCH);
+  expect(only.workouts_count).toBe(4);
+  expect(only.workouts[0].value).toBeUndefined();
+  expect(only.points).toEqual(history.points);
+});
+
 test("a named exercise never sent has a history from the phone alone", () => {
   const empty: GymHistory = {
     workouts_count: 0,
@@ -208,6 +229,25 @@ test("the suggestion follows the user's rule", () => {
     live: true,
   };
   expect(suggestion(workout([cardio]), "cardio", null, "km")).toBeNull();
+});
+
+test("on a machine whose weight helps, a step forward is less of it", () => {
+  const helped = (reps: number, kg: number) =>
+    load(reps, kg, { exercise: "assisted_pull_up" });
+  const tried = (sets: GymSet[], units: "km" | "mi" = "km") =>
+    suggestion(workout(sets), "load", null, units);
+  expect(tried([helped(8, 40), helped(8, 40)])).toEqual({
+    values: { reps: 8, load_kg: 37.5 },
+    again: false,
+  });
+  // Below the reps, the same help again.
+  expect(tried([helped(8, 40), helped(6, 40)])).toEqual({
+    values: { reps: 8, load_kg: 40 },
+    again: true,
+  });
+  expect(tried([helped(8, 40)], "mi")?.values.load_kg).toBeCloseTo(37.73, 2);
+  // The last step leaves no help: nothing to suggest on this machine.
+  expect(tried([helped(8, 2.5)])).toBeNull();
 });
 
 test("the chart's ranges, the change and the records of the list", () => {

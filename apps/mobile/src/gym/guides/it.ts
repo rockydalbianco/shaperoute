@@ -362,6 +362,18 @@ export const GUIDES_IT: Guides = {
     "Lasciala tornare piano.",
     "Alla fine apri i due capi della corda.",
   ],
+  shoulder_internal_rotation: [
+    "Elastico o cavo ad altezza gomito. Di fianco, il braccio che lavora da quel lato, gomito a 90° al fianco.",
+    "Porta la mano verso la pancia, il gomito resta incollato al fianco.",
+    "Torna indietro piano.",
+    "Resistenza leggera: il busto non deve ruotare.",
+  ],
+  shoulder_external_rotation: [
+    "Elastico o cavo ad altezza gomito. Di fianco, il braccio che lavora dal lato opposto, gomito a 90° al fianco.",
+    "Ruota la mano verso l'esterno, lontano dalla pancia, il gomito resta incollato al fianco.",
+    "Torna indietro piano.",
+    "Resistenza leggera: fermati se la spalla pizzica.",
+  ],
   upright_row: [
     "In piedi col bilanciere davanti alle cosce, mani vicine.",
     "Tiralo su lungo il corpo fino al petto, gomiti alti.",

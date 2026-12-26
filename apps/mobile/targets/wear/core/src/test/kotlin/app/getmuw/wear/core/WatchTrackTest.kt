@@ -97,4 +97,16 @@ class WatchTrackTest {
         bad["matchTaps"] = (0..WatchTrack.MAX_MATCH_TAPS).map { mapOf("id" to "t$it", "key" to "goal", "atMs" to 5L) }
         assertFailsWith<WatchMessageException> { WatchTrack.decode(bad) }
     }
+
+    /** A long tennis match by points (part F6), as long as the phone reads. */
+    @Test
+    fun theLongestFileGoesAndComesBack() {
+        val base = WatchTrack.decode(cases(fixtures["valid"]).first()["json"])
+        val taps = List(WatchTrack.MAX_MATCH_TAPS) { index ->
+            MatchTapRecord("t$index", if (index % 2 == 0) "us" else "them", 1_000L * index)
+        }
+        assertEquals(2_000, taps.size)
+        val track = base.copy(matchTaps = taps)
+        assertEquals(track, WatchTrack.fromJson(track.toJson()))
+    }
 }

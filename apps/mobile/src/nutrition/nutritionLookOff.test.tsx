@@ -3,15 +3,15 @@ import { StyleSheet } from "react-native";
 
 import { TabBarRoomContext } from "../tabs/tabBarRoom";
 import { space } from "../theme/tokens";
-import { NUTRITION_LOOK_ON } from "./nutritionLookOn";
 import { NutritionPage } from "./NutritionPage";
 import type { MemoryDisk } from "./photo/memoryDisk";
 import { forgetNutrition, seeNotice } from "./useNutrition";
 
-// The new «Nutrition» (TASK-694) is in the app but switched off: until the
-// user has seen its photos, the page is the one of before, with nothing
-// around it and nothing at its foot.
+// The way back from the new «Nutrition» (TASK-694), on for everybody: with
+// its switch off the page is the one of before, with nothing around it and
+// nothing at its foot.
 
+jest.mock("./nutritionLookOn", () => ({ NUTRITION_LOOK_ON: false }));
 jest.mock("../ui/useReduceMotion", () => ({ useReduceMotion: () => true }));
 jest.mock(
   "react-native-safe-area-context",
@@ -28,8 +28,10 @@ afterEach(async () => {
   disk.files.clear();
 });
 
-test("the switch is off", () => {
-  expect(NUTRITION_LOOK_ON).toBe(false);
+test("the new look is on for everybody, not only in the testers' preview", () => {
+  const { NUTRITION_LOOK_ON } =
+    jest.requireActual<typeof import("./nutritionLookOn")>("./nutritionLookOn");
+  expect(NUTRITION_LOOK_ON).toBe(true);
 });
 
 test("off, «Diary» is the one of before and the page is its list alone", async () => {

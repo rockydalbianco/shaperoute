@@ -1,3 +1,4 @@
+import type { PreventionDone as Done } from "@shaperoute/shared-types";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -9,6 +10,8 @@ import { CloseButton } from "../ui/CloseButton";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { saveDone, useLastDone } from "./lastDone";
+import { doneOf, usePreventionPostOutbox } from "./postOutbox";
+import { PreventionDone } from "./PreventionDone";
 import { routineMinutes, routineOf } from "./routines";
 import {
   doneLine,
@@ -26,18 +29,25 @@ type Props = {
   onClose: () => void;
   /** The time it is, for the tests. */
   now?: () => number;
+  /** The tests' fake network. */
+  fetchFn?: typeof fetch;
 };
 
 /**
  * «Prevention» (TASK-634 part B, ADR-0481): the five zones, each with its
  * routine of six on the stretching screen, and the tips to avoid injuries
  * with the line that sends to a doctor. A routine done to the end of at
- * least one exercise is remembered on this phone only, for «Done 3 days
- * ago»; nothing here asks about pain or goes to the server.
+ * least one exercise is remembered on this phone, for «Done 3 days ago».
+ * One done whole ends on «Routine done» (part D): with «Post to Feed»
+ * left on it goes to the Feed, off it stays on this phone only. Nothing
+ * here asks about pain.
  */
-export function PreventionPage({ onClose, now = Date.now }: Props) {
+export function PreventionPage({ onClose, now = Date.now, fetchFn }: Props) {
   const done = useLastDone();
   const [running, setRunning] = useState<Zone | null>(null);
+  // A routine done whole, until «Done» of «Routine done».
+  const [finished, setFinished] = useState<Done | null>(null);
+  const outbox = usePreventionPostOutbox(fetchFn);
 
   return (
     <StretchModal onClose={onClose}>
@@ -101,10 +111,23 @@ export function PreventionPage({ onClose, now = Date.now }: Props) {
                 if (session.exercises > 0) {
                   saveDone(running, now());
                 }
+                setFinished(doneOf(running, session));
               }}
               onLeave={() => setRunning(null)}
             />
           </View>
+        )}
+        {running === null && finished !== null && (
+          <PreventionDone
+            done={finished}
+            canPost={outbox.signedIn}
+            onClose={(post) => {
+              if (post) {
+                outbox.post(finished);
+              }
+              setFinished(null);
+            }}
+          />
         )}
       </View>
     </StretchModal>

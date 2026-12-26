@@ -63,11 +63,13 @@ copy() {
     # for the shares on the Live map (TASK-592, ADR-0456), and for a share's
     # «Mute cheers». The live cheers themselves are kept 7 days (the privacy
     # page): out of the copies, which are kept longer. And the safety
-    # check-ins on the shares with their contacts (TASK-597, ADR-0463).
+    # check-ins on the shares with their contacts (TASK-597, ADR-0463), and
+    # the video a share carries (TASK-667, ADR-0486): it points at the share.
     pg_dump --format=custom --no-owner \
         --exclude-table-data=live_shares \
         --exclude-table-data=live_share_points \
         --exclude-table-data=live_share_recipients \
+        --exclude-table-data=live_share_videos \
         --exclude-table-data=live_map_shares \
         --exclude-table-data=live_cheer_mutes \
         --exclude-table-data=live_cheers \

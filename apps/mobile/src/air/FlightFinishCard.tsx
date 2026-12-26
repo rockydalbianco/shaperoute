@@ -7,6 +7,7 @@ import { distanceCount, EndHero, EndSquare, endColourOf } from "../activities/En
 import { appBody } from "../body/bodyProfile";
 import { t } from "../i18n";
 import { clockLabel, type FreeRun } from "../navigation/freeRun";
+import { durationMs } from "../navigation/trackRecorder";
 import { NO_NUMBER, Tile, useRunNumbers } from "../screens/RunPanel";
 import { percentOf, shareOf, speedOf } from "../screens/SnowFinishCard";
 import { postOfTrack } from "../share/postRun";
@@ -33,6 +34,8 @@ import { FlightNoteRow } from "./FlightNoteRow";
 import { FLIGHT_NOTE_ON } from "./flightNotesSwitch";
 import { FLIGHT_ICONS } from "./flightIcons";
 import { flightParts, flightSplit, type FlightSide } from "./flightParts";
+import { FlightRecordLines } from "./FlightRecordLines";
+import { FLIGHT_RECORDS_ON } from "./flightRecordsOn";
 import { airTopSpeedMps, flightKcal } from "./flightSplit";
 import { LANDING_SPOT_ON } from "./landingSpotSwitch";
 import { phaseMarksOf } from "./phaseMarks";
@@ -47,6 +50,9 @@ import { phaseMarksOf } from "./phaseMarks";
  * time and a line for each kind, «On foot» with its time, distance and
  * metres climbed, «In the air» with its time, distance and highest point;
  * the calories counted part by part. A flight alone shows as before.
+ *
+ * Under the distance, the pilot's own records the flight just beat
+ * (TASK-665, behind FLIGHT_RECORDS_ON): «Your highest flight 2840 m».
  *
  * Over «Export IGC» and «Export GPX», «Flight analysis» (TASK-479 part
  * F3b) opens the page of the flight's charts, score and thermals.
@@ -103,6 +109,15 @@ export function FlightFinishCard({ run, activity, onResume, onDone }: Props) {
   );
   // A race: the speed and the time of the flight are its parts in the air.
   const flightTop = split === null ? top : airTopSpeedMps(track, parts);
+  // As the records count them (TASK-665): the time to the last fix, not to
+  // the touch on «Pause», and the speed to the hundredth. One flight, one time.
+  const time = FLIGHT_RECORDS_ON
+    ? clockLabel(Math.round(durationMs(track) / 1000) * 1000)
+    : numbers.time;
+  const speedShown =
+    FLIGHT_RECORDS_ON && flightTop !== null
+      ? Math.round(flightTop * 100) / 100
+      : flightTop;
   const energy =
     split === null || numbers.energy === null
       ? numbers.energy
@@ -154,12 +169,22 @@ export function FlightFinishCard({ run, activity, onResume, onDone }: Props) {
           testID="flight-hero"
         />
       </Cascade>
+      {FLIGHT_RECORDS_ON && (
+        <FlightRecordLines
+          track={track}
+          highestM={highest}
+          topMps={flightTop}
+          split={split !== null}
+          units={numbers.units}
+          colour={colour}
+        />
+      )}
       {split !== null && (
         <Cascade index={1}>
           <View style={styles.split} testID="flight-split">
             <View style={styles.splitRow}>
               <Text style={styles.splitLabel}>{t("Total")}</Text>
-              <Text style={styles.splitValue}>{numbers.time}</Text>
+              <Text style={styles.splitValue}>{time}</Text>
             </View>
             <Hairline />
             <View style={styles.splitRow}>
@@ -191,7 +216,7 @@ export function FlightFinishCard({ run, activity, onResume, onDone }: Props) {
         {split === null ? (
           <>
             <View style={styles.tiles}>
-              <Tile veil={colour} label={t("Flight time")} value={numbers.time} />
+              <Tile veil={colour} label={t("Flight time")} value={time} />
               <Tile
                 veil={colour}
                 label={t("Max altitude")}
@@ -209,7 +234,7 @@ export function FlightFinishCard({ run, activity, onResume, onDone }: Props) {
               <Tile
                 veil={colour}
                 label={t("Top speed")}
-                value={speedOf(flightTop, numbers.units)}
+                value={speedOf(speedShown, numbers.units)}
                 unit={speedUnit(numbers.units)}
               />
             </View>
@@ -225,7 +250,7 @@ export function FlightFinishCard({ run, activity, onResume, onDone }: Props) {
             <Tile
               veil={colour}
               label={t("Top speed")}
-              value={speedOf(flightTop, numbers.units)}
+              value={speedOf(speedShown, numbers.units)}
               unit={speedUnit(numbers.units)}
             />
           </View>

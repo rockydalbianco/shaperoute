@@ -7,11 +7,32 @@
 /** The switches, each loaded from its own file. */
 const SWITCHES: readonly [string, () => boolean][] = [
   [
+    "the lineup on the pitch (TASK-579)",
+    () =>
+      jest.requireActual<typeof import("../match/lineup/lineupOn")>(
+        "../match/lineup/lineupOn",
+      ).LINEUP_ON,
+  ],
+  [
     "the outings that repeat (TASK-610)",
     () =>
       jest.requireActual<typeof import("../groupRuns/groupSeriesOn")>(
         "../groupRuns/groupSeriesOn",
       ).GROUP_SERIES_ON,
+  ],
+  [
+    "the weather of an outing (TASK-616)",
+    () =>
+      jest.requireActual<typeof import("../groupRuns/weather/outingWeatherOn")>(
+        "../groupRuns/weather/outingWeatherOn",
+      ).OUTING_WEATHER_ON,
+  ],
+  [
+    "the car rides for an outing (TASK-626)",
+    () =>
+      jest.requireActual<typeof import("../groupRuns/rides/ridesOn")>(
+        "../groupRuns/rides/ridesOn",
+      ).GROUP_RIDES_ON,
   ],
   [
     "the water in the diary (TASK-611)",
@@ -33,18 +54,31 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .SAVE_AS_PLAN_ON,
   ],
   [
-    "«My takeoffs» (TASK-639)",
+    "«For reps» (TASK-640)",
     () =>
-      jest.requireActual<typeof import("../takeoffs/myTakeoffsSwitch")>(
-        "../takeoffs/myTakeoffsSwitch",
-      ).MY_TAKEOFFS_ON,
+      jest.requireActual<typeof import("../gym/repTableOn")>("../gym/repTableOn")
+        .REP_TABLE_ON,
   ],
   [
-    "«Import several flights» (TASK-642)",
+    "«Recent» in «+ Exercise» (TASK-653)",
     () =>
-      jest.requireActual<typeof import("../imports/severalFlightsSwitch")>(
-        "../imports/severalFlightsSwitch",
-      ).SEVERAL_FLIGHTS_ON,
+      jest.requireActual<typeof import("../gym/recentExercisesOn")>(
+        "../gym/recentExercisesOn",
+      ).RECENT_EXERCISES_ON,
+  ],
+  [
+    "the map under the import form's track (TASK-668)",
+    () =>
+      jest.requireActual<typeof import("../imports/importFormMapOn")>(
+        "../imports/importFormMapOn",
+      ).IMPORT_FORM_MAP_ON,
+  ],
+  [
+    "the map under the drawings of «My activities» and of the search (TASK-670)",
+    () =>
+      jest.requireActual<typeof import("../activities/drawingMapsOn")>(
+        "../activities/drawingMapsOn",
+      ).DRAWING_MAPS_ON,
   ],
   [
     "the flights before MuW (TASK-645)",
@@ -82,6 +116,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
       ).LOGBOOK_GOAL_ON,
   ],
   [
+    "the records of a flight (TASK-665)",
+    () =>
+      jest.requireActual<typeof import("../air/flightRecordsOn")>(
+        "../air/flightRecordsOn",
+      ).FLIGHT_RECORDS_ON,
+  ],
+  [
     "the flight note (TASK-659)",
     () =>
       jest.requireActual<typeof import("../air/flightNotesSwitch")>(
@@ -95,11 +136,35 @@ const SWITCHES: readonly [string, () => boolean][] = [
         .GYM_SHARE_CARD_ON,
   ],
   [
+    "the video of a gym workout (TASK-669)",
+    () =>
+      jest.requireActual<typeof import("../gym/gymShareOn")>("../gym/gymShareOn")
+        .GYM_SHARE_VIDEO_ON,
+  ],
+  [
+    "«New best» at the end of a workout (TASK-664)",
+    () =>
+      jest.requireActual<typeof import("../gym/newBestOn")>("../gym/newBestOn")
+        .NEW_BEST_ON,
+  ],
+  [
+    "the page of «My cycle», without the fertile days (TASK-673)",
+    () =>
+      jest.requireActual<typeof import("../cycle/cycleOn")>("../cycle/cycleOn")
+        .CYCLE_ON,
+  ],
+  [
     "the measurements once a month (TASK-674)",
     () =>
       jest.requireActual<typeof import("../body/measureMonthOn")>(
         "../body/measureMonthOn",
       ).MEASURE_MONTH_ON,
+  ],
+  [
+    "the black-and-yellow look (TASK-666)",
+    () =>
+      jest.requireActual<typeof import("../theme/blackYellow")>("../theme/blackYellow")
+        .BLACK_YELLOW_ON,
   ],
 ];
 

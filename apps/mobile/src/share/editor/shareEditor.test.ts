@@ -63,6 +63,24 @@ describe("the share editor's formats and tools (TASK-529)", () => {
     expect(formatName("story")).toBe("Story");
   });
 
+  it("offers «Video» after them for a workout's video, with the music alone (part B2)", () => {
+    expect(
+      formatsOf({ tileOnly: true, trackPhoto: false, gymCard: true, gymVideo: true }),
+    ).toEqual(["post", "story", "video"]);
+    // Never without the card: the tile alone, as before.
+    expect(
+      formatsOf({ tileOnly: true, trackPhoto: false, gymCard: false, gymVideo: true }),
+    ).toEqual([]);
+    expect(toolsOf("video", true)).toEqual(["music"]);
+    // The card's own formats keep their tools, and a run's video its own.
+    expect(toolsOf("post", true)).toEqual([]);
+    expect(toolsOf("story", true)).toEqual(["photo"]);
+    expect(toolsOf("video", false)).toEqual(toolsOf("video"));
+    expect(toolsOf("video")).toHaveLength(5);
+    expect(formatName("video")).toBe("Video");
+    expect(toolName("music")).toBe("Music");
+  });
+
   it("has «Title» as the only switch", () => {
     expect(isSwitch("title")).toBe(true);
     expect(isSwitch("colour")).toBe(false);

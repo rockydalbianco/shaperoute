@@ -1,3 +1,5 @@
+import type { GymProgram } from "@shaperoute/shared-types";
+
 import { gymExercise } from "./catalog";
 import { programDays } from "./program";
 import {
@@ -135,6 +137,25 @@ test("another mode keeps the first week and the weeks that still fit", () => {
   expect(turns.custom.map((week) => week.week)).toEqual([2]);
   expect(withCycle(written, "same", 4, same)).toMatchObject({ weeks: 1, step_kg: 0 });
   expect([0, 1, 2].map(sessionLetter)).toEqual(["A", "B", "C"]);
+});
+
+test("a plan toward a target keeps its weeks in any mode (TASK-704)", () => {
+  // A half in 14 weeks from 8 km: in 4 its fourth long run was the half, in
+  // the one of «Always the same» every long run was.
+  const toHalf: GymProgram = {
+    starts_on: "2026-12-28",
+    weeks: 14,
+    mode: "load",
+    step_kg: 2.5,
+    sessions: [
+      { day: 7, name: "Long run", items: [], run: { kind: "long", distance_m: 8000 } },
+    ],
+    custom: [],
+    target: { sport: "run", distance_m: 21_097, on: "2027-04-04" },
+  };
+  for (const mode of ["load", "reps", "alternate", "same"] as const) {
+    expect(withCycle(toHalf, mode, 4, same)).toBe(toHalf);
+  }
 });
 
 test("other days move the workouts in order; a day more gets one proposed", () => {

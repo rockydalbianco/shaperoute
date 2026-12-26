@@ -6,6 +6,7 @@ import { sendWaitingSleep } from "../activities/sleepOut";
 import { saveGymSession, showGymExercises } from "../api/gym";
 import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { sendWaitingRound } from "../api/sendWaitingRound";
+import { useSendOnReturn } from "../api/useSendOnReturn";
 import { keepForDrawing, sendWaitingDrawings } from "../social/drawingOutbox";
 import { keepOrder } from "../social/drawingOrder";
 import { keepPhotos } from "../social/drawingPhotos";
@@ -18,7 +19,10 @@ import {
   refuseGymWaiting,
   stopGymWaiting,
 } from "./gymOutbox";
+import { keepWorkout } from "./gymHistoryCache";
 import { type GymPost, postPhotos } from "./GymPostForm";
+import { NEW_BEST_ON } from "./newBestOn";
+import { RECENT_EXERCISES_ON } from "./recentExercisesOn";
 import { sessionRequest, type Workout } from "./workout";
 
 /** What «Save» did with a workout: as a run's, or nobody signed in, or
@@ -33,8 +37,13 @@ export type GymSaved = GymKept | "signed_out" | "nothing";
  * sent again. Its post (TASK-385 part D) goes after it: «Show exercises»
  * turned off first, then the drawing's choice with its photos and their
  * order, through the drawings' own file. `fetchFn` is for the tests.
+ * `onReturn` false: another is always there to send what waits when the app
+ * comes back, and two would send it twice.
  */
-export function useGymOutbox(fetchFn?: typeof fetch): {
+export function useGymOutbox(
+  fetchFn?: typeof fetch,
+  onReturn = true,
+): {
   /** With the stretching done at its end, if any (TASK-466 part C2). */
   save: (workout: Workout, post?: GymPost, stretch?: GymStretch | null) => GymSaved;
   /** «Save» of a request made already: a workout written by hand
@@ -74,8 +83,9 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
               waiting.request,
               options,
             );
-            // Hidden before anybody sees the post: if that does not go, the
-            // workout waits and is sent again, the same.
+            // Hidden before anybody sees the post: with any other answer the
+            // post does not go. The workout waits and is sent again, the same;
+            // a «no» of the API marks it refused.
             if (outcome.kind === "ok" && waiting.show === false) {
               const hidden = await showGymExercises(
                 url,
@@ -84,7 +94,7 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
                 false,
                 options,
               );
-              if (hidden.kind === "unreachable" || hidden.kind === "bad_answer") {
+              if (hidden.kind !== "ok") {
                 return hidden;
               }
             }
@@ -92,6 +102,11 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
           },
           {
             sent: (waiting) => {
+              if (RECENT_EXERCISES_ON || NEW_BEST_ON) {
+                // It leaves the phone's file: «Recent» still knows it, and so
+                // does «New best» in a gym without a network.
+                keepWorkout(who, waiting);
+              }
               if (waiting.drawing !== undefined) {
                 keepForDrawing({ owner: who, key: waiting.key, ...waiting.drawing });
                 posts = true;
@@ -121,6 +136,10 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
   useEffect(() => {
     void send();
   }, [send, token, owner]);
+  useSendOnReturn(
+    () => void send(),
+    () => onReturn && owner !== null && gymToSend(owner).length > 0,
+  );
 
   const saveRequest = useCallback(
     (key: string, request: GymSessionRequest, post?: GymPost): GymSaved => {

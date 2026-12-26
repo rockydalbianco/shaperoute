@@ -15,6 +15,15 @@ import { SafetyContactsPage } from "./SafetyContactsPage";
 // contact stands, adding, removing, the invite again, and the requests of
 // others to the account.
 
+// The page's own edges: the window's, which jest does not have.
+jest.mock("react-native-safe-area-context", () => ({
+  ...jest.requireActual("react-native-safe-area-context"),
+  initialWindowMetrics: {
+    frame: { x: 0, y: 0, width: 390, height: 844 },
+    insets: { top: 0, left: 0, right: 0, bottom: 0 },
+  },
+}));
+
 const NONE = { requests: [], accepted: [] };
 const [MEMBER, ADDRESS, , WAITING, LEFT] = contacts.contacts;
 

@@ -216,7 +216,8 @@ File: nuovi in `apps/mobile/src/fishing/` (`fish.ts`, `catches.ts`,
   cancellandolo si eliminano catture **e** segni. La copia dei dati la fa il
   server, che non le riceve.
 
-**Stato A1 (2026-12-25):** PR #2566, SHA 0b6df0de, CI in corso. In
+**Stato A1 (2026-12-25):** #2566 in `main`
+(merge 70c82e70). In
 `phoneOwners.ts` le righe sono due: anche `MARKS_FILE`, che mancava dopo
 #2540 (sì del Coordinatore; TASK-687 A2 non la aggiunge più).
 
@@ -230,7 +231,7 @@ File: nuovi in `apps/mobile/src/fishing/` (`fish.ts`, `catches.ts`,
 ## Parte A2 — il bottone «Cattura» (via del Coordinatore, 2026-12-25)
 
 Spento e montato da nessuna parte. Branch `feat/TASK-693-a2-catch-button`,
-ae1f36dc; la PR si apre dopo #2566 in `main`.
+PR #2576, SHA ce9a8b54.
 
 - `watermarks/MarkButton.tsx`: il bottone generico, anche per TASK-687 A2.
 - `fishing/CatchButton.tsx` riceve la posizione da chi lo monta e non la

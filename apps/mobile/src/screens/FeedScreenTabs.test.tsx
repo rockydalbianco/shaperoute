@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import type { AccountState } from "../account/useAccount";
 import { SAMPLE_FEED } from "../feed/sampleFeed";
 import { loadFeedTab, saveFeedTab } from "../feed/feedTabChoice";
+import { forgetOwnGallery } from "../feed/OwnPostMenu";
 import { forgetFeed } from "../feed/useFeed";
 import { FollowsContext } from "../social/followsDoor";
 import { PeopleContext } from "../social/peopleDoor";
@@ -44,17 +45,26 @@ function asked(): string[] {
     fetchSpy.mock.calls
       .map(([url]) => String(url).replace(API, ""))
       // The contest's card, MuW Style (TASK-384), the «Live» row
-      // (TASK-468) and the «Group runs» row (TASK-309 B2) are read beside
-      // the feed.
+      // (TASK-468), the «Group runs» row (TASK-309 B2) and, for the «…» of
+      // one's own posts, whether «Public gallery» is on (TASK-596) are read
+      // beside the feed.
       .filter(
         (path) =>
           path !== "/contests/current" &&
           !path.startsWith("/style") &&
           !path.startsWith("/muw-routes") &&
           !path.startsWith("/lives") &&
-          !path.startsWith("/group-runs"),
+          !path.startsWith("/group-runs") &&
+          path !== "/me/gallery",
       )
   );
+}
+
+/** How many times the page asked whether «Public gallery» is on (TASK-596):
+ * once while the app is open, and only with an account. */
+function galleryAsked(): number {
+  return fetchSpy.mock.calls.filter(([url]) => String(url) === `${API}/me/gallery`)
+    .length;
 }
 
 function Around({
@@ -83,6 +93,7 @@ function Around({
 
 beforeEach(() => {
   forgetFeed();
+  forgetOwnGallery();
   saveFeedTab("all");
   following = { posts: [WORD], next: null, filter: "following", follows_anyone: true };
   fetchSpy = jest.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
@@ -122,6 +133,8 @@ test("going from tab to tab asks each once and leaves both lists built", async (
   await fireEvent.press(screen.getByText("Following"));
   expect(screen.getByTestId("feed-list", hidden)).toBe(list);
   expect(asked()).toHaveLength(2);
+  // Whether «Public gallery» is on: once, not again at each tab (TASK-596).
+  expect(galleryAsked()).toBe(1);
   expect(saveFeedTab).toHaveBeenLastCalledWith("following");
 });
 
@@ -205,6 +218,7 @@ test("without an account: no tabs, the words to log in, whatever was chosen", as
   expect(await screen.findByTestId("feed-log-in")).toBeOnTheScreen();
   expect(screen.queryByText(SAMPLE_FEED[0].user)).toBeNull();
   expect(asked()).toEqual([]);
+  expect(galleryAsked()).toBe(0);
 });
 
 test("an API before the tabs: the feed it sends, without tabs, whatever was chosen", async () => {

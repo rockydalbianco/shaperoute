@@ -105,8 +105,14 @@ def test_what_has_no_track_is_read_only_by_who_says_trackless(
 
     assert kept([]) == [("running", True)]
     assert kept(["walking"]) == [("running", True)]
-    assert kept(["trackless"]) == [("running", False), ("running", True)]
+    # A run or a walk without a track is indoors (TASK-672 part S2): it
+    # needs `indoor_run` besides `trackless`.
+    assert kept(["trackless"]) == [("running", True)]
     assert kept(["walking,skiing,trackless"]) == [
+        ("running", True),
+        ("skiing", True),
+    ]
+    assert kept(["walking,skiing,trackless,indoor_run"]) == [
         ("running", False),
         ("running", True),
         ("skiing", True),

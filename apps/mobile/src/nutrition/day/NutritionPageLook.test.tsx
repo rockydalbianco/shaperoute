@@ -65,6 +65,10 @@ function wait(minutes: number) {
   });
 }
 
+function goTo(next: AppStateStatus) {
+  return act(async () => listeners.forEach((listener) => listener(next)));
+}
+
 /** The room the page keeps under its last line. */
 function foot(): number {
   const { contentContainerStyle } = screen.getByTestId("nutrition-page").props;
@@ -131,6 +135,33 @@ test("open at midnight, it goes on to the new day", async () => {
   await wait(11);
   expect(screen.getByTestId("diary-day")).toHaveTextContent(/^Today, .*December 24$/);
   expect(screen.getByTestId("meal-dinner-kcal")).toHaveTextContent("—");
+});
+
+test("left behind overnight, it opens on the new day, and what is added goes there", async () => {
+  await pastTheDoor();
+  await act(async () => {
+    writeDay(EVE, DINNER);
+  });
+  await render(<NutritionPage />);
+  await goTo("background");
+  jest.setSystemTime(new Date(2026, 11, 24, 7, 30));
+  await goTo("active");
+  expect(screen.getByTestId("diary-day")).toHaveTextContent(/^Today, .*December 24$/);
+  await fireEvent.press(screen.getByTestId("meal-breakfast-add"));
+  await fireEvent.press(screen.getByTestId(`add-food-row-${PASTA}-sign`));
+  expect(mealsOn(NEXT).breakfast).toHaveLength(1);
+  expect(mealsOn(EVE).breakfast).toHaveLength(0);
+});
+
+test("who was looking at another day stays there at midnight", async () => {
+  await pastTheDoor();
+  await render(<NutritionPage />);
+  await fireEvent.press(screen.getByTestId("diary-previous"));
+  expect(screen.getByTestId("diary-day")).toHaveTextContent(
+    /^Yesterday, .*December 22$/,
+  );
+  await wait(11);
+  expect(screen.getByTestId("diary-day")).toHaveTextContent(/December 22$/);
 });
 
 test("not under who is writing: the food goes in the day it was opened on", async () => {

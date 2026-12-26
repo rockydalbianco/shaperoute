@@ -231,6 +231,25 @@ test("the suggestion follows the user's rule", () => {
   expect(suggestion(workout([cardio]), "cardio", null, "km")).toBeNull();
 });
 
+test("on a machine whose weight helps, a step forward is less of it", () => {
+  const helped = (reps: number, kg: number) =>
+    load(reps, kg, { exercise: "assisted_pull_up" });
+  const tried = (sets: GymSet[], units: "km" | "mi" = "km") =>
+    suggestion(workout(sets), "load", null, units);
+  expect(tried([helped(8, 40), helped(8, 40)])).toEqual({
+    values: { reps: 8, load_kg: 37.5 },
+    again: false,
+  });
+  // Below the reps, the same help again.
+  expect(tried([helped(8, 40), helped(6, 40)])).toEqual({
+    values: { reps: 8, load_kg: 40 },
+    again: true,
+  });
+  expect(tried([helped(8, 40)], "mi")?.values.load_kg).toBeCloseTo(37.73, 2);
+  // The last step leaves no help: nothing to suggest on this machine.
+  expect(tried([helped(8, 2.5)])).toBeNull();
+});
+
 test("the chart's ranges, the change and the records of the list", () => {
   const now = Date.UTC(2026, 10, 20, 12);
   const old = {

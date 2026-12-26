@@ -11,6 +11,7 @@ import {
 import { courtRequestPart } from "./courtMap";
 import { BEFORE_FIRST_FIX_MS, cleanName } from "./matchState";
 import { setsWon } from "./setsWon";
+import { placeOfTap, type SentPeriod } from "./tapTimes";
 
 /**
  * A match of tennis or padel as it goes (TASK-552 part H2a, ADR-0436, part 0
@@ -96,6 +97,11 @@ export type TennisUnderWay = {
   sport: TennisSport;
   /** When the sheet opened, at the start of the recording. */
   startedMs: number;
+  /** The time of the recording's first fix, kept as it comes (TASK-700):
+   * the match is that recording's even when the GPS took more than
+   * BEFORE_FIRST_FIX_MS after the sheet (a sports hall). Absent in a match
+   * kept before, and before the first fix. */
+  firstFixMs?: number;
   /** False until «Done» on the sheet before the match. */
   set: boolean;
   setup: TennisSetup;
@@ -158,6 +164,9 @@ export function tennisBelongsToRun(
 ): boolean {
   if (firstMs === null || lastMs === null) {
     return match.endedMs === null && nowMs - match.startedMs <= BEFORE_FIRST_FIX_MS;
+  }
+  if (match.firstFixMs === firstMs) {
+    return true;
   }
   return match.startedMs >= firstMs - BEFORE_FIRST_FIX_MS && match.startedMs <= lastMs;
 }
@@ -534,7 +543,8 @@ export function tennisRequest(
 ): CourtMatchRequest {
   const rules = COURT_RULES[match.sport];
   const played = playedSets(endTennis(match, runEndMs)).slice(0, rules.maxSets);
-  const periods: { fromMs: number; toMs: number }[] = [];
+  const periods: SentPeriod[] = [];
+  let index = 0;
   for (const one of played) {
     if (one.fromMs === null) {
       continue;
@@ -543,23 +553,21 @@ export function tennisRequest(
     const to = Math.min(one.toMs ?? runEndMs, runEndMs, from + rules.maxPeriodS * 1000);
     const before = periods[periods.length - 1];
     if (to > from && (before === undefined || from >= before.toMs)) {
-      periods.push({ fromMs: from, toMs: to });
+      periods.push({ fromMs: from, toMs: to, index, cutMs: from - one.fromMs });
     }
+    index += 1;
   }
   const kept = periods.slice(0, rules.maxPeriods);
   const events = match.events.slice(0, MATCH_EVENTS_MAX).map((event) => {
-    const at = event.atMs;
-    const index =
-      at === null
-        ? -1
-        : kept.findIndex((period) => at >= period.fromMs && at <= period.toMs);
-    if (at === null || index === -1) {
+    // No minute that a late first fix would make wrong (TASK-700).
+    const place = placeOfTap(event.atMs, kept, false);
+    if (place === null) {
       return { kind: event.kind, period: null, second: null };
     }
     return {
       kind: event.kind,
-      period: index + 1,
-      second: round3((at - kept[index].fromMs) / 1000),
+      period: place.period,
+      second: round3(place.secondMs / 1000),
     };
   });
   const sets = played.map((one) => ({

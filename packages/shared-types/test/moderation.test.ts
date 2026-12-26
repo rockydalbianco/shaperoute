@@ -32,5 +32,6 @@ test("the short list of reasons, «other» last", () => {
     "gear",
     "group",
     "group_message",
+    "live_video",
   ]);
 });

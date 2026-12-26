@@ -15,11 +15,18 @@ import { keptHistories } from "./gymHistoryCache";
 import { gymToSend, keepGymWaiting } from "./gymOutbox";
 import { useGymOutbox } from "./useGymOutbox";
 
-// The switch of «Recent» (TASK-653): on in the testers' preview only.
+// The switches of «Recent» (TASK-653) and of «New best» (TASK-664): on in the
+// testers' preview only.
 let mockRecent = false;
+let mockNewBest = false;
 jest.mock("./recentExercisesOn", () => ({
   get RECENT_EXERCISES_ON() {
     return mockRecent;
+  },
+}));
+jest.mock("./newBestOn", () => ({
+  get NEW_BEST_ON() {
+    return mockNewBest;
   },
 }));
 
@@ -120,6 +127,7 @@ function scriptedApi(answers: Record<string, "ok" | 500 | "offline">, taken: unk
 
 beforeEach(() => {
   mockRecent = false;
+  mockNewBest = false;
   files.clear();
   refresh.mockClear();
 });
@@ -219,22 +227,103 @@ test("a workout whose exercises cannot be hidden waits, and the next goes", asyn
   ]);
 });
 
-// «Recent» of «+ Exercise» counts a workout still on the phone; once the API
-// has it, it is in the histories kept (TASK-653).
+// «Recent» of «+ Exercise» (TASK-653) and «New best» (TASK-664) count a
+// workout still on the phone; once the API has it, it is in the histories
+// kept, whichever of the two is on.
 
-test.each<[boolean, number]>([
-  [true, 3],
-  [false, 0],
-])("a workout sent is in the histories kept, with «Recent» %s", async (on, kept) => {
-  mockRecent = on;
+test.each<[string, boolean, boolean, number]>([
+  ["«Recent»", true, false, 3],
+  ["«New best»", false, true, 3],
+  ["neither", false, false, 0],
+])(
+  "a workout sent is in the histories kept, with %s",
+  async (_on, recent, best, kept) => {
+    mockRecent = recent;
+    mockNewBest = best;
+    waitingWorkouts(["a", "b"]);
+    const api = scriptedApi({ "/me/gym-sessions/b": "offline" }, TAKEN);
+    await renderHook(() => useGymOutbox(api.fetchFn), { wrapper });
+    await waitFor(() => expect(gymToSend(OWNER).map(({ key }) => key)).toEqual(["b"]));
+    const histories = keptHistories(OWNER);
+    // The bench, the squat and the plank of the workout by hand.
+    expect(histories).toHaveLength(kept);
+    expect(
+      histories.every(({ workouts }) => workouts.map(({ id }) => id).join() === "a"),
+    ).toBe(true);
+  },
+);
+
+// An API older than the app (TASK-705): a 404 of its own is no refusal.
+
+/** The API, faked: `answer` for each path, its words with a 404. */
+function wordsApi(words: Record<string, string>) {
+  return jest.fn(async (url: string) => {
+    const message = words[url.slice(API.length)];
+    return message === undefined
+      ? Response.json(TAKEN)
+      : Response.json({ error: { code: "http_error", message } }, { status: 404 });
+  }) as unknown as typeof fetch;
+}
+
+test("without the route a workout waits, then goes; the API's own words refuse it", async () => {
   waitingWorkouts(["a", "b"]);
-  const api = scriptedApi({ "/me/gym-sessions/b": "offline" }, TAKEN);
-  await renderHook(() => useGymOutbox(api.fetchFn), { wrapper });
-  await waitFor(() => expect(gymToSend(OWNER).map(({ key }) => key)).toEqual(["b"]));
-  const histories = keptHistories(OWNER);
-  // The bench, the squat and the plank of the workout by hand.
-  expect(histories).toHaveLength(kept);
-  expect(
-    histories.every(({ workouts }) => workouts.map(({ id }) => id).join() === "a"),
-  ).toBe(true);
+  const older = wordsApi({
+    "/me/gym-sessions/a": "Not Found",
+    "/me/gym-sessions/b": "This key is of a run, not of a workout at the gym.",
+  });
+  const first = await renderHook(() => useGymOutbox(older), { wrapper });
+  await waitFor(() => expect(gymToSend(OWNER).map(({ key }) => key)).toEqual(["a"]));
+  await first.unmount();
+  await renderHook(() => useGymOutbox(wordsApi({})), { wrapper });
+  await waitFor(() => expect(gymToSend(OWNER)).toEqual([]));
 });
+
+test("exercises to hide on an API that cannot yet: the workout waits", async () => {
+  waitingWorkouts(["a"], false);
+  waitingWorkouts(["b"]);
+  const older = wordsApi({ "/me/gym-sessions/a/show-exercises": "Not Found" });
+  await renderHook(() => useGymOutbox(older), { wrapper });
+  await waitFor(() => expect(gymToSend(OWNER).map(({ key }) => key)).toEqual(["a"]));
+});
+
+test.each<[string, number, string[]]>([
+  // A code the app does not know: it waits.
+  ["maintenance", 503, ["a"]],
+  // A «no» of the API: marked, not sent again.
+  ["http_error", 404, []],
+])(
+  "exercises not hidden (%s): the post does not go out",
+  async (code, status, waiting) => {
+    keepGymWaiting({
+      owner: OWNER,
+      key: "a",
+      request: manual as GymSessionRequest,
+      show: false,
+      drawing: {
+        title: null,
+        description: null,
+        activity: "gym",
+        tags: [],
+        visibility: "everyone",
+      },
+    });
+    waitingWorkouts(["b"]);
+    const calls: string[] = [];
+    const fetchFn = jest.fn(async (url: string) => {
+      const path = url.slice(API.length);
+      calls.push(path);
+      return path.endsWith("/show-exercises")
+        ? Response.json({ error: { code, message: "Not hidden." } }, { status })
+        : Response.json(TAKEN);
+    }) as unknown as typeof fetch;
+    await renderHook(() => useGymOutbox(fetchFn), { wrapper });
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    expect(gymToSend(OWNER).map(({ key }) => key)).toEqual(waiting);
+    // Nobody sees the exercises: the post of the workout never left.
+    expect(calls).toEqual([
+      "/me/gym-sessions/a",
+      "/me/gym-sessions/a/show-exercises",
+      "/me/gym-sessions/b",
+    ]);
+  },
+);

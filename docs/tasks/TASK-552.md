@@ -2569,9 +2569,8 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
   questa.
 - **F6f** #2585: l'orologio legge i messaggi del telefono anche senza i campi
   vuoti. **Deve entrare prima della build 1.3.0**, vedi sotto.
-- **F6g** #2586: il telefono manda i percorsi con testi vuoti, mai `null`, così
-  li legge anche l'orologio pubblico (1.2.2). Esce con un aggiornamento del
-  telefono.
+- **F6g** #2586, **ferma in bozza, da non unire**: il telefono manda i percorsi
+  con testi vuoti, mai `null`. Il motivo è in dubbio, vedi sotto.
 
 **2026-12-25, compilazione sul Mac (turno del Coordinatore)**: il target
 `watch` compila con la F6a da sola (4c69cfc5) e con la F6a e la F6c unite
@@ -2619,10 +2618,15 @@ locale, `swift test` 172 su 172. Poi l'SE 3 da 40 mm:
   campi vuoti di quello che il telefono spedisce, e l'orologio rifiutava una
   scheda senza `games` o `periodFromMs`: calcio, calcetto, basket e golf sempre,
   tennis e padel fuori da un set. Lo corregge la F6f, nei tre lettori.
-- *Già in pubblico, per «Send to watch» e i preferiti* (provato sul codice della
-  build 19, `ab213d42`, non ancora con un orologio vero: chiesto all'utente):
-  coi messaggi di oggi la 1.2.2 rifiuta una corsa, un nuoto e una forma a pezzi,
-  e legge solo una parola. Con `""` al posto di `null` li legge tutti, e la guida
+- **In dubbio dal 2026-12-26**: l'utente ha mandato un percorso dall'app pubblica
+  al suo Apple Watch e *è arrivato*. Quindi che React Native tolga i campi vuoti
+  si legge nel suo codice (0.86.3, `RCTTurboModule.mm`), ma nell'app vera non è
+  confermato. Finché non si capisce, quanto segue vale solo per un messaggio a
+  cui mancano i campi.
+- *Percorsi di «Send to watch» e preferiti* (sul codice della build 19,
+  `ab213d42`): senza i campi vuoti la 1.2.2 rifiuta una corsa, un nuoto e una
+  forma a pezzi, e legge solo una parola. Con `""` al posto di `null` li legge
+  tutti, e la guida
   è la stessa lungo 1895 posizioni (svolte, vibrazioni, frecce, penna, arrivo):
   per lei una `word` vuota è «nessuna parola». Su una strada senza nome le resta
   una riga bianca alta come un nome. La F6g lo fa sul telefono, la F6f nei

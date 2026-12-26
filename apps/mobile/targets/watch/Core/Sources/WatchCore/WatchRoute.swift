@@ -67,14 +67,7 @@ public struct WatchRoute: Equatable, Sendable {
         else {
             throw WatchMessageError.invalidField
         }
-        let word: String?
-        if fields["word"] is NSNull {
-            word = nil
-        } else if let text = fields["word"] as? String {
-            word = text
-        } else {
-            throw WatchMessageError.invalidField
-        }
+        let word = try optionalText(fields["word"])
         let line = try points.map(point)
         guard line.count >= 2, line.count <= maxPoints else {
             throw WatchMessageError.invalidField
@@ -115,6 +108,18 @@ public struct WatchRoute: Equatable, Sendable {
         ]
     }
 
+    /// A text the phone may leave empty: null, or not there at all, since
+    /// React Native leaves out the nulls of what it sends (TASK-552 part F6).
+    static func optionalText(_ value: Any?) throws -> String? {
+        guard let value, !(value is NSNull) else {
+            return nil
+        }
+        guard let text = value as? String else {
+            throw WatchMessageError.invalidField
+        }
+        return text
+    }
+
     static func point(_ value: Any) throws -> LatLon {
         guard let pair = value as? [Any], pair.count == 2,
             let lat = real(pair[0]), let lon = real(pair[1]),
@@ -135,14 +140,7 @@ public struct WatchRoute: Equatable, Sendable {
         else {
             throw WatchMessageError.invalidField
         }
-        let street: String?
-        if fields["street"] is NSNull {
-            street = nil
-        } else if let name = fields["street"] as? String {
-            street = name
-        } else {
-            throw WatchMessageError.invalidField
-        }
+        let street = try optionalText(fields["street"])
         return GuideDirection(
             distanceM: distanceM, turn: turn, angleDeg: angleDeg, joined: joined,
             street: street, branches: Int(branches))

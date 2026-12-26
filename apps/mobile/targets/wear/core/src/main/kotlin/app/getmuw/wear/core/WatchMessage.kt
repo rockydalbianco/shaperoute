@@ -296,8 +296,9 @@ sealed class WatchMessage {
                 ?: fail(WatchMessageError.INVALID_FIELD)
 
         /** The card of a match message, with the phone's rules: one count for
-         * each button, no button twice, the games there (null outside
-         * tennis). The points may not be there: an older phone counts games
+         * each button, no button twice. An empty field, null or not there at
+         * all, is the same: the games outside tennis, the period's start
+         * outside one, the points of an older phone, which counts games
          * alone. */
         private fun matchCard(fields: Map<*, *>): WatchMatchCard {
             val sport = WatchMatchSport.of(fields["sport"])
@@ -306,8 +307,7 @@ sealed class WatchMessage {
             val countList = fields["counts"] as? List<*>
             if (sport == null || phase == null || keyList == null || keyList.isEmpty() ||
                 keyList.size > WatchMatchCard.KEYS_MAX || countList == null ||
-                countList.size != keyList.size || !fields.containsKey("periodFromMs") ||
-                !fields.containsKey("games")
+                countList.size != keyList.size
             ) {
                 fail(WatchMessageError.INVALID_FIELD)
             }

@@ -159,7 +159,7 @@
       "error": "invalidField"
     },
     {
-      "name": "a match without its games field",
+      "name": "a match whose games are a number",
       "json": {
         "v": 1,
         "type": "match",
@@ -172,6 +172,7 @@
         "baseMinutes": 0,
         "scoreUs": 0,
         "scoreThem": 0,
+        "games": 3,
         "at": 1762359780000
       },
       "error": "invalidField"

@@ -104,6 +104,34 @@ final class MatchMessageTests: XCTestCase {
         }
     }
 
+    /// React Native leaves out the nulls of what the phone sends: every
+    /// example, a route or a match, says the same without them.
+    func testAnEmptyFieldMayNotBeThere() throws {
+        var shorter = 0
+        for file in ["messages.json", "match-messages.json"] {
+            let fixtures = try XCTUnwrap(fixture(file) as? [String: Any])
+            for entry in cases(fixtures["valid"]) {
+                let name = entry["name"] as? String ?? "?"
+                let json = try XCTUnwrap(entry["json"], name)
+                let sent = withoutNulls(json)
+                XCTAssertEqual(try WatchMessage.decode(sent), try WatchMessage.decode(json), name)
+                shorter += NSDictionary(dictionary: sent as? [String: Any] ?? [:])
+                    .isEqual(json) ? 0 : 1
+            }
+        }
+        XCTAssertGreaterThan(shorter, 3)
+    }
+
+    private func withoutNulls(_ value: Any) -> Any {
+        if let fields = value as? [String: Any] {
+            return fields.filter { !($0.value is NSNull) }.mapValues(withoutNulls)
+        }
+        if let list = value as? [Any] {
+            return list.map(withoutNulls)
+        }
+        return value
+    }
+
     func testTheSportsAreThePhones() {
         XCTAssertEqual(
             WatchMatchSport.allCases.map(\.rawValue),

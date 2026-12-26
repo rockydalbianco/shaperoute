@@ -4,6 +4,7 @@
     "NSMicrophoneUsageDescription": "MuW never records sound: during your activity it only speaks the directions.",
     "NSHealthUpdateUsageDescription": "MuW saves your finished activities to Apple Health, with their time, distance, route and, for runs, estimated calories, so they also appear in the Fitness app.",
     "NSHealthShareUsageDescription": "MuW reads from Apple Health your heart rate during each activity, your sleep and your workouts from other apps with their routes, to show them with your activities and in your posts: you can hide them before you publish.",
+    "NSMotionUsageDescription": "MuW reads the motion sensors of your AirPods during an activity, to measure how you move: lean, turns and rhythm.",
     "NSLocationAlwaysAndWhenInUseUsageDescription": "MuW uses your location to draw routes near you and to record your activities. During an activity it keeps recording with the phone locked, and iOS shows the blue bar.",
     "NSLocationAlwaysUsageDescription": "MuW uses your location to draw routes near you and to record your activities. During an activity it keeps recording with the phone locked, and iOS shows the blue bar.",
     "NSMotionUsageDescription": "MuW does not read your motion and fitness data: it records your activities with your location.",

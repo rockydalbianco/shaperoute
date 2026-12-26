@@ -6,6 +6,9 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
+import { nativeHeadphoneMotion } from "../../modules/headphone-motion";
+import { MotionTrial } from "../headphoneMotion/trial/MotionTrial";
+import type { MotionSource } from "../headphoneMotion/trial/source";
 import { type HealthRoutes, healthRoutes } from "../health/workoutRoutes";
 import { t } from "../i18n";
 import { AddPastActivity } from "../imports/AddPastActivity";
@@ -23,11 +26,26 @@ import {
 import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
 import { useGlassMode } from "../ui/useGlassMode";
+import { isPreview } from "../updates/channel";
 import { InSettingsGroup, settingsGroupFace, useSettingsGroup } from "./settingsGroup";
 
 /** Strava's name, as its own row has it (`StravaSetting`): a name, not
  * translated. */
 const STRAVA = "Strava";
+
+/** The row of the AirPods trial (TASK-627): English, on the testers' build
+ * only, so no table has it. */
+const AIRPODS_TRIAL = "AirPods motion (trial)";
+
+/** The headphones' sensors, only on the testers' build with the module in
+ * it and the phone able to read them: never on the stores' build. */
+function trialHeadphones(): MotionSource | null {
+  if (!isPreview()) {
+    return null;
+  }
+  const motion = nativeHeadphoneMotion();
+  return motion !== null && motion.isAvailable() ? motion : null;
+}
 
 export type AppsDevicesPageProps = {
   visible: boolean;
@@ -41,6 +59,8 @@ export type AppsDevicesPageProps = {
    * no library) hides «From Apple Health». */
   routes?: HealthRoutes | null;
   fetchFn?: typeof fetch;
+  /** The AirPods' sensors for the trial (TASK-627): null hides its row. */
+  headphones?: MotionSource | null;
 };
 
 /**
@@ -78,6 +98,7 @@ function Page({
   pickFile,
   routes = healthRoutes(),
   fetchFn,
+  headphones = trialHeadphones(),
 }: Omit<AppsDevicesPageProps, "visible">) {
   const insets = useSafeAreaInsets();
   const group = useSettingsGroup();
@@ -85,7 +106,7 @@ function Page({
   const stravaCard = settingsGroupFace(useGlassMode());
   const strava = useStrava();
   // What of «Add past activity» is open over the entries.
-  const [adding, setAdding] = useState<"health" | "file" | null>(null);
+  const [adding, setAdding] = useState<"health" | "file" | "airpods" | null>(null);
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
       <View style={styles.header}>
@@ -121,6 +142,9 @@ function Page({
             pickFile={pickFile}
             fetchFn={fetchFn}
           />
+        )}
+        {adding === "airpods" && headphones !== null && (
+          <MotionTrial motion={headphones} />
         )}
         {adding === null && (
           <>
@@ -212,6 +236,19 @@ function Page({
                 <Text style={styles.note}>
                   {t("GPX, TCX, FIT or IGC from Strava, Garmin, Komoot…")}
                 </Text>
+              </View>
+            )}
+            {headphones !== null && (
+              <View style={styles.entry} testID="apps-devices-airpods-trial">
+                <View style={[styles.menu, group]}>
+                  <Tap
+                    style={styles.row}
+                    onPress={() => setAdding("airpods")}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.rowText}>{AIRPODS_TRIAL}</Text>
+                  </Tap>
+                </View>
               </View>
             )}
           </>

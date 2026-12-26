@@ -6,6 +6,7 @@ import {
   within,
 } from "@testing-library/react-native";
 
+import { fakeSource } from "../headphoneMotion/trial/testSource";
 import type { HealthRoutes } from "../health/workoutRoutes";
 import type { PickFile } from "../imports/pickActivityFile";
 import { StravaContext, type StravaState } from "../strava/useStrava";
@@ -128,6 +129,22 @@ test("with Strava on the API: a title as the others', and its rows in a card", a
   // In a card StravaSetting has no label of its own.
   expect(screen.queryByText("STRAVA")).toBeNull();
   expect(screen.getByTestId("apps-devices-strava")).toBeOnTheScreen();
+});
+
+test("the AirPods trial (TASK-627): no row without the testers' build and the module", async () => {
+  await show({});
+  expect(screen.queryByTestId("apps-devices-airpods-trial")).toBeNull();
+});
+
+test("the AirPods trial: its row opens the trial, «Back» returns to the entries", async () => {
+  const { source } = fakeSource();
+  await show({ headphones: source });
+  await fireEvent.press(screen.getByRole("button", { name: "AirPods motion (trial)" }));
+  expect(screen.getByTestId("motion-trial")).toBeOnTheScreen();
+  expect(screen.queryByTestId("apps-devices-watch")).toBeNull();
+  await fireEvent.press(screen.getByRole("button", { name: "Back" }));
+  expect(screen.queryByTestId("motion-trial")).toBeNull();
+  expect(screen.getByTestId("apps-devices-watch")).toBeOnTheScreen();
 });
 
 // The two steps «Strava → Apple Health» (TASK-607, texts of 2026-12-22).

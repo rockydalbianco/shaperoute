@@ -9,9 +9,10 @@ import type { ReactNode } from "react";
 
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
 import type { CoachFetchers } from "../coach/coachData";
-import { SignedIn } from "../health/sleepEnd.testing";
+import { OWNER, SignedIn } from "../health/sleepEnd.testing";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { GymEnd } from "./GymEnd";
+import { keepGymWaiting } from "./gymOutbox";
 import type { Workout } from "./workout";
 
 // The switch of «vs last» (TASK-664): on in the testers' preview only.
@@ -51,8 +52,11 @@ jest.mock("expo-file-system", () => {
   return { File, files, Paths: { document: { uri: "file:///documents/" } } };
 });
 
+const { files } = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
 const DAY = 86_400_000;
 const NOW = Date.now();
+/** After `BEFORE`, and before this workout. */
+const YESTERDAY = new Date(NOW - DAY).toISOString();
 
 const PLAN: GymPlan = {
   key: "p",
@@ -187,6 +191,7 @@ async function shown(
 beforeEach(() => {
   mockVersus = false;
   coach.mockClear();
+  files.clear();
 });
 
 test("all the reps twice in a row: the weight for next time", async () => {
@@ -216,6 +221,63 @@ test("against the last one of the plan, with what «Next time» asked", async ()
     "vs last Push: −360 kg",
   );
   expect(coach).toHaveBeenCalledTimes(1);
+});
+
+test("the last one may still be on the phone", async () => {
+  mockVersus = true;
+  keepGymWaiting({
+    owner: OWNER,
+    key: "waiting",
+    request: {
+      started_at: YESTERDAY,
+      ended_at: new Date(NOW - DAY + 3_600_000).toISOString(),
+      sets: sets(8).map((set) => ({ ...set, load_kg: 50 })),
+      plan: "p",
+    },
+  });
+  await shown(8, SignedIn);
+  // Three sets of eight, 10 kg more each.
+  expect(await screen.findByTestId("gym-end-versus")).toHaveTextContent(
+    "vs last Push: +240 kg",
+  );
+});
+
+test("nothing against an older one when the last did not come", async () => {
+  mockVersus = true;
+  coach.mockReturnValueOnce({
+    ...fetchers,
+    calendar: async (month) => ({
+      kind: "ok",
+      value: {
+        month,
+        tz: "UTC",
+        count: 2,
+        duration_s: 7200,
+        days: [BEFORE.started_at, YESTERDAY]
+          .filter((at) => at.startsWith(month))
+          .map((started_at, n) => ({
+            day: n + 1,
+            workouts: [
+              {
+                id: started_at === YESTERDAY ? "last" : BEFORE.id,
+                started_at,
+                duration_s: 3600,
+                drawing_id: null,
+              },
+            ],
+          })),
+        last: null,
+      },
+    }),
+    session: async (key) =>
+      key === "last"
+        ? { kind: "unreachable", url: "" }
+        : { kind: "ok", value: { ...BEFORE, duration_s: 3000 } },
+  });
+  await shown(10, SignedIn);
+  // What came is enough for «Next time», not to say ten minutes slower.
+  expect(await screen.findByTestId("gym-end-next-time")).toBeOnTheScreen();
+  expect(screen.queryByTestId("gym-end-versus")).toBeNull();
 });
 
 test("switched off, or signed out, nothing is said of the last one", async () => {

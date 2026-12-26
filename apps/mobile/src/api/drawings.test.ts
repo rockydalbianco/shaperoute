@@ -439,3 +439,21 @@ test("a problem is said in words, the API's own for a refused choice", () => {
   };
   expect(drawingProblem(ended as never)).toBe("Your session has ended. Log in again.");
 });
+
+test("a pasted tab is a space, and lines stay where the API takes them (TASK-705)", async () => {
+  expect(titleOf("Lake\tloop\nat dawn\u007f")).toBe("Lake loop at dawn");
+  expect(titleOf("\t")).toBeNull();
+  expect(titleOf("Café 🏔 déjà")).toBe("Café 🏔 déjà");
+  expect(descriptionOf("Km 10\t52 min\r\nHeavy\u0085legs.")).toBe(
+    "Km 10 52 min\r\nHeavy legs.",
+  );
+  // What waits on the phone from before goes cleaned too: refused, a run to
+  // narrow would stay open to everyone.
+  const fetchFn = answers({ status: 200, body: myDrawing });
+  const choice = { ...NOT_CHOSEN, title: "Lake\tloop", description: "a\tb" };
+  await saveDrawing(URL, TOKEN, "a", choice, { fetchFn, key: null });
+  expect(JSON.parse(String(fetchFn.mock.calls[0][1]?.body))).toMatchObject({
+    title: "Lake loop",
+    description: "a b",
+  });
+});

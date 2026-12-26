@@ -11,6 +11,7 @@ import { AppState } from "react-native";
 
 import type { ActivitySleepRequest } from "@shaperoute/shared-types";
 
+import { currentOwner } from "../account/currentOwner";
 import type { Account } from "../account/useAccount";
 import { sessionEnded } from "../account/messages";
 import type { AccountOutcome } from "../api/accounts";
@@ -23,6 +24,7 @@ import {
   savePost,
 } from "../api/activities";
 import { type DrawingChoice, isSeen } from "../api/drawings";
+import { isOwnRefusal } from "../api/notNow";
 import { appBody } from "../body/bodyProfile";
 import { tellUnlocked } from "../game/unlockedRuns";
 import { forgetGearFor, keepGearFor, sendWaitingGear } from "../gear/gearOut";
@@ -33,6 +35,8 @@ import {
   keepGolfRoundOfRun,
   sendWaitingGolfRounds,
 } from "../golf/golfOut";
+import { forgetCourtIndoorWaiting } from "../match/courtIndoorOut";
+import { stopIndoorWaiting } from "../match/indoorOutbox";
 import { forgetMatchFor, keepMatchOfRun, sendWaitingMatches } from "../match/matchOut";
 import {
   forgetCourtMatchFor,
@@ -43,6 +47,7 @@ import { keepTennisMatchOfRun } from "../match/tennisOut";
 import { t, tLater } from "../i18n";
 import { metresBetween } from "../map/coordinates";
 import type { SavedRun } from "../navigation/trackStore";
+import { stopPoolWaiting } from "../pool/poolOutbox";
 import {
   forgetForDrawing,
   keepForDrawing,
@@ -53,6 +58,7 @@ import { forgetPhotosOf, keepPhotos } from "../social/drawingPhotos";
 import { keepOutfits } from "../social/outfit/outfitKept";
 import type { OutfitDraft } from "../social/outfit/outfitTags";
 import { keepForStrava, sendWaitingToStrava } from "../strava/stravaOutbox";
+import { stopStretchWaiting } from "../stretchSport/stretchOutbox";
 import {
   keepWaiting,
   loadOutbox,
@@ -346,6 +352,9 @@ export function useActivitiesOf(
   // When each run was kept by «Save» (`Date.now()`), until the API takes
   // it: the card of the shapes it unlocked waits for the logo (TASK-296).
   const justKept = useRef(new Map<string, number>());
+  // How many times each was kept here: one added again while its «Delete» is
+  // on its way is not the one deleted (TASK-705).
+  const timesKept = useRef(new Map<string, number>());
   const send = useCallback(async () => {
     if (token === null || owner === null || baseUrl === null) {
       return;
@@ -675,6 +684,7 @@ export function useActivitiesOf(
       );
       recount();
       justKept.current.set(recorded.id, Date.now());
+      timesKept.current.set(recorded.id, (timesKept.current.get(recorded.id) ?? 0) + 1);
       void send();
       return true;
     },
@@ -702,9 +712,17 @@ export function useActivitiesOf(
         return true;
       }
       // Only the key goes: the file stays on the phone until «Save».
+      const times = timesKept.current.get(id);
       const outcome = await fetchActivity(baseUrl, token, id, { fetchFn, key });
       if (sessionEnded(outcome)) {
         endSession(token);
+      }
+      if (isOwnRefusal(outcome) && timesKept.current.get(id) === times) {
+        // Deleted, says the API, from another phone or with its answer lost:
+        // added again, it is not to show the photos of before (TASK-705).
+        // Only on its word: without a network they may be the only copy.
+        forgetPhotosOf(owner, id);
+        forgetForDrawing(owner, id);
       }
       return outcome.kind === "ok";
     },
@@ -717,6 +735,7 @@ export function useActivitiesOf(
     (id: string) => {
       if (owner !== null) {
         stopWaiting(owner, id);
+        forgetPhotosOf(owner, id);
         forgetSleepFor(owner, id);
         forgetGearFor(owner, id);
         forgetMatchFor(owner, id);
@@ -816,22 +835,36 @@ export function useActivitiesOf(
   // A run deleted takes its photos off the phone too (TASK-208), and what
   // waits of its drawing, once the API has let it go and not before: without
   // a network the run comes back, and some of its photos are nowhere else
-  // (TASK-705). The API drops its own with the run. A workout then leaves
-  // the histories kept (TASK-653), and the file of those to send if its
-  // answer was lost: otherwise it would come back.
+  // (TASK-705). The API drops its own with the run. It also leaves the file of
+  // those to send, whichever sport's, if the answer to it was lost: otherwise
+  // it would come back, for the others to see. And a workout leaves the
+  // histories kept (TASK-653).
   const { remove: removeFromList } = activities;
   const remove = useCallback(
     (id: string) => {
+      const times = timesKept.current.get(id);
       removeFromList(id, () => {
-        if (owner !== null) {
+        if (owner === null) {
+          return;
+        }
+        if (timesKept.current.get(id) === times) {
           forgetPhotosOf(owner, id);
           forgetForDrawing(owner, id);
-          dropWorkout(owner, id);
-          stopGymWaiting(owner, id);
+          stopWaiting(owner, id);
+          recount();
+        }
+        dropWorkout(owner, id);
+        stopGymWaiting(owner, id);
+        stopPoolWaiting(owner, id);
+        stopStretchWaiting(owner, id);
+        if (currentOwner() === owner) {
+          // Files of the account signed in now, whoever it is.
+          stopIndoorWaiting(id);
+          forgetCourtIndoorWaiting(id);
         }
       });
     },
-    [owner, removeFromList],
+    [owner, recount, removeFromList],
   );
 
   return useMemo(

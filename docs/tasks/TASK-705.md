@@ -132,8 +132,11 @@ PR D, in `apps/mobile/src`, con le prove accanto:
 
 ```
 activities/activitiesDoor.ts
+activities/activitiesDoorRemove.test.tsx (nuovo)
+api/drawings.ts
 match/useCourtIndoorOutbox.ts
 social/drawingOutbox.ts
+social/drawingsDoor.ts
 ```
 
 PR 2:
@@ -194,10 +197,12 @@ Scelte di Luca per la PR A (2026-12-25 e 26):
    (`match/useCourtIndoorOutbox.ts`) nella PR D.
 
 Dalle due riletture della #2581 (2026-12-26), anche questi non sono nella PR 2.
+Quelli senza «Fatto» vanno nella PR B.
 
 - **Restringere ai follower con il tag di un conto cancellato**: il server
   diceva di no, la scelta veniva lasciata andare e la corsa restava visibile a
-  tutti. **Fatto nella PR D**: riparte senza quel tag, poi «Solo io».
+  tutti. **Fatto nella PR D**: riparte senza quel tag, poi «Solo io». Toglie
+  però tutti i tag, anche quelli buoni: il server non dice quale manca.
 - Una foto cambiata o tolta durante l'ultima richiesta di un giro esce dalla
   coda con la scelta: prima di togliere la scelta va riguardato se restano foto
   o un ordine da mandare.
@@ -209,7 +214,17 @@ Dalle due riletture della #2581 (2026-12-26), anche questi non sono nella PR 2.
   da togliere.
 - **«Elimina» senza rete** cancellava le foto dal telefono anche se la corsa
   tornava. **Fatto nella PR D**: le foto, e ciò che aspetta del disegno,
-  lasciano il telefono solo quando il server ha cancellato la corsa.
+  lasciano il telefono solo quando il server ha cancellato la corsa. Dalla
+  rilettura della #2597 (2026-12-27), nella stessa PR:
+  - lo stesso file riaggiunto non mostra le foto di prima: se il server dice
+    che la corsa non c'è più, lasciano il telefono; senza rete restano, perché
+    possono essere l'unica copia (riaggiunta senza rete, partono ancora);
+  - una corsa cancellata esce anche dalle code di invio, di ogni sport: se la
+    risposta al suo invio si era persa, tornava, e visibile agli altri;
+  - una modifica rifiutata non toglie dalla coda il «Followers» che aspetta;
+  - un carattere di controllo incollato in titolo o descrizione diventa uno
+    spazio, invece di far rifiutare tutta la scelta;
+  - riaggiunta mentre «Elimina» è in viaggio, quella nuova resta intera.
 - Una corsa nascosta da un altro telefono lascia segnate «inviate» le foto che
   il server ha buttato: riaperta da qui, non ripartono. I capi taggati che
   aspettavano si perdono.

@@ -1,7 +1,9 @@
-import { useEffect } from "react";
+import { GOLF_PAR_MAX, GOLF_PAR_MIN } from "@shaperoute/shared-types/src/golf";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
+import { Chip } from "../match/MatchStart";
 import type { FreeRun } from "../navigation/freeRun";
 import { Tile, useRunNumbers } from "../screens/RunPanel";
 import {
@@ -15,15 +17,20 @@ import {
 import { runDistanceLabel } from "../units/format";
 import { golfColours, GolfResultBar, golfResultOf } from "./GolfColors";
 import { useGolfUnderWay } from "./GolfLive";
+import { GOLF_MISSING_PARS } from "./golfMissingPars";
 import {
+  countHole,
   endGolf,
   golfAdjust,
   golfScore,
   type GolfHoleUnderWay,
   type GolfUnderWay,
+  holesWithoutPar,
   playedHoles,
+  setGolfPar,
+  unfinishedHole,
 } from "./golfState";
-import { toParText } from "./golfText";
+import { holeText, parText, toParText } from "./golfText";
 
 /**
  * The end of a round of golf (TASK-552 part C4, ADR-0436, part 0 choice 8),
@@ -34,6 +41,11 @@ import { toParText } from "./golfText";
  * distance, the time and the calories. At «Save» the run takes the round
  * with it (activities/activitiesDoor.ts).
  */
+
+const PARS = Array.from(
+  { length: GOLF_PAR_MAX - GOLF_PAR_MIN + 1 },
+  (_, i) => GOLF_PAR_MIN + i,
+);
 
 type Update = (change: (round: GolfUnderWay) => GolfUnderWay) => void;
 
@@ -89,11 +101,22 @@ export function GolfEnd({ run, onResume, onDone, now = Date.now }: Props) {
 /** The grid of the holes, then the round's total. */
 export function Scorecard({ round, update }: { round: GolfUnderWay; update: Update }) {
   const score = golfScore(round.holesCount, playedHoles(round));
+  const missing = holesWithoutPar(round);
+  const unfinished = unfinishedHole(round);
+  // The hole whose par is being set: the one touched, else the first with
+  // strokes and none.
+  const [touched, setTouched] = useState<number | null>(null);
+  const parOf = touched ?? missing[0] ?? null;
   return (
     <View style={styles.card} testID="golf-scorecard">
       <Text style={styles.title} accessibilityRole="header">
         {t("Scorecard")}
       </Text>
+      {missing.length > 0 && (
+        <Text style={styles.missing} testID="golf-missing-pars">
+          {t(GOLF_MISSING_PARS)}
+        </Text>
+      )}
       <View style={styles.total}>
         <Tile label={t("Strokes")} value={String(score.strokes)} />
         {score.holes_played > 0 && (
@@ -108,7 +131,39 @@ export function Scorecard({ round, update }: { round: GolfUnderWay; update: Upda
         <ColumnTitle text={t("Putts")} />
       </View>
       {round.holes.map((hole) => (
-        <HoleLine key={hole.number} hole={hole} update={update} />
+        <View key={hole.number}>
+          <HoleLine
+            hole={hole}
+            update={update}
+            counts={hole.number !== unfinished}
+            onPar={() => setTouched(touched === hole.number ? null : hole.number)}
+          />
+          {parOf === hole.number && (
+            <View style={styles.chips} testID={`golf-pars-${hole.number}`}>
+              {PARS.map((par) => (
+                <Chip
+                  key={par}
+                  label={t("Par {number}", { number: par })}
+                  on={hole.par === par}
+                  onPress={() => {
+                    update((before) => setGolfPar(before, hole.number, par));
+                    setTouched(null);
+                  }}
+                />
+              ))}
+            </View>
+          )}
+          {hole.number === unfinished && (
+            <View style={styles.chips} testID="golf-unfinished">
+              <Text style={styles.unfinished}>{t("Not finished")}</Text>
+              <Chip
+                label={t("Count this hole")}
+                on={false}
+                onPress={() => update((before) => countHole(before, hole.number))}
+              />
+            </View>
+          )}
+        </View>
       ))}
       <View style={styles.counts} testID="golf-counts">
         <GolfResultBar
@@ -173,17 +228,35 @@ export function CountLine({
   );
 }
 
-function HoleLine({ hole, update }: { hole: GolfHoleUnderWay; update: Update }) {
+function HoleLine({
+  hole,
+  update,
+  counts,
+  onPar,
+}: {
+  hole: GolfHoleUnderWay;
+  update: Update;
+  /** False for the hole left half way: it has no result. */
+  counts: boolean;
+  onPar: () => void;
+}) {
   const { number } = hole;
-  const result = golfResultOf(hole.strokes, hole.par);
+  const result = counts ? golfResultOf(hole.strokes, hole.par) : null;
   const change = (what: "strokes" | "putts", by: 1 | -1) =>
     update((before) => golfAdjust(before, number, what, by));
   return (
     <View style={styles.line} testID={`golf-line-${number}`}>
       <Text style={styles.number}>{number}</Text>
-      <Text style={styles.par} numberOfLines={1} adjustsFontSizeToFit>
-        {hole.par === null ? "–" : t("Par {number}", { number: hole.par })}
-      </Text>
+      <Pressable
+        style={styles.parTap}
+        onPress={onPar}
+        accessibilityRole="button"
+        accessibilityLabel={`${holeText(number)}. ${parText(hole.par)}`}
+      >
+        <Text style={styles.par} numberOfLines={1} adjustsFontSizeToFit>
+          {hole.par === null ? "–" : t("Par {number}", { number: hole.par })}
+        </Text>
+      </Pressable>
       <View style={styles.column}>
         <HoleStep
           sign="−"
@@ -301,8 +374,27 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },
-  par: {
+  parTap: {
     flex: 1,
+    minHeight: MIN_TAP_SIZE,
+    justifyContent: "center",
+  },
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: space.xs,
+    paddingBottom: space.xs,
+  },
+  unfinished: {
+    color: color.textMuted,
+    fontSize: fontSize.small,
+  },
+  missing: {
+    color: color.text,
+    fontSize: fontSize.small,
+  },
+  par: {
     color: color.textMuted,
     fontSize: fontSize.small,
   },

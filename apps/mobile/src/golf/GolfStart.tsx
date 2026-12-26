@@ -1,12 +1,9 @@
-import type { LatLon } from "@shaperoute/shared-types";
-import type { GolfCourse, GolfHoleCount } from "@shaperoute/shared-types/src/golf";
-import { useEffect, useState } from "react";
+import type { GolfHoleCount } from "@shaperoute/shared-types/src/golf";
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { coursesFound, fetchGolfCourses } from "../api/golfCourses";
 import { t } from "../i18n";
 import { Chip } from "../match/MatchStart";
-import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
   fontSize,
@@ -15,69 +12,32 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import type { GolfSearch, GolfStartDone } from "./golfCourseSearch";
 import { HOLE_COUNT_LABELS } from "./golfText";
+import { isNineHoles } from "./greenDistance";
 
 /**
  * Before the first stroke (TASK-552 part C4, ADR-0436, part 0 choice 8),
  * over the recording just started: 9 or 18 holes, and the course found in
- * OpenStreetMap near the player, or none. The courses are asked once, when
- * the recording has its first fix, with the point rounded
- * (api/golfCourses.ts); with no answer the round starts without a course
- * and the par is set by hand.
+ * OpenStreetMap near the player (golfCourseSearch.ts), or none. While it is
+ * searched the sheet says so, and an answer that did not come is not «No
+ * course found nearby» (part C11). The round may start all the same: the
+ * course is taken when the answer comes, or the par is set by hand. On a
+ * course of nine holes 9 is chosen, until the player says otherwise.
  */
 
-/** The courses near `position`, asked once it is known; [] for none. */
-export function useGolfCoursesNear(
-  position: LatLon | null,
-  fetchFn?: typeof fetch,
-): GolfCourse[] | null {
-  const { apiUrl, account } = useFollowsDoor();
-  const token =
-    account.state.status === "signedIn" ? account.state.session.token : null;
-  const [courses, setCourses] = useState<GolfCourse[] | null>(null);
-  // Asked once, at the first fix: not again at every fix after it.
-  const [point, setPoint] = useState<LatLon | null>(null);
-  if (point === null && position !== null) {
-    setPoint(position);
-  }
-  useEffect(() => {
-    if (point === null) {
-      return;
-    }
-    if (apiUrl === null || token === null) {
-      return;
-    }
-    let live = true;
-    void fetchGolfCourses(apiUrl, token, point, { fetchFn }).then((outcome) => {
-      if (live) {
-        setCourses(coursesFound(outcome));
-      }
-    });
-    return () => {
-      live = false;
-    };
-  }, [point, apiUrl, token, fetchFn]);
-  // Signed out, nothing to ask: no course.
-  return point !== null && (apiUrl === null || token === null) ? [] : courses;
-}
-
 type Props = {
-  position: LatLon | null;
-  onDone: (holesCount: GolfHoleCount, course: GolfCourse | null) => void;
-  fetchFn?: typeof fetch;
+  search: GolfSearch;
+  onDone: GolfStartDone;
 };
 
-export function GolfStart({ position, onDone, fetchFn }: Props) {
-  const [holes, setHoles] = useState<GolfHoleCount>(18);
-  const courses = useGolfCoursesNear(position, fetchFn);
+export function GolfStart({ search, onDone }: Props) {
+  const [byHand, setByHand] = useState<GolfHoleCount | null>(null);
+  const { state, courses, retry } = search;
   const [chosen, setChosen] = useState<string | null>(null);
   // The nearest course is chosen until the player says otherwise.
-  const course =
-    courses === null
-      ? null
-      : chosen === "none"
-        ? null
-        : (courses.find((one) => one.id === chosen) ?? courses[0] ?? null);
+  const course = courses.find((one) => one.id === chosen) ?? courses[0] ?? null;
+  const holes = byHand ?? (isNineHoles(course) ? 9 : 18);
   return (
     <View style={styles.box} testID="golf-start">
       <View style={styles.chips}>
@@ -86,16 +46,29 @@ export function GolfStart({ position, onDone, fetchFn }: Props) {
             key={count}
             label={t(HOLE_COUNT_LABELS[count])}
             on={holes === count}
-            onPress={() => setHoles(count)}
+            onPress={() => setByHand(count)}
           />
         ))}
       </View>
-      {courses !== null && courses.length === 0 && (
+      {state === "searching" && (
+        <Text style={styles.muted} testID="golf-searching">
+          {t("Searching…")}
+        </Text>
+      )}
+      {state === "failed" && (
+        <View style={styles.failed} testID="golf-search-failed">
+          <Text style={[styles.muted, styles.grows]}>
+            {t("The search did not answer. Try again.")}
+          </Text>
+          <Chip label={t("Try again")} on={false} onPress={retry} />
+        </View>
+      )}
+      {state === "done" && courses.length === 0 && (
         <Text style={styles.muted} testID="golf-no-course">
           {t("No course found nearby")}
         </Text>
       )}
-      {courses !== null && courses.length > 0 && (
+      {courses.length > 0 && (
         <View style={styles.chips}>
           {courses.map((one) => (
             <Chip
@@ -110,7 +83,7 @@ export function GolfStart({ position, onDone, fetchFn }: Props) {
       <Pressable
         style={styles.done}
         accessibilityRole="button"
-        onPress={() => onDone(holes, course)}
+        onPress={() => onDone(holes, course, byHand !== null)}
       >
         <Text style={styles.doneText}>{t("Done")}</Text>
       </Pressable>
@@ -131,6 +104,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: space.xs,
+  },
+  failed: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+  },
+  grows: {
+    flex: 1,
   },
   muted: {
     color: color.textMuted,

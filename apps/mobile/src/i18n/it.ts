@@ -5885,6 +5885,15 @@ export const IT: Table = {
   "Without GPS this round can't be saved. Resume and wait for the signal, or discard it.":
     "Senza GPS questo giro non si può salvare. Riprendi e aspetta il segnale, oppure scartalo.",
   // end of TASK-552 C10
+  // TASK-552 C11: golf ready for everybody
+  "Precise Location is off. Turn it on for MuW in Settings to record your round.":
+    "La posizione esatta è disattivata. Attivala per MuW nelle Impostazioni per registrare il giro.",
+  "Some holes have no par: without it their strokes can't be saved.":
+    "Alcune buche non hanno il par: senza, i loro colpi non si possono salvare.",
+  "Save anyway": "Salva lo stesso",
+  "Not finished": "Non finita",
+  "Count this hole": "Conta questa buca",
+  // end of TASK-552 C11
   // TASK-638 A: «Save as plan» at the end of a free workout (approved 2026-12-22)
   "Save as plan": "Salva come piano",
   "Workout {date}": "Allenamento del {date}",

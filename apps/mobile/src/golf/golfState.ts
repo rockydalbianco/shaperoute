@@ -59,6 +59,9 @@ export type GolfUnderWay = {
   holes: GolfHoleUnderWay[];
   /** The taps, the last one last: what «Undo» takes back. */
   taps: GolfTap[];
+  /** The hole the player stopped on, counted by their hand though it looks
+   * unfinished (`unfinishedHole`, part C11). */
+  countedHole?: number;
 };
 
 const clamp = (value: number, low: number, high: number) =>
@@ -113,6 +116,36 @@ export function newGolfRound(
       };
     }),
     taps: [],
+  };
+}
+
+/** `round` on `course`, found after it started (part C11): every par set
+ * stays, the others come from `pars`. With `nine` the round goes down to
+ * nine holes, unless something is marked beyond them. */
+export function withGolfCourse(
+  round: GolfUnderWay,
+  course: { osm: string; name: string | null },
+  pars: Readonly<Record<number, number>>,
+  nine = false,
+): GolfUnderWay {
+  if (round.course.osm !== null || !GOLF_OSM_ID_PATTERN.test(course.osm)) {
+    return round;
+  }
+  const shorter =
+    nine &&
+    round.current <= 9 &&
+    round.holes.every(
+      (hole) => hole.number <= 9 || (hole.strokes === 0 && hole.par === null),
+    );
+  const holes = shorter ? round.holes.slice(0, 9) : round.holes;
+  return {
+    ...round,
+    course: { osm: course.osm, name: cleanCourseName(course.name) },
+    holesCount: shorter ? 9 : round.holesCount,
+    holes: holes.map((hole) => {
+      const par = pars[hole.number];
+      return hole.par === null && isPar(par) ? { ...hole, par } : hole;
+    }),
   };
 }
 
@@ -211,7 +244,9 @@ export function golfAdjust(
   what: "strokes" | "putts",
   by: 1 | -1,
 ): GolfUnderWay {
-  return withHole(round, number, (one) => {
+  // Corrected by hand, the hole the player stopped on is a hole played.
+  const from = number === unfinishedHole(round) ? countHole(round, number) : round;
+  return withHole(from, number, (one) => {
     if (what === "strokes") {
       const strokes = clamp(one.strokes + by, 0, GOLF_STROKES_MAX);
       return { ...one, strokes, putts: Math.min(one.putts, strokes) };
@@ -241,10 +276,49 @@ export function endGolf(round: GolfUnderWay, nowMs: number): GolfUnderWay {
   return round.endedMs === null ? { ...round, endedMs: nowMs } : round;
 }
 
-/** The holes played, as the API takes them: a par and a stroke at least. */
-export function playedHoles(round: GolfUnderWay): GolfHole[] {
+/**
+ * The hole left half way when the round ended (part C11), or null: the one
+ * of the last stroke, with fewer strokes than its par and no putt. Counted,
+ * a drive before the rain would be three under par and a birdie's badge.
+ * The player may count it all the same (`countHole`).
+ */
+export function unfinishedHole(round: GolfUnderWay): number | null {
+  if (round.endedMs === null) {
+    return null;
+  }
+  const strokes = round.taps.filter((tap) => tap.kind !== "fairway");
+  const number = strokes[strokes.length - 1]?.hole ?? round.current;
+  const hole = round.holes[number - 1];
+  return hole !== undefined &&
+    round.countedHole !== number &&
+    hole.par !== null &&
+    hole.strokes > 0 &&
+    hole.strokes < hole.par &&
+    hole.putts === 0
+    ? number
+    : null;
+}
+
+/** «Count this hole» on the one left half way. */
+export function countHole(round: GolfUnderWay, number: number): GolfUnderWay {
+  return { ...round, countedHole: number };
+}
+
+/** The holes with strokes and no par: they cannot be saved. */
+export function holesWithoutPar(round: GolfUnderWay): number[] {
   return round.holes
-    .filter((hole) => hole.par !== null && hole.strokes >= 1)
+    .filter((hole) => hole.par === null && hole.strokes > 0)
+    .map((hole) => hole.number);
+}
+
+/** The holes played, as the API takes them: a par and a stroke at least,
+ * and not the one left half way. */
+export function playedHoles(round: GolfUnderWay): GolfHole[] {
+  const unfinished = unfinishedHole(round);
+  return round.holes
+    .filter(
+      (hole) => hole.par !== null && hole.strokes >= 1 && hole.number !== unfinished,
+    )
     .map((hole) => ({
       number: hole.number,
       par: hole.par as number,

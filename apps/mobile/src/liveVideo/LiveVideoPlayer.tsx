@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Linking, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import { WebView } from "react-native-webview";
 
@@ -23,6 +23,13 @@ import {
  * «https://www.youtube.com»).
  */
 const EVERY_ADDRESS = ["*"];
+
+/**
+ * How many times a player whose page was taken away by the phone is made
+ * again: a page that keeps dying is left alone, with the button under it
+ * that opens the video on its platform.
+ */
+export const MOST_REMAKES = 3;
 
 function openInPhone(url: string): void {
   void Linking.openURL(url).catch(() => undefined);
@@ -55,6 +62,10 @@ type Props = {
  *
  * Nothing is drawn over it, as both platforms ask: what a caller shows
  * goes under. The video starts at a touch on the player, never by itself.
+ *
+ * When the phone takes the page's process away (short of memory, or after
+ * a long time behind another app) the WebView stays white: it is made
+ * again, new, with the same page (part B), at most `MOST_REMAKES` times.
  */
 export function LiveVideoPlayer({
   video,
@@ -81,6 +92,8 @@ export function LiveVideoPlayer({
   // The page the WebView has been given already, by its key: its own
   // address loads once and no more (`loadChoice`).
   const given = useRef<string | null>(null);
+  // Made again after the phone took its page away.
+  const [remakes, setRemakes] = useState(0);
   if (page === null || source === null) {
     return null;
   }
@@ -88,9 +101,13 @@ export function LiveVideoPlayer({
   const forgets = privateStore(os, setup);
   // The whole page and where its data goes: a WebView takes both as it is
   // made, and a page given to the same WebView again would be refused.
-  const pageKey = [forgets ? "private" : "kept", page.baseUrl ?? "", page.html].join(
-    "\n",
-  );
+  const pageKey = [
+    String(remakes),
+    forgets ? "private" : "kept",
+    page.baseUrl ?? "",
+    page.html,
+  ].join("\n");
+  const remake = () => setRemakes((made) => Math.min(made + 1, MOST_REMAKES));
   return (
     <View style={[styles.box, size]} testID="live-video-player">
       <WebView
@@ -124,6 +141,9 @@ export function LiveVideoPlayer({
         // In the page, with what the caller shows under it (iPhone).
         allowsInlineMediaPlayback
         allowsFullscreenVideo
+        // The page's process is gone (iPhone, Android): a new WebView.
+        onContentProcessDidTerminate={remake}
+        onRenderProcessGone={remake}
         scrollEnabled={false}
         bounces={false}
         overScrollMode="never"

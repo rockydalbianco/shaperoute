@@ -57,6 +57,7 @@ async function show(
   state: AccountState,
   fetchFn: ReturnType<typeof answers> = answers(),
   canStart = true,
+  videoOn?: boolean,
 ): Promise<void> {
   await render(
     <SafeAreaProvider initialMetrics={initialMetrics}>
@@ -71,6 +72,7 @@ async function show(
           canStart={canStart}
           fetchFn={fetchFn as unknown as typeof fetch}
           apiKey={null}
+          videoOn={videoOn}
         />
       </FollowsContext.Provider>
     </SafeAreaProvider>,
@@ -378,4 +380,48 @@ test("while sharing, «Live in the Feed» changes who sees it; the stop of a sha
   const [title, message] = alert.mock.calls[2];
   expect(title).toBe("Stop sharing?");
   expect(message).toBe("Nobody can follow you any more.");
+});
+
+// --- «Add a video» while sharing (TASK-667 part B) ---
+
+test("with the video on, «Sharing live» also offers «Add a video», which opens its sheet", async () => {
+  jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  const fetchFn = answers(CREATED, LIVE, {
+    status: 200,
+    body: { video: null, adult_confirmed: false },
+  });
+  await show(SIGNED_IN, fetchFn, true, true);
+  await fireEvent.press(screen.getByRole("button", { name: "Share live" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Share link" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Sharing live" }));
+  const menu = alert.mock.calls[0][2] as AlertButton[];
+  expect(menu.map((b) => b.text)).toEqual([
+    "Send in MuW",
+    "Add a video",
+    "Live in the Feed",
+    "Share link",
+    "Stop sharing",
+    "Keep sharing",
+  ]);
+  expect(screen.queryByText("Video link")).toBeNull();
+  await act(async () => menu[1].onPress?.());
+  expect(screen.getByText("Video link")).toBeOnTheScreen();
+  // The sheet asks about the video of the share that is on.
+  expect(
+    fetchFn.mock.calls.some(([url]) => url === `${API}/me/live-shares/s1/video`),
+  ).toBe(true);
+  await fireEvent.press(screen.getByTestId("add-video-close"));
+  expect(screen.queryByText("Video link")).toBeNull();
+});
+
+test("with the video off in the app, the menu is as it was", async () => {
+  jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  await show(SIGNED_IN, answers(CREATED, LIVE));
+  await fireEvent.press(screen.getByRole("button", { name: "Share live" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Share link" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Sharing live" }));
+  const menu = alert.mock.calls[0][2] as AlertButton[];
+  expect(menu.map((b) => b.text)).not.toContain("Add a video");
 });

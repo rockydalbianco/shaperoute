@@ -123,8 +123,6 @@ const NOT_READ_BY_THE_APP = new Set([
   "pitch-shape",
   // Nor does a chat show an outing yet (TASK-592 part E4b reads it).
   "message-outing",
-  // Nor does a sheet add a video to a live yet (TASK-667 part B2 reads it).
-  "live-video-state",
   // What the server sends to Strava.
   "strava-send-description",
   "strava-send-post",

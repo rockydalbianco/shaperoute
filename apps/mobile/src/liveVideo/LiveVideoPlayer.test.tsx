@@ -4,11 +4,11 @@
  * and a gate that keeps the page in place and sends the player's own links
  * outside.
  */
-import { render, screen } from "@testing-library/react-native";
+import { act, render, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
 import type { LiveVideo } from "./liveVideoLink";
-import { LiveVideoPlayer } from "./LiveVideoPlayer";
+import { LiveVideoPlayer, MOST_REMAKES } from "./LiveVideoPlayer";
 import { PLAYER_SETUP, playerPage } from "./playerHtml";
 import { color } from "../theme/tokens";
 
@@ -303,4 +303,37 @@ test("nothing is shown for an id that is not one", async () => {
   );
   expect(screen.queryByTestId("live-video-webview")).toBeNull();
   expect(screen.toJSON()).toBeNull();
+});
+
+// TASK-667 part B: a page the phone took away is made again.
+test.each(["onContentProcessDidTerminate", "onRenderProcessGone"] as const)(
+  "when the page's process is gone the WebView is a new one (%s)",
+  async (event) => {
+    await render(<LiveVideoPlayer video={YOUTUBE} width={393} os="ios" />);
+    // The page's own address loads once: a second load is refused.
+    const own = { url: "https://com.lppl1316.sgrava/", isTopFrame: true };
+    expect(ask(own)).toBe(true);
+    expect(ask(own)).toBe(false);
+    const source = webView().props.source;
+    await act(async () => (webView().props[event] as () => void)());
+    // The same page, in a WebView that takes its address as a first load.
+    expect(webView().props.source).toEqual(source);
+    expect(ask(own)).toBe(true);
+    expect(ask(own)).toBe(false);
+  },
+);
+
+test("a page that keeps dying is not made again for ever", async () => {
+  await render(<LiveVideoPlayer video={YOUTUBE} width={393} os="ios" />);
+  const own = { url: "https://com.lppl1316.sgrava/", isTopFrame: true };
+  for (let died = 0; died < MOST_REMAKES; died += 1) {
+    expect(ask(own)).toBe(true);
+    await act(async () =>
+      (webView().props.onContentProcessDidTerminate as () => void)(),
+    );
+  }
+  expect(ask(own)).toBe(true);
+  await act(async () => (webView().props.onContentProcessDidTerminate as () => void)());
+  // The same WebView as before: its address was given already.
+  expect(ask(own)).toBe(false);
 });

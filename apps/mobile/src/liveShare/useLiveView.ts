@@ -6,6 +6,8 @@ import {
 } from "@shaperoute/shared-types";
 import { useEffect, useState } from "react";
 
+import { videoFrom } from "../liveVideo/liveVideoApi";
+import type { LiveVideo } from "../liveVideo/liveVideoLink";
 import { fetchLiveView, type LiveApiOptions } from "./liveShareApi";
 
 /**
@@ -25,6 +27,13 @@ export type LiveViewState = {
   startedAt: string | null;
   updatedAt: string | null;
   finishedAt: string | null;
+  /** The live video its owner added (TASK-667 part B): as the last answer
+   * says, so one taken off or hidden goes at the next round. Null without
+   * one, from a server of before, and for anything that is not a video of
+   * YouTube or Twitch. */
+  video: LiveVideo | null;
+  /** The viewer is who shares: nothing to report. */
+  videoMine: boolean;
 };
 
 export const EMPTY_VIEW: LiveViewState = {
@@ -35,6 +44,8 @@ export const EMPTY_VIEW: LiveViewState = {
   startedAt: null,
   updatedAt: null,
   finishedAt: null,
+  video: null,
+  videoMine: false,
 };
 
 /** Over: nothing more will come. */
@@ -54,7 +65,10 @@ export async function nextView(
   for (;;) {
     const answer = await fetchLiveView(api, id, seq);
     if (answer.kind === "ended") {
-      return { view: { ...view, status: "gone" }, after: seq };
+      return {
+        view: { ...view, status: "gone", video: null, videoMine: false },
+        after: seq,
+      };
     }
     if (answer.kind !== "ok") {
       // No network or a 5xx: the same at the next round.
@@ -69,6 +83,9 @@ export async function nextView(
       startedAt: body.started_at ?? view.startedAt,
       updatedAt: body.updated_at ?? view.updatedAt,
       finishedAt: body.finished_at ?? view.finishedAt,
+      // Stopped or expired: no video left, whatever the answer carries.
+      video: isOver(body.status) ? null : videoFrom(body.video),
+      videoMine: !isOver(body.status) && body.video?.mine === true,
     };
     seq = body.last_seq;
     if (!body.more) {

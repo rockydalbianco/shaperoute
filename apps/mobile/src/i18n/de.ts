@@ -5881,6 +5881,22 @@ export const DE: Table = {
   "{meal}: same as yesterday": "{meal}: wie gestern",
   "{meal}: same as the day before": "{meal}: wie am Vortag",
   // end of TASK-614
+  // TASK-667 part B: the video of a live (texts approved 2026-12-22)
+  "Add a video": "Video hinzufügen",
+  "Video link": "Video-Link",
+  "Start a live on YouTube or Twitch, then paste its link here.":
+    "Starte einen Livestream auf YouTube oder Twitch und füge den Link hier ein.",
+  "Use a YouTube or Twitch link.": "Nutze einen Link von YouTube oder Twitch.",
+  "Your video shows where you are, right now. Ask the people you film first.":
+    "Dein Video zeigt, wo du gerade bist. Frag vorher die Menschen, die du filmst.",
+  "To add a video, confirm that you are 18 or older.":
+    "Um ein Video hinzuzufügen, bestätige, dass du 18 oder älter bist.",
+  "Watch on {platform}": "Auf {platform} ansehen",
+  "The video can be a little behind the numbers.":
+    "Das Video kann etwas hinter den Zahlen liegen.",
+  "Report video": "Video melden",
+  "Remove video": "Video entfernen",
+  // end of TASK-667 part B
   // src/nutrition/DiarySendSheet.tsx (TASK-648 A)
   "Send to my dietitian": "An meine Ernährungsfachkraft senden",
   "Last week": "Letzte Woche",

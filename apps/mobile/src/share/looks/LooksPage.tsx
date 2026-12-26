@@ -55,6 +55,8 @@ type Props = {
   onClose: () => void;
   /** «Edit»: the editor with its tools, the video and the sticker. */
   onEdit: () => void;
+  /** For the photos of TASK-698 alone. */
+  start?: { look: ShareLook; format: LookFormat; photo: string | null };
 };
 
 /**
@@ -64,17 +66,17 @@ type Props = {
  * «Edit». The photo stays on the phone, in this page; nothing of a look goes
  * to the server.
  */
-export function LooksPage({ run, onClose, onEdit }: Props) {
+export function LooksPage({ run, onClose, onEdit, start }: Props) {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const language = useLanguage();
   const { state } = useMessagesDoor().account;
   const username = state.status === "signedIn" ? state.session.user.username : null;
-  const [look, setLook] = useState<ShareLook>("night");
-  const [format, setFormat] = useState<LookFormat>("story");
+  const [look, setLook] = useState<ShareLook>(start?.look ?? "night");
+  const [format, setFormat] = useState<LookFormat>(start?.format ?? "story");
   // The maps taken, by their key; null, one that did not come.
   const [maps, setMaps] = useState<Readonly<Record<string, string | null>>>({});
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<string | null>(start?.photo ?? null);
   // The photo the picture last drew: «Share» waits for the one on the page.
   const [drawn, setDrawn] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);

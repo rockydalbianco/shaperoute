@@ -135,7 +135,7 @@ async function photograph(look, scene) {
     state.shown = 0;
     state.broken = null;
     state.wanted = { n: asked, scene };
-    if (!(await until(40, () => state.shown === asked || state.broken))) {
+    if (!(await until(90, () => state.shown === asked || state.broken))) {
       wrong = "the app did not answer";
     } else if (state.broken) {
       wrong = `the scene broke: ${state.broken.error}`;
@@ -174,10 +174,12 @@ mkdirSync(folder, { recursive: true });
 writeFileSync(path.join(folder, "tour-seen.json"), '{"seen":true}');
 
 const failed = [];
-for (const look of JSON.parse(readFileSync("apps/mobile/photos/looks.json", "utf8"))) {
+// A look is a name, for every scene, or { look, scenes } for some of them.
+for (const item of JSON.parse(readFileSync("apps/mobile/photos/looks.json", "utf8"))) {
+  const look = item.look ?? item;
   await dress(look, folder);
   await open();
-  for (const scene of [...state.scenes]) {
+  for (const scene of item.scenes ?? [...state.scenes]) {
     if (!(await photograph(look, scene))) failed.push(`${look} ${scene}`);
   }
 }

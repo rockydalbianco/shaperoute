@@ -115,6 +115,7 @@ import {
   type SavedRun,
   type ScorableRun,
 } from "./src/navigation/trackStore";
+import { nextEndKey } from "./src/navigation/endKey";
 import { useLiveRun } from "./src/navigation/liveRun";
 import { screenForRecord } from "./src/navigation/recordNew";
 import {
@@ -357,6 +358,8 @@ type Screen =
 
 /** A run that ended, shown on the finish screen. */
 type Finished = {
+  /** Its own card and form (TASK-702 part A2). */
+  key: number;
   run: ScorableRun;
   /** Its points, once: a new list would draw the line again. */
   line: ScorableRun["route"];
@@ -424,6 +427,7 @@ function reopenedRoute(run: SavedRun): ExploreRun {
 
 function finishedRun(run: ScorableRun, resumable: boolean): Finished {
   return {
+    key: nextEndKey(),
     run,
     line: run.track.fixes.map((fix) => fix.point),
     resumable,
@@ -439,6 +443,8 @@ function leftRun(): Finished | null {
 
 /** A run without a route that ended (TASK-149). */
 type FreeFinished = {
+  /** As for `Finished`. */
+  key: number;
   run: FreeRun;
   /** Its points, once: a new list would draw the line again. */
   line: LatLon[];
@@ -460,6 +466,7 @@ function freeFinishedRun(run: FreeRun, resumable: boolean): FreeFinished {
   const line = run.track.fixes.map((fix) => fix.point);
   const lifts = snowLiftsOf(run);
   return {
+    key: nextEndKey(),
     run,
     line,
     resumable,
@@ -2109,6 +2116,7 @@ function MuW() {
           />
         ) : freeFinishing ? (
           <FreeFinishCard
+            key={`card-${freeFinished.key}`}
             run={freeFinished.run}
             sport={freeFinished.sport}
             onResume={
@@ -2188,6 +2196,7 @@ function MuW() {
           />
         ) : finishing ? (
           <FinishCard
+            key={`card-${finished.key}`}
             run={finished.run}
             onDone={signedIn ? undefined : onFinishDone}
             onResume={
@@ -2309,6 +2318,7 @@ function MuW() {
             account (TASK-172). */}
         {(finishing || freeFinishing) && (
           <RunEnd
+            key={`form-${endedHere?.key}`}
             onSave={onSaveRun}
             onDiscard={onDiscardRun}
             saveRef={endSave}

@@ -7,6 +7,7 @@ import { t } from "../i18n";
 import { forgetMatchOfWatchRun } from "../match/forgetMatchOfRun";
 import { type KeptList, keptList } from "../storage/keptList";
 import type { WatchFile, WatchFiles } from "./watchLink";
+import { trackOf } from "./watchRun";
 import { decodeWatchTrack, type WatchTrack } from "./watchTrack";
 
 /**
@@ -21,7 +22,8 @@ import { decodeWatchTrack, type WatchTrack } from "./watchTrack";
 /** The file, in the app's documents, with a copy beside it (keptList). */
 export const WATCH_RUNS_FILE = "watch-runs.json";
 
-/** At most this many wait for each account: an older one is let go of. */
+/** At most this many wait for each account: over them one without a line is
+ * let go of first, then the oldest (`withinLimit`). */
 export const WATCH_RUNS_KEPT = 10;
 
 /** A workout waiting: the file's JSON as the watch wrote it, read again
@@ -175,6 +177,33 @@ export function pendingWatchRuns(
     .sort((a, b) => b.receivedAtMs - a.receivedAtMs);
 }
 
+/** Whether the end of the workout has a line, which «Save» needs: not at the
+ * gym, nor with every fix too rough for the phone's recorder. */
+function hasLine(run: Kept): boolean {
+  const read = decodeWatchTrack(run.file);
+  return read.ok && trackOf(read.track).fixes.length >= 2;
+}
+
+/**
+ * `runs`, the newest first, with at most WATCH_RUNS_KEPT of each account. An
+ * opened workout waits until it is saved or discarded, and one without a
+ * line cannot be saved yet: those go first, the oldest before, so that they
+ * never push out a run nobody has seen (TASK-702 part A2).
+ */
+function withinLimit(runs: Kept[]): Kept[] {
+  const gone = new Set<Kept>();
+  for (const owner of new Set(runs.map((run) => run.owner))) {
+    const oldestFirst = runs.filter((run) => run.owner === owner).reverse();
+    const over = oldestFirst.length - WATCH_RUNS_KEPT;
+    if (over > 0) {
+      const withLine = new Set(oldestFirst.filter(hasLine));
+      const without = oldestFirst.filter((run) => !withLine.has(run));
+      [...without, ...withLine].slice(0, over).forEach((run) => gone.add(run));
+    }
+  }
+  return runs.filter((run) => !gone.has(run));
+}
+
 /**
  * A file of the watch: a workout is kept and told about, then the file is
  * removed and given back as done. Another file, or one that does not read,
@@ -227,14 +256,12 @@ export async function receiveWatchFile(
       // At most WATCH_RUNS_KEPT of each account: another's are never pushed
       // out by this one's (TASK-507).
       const sorted = [came, ...list].sort((a, b) => b.receivedAtMs - a.receivedAtMs);
-      const counted = new Map<number | undefined, number>();
-      const next = sorted.filter((run) => {
-        const n = (counted.get(run.owner) ?? 0) + 1;
-        counted.set(run.owner, n);
-        return n <= WATCH_RUNS_KEPT;
-      });
-      kept = doors.store.save(next);
-      failed = !kept;
+      const next = withinLimit(sorted);
+      const written = doors.store.save(next);
+      failed = !written;
+      // Without a line, with the ten places taken by workouts that have one:
+      // it is let go of, and nothing says it is ready.
+      kept = written && next.includes(came);
     }
   }
   if (failed) {

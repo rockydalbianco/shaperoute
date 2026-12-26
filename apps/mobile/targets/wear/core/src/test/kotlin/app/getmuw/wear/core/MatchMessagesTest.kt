@@ -33,6 +33,28 @@ class MatchMessagesTest {
         }
     }
 
+    /** As the Apple Watch's testAnEmptyFieldMayNotBeThere: every example, a
+     * route or a match, says the same without its nulls. */
+    @Test
+    fun anEmptyFieldMayNotBeThere() {
+        var shorter = 0
+        for (file in listOf("messages.json", "match-messages.json")) {
+            for (entry in cases((fixture(file) as Map<*, *>)["valid"])) {
+                val json = entry["json"]
+                val sent = withoutNulls(json)
+                assertEquals(WatchMessage.decode(json), WatchMessage.decode(sent), "${entry["name"]}")
+                if (sent != json) shorter += 1
+            }
+        }
+        assertTrue(shorter > 3)
+    }
+
+    private fun withoutNulls(value: Any?): Any? = when (value) {
+        is Map<*, *> -> value.filterValues { it != null }.mapValues { withoutNulls(it.value) }
+        is List<*> -> value.map { withoutNulls(it) }
+        else -> value
+    }
+
     @Test
     fun theGolfCardSaysItsHole() {
         val golf = cases(fixtures["valid"]).first { (it["json"] as Map<*, *>)["sport"] == "golf" }

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import type { Track } from "../navigation/trackRecorder";
-import { runSpan, useFirstFixKept } from "./runSpan";
+import { freshStart, runSpan, useFirstFixKept } from "./runSpan";
 import {
   color,
   fontSize,
@@ -63,7 +63,7 @@ export function useBasketUnderWay(
       saveCourtMatch(resumed);
       return resumed;
     }
-    const fresh = newBasket(now());
+    const fresh = newBasket(freshStart(track, now()));
     saveCourtMatch(fresh);
     return fresh;
   });

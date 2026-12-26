@@ -27,11 +27,12 @@ function tabIcons(directory: string): string[] {
 
 const FOUND = tabIcons(SRC).sort();
 
-test("the modes' tab icons are found, the nine of today among them", () => {
+test("the modes' tab icons are found, the ten of today among them", () => {
   expect(FOUND).toEqual(
     expect.arrayContaining([
       "golf/GolfTabIcon.tsx",
       "match/MatchesTabIcon.tsx",
+      "pilates/PilatesTabIcon.tsx",
       "skimode/SkiTabIcon.tsx",
       "sportmode/FlightTabIcon.tsx",
       "sportmode/SportTabIcon.tsx",

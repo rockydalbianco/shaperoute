@@ -5,6 +5,8 @@ import { openMeasuresForm } from "../body/measuresDoor";
 import { openGroupChat, openGroupShape } from "../groups/groupDoor";
 import { GROUP_SHAPES_ON } from "../groupShapes/groupShapesOn";
 import { openNutrition } from "../nutrition/nutritionDoor";
+import { SAFETY_CHECKIN_ON } from "../safetyCheckin/safetyCheckinOn";
+import { openSafetyContacts } from "../safetyCheckin/safetyDoor";
 import { openYogaClasses } from "../yoga/classes/yogaClassesDoor";
 import type { TapTarget } from "./notificationTap";
 
@@ -44,7 +46,11 @@ export type Opens = {
  * Opens what a touched notification points at: a push (TASK-262) or a line
  * of the bell (TASK-367 part C), the same for both.
  */
-export function openTarget(target: TapTarget, opens: Opens): void {
+export function openTarget(
+  target: TapTarget,
+  opens: Opens,
+  safetyOn: boolean = SAFETY_CHECKIN_ON,
+): void {
   if (target.kind === "drawing") {
     opens.openDrawing(target.id);
   } else if (target.kind === "profile") {
@@ -90,6 +96,13 @@ export function openTarget(target: TapTarget, opens: Opens): void {
     // A booked class cancelled (TASK-574 part C2): the classes over the
     // app, asked through their door as «Nutrition» above.
     openYogaClasses();
+  } else if (target.kind === "safety_contacts") {
+    // A request to be a safety contact (TASK-597 part C1): the page is over
+    // its row of «Settings», asked through its door. Switched off, nothing.
+    if (safetyOn) {
+      opens.openSettings?.();
+      openSafetyContacts();
+    }
   } else if (target.kind === "live") {
     opens.openLive?.(target.shareId, target.plannedLiveId);
   } else {

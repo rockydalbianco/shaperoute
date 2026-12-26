@@ -86,6 +86,7 @@ export const SPORTS = {
     gym: "Gym",
     stretching: "Stretching",
     yoga: "Yoga",
+    pilates: "Pilates",
   },
   it: {
     running: "Corsa",
@@ -117,6 +118,7 @@ export const SPORTS = {
     gym: "Palestra",
     stretching: "Stretching",
     yoga: "Yoga",
+    pilates: "Pilates",
   },
   de: {
     running: "Lauf",
@@ -148,6 +150,7 @@ export const SPORTS = {
     gym: "Fitnessstudio",
     stretching: "Dehnen",
     yoga: "Yoga",
+    pilates: "Pilates",
   },
   fr: {
     running: "Course",
@@ -179,6 +182,7 @@ export const SPORTS = {
     gym: "Salle de sport",
     stretching: "Étirements",
     yoga: "Yoga",
+    pilates: "Pilates",
   },
   es: {
     running: "Carrera",
@@ -210,5 +214,6 @@ export const SPORTS = {
     gym: "Gimnasio",
     stretching: "Estiramientos",
     yoga: "Yoga",
+    pilates: "Pilates",
   },
 };

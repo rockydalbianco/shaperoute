@@ -16,15 +16,31 @@ const SOURCES = readdirSync(__dirname)
  * send anything, or write it where others read? */
 const IMPORTS = [
   "react",
+  "react-native",
+  "react-native-safe-area-context",
   "../account/currentOwner",
+  "../haptics/haptics",
+  "../i18n",
   "../storage/ownedKept",
+  "../theme/tokens",
+  "../ui/SheetGlass",
+  "../ui/SheetModal",
+  "../ui/Tap",
+  "../watermarks/MarkButton",
   "../watermarks/marks",
   "../watermarks/marksStore",
 ];
 
 test("the folder's code is read by these checks", () => {
   expect(SOURCES.map((source) => source.name)).toEqual(
-    expect.arrayContaining(["catchStore.ts", "catches.ts", "fish.ts", "fishingOn.ts"]),
+    expect.arrayContaining([
+      "CatchButton.tsx",
+      "FirstCatchSheet.tsx",
+      "catchStore.ts",
+      "catches.ts",
+      "fish.ts",
+      "fishingOn.ts",
+    ]),
   );
 });
 
@@ -32,10 +48,16 @@ test.each(SOURCES)("$name writes no log", ({ text }) => {
   expect(text).not.toMatch(/\bconsole\b|\blogger\b|\bthrow\b/);
 });
 
-test.each(SOURCES)("$name sends nothing anywhere", ({ text }) => {
+/** A picture of the app: the only thing a file may `require`. */
+const PICTURE = /\brequire\("\.\.\/\.\.\/assets\/ui\/[a-z/-]+\.png"\)/g;
+
+test.each(SOURCES)("$name sends nothing anywhere", ({ text: code }) => {
+  const text = code.replace(PICTURE, "");
   expect(text).not.toMatch(
     /\bfetch\b|XMLHttpRequest|WebSocket|sendBeacon|EventSource|\brequire\b|\bimport\s*\(/,
   );
+  // What of React Native gives something to other apps.
+  expect(text).not.toMatch(/\bShare\b|\bLinking\b|\bClipboard\b|\bNativeModules\b/);
   const imports = [...text.matchAll(/(?:from|import)\s+"([^"]+)"/g)].map(
     (match) => match[1],
   );

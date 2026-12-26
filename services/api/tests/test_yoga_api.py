@@ -136,7 +136,8 @@ def test_the_contract_has_it_in_the_same_order() -> None:
     assert in_the_contract(get_args(RunActivity)) == run_activities["run_activities"]
     trackless = run_activities["trackless_activities"]
     assert in_the_contract(TRACKLESS_ACTIVITIES) == trackless
-    assert run_activities["run_activities"][-1] == YOGA
+    # Then a pilates session (TASK-676 part B).
+    assert run_activities["run_activities"][-2] == YOGA
     assert in_the_contract(KINDS) == reads["kinds"]
     assert YOGA in YOGA_APP.split(",") and YOGA not in TODAY_APP.split(",")
     # The contract of the routes keeps only what is drawn: no line there.

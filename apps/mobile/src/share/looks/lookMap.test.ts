@@ -66,8 +66,9 @@ test("a turned route turns its map", () => {
   ).toBe(-30);
 });
 
-test("the photo and a run with no line have no map", () => {
+test("the photo, the yellow and a run with no line have no map", () => {
   expect(lookPalette("photo")).toBeNull();
+  expect(lookPalette("yellow")).toBeNull();
   expect(lookMapShot(RUN, "photo", "story", 360, "en")).toBeNull();
   expect(lookMapShot({ ...RUN, track: [] }, "night", "story", 360, "en")).toBeNull();
 });

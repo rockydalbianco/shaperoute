@@ -19,6 +19,7 @@ describe("kinds", () => {
     expect(kindOfMuw(undefined)).toBe("run");
     expect(kindOfMuw("cycling")).toBe("ride");
     expect(kindOfMuw("yoga")).toBe("calm");
+    expect(kindOfMuw("pilates")).toBe("calm");
     expect(kindOfMuw("paddling")).toBe("other");
   });
 });

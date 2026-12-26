@@ -64,6 +64,10 @@ test("the app's tab bar is the pages, in its order (TASK-589)", () => {
   }
 });
 
+// Known to the app but not on yet: the page does not promise them. Pilates
+// until part E of TASK-676, which turns it on and names it here.
+const NOT_ON_YET = ["pilates"];
+
 test("every sport of the app is named once, as the app names it (TASK-589)", () => {
   const folder = join(SITE, "..", "apps", "mobile", "src", "sports");
   const app = {};
@@ -73,6 +77,10 @@ test("every sport of the app is named once, as the app names it (TASK-589)", () 
     if (name) {
       app[profile.match(/activity: "([a-z_]+)"/)[1]] = name[1];
     }
+  }
+  for (const activity of NOT_ON_YET) {
+    assert.ok(activity in app, `${activity}: no sport of the app`);
+    delete app[activity];
   }
   const named = allSports.groups.flatMap((group) => Object.entries(group.sports));
   assert.deepEqual(Object.fromEntries(named), app);

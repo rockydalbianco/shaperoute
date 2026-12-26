@@ -287,11 +287,11 @@ test("the request cuts the quarters to the run and drops a time outside them", (
     { from_s: 1320, to_s: 1920 },
     { from_s: 2040, to_s: 2220 },
   ]);
-  // The basket at 3' of the match is on the run's first fix; the rebound
-  // after it keeps its second in what is left of the quarter.
+  // The first quarter lost 3 minutes to the first fix: its taps go without
+  // a time, which would be 3 minutes early (TASK-700). They still count.
   expect(request.events).toEqual([
-    { kind: "two", period: 1, second: 0 },
-    { kind: "rebound", period: 1, second: 80 },
+    { kind: "two", period: null, second: null },
+    { kind: "rebound", period: null, second: null },
     { kind: "foul", period: 2, second: 100 },
     { kind: "three", period: 2, second: 300 },
   ]);

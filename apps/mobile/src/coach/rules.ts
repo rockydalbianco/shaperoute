@@ -1,6 +1,7 @@
 import type { GymPlanItem, GymSetKind } from "@shaperoute/shared-types";
 
 import { type Muscle, MUSCLES, musclesOf } from "../gym/muscles";
+import { WEIGHT_HELPS } from "../gym/weightHelps";
 import { setsByMuscle as weekSets } from "../trainingmode/weekBody";
 
 /**
@@ -323,6 +324,10 @@ function progression(input: CoachInput): Tip[] {
   );
   const tips: Tip[] = [];
   for (const exercise of exercises) {
+    // A machine whose weight helps reads backwards in all three rules.
+    if (WEIGHT_HELPS.has(exercise)) {
+      continue;
+    }
     const history = historyOf(input.workouts, exercise);
     const found =
       progressOf(input, exercise, history) ?? stallOf(input, exercise, history);

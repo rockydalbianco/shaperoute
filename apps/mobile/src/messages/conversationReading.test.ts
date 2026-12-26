@@ -6,6 +6,7 @@ import {
   afterNews,
   afterPage,
   type Held,
+  leavesGap,
   RHYTHM,
   waitMs,
   wantsPage,
@@ -172,4 +173,54 @@ test("the news say the state, and nothing of who the other is", () => {
   expect(accepted.messages).toBe(waiting.messages);
   // What may be attached is the page's to say: asked at once by the screen.
   expect(accepted.files).toBe(waiting.files);
+});
+
+/** The places of the API: `n` microseconds, and an id that ends with `id`. */
+const place = (n: number, id = "1") => `${n}-${id.padStart(32, "0")}`;
+
+test("a page all above what is held leaves a gap (TASK-703)", () => {
+  const at = 1_793_006_430_000_000;
+  // The page goes below the last place held, or just to it: none.
+  expect(leavesGap(place(at), place(at - 1))).toBe(false);
+  expect(leavesGap(place(at), place(at))).toBe(false);
+  // One microsecond above, or the same instant and a later id.
+  expect(leavesGap(place(at), place(at + 1))).toBe(true);
+  expect(leavesGap(place(at, "a"), place(at, "b"))).toBe(true);
+  expect(leavesGap(place(at, "b"), place(at, "a"))).toBe(false);
+  // As numbers: 999 is before 1000, though it sorts after it.
+  expect(leavesGap(place(1000), place(999))).toBe(false);
+  expect(leavesGap(place(999), place(1000))).toBe(true);
+  // An empty chat, then more than a page.
+  expect(leavesGap(place(0, "0"), place(at))).toBe(true);
+  // The page has the first message ever: nothing can be missing.
+  expect(leavesGap(place(at), null)).toBe(false);
+  expect(leavesGap(null, null)).toBe(false);
+  // A place that is not there, or does not say itself: read again.
+  expect(leavesGap(null, place(at))).toBe(true);
+  expect(leavesGap("elsewhere", place(at))).toBe(true);
+  expect(leavesGap(place(at), "next-page")).toBe(true);
+  expect(leavesGap(place(at), `99999999999999999-${"0".repeat(32)}`)).toBe(true);
+});
+
+test("a page after a gap is held alone, with where it ends", () => {
+  const far = {
+    ...held,
+    messages: [...held.messages, message("old", "2026-10-01T09:00:00Z")],
+  };
+  const newest = message("new", "2026-10-27T09:00:00Z");
+  const alone = afterPage(
+    { ...far, next: "1-ab" },
+    ASKED,
+    { ...again(page), messages: [newest], next: "2-cd" },
+    true,
+  );
+  expect(alone.messages).toEqual([newest]);
+  expect(alone.next).toBe("2-cd");
+  expect(alone.person).toBe(held.person);
+  // The same messages with another end: only the end changes.
+  const ends = afterPage(held, ASKED, { ...again(page), next: "2-cd" }, true);
+  expect(ends.messages).toBe(held.messages);
+  expect(ends.next).toBe("2-cd");
+  // The same page again is what is held.
+  expect(afterPage(held, ASKED, again(page), true)).toBe(held);
 });

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import type { Track } from "../navigation/trackRecorder";
-import { runSpan, useFirstFixKept } from "./runSpan";
+import { freshStart, runSpan, useFirstFixKept } from "./runSpan";
 import {
   color,
   fontSize,
@@ -80,7 +80,7 @@ export function useTennisUnderWay(
       saveTennisMatch(resumed);
       return resumed;
     }
-    const fresh = newTennis(sport, now());
+    const fresh = newTennis(sport, freshStart(track, now()));
     saveTennisMatch(fresh);
     return fresh;
   });

@@ -344,8 +344,7 @@ private func matchCard(_ fields: [String: Any]) throws -> WatchMatchCard {
         let phase = WatchMatchPhase(rawValue: phaseName),
         let keyList = fields["keys"] as? [Any], !keyList.isEmpty,
         keyList.count <= WatchMatchCard.keysMax,
-        let countList = fields["counts"] as? [Any], countList.count == keyList.count,
-        fields.keys.contains("periodFromMs"), fields.keys.contains("games")
+        let countList = fields["counts"] as? [Any], countList.count == keyList.count
     else {
         throw WatchMessageError.invalidField
     }
@@ -358,6 +357,8 @@ private func matchCard(_ fields: [String: Any]) throws -> WatchMatchCard {
     guard Set(keys).count == keys.count else {
         throw WatchMessageError.invalidField
     }
+    // An empty field may not be there at all: React Native leaves out the
+    // nulls of what the phone sends (TASK-552 part F6).
     var periodFromMs: Int64?
     if let from = fields["periodFromMs"], !(from is NSNull) {
         periodFromMs = try time(from)

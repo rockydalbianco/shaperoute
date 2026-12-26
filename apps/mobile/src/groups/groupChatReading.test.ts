@@ -68,6 +68,21 @@ test("a page read again drops a message deleted, keeps the older pages", () => {
   expect(noPhotos.photos).toBe(false);
 });
 
+test("a page after a gap is held alone, with where it ends (TASK-703)", () => {
+  const held = { ...afterGroupPage(null, "a", page), next: "1-ab" };
+  const newest = message({ id: "new", created_at: "2026-12-06T10:00:00Z" });
+  const alone = afterGroupPage(
+    held,
+    "a",
+    { ...page, messages: [newest], next: "2-cd" },
+    true,
+  );
+  expect(alone.messages).toEqual([newest]);
+  expect(alone.next).toBe("2-cd");
+  expect(alone.group).toBe(held.group);
+  expect(afterGroupPage(held, "a", { ...page, next: "1-ab" }, true)).toBe(held);
+});
+
 test("the news go on top, once; nothing new leaves the same object", () => {
   const held = afterGroupPage(null, "a", { ...page, messages: [mine] });
   const after = afterGroupNews(held, chatNews as GroupMessageNews);

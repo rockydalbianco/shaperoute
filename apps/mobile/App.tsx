@@ -50,6 +50,8 @@ import { useRecordAsked } from "./src/groupRuns/recordDoor";
 import { GymWorkoutHost } from "./src/gym/GymWorkoutHost";
 import { WorkoutBar } from "./src/gym/WorkoutBar";
 import type { DayShape } from "./src/gym/shapePlan";
+import { stopFreeRun } from "./src/match/endWithoutGps";
+import { forgetMatchOfRunInFile } from "./src/match/forgetMatchOfRun";
 import { IndoorMatchHost } from "./src/match/IndoorMatchHost";
 import { useIndoorHandover } from "./src/match/useIndoorHandover";
 import { PoolSwimHost } from "./src/pool/PoolSwimHost";
@@ -106,6 +108,7 @@ import {
 import {
   clearRun,
   endRun,
+  goOnNextStart,
   interruptedRun,
   loadRun,
   pendingRun,
@@ -113,6 +116,7 @@ import {
   type ScorableRun,
 } from "./src/navigation/trackStore";
 import { useLiveRun } from "./src/navigation/liveRun";
+import { screenForRecord } from "./src/navigation/recordNew";
 import {
   FreeRunDriver,
   MapTurnDriver,
@@ -194,6 +198,7 @@ import { StretchReminder } from "./src/screens/StretchReminder";
 import { clearSkiDay, queueSkiDay } from "./src/ski/skiDayStore";
 import { useSkiDayOutbox } from "./src/ski/useSkiDayOutbox";
 import { useLiveMapAtStart } from "./src/liveMap/useLiveMapAtStart";
+import { useLiveEnds } from "./src/liveShare/useLiveEnds";
 import { MorningReadyLayer } from "./src/readiness/MorningReadyLayer";
 import { MorningStretchLayer } from "./src/stretch/MorningStretchLayer";
 import { StretchScreen } from "./src/stretch/StretchScreen";
@@ -214,7 +219,13 @@ import { distanceOnSpot, SPOT_SEARCH_HINT, spotPlaces } from "./src/paddle/place
 import { usePaddleNotice } from "./src/paddle/safetyNotice";
 import { useMoveExample } from "./src/paddle/useMoveExample";
 import { useMoveShape } from "./src/paddle/useMoveShape";
-import { activityOf, withoutRouteLabel } from "./src/settings/sport";
+import {
+  activityOf,
+  loadSport,
+  saveSport,
+  type Sport,
+  withoutRouteLabel,
+} from "./src/settings/sport";
 import { withoutRouteIcon } from "./src/screens/RunNoRouteButton";
 import { SportButton } from "./src/settings/SportButton";
 import { useSport } from "./src/settings/useSport";
@@ -260,6 +271,10 @@ import { useUnits } from "./src/units/useUnits";
 import { StretchRoutinesPage } from "./src/stretch/StretchRoutinesPage";
 import { StretchTabIcon } from "./src/stretch/StretchTabIcon";
 import { StretchToday } from "./src/stretch/StretchToday";
+import { PilatesSessionHost } from "./src/pilates/PilatesSessionHost";
+import { PilatesSessions } from "./src/pilates/PilatesSessions";
+import { PilatesTabIcon } from "./src/pilates/PilatesTabIcon";
+import { PilatesToday } from "./src/pilates/PilatesToday";
 import { YogaPractice } from "./src/yoga/YogaPractice";
 import { YogaTabIcon } from "./src/yoga/YogaTabIcon";
 import { YogaToday } from "./src/yoga/YogaToday";
@@ -275,6 +290,7 @@ import { MatchesPage } from "./src/match/MatchesPage";
 import { MatchesTabIcon } from "./src/match/MatchesTabIcon";
 import { MatchesToday } from "./src/match/MatchesToday";
 import { isMatchesModeSport } from "./src/match/courtSport";
+import { ChoicesHost } from "./src/ui/ChoicesHost";
 
 /** A route without directions: one list, so navigation does not restart. */
 const NO_DIRECTIONS: Direction[] = [];
@@ -321,7 +337,9 @@ type Screen =
   // The page of the football and five-a-side mode (TASK-552 part B4b).
   | "matches"
   // The page of the Stretching mode (TASK-526 part B): «Routines».
-  | "stretchRoutines";
+  | "stretchRoutines"
+  // The page of the Pilates mode (TASK-676 part D2, ADR-0492): «Sessions».
+  | "pilatesSessions";
 
 /** The screens that are pages of the tab bar, in the order of their tabs
  * (TASK-367, ADR-0311): «Feed», «Draw», «Messages», «Explore», «Profile».
@@ -344,6 +362,10 @@ type Finished = {
   /** The sport a workout of the watch came with, over «Settings» at its
    * «Save» (TASK-533 part F1b); absent for a run of the phone. */
   sport?: RunActivity;
+  /** The sport of «Settings» when it ended (TASK-700): it comes back when
+   * «Record» shows this end again, so its card, «Keep running» and «Save»
+   * are of the sport it was recorded with. */
+  stoppedWith?: Sport;
 };
 
 /** A route of "Explore" run with the directions asked for it (TASK-145). */
@@ -396,7 +418,12 @@ function reopenedRoute(run: SavedRun): ExploreRun {
 }
 
 function finishedRun(run: ScorableRun, resumable: boolean): Finished {
-  return { run, line: run.track.fixes.map((fix) => fix.point), resumable };
+  return {
+    run,
+    line: run.track.fixes.map((fix) => fix.point),
+    resumable,
+    stoppedWith: loadSport(),
+  };
 }
 
 /** A run left without its score when the app was last open, if any. */
@@ -418,6 +445,8 @@ type FreeFinished = {
   /** The sport a workout of the watch came with, over «Settings» at its end
    * (TASK-533 part F); absent for a run of the phone. */
   sport?: RunActivity;
+  /** The sport of «Settings» when it ended, as for `Finished` (TASK-700). */
+  stoppedWith?: Sport;
 };
 
 function freeFinishedRun(run: FreeRun, resumable: boolean): FreeFinished {
@@ -429,6 +458,7 @@ function freeFinishedRun(run: FreeRun, resumable: boolean): FreeFinished {
     resumable,
     lifts,
     liftLabels: lifts === null ? [] : skiDayLabels(line, snowParts(run.track)),
+    stoppedWith: loadSport(),
   };
 }
 
@@ -522,6 +552,8 @@ function MuW() {
   // Who chose the Live map goes on it when an activity starts (TASK-592
   // part D); nothing while LIVE_MAP_ON is off.
   useLiveMapAtStart();
+  // The end of a live that the server did not hear is told again.
+  useLiveEnds();
   // The time under the distance of «Draw» (TASK-361): the pace of the last
   // runs saved, or a usual one.
   const pace = useMemo(() => averagePace(savedRuns), [savedRuns]);
@@ -577,12 +609,17 @@ function MuW() {
   // choice): from the map or the end of a run with nobody signed in (the
   // heart, «Save»), «←» goes back there, and so does signing in, with the
   // route kept or «Save» under the run. A run in progress keeps its screen.
+  /** The start a group outing asked for while an end was waiting
+   * (TASK-700): its sport, recorded once that end is saved or discarded.
+   * «Keep running» and another page let it go. */
+  const startAfterEnd = useRef<Sport | null>(null);
   const ownPage = useOwnPage();
   const [askSeen, setAskSeen] = useState(ownPage.asked.n);
   const [profileFrom, setProfileFrom] = useState<Screen | null>(null);
   if (ownPage.asked.n !== askSeen) {
     setAskSeen(ownPage.asked.n);
     if (screenNow !== "run" && screenNow !== "navigate") {
+      startAfterEnd.current = null;
       setProfileFrom(onPage || signedIn ? null : screenNow);
       setScreen("profile");
     }
@@ -926,11 +963,65 @@ function MuW() {
   const swimNotice = useSwimNotice();
   // Snowshoes have the avalanche notice, read once on this phone (TASK-413 B).
   const snowNotice = useSnowNotice();
+  /** The end of a run of the phone not saved yet shows before anything new
+   * is recorded (TASK-700): a new recording would go on with its track or
+   * write over it, a new match open on its score. False when none waits.
+   * Its sport comes back to «Settings». A run of the phone behind a workout
+   * of the watch is in the file only: it is read from there. */
+  function showWaitingEnd(): boolean {
+    let end = screenForRecord(finished, freeFinished);
+    let waiting =
+      end === "finish" ? finished : end === "runFinish" ? freeFinished : null;
+    if (waiting === null) {
+      const route = leftRun();
+      const free = route === null ? leftFreeRun() : null;
+      if (route !== null) setFinished(route);
+      else if (free !== null) setFreeFinished(free);
+      end = route !== null ? "finish" : "runFinish";
+      waiting = route ?? free;
+    }
+    if (waiting === null) {
+      return false;
+    }
+    const sportOfIt = waiting.stoppedWith;
+    if (sportOfIt !== undefined && sportOfIt !== loadSport()) {
+      saveSport(sportOfIt);
+    }
+    setScreen(end);
+    return true;
+  }
+  /** «Record» of something new without a route (TASK-700): the end
+   * waiting first, else the recording, through `notice` when it has one. */
+  function recordNew(notice?: { ask: (go: () => void) => void }) {
+    if (showWaitingEnd()) {
+      return;
+    }
+    if (notice !== undefined) notice.ask(() => setScreen("run"));
+    else setScreen("run");
+  }
+  /** Where an end left the screen: the start a group outing asked for, if
+   * one waits (TASK-700). */
+  function startAsked() {
+    const wanted = startAfterEnd.current;
+    startAfterEnd.current = null;
+    if (wanted === null) {
+      return;
+    }
+    saveSport(wanted);
+    if (wanted === "snowshoe") snowNotice.ask(() => setScreen("run"));
+    else setScreen("run");
+  }
   // «Start» of a group outing without a route (TASK-495 part C2): the
-  // sport is already chosen by the door, its recording opens.
-  useRecordAsked((sport) =>
-    sport === "snowshoe" ? snowNotice.ask(() => setScreen("run")) : setScreen("run"),
-  );
+  // sport is already chosen by the door, its recording opens; after the
+  // end waiting, if one does (TASK-700).
+  useRecordAsked((sport) => {
+    if (showWaitingEnd()) {
+      startAfterEnd.current = sport;
+      return;
+    }
+    if (sport === "snowshoe") snowNotice.ask(() => setScreen("run"));
+    else setScreen("run");
+  });
   /** The notice before «Start» of a route of `activity`, the first time: on
    * the water (paddle or swim) and on the snow; none on the networks. */
   function noticeOf(activity: Activity | undefined) {
@@ -1227,12 +1318,18 @@ function MuW() {
 
   /** Stop on a run without a route: its end, when there is a line to show. */
   function onStopFreeRun() {
-    const run = endFreeRun();
-    if (run === null) {
+    // A match with no line from the GPS goes to its end indoors (TASK-700),
+    // never lost in silence. With one indoors there already, nothing moves
+    // and the recording goes on: that one is over the app, to finish first.
+    const stop = stopFreeRun(endFreeRun, clearRun);
+    if (stop.kind === "stay") {
+      return;
+    }
+    if (stop.kind === "choose") {
       setScreen("choose");
       return;
     }
-    setFreeFinished(freeFinishedRun(run, true));
+    setFreeFinished(freeFinishedRun(stop.run, true));
     setStretchAsked(true);
     setScreen("runFinish");
   }
@@ -1258,11 +1355,13 @@ function MuW() {
     clearSkiDay();
     setFreeFinished(null);
     setScreen("choose");
+    startAsked();
   }
 
   /** «Done», with nobody signed in: with no score to wait for, the run
    * leaves the phone at once. */
   function onFreeDone() {
+    forgetMatchOfRunInFile();
     clearRun();
     leaveFreeFinish();
   }
@@ -1274,20 +1373,20 @@ function MuW() {
     if (exploreRun?.reopened === true) {
       setExploreRun(null);
       setScreen("choose");
-      return;
-    }
-    // A drawing's track goes back to the drawing (TASK-307).
-    if (exploreRun?.drawing !== undefined) {
+    } else if (exploreRun?.drawing !== undefined) {
+      // A drawing's track goes back to the drawing (TASK-307).
       setScreen(exploreRun.drawing.page);
-      return;
+    } else {
+      // A run of "Explore" goes back to its route's card.
+      setScreen(exploreRun !== null || view.status === "done" ? "map" : "choose");
     }
-    // A run of "Explore" goes back to its route's card.
-    setScreen(exploreRun !== null || view.status === "done" ? "map" : "choose");
+    startAsked();
   }
 
   /** «Done», with nobody signed in: with no score to wait for (TASK-241),
    * the run leaves the phone at once. */
   function onFinishDone() {
+    forgetMatchOfRunInFile();
     clearRun();
     leaveFinish();
   }
@@ -1296,13 +1395,14 @@ function MuW() {
    * the API scores it by itself, and leaves the screen. False when the
    * phone could not keep it: the run stays where it is. */
   function onSaveRun(): boolean {
+    const end = endOnScreen();
     const kept =
-      finished !== null
-        ? recordRun(finished.run, drawnBy(finished.run.route))
-        : freeFinished !== null && recordRun(freeFinished.run, null);
+      end.route !== null
+        ? recordRun(end.route.run, drawnBy(end.route.run.route))
+        : end.free !== null && recordRun(end.free.run, null);
     if (kept) {
-      if (freeFinished !== null && sport === "ski") {
-        queueSkiDay(freeFinished.run);
+      if (end.free !== null && sport === "ski") {
+        queueSkiDay(end.free.run);
       }
       onDiscardRun();
       if (redoAfterSave.current !== null) {
@@ -1338,16 +1438,30 @@ function MuW() {
   /** «Discard», or what follows «Save»: the run leaves the file of the run
    * in progress, with its score or without, and the screen. */
   function onDiscardRun() {
+    const end = endOnScreen();
     // A workout of the watch was never in the file: a run of the phone left
     // there stays (TASK-533 part F1b).
-    if (clearsPhoneRun(finished ?? freeFinished)) {
+    if (clearsPhoneRun(end.route ?? end.free)) {
+      // Its match goes with it (TASK-700).
+      forgetMatchOfRunInFile();
       clearRun();
     }
-    if (finished !== null) {
+    if (end.route !== null) {
       leaveFinish();
     } else {
       leaveFreeFinish();
     }
+  }
+
+  /** The end «Save» and «Discard» are under (TASK-700): the one on screen,
+   * also with another one still in memory. */
+  function endOnScreen(): { route: Finished | null; free: FreeFinished | null } {
+    if (screen === "runFinish" && freeFinished !== null) {
+      return { route: null, free: freeFinished };
+    }
+    return finished !== null
+      ? { route: finished, free: null }
+      : { route: null, free: freeFinished };
   }
 
   /** "Explore" leaves the map: its route, its directions, its run. */
@@ -1387,6 +1501,10 @@ function MuW() {
     },
     activity?: Activity,
   ) {
+    // An end not saved yet first (TASK-700), before the route changes.
+    if (showWaitingEnd()) {
+      return;
+    }
     // Turned on the map, it stays turned while it is run (TASK-232).
     const turn =
       route.rotation_deg !== undefined ? { rotation_deg: route.rotation_deg } : {};
@@ -1435,7 +1553,7 @@ function MuW() {
    * notice first, as for any route there. The drawing stays open: the end
    * of the run goes back to it, and «Back» from it to where it was. */
   function onStartDrawing() {
-    if (drawing === null) {
+    if (drawing === null || showWaitingEnd()) {
       return;
     }
     const route = followedOf(drawing);
@@ -1715,6 +1833,8 @@ function MuW() {
   function showPage(next: Screen) {
     // A keyboard left open would follow to the next page.
     Keyboard.dismiss();
+    // Another page: the start of a group outing waits no more (TASK-700).
+    startAfterEnd.current = null;
     if (screenNow === "profile" && next !== "profile") {
       // Out of the profile: whatever it was asked for waits no more.
       ownPage.leave();
@@ -1975,6 +2095,9 @@ function MuW() {
             onResume={
               freeFinished.resumable
                 ? () => {
+                    // However long it was stopped (TASK-700).
+                    goOnNextStart(freeFinished.run);
+                    startAfterEnd.current = null;
                     setFreeFinished(null);
                     setScreen("run");
                   }
@@ -2051,6 +2174,17 @@ function MuW() {
             onResume={
               finished.resumable && (exploreRun !== null || view.status === "done")
                 ? () => {
+                    // However long it was stopped (TASK-700), along its
+                    // own route: another one on the map now would start
+                    // anew and write over it.
+                    goOnNextStart(finished.run);
+                    startAfterEnd.current = null;
+                    if (
+                      followed === null ||
+                      !sameLine(finished.run.route, followed.points)
+                    ) {
+                      setExploreRun(reopenedRoute(finished.run));
+                    }
                     setFinished(null);
                     setScreen("navigate");
                   }
@@ -2066,7 +2200,7 @@ function MuW() {
           <RouteOutcome
             view={shown}
             planDay={planDay}
-            onRecordFreely={() => setScreen("run")}
+            onRecordFreely={() => recordNew()}
             onCancel={() => {
               cancel();
               setScreen(fromCanvas ? "canvas" : "choose");
@@ -2112,6 +2246,10 @@ function MuW() {
               }
             }}
             onStart={() => {
+              // An end not saved yet first (TASK-700).
+              if (showWaitingEnd()) {
+                return;
+              }
               const notice =
                 view.status === "done" ? noticeOf(view.request.activity) : null;
               if (notice !== null) {
@@ -2233,9 +2371,8 @@ function MuW() {
                         onRecord={() => {
                           if (sport === "gym") startGymWorkout();
                           else if (sport === "stretch") startStretchSession();
-                          else if (sport === "snowshoe")
-                            snowNotice.ask(() => setScreen("run"));
-                          else setScreen("run");
+                          else if (sport === "snowshoe") recordNew(snowNotice);
+                          else recordNew();
                         }}
                         // «Log in» of the empty «All» (TASK-509).
                         onLogIn={() => showPage("profile")}
@@ -2310,9 +2447,8 @@ function MuW() {
                       else if (sport === "stretch") startStretchSession();
                       // The day on snowshoes, through the avalanche notice
                       // the first time (TASK-413 C).
-                      else if (sport === "snowshoe")
-                        snowNotice.ask(() => setScreen("run"));
-                      else setScreen("run");
+                      else if (sport === "snowshoe") recordNew(snowNotice);
+                      else recordNew();
                     }}
                     runLabel={withoutRouteLabel(sport)}
                     runIcon={withoutRouteIcon(sport)}
@@ -2491,7 +2627,7 @@ function MuW() {
                     <SkiTodayPage
                       onRecord={() => {
                         Keyboard.dismiss();
-                        setScreen("run");
+                        recordNew();
                       }}
                     />
                   ),
@@ -2572,7 +2708,7 @@ function MuW() {
                             activity={outingsActivity}
                             onRecord={() => {
                               Keyboard.dismiss();
-                              setScreen("run");
+                              recordNew();
                             }}
                           />
                         ),
@@ -2618,7 +2754,7 @@ function MuW() {
                           <FlightToday
                             onRecord={() => {
                               Keyboard.dismiss();
-                              setScreen("run");
+                              recordNew();
                             }}
                           />
                         ),
@@ -2657,6 +2793,30 @@ function MuW() {
                         render: () => <YogaPractice />,
                       },
                     },
+              // The Pilates mode's own pages (TASK-676 part D2, ADR-0492): only
+              // while PILATES_ON puts the sport in it.
+              pilates:
+                mode !== "pilates"
+                  ? undefined
+                  : {
+                      choose: {
+                        title: t("Today"),
+                        label: t("Today"),
+                        face: (selected) => (
+                          <PilatesTabIcon name="today" selected={selected} />
+                        ),
+                        render: () => <PilatesToday />,
+                      },
+                      pilatesSessions: {
+                        title: t("Sessions"),
+                        label: t("Sessions"),
+                        face: (selected) => (
+                          <PilatesTabIcon name="sessions" selected={selected} />
+                        ),
+                        lazy: true,
+                        render: () => <PilatesSessions />,
+                      },
+                    },
               // The football and five-a-side mode's own pages (TASK-552 part
               // B4b, ADR-0436): only while MATCHES_ON puts the sport in it.
               matches: golfMode
@@ -2671,7 +2831,7 @@ function MuW() {
                         <GolfToday
                           onRecord={() => {
                             Keyboard.dismiss();
-                            setScreen("run");
+                            recordNew();
                           }}
                         />
                       ),
@@ -2702,7 +2862,7 @@ function MuW() {
                         render: () => {
                           const onRecord = () => {
                             Keyboard.dismiss();
-                            setScreen("run");
+                            recordNew();
                           };
                           return matchesSport === "basketball" ? (
                             <BasketToday onRecord={onRecord} />
@@ -2800,12 +2960,16 @@ function MuW() {
       <WorkoutBar />
       {/* A stretching session of the sport «Stretching» (TASK-475 part B). */}
       <StretchSessionHost />
+      {/* A pilates session (TASK-676 part D2). */}
+      <PilatesSessionHost />
       <PoolSwimHost />
       {/* A match indoors, without the GPS (TASK-552 part B6b). */}
       <IndoorMatchHost />
       {/* «Nutrition» opened by its push where the bar has no «Food» tab
           (TASK-489 part M3c). */}
       <NutritionWindow open={nutritionWindow} onClose={nutritionShown} />
+      {/* A question with more choices than Android's alert shows (TASK-720). */}
+      <ChoicesHost />
     </View>
   );
 }

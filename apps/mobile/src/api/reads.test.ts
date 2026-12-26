@@ -39,6 +39,7 @@ test("this app says every activity it can save, and only values the API knows", 
     "photos",
     "plans",
     "routines",
+    "prevention",
   ]);
   for (const kind of READS) {
     expect(fixture.kinds).toContain(kind);

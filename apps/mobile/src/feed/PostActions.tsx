@@ -1,4 +1,8 @@
-import { isPhotoPost, RECIPE_SOURCE } from "@shaperoute/shared-types";
+import {
+  isPhotoPost,
+  PREVENTION_SOURCE,
+  RECIPE_SOURCE,
+} from "@shaperoute/shared-types";
 
 import { isTrackless } from "../activities/snow";
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
@@ -42,6 +46,12 @@ import { isSleepPost } from "./sleepPost";
  * friend. The shared type of a post's `source` names only a run's. */
 function isRecipePost(post: { source?: string | null }): boolean {
   return post.source === RECIPE_SOURCE;
+}
+
+/** A «Prevention» routine done (TASK-634 part D), by its source alone: one
+ * whose content this version cannot read is not shared either. */
+function isPreventionPost(post: { source?: string | null }): boolean {
+  return post.source === PREVENTION_SOURCE;
 }
 
 /** The actions' icons, from Lucide (ISC, assets/ui/icons/LICENSE-lucide.txt)
@@ -227,9 +237,11 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
         )}
         {/* A post of photos only (TASK-312 part C) has no line for a poster or
             a link, and is not sent in a chat: no «Share». The post of a night
-            of sleep the same (TASK-467 part E). */}
+            of sleep the same (TASK-467 part E), and a «Prevention» routine
+            done (TASK-634 part D): in a chat it would be an empty tile. */}
         {!isPhotoPost(post.drawing) &&
           !isSleepPost(post.drawing) &&
+          !isPreventionPost(post.drawing) &&
           // A member's recipe is only sent to a friend (TASK-564, the user's
           // choice 4): it has no line for a poster, a link or a photo, so
           // without the messages there is no «Share», on one's own too.

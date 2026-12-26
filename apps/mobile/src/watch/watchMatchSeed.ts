@@ -13,6 +13,7 @@ import { newTennis, withTennisSetup } from "../match/tennisState";
 import { loadTennisMatch, saveTennisMatch } from "../match/tennisStore";
 import { applyWatchMessage, type LiveMatch, NO_LEDGER } from "./watchMatch";
 import { WATCH_MATCH_ON } from "./watchMatchOn";
+import { trackOf } from "./watchRun";
 import type { WatchTrack } from "./watchTrack";
 
 /**
@@ -137,7 +138,7 @@ function holesReached(taps: readonly { key: string }[]): number {
   return most;
 }
 
-type Kept = { startedMs: number; endedMs: number | null } | null;
+type Kept = { startedMs: number; endedMs: number | null; firstFixMs?: number } | null;
 
 /** Whether `kept`, the match the phone keeps, stays: it is this
  * recording's, or newer than it. */
@@ -148,11 +149,16 @@ function keeps(kept: Kept, track: WatchTrack, nowMs: number): boolean {
   if (kept.startedMs > track.endedAtMs) {
     return true;
   }
-  const { fixes } = track;
+  // The fixes the end reads (watchRunOf), as for the stamp (TASK-700).
+  const { fixes } = trackOf(track);
   const first = fixes[0]?.timeMs ?? null;
   const last = fixes[fixes.length - 1]?.timeMs ?? null;
   return belongsToRun(
-    { ...newMatch("football", kept.startedMs), endedMs: kept.endedMs },
+    {
+      ...newMatch("football", kept.startedMs),
+      endedMs: kept.endedMs,
+      ...(kept.firstFixMs !== undefined ? { firstFixMs: kept.firstFixMs } : {}),
+    },
     first,
     last,
     nowMs,
@@ -182,14 +188,24 @@ export function seedWatchMatch(
   if (live === null) {
     return false;
   }
+  // The first fix the phone keeps of the workout, the one its end reads
+  // (watchRunOf): with it the end finds the match when the watch's first
+  // fix came more than BEFORE_FIRST_FIX_MS after the start (TASK-700).
+  const first = trackOf(track).fixes[0]?.timeMs;
+  const stamp = <M extends object>(match: M): M =>
+    first === undefined ? match : { ...match, firstFixMs: first };
   switch (live.kind) {
     case "football":
-      return !keeps(loadMatch(), track, nowMs) && saveMatch(live.match);
+      return !keeps(loadMatch(), track, nowMs) && saveMatch(stamp(live.match));
     case "basketball":
-      return !keeps(loadCourtMatch(), track, nowMs) && saveCourtMatch(live.match);
+      return (
+        !keeps(loadCourtMatch(), track, nowMs) && saveCourtMatch(stamp(live.match))
+      );
     case "tennis":
-      return !keeps(loadTennisMatch(), track, nowMs) && saveTennisMatch(live.match);
+      return (
+        !keeps(loadTennisMatch(), track, nowMs) && saveTennisMatch(stamp(live.match))
+      );
     case "golf":
-      return !keeps(loadGolfRound(), track, nowMs) && saveGolfRound(live.match);
+      return !keeps(loadGolfRound(), track, nowMs) && saveGolfRound(stamp(live.match));
   }
 }

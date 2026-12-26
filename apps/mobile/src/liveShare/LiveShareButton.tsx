@@ -18,6 +18,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { askChoices } from "../ui/askChoices";
 import { SheetModal } from "../ui/SheetModal";
 import { useGlassSheet } from "../ui/SheetGlass";
 import { Tap } from "../ui/Tap";
@@ -96,9 +97,10 @@ export function askWhoFollows(onChoose: (audience: LiveAudience) => void): void 
 }
 
 /** What a touch on «Sharing live» offers (TASK-468 parts B1 and B2a);
- * «Add a video» when `onVideo` is given (TASK-667 part B). */
+ * «Add a video» when `onVideo` is given (TASK-667 part B). More than
+ * Android's alert shows: asked with `askChoices` (TASK-720). */
 export function sharingMenu(onSend: () => void, onVideo?: () => void): void {
-  Alert.alert(t("Sharing live"), undefined, [
+  askChoices(t("Sharing live"), undefined, [
     { text: t("Send in MuW"), onPress: onSend },
     ...(onVideo === undefined ? [] : [{ text: t(ADD_VIDEO), onPress: onVideo }]),
     {

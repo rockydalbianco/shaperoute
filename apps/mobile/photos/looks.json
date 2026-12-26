@@ -1,1 +1,1 @@
-["it", "it+light", { "look": "it+large", "scenes": ["story-night"] }]
+["it", { "look": "it+light", "scenes": ["story-photo", "story-print", "post-night", "post-print"] }, { "look": "it+large", "scenes": ["story-night", "story-photo"] }]

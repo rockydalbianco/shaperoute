@@ -1,3 +1,5 @@
+import { golfWithoutLine } from "../golf/golfWithoutGps";
+import { saveGolfRound } from "../golf/golfStore";
 import { runActivityOf, loadSport } from "../settings/sport";
 import { liveRun } from "../navigation/liveRun";
 import type { Track } from "../navigation/trackRecorder";
@@ -121,6 +123,11 @@ export type FreeStop<R> =
   /** Back to the first page: nothing to show, or the match at its end
    * indoors over the app. */
   | { kind: "choose" }
+  /** A round of golf that cannot be saved without a line (TASK-552 part
+   * C10): the recording goes on, nothing moved, while the player is asked
+   * (`askGolfWithoutGps`). `discard` lets the round go and says what comes
+   * next: the end of the run, if its line came in the meantime. */
+  | { kind: "ask"; discard: () => FreeStop<R> }
   /** The end of the run, with its line. */
   | { kind: "end"; run: R };
 
@@ -139,6 +146,12 @@ export function stopFreeRun<R>(
   track?: Track,
   sport?: string,
 ): FreeStop<R> {
+  if (
+    (sport ?? runActivityOf(loadSport())) === "golf" &&
+    golfWithoutLine(nowMs, track ?? trackOf(liveRun().free)) !== null
+  ) {
+    return { kind: "ask", discard: () => discardGolf(endRun, clear) };
+  }
   const withoutLine = stopMatchWithoutLine(nowMs, track, sport);
   if (withoutLine === "busy") {
     return { kind: "stay" };
@@ -151,4 +164,21 @@ export function stopFreeRun<R>(
     return { kind: "choose" };
   }
   return run === null ? { kind: "choose" } : { kind: "end", run };
+}
+
+/** «Discard» on that question. The recording went on behind it: with a line
+ * by now the round can be saved, and goes to the end of the run, which has
+ * its own «Save» and «Discard». */
+function discardGolf<R>(endRun: () => R | null, clear: () => void): FreeStop<R> {
+  const lost = golfWithoutLine(Date.now(), trackOf(liveRun().free)) !== null;
+  const run = endRun();
+  if (!lost) {
+    return run === null ? { kind: "choose" } : { kind: "end", run };
+  }
+  saveGolfRound(null);
+  // A run with a line here is an older one, left for its own end.
+  if (run === null) {
+    clear();
+  }
+  return { kind: "choose" };
 }

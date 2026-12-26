@@ -1,0 +1,81 @@
+# TASK-702 — L'allenamento dell'orologio si perde fra «Open» e «Save»
+
+**Stato**: In lavorazione — PR da `fix/TASK-702-watch-workout-kept`
+**Fase**: 5 · numero dal Coordinatore il 2026-12-25
+
+## Obiettivo
+
+Voce 5 della rilettura del codice del 2026-12-25
+(`out/scan-2026-12-25-codice/PROPOSTE.md`; l'utente: «Sì, passalo»).
+Un allenamento arrivato dall'orologio, aperto con «Open» e non ancora
+salvato, si perdeva se iOS chiudeva l'app: per esempio mentre si sceglievano
+le foto. Va contro la scelta di TASK-370 B3c: resta finché non lo si salva o
+lo si scarta.
+
+## La causa
+
+`openWatchRun` (`watch/watchRuns.ts`) toglieva l'allenamento dal suo file
+prima di mostrare la fine corsa. Da lì stava solo nella memoria di `App.tsx`.
+Si perdeva anche ad app aperta: lasciata quella fine dalla barra in basso,
+la fine di un'altra corsa prendeva il suo posto.
+
+## Cosa fa
+
+- «Open» non toglie niente dal file. `useWatchRuns` dà ad `App.tsx`, con
+  l'allenamento, una funzione `letGo`; la chiama solo `onDiscardRun`, cioè
+  dopo un «Save» riuscito (la corsa è nella coda del telefono, anche senza
+  rete) o dopo «Discard» confermato. Un «Save» che fallisce lo lascia lì.
+- App chiusa fra «Save» e la pulizia: all'apertura, prima che la coda parta,
+  `watch/watchRunSaved.ts` toglie dagli in attesa quello che la coda ha già:
+  stesso account, stessa chiave, stesso numero di punti, stesso primo e
+  ultimo punto. Se il telefono non riesce a scrivere la pulizia, un secondo
+  «Save» ha la stessa chiave: niente doppione in «My activities».
+- Lo stesso allenamento rimandato dall'orologio mentre la sua fine è aperta
+  (ADR-0455) se ne va anche lui, sotto il nuovo nome; se ha più punti o più
+  tocchi di quello salvato, resta in attesa.
+- L'allenamento aperto porta con sé il suo account: se ne entra un altro, la
+  fine si nasconde con la regola delle corse del telefono (TASK-507) e la
+  scheda torna quando il primo rientra. Prima il secondo poteva salvarlo
+  come suo.
+- «Done» senza account su un allenamento dell'orologio non cancella più una
+  corsa del telefono non salvata; l'allenamento resta in attesa.
+- La partita dell'orologio segue il suo allenamento: riaperto, è la stessa;
+  «Save» la porta con sé, «Discard» la toglie, dalla fine e dalla scheda. Se
+  una corsa del telefono non salvata ha la stessa partita, la partita resta.
+  Con due partite in attesa, quella aperta e lasciata non tiene più fuori i
+  tocchi dell'altra.
+- Il file degli allenamenti in attesa ha gli stessi campi di prima: le due
+  versioni dell'app si leggono a vicenda.
+- Nessun testo nuovo, nessuna modifica al server: basta un OTA.
+
+## File toccati
+
+- `apps/mobile/App.tsx`
+- `apps/mobile/src/watch/watchRuns.ts`, `watchRuns.test.tsx`
+- `apps/mobile/src/watch/watchRunSaved.ts` (nuovo)
+- `apps/mobile/src/watch/useWatchRuns.ts`, `watchRun.ts`, `WatchRunCard.tsx`
+- `apps/mobile/src/watch/watchRunKept.test.tsx` (nuovo)
+- `apps/mobile/src/match/forgetMatchOfRun.ts`
+- `apps/mobile/__tests__/AppWatchRunKept.test.tsx` (nuovo)
+- `docs/tasks/TASK-702.md`
+
+## Casi noti, lasciati com'erano
+
+- **Senza GPS** (palestra, yoga, stretching): la fine si apre ma «Save» non
+  lo può tenere, perché una corsa vuole almeno due punti. Prima spariva con
+  «Open»; ora resta in attesa finché non lo si scarta.
+- **Una partita del telefono non ancora salvata**, più recente: aprendo una
+  partita dell'orologio, la fine di questa scrive la sua sopra.
+- Le modifiche fatte a mano sulla fine di una partita dell'orologio (nomi,
+  punteggio) si perdono se la si lascia e se ne apre un'altra dell'orologio:
+  la partita riparte dai tocchi del polso.
+
+## Criteri di accettazione
+
+- [ ] Aperto, app chiusa, riaperta: l'allenamento è ancora offerto.
+- [ ] Salvato o scartato: non torna, e in «My activities» è uno solo.
+- [ ] Prova sul telefono vero, dopo l'OTA.
+
+## Esito
+
+—

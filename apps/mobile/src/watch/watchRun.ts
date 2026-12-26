@@ -65,11 +65,13 @@ export function trackOf(watch: WatchTrack): Track {
   return track;
 }
 
-/** The watch's workout as the phone's run. */
-export function watchRunOf(watch: WatchTrack): WatchRun {
+/** The watch's workout as the phone's run, of the account `owner` when it is
+ * somebody's: its end leaves the screen with that account (TASK-702). */
+export function watchRunOf(watch: WatchTrack, owner?: number): WatchRun {
   const activity = watch.activity as Activity;
   const run: SavedRun = {
     version: 1,
+    ...(owner !== undefined ? { owner } : {}),
     route: watch.route?.points ?? [],
     // A run's file says no sport (trackStore.ts): any other does.
     ...(activity !== "running" ? { activity } : {}),

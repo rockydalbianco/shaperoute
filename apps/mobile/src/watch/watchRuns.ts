@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 
 import { currentOwner, onOwnerChange } from "../account/currentOwner";
 import { t } from "../i18n";
+import { forgetMatchOfWatchRun } from "../match/forgetMatchOfRun";
 import { type KeptList, keptList } from "../storage/keptList";
 import type { WatchFile, WatchFiles } from "./watchLink";
 import { decodeWatchTrack, type WatchTrack } from "./watchTrack";
@@ -12,8 +13,9 @@ import { decodeWatchTrack, type WatchTrack } from "./watchTrack";
  * The workouts of the Apple Watch waiting on the phone (TASK-370 part B3c2,
  * ADR-0314; the user's choice «Avviso e scheda»): each file the watch sends
  * is kept here, a notification says it is ready, and a card on top of «My
- * activities» shows it until it is opened, to the end of a run of always,
- * or let go of. Kept in a file of the app, so it waits across openings.
+ * activities» shows it until it is saved, at the end of a run of always, or
+ * discarded. Kept in a file of the app, so it waits across openings: the
+ * app closed with that end on screen loses nothing (TASK-702).
  */
 
 /** The file, in the app's documents, with a copy beside it (keptList). */
@@ -28,7 +30,13 @@ export const WATCH_RUNS_KEPT = 10;
  * with nobody signed in, and before TASK-507: anyone's. */
 type Kept = { id: string; receivedAtMs: number; file: unknown; owner?: number };
 
-export type PendingWatchRun = { id: string; receivedAtMs: number; track: WatchTrack };
+export type PendingWatchRun = {
+  id: string;
+  receivedAtMs: number;
+  track: WatchTrack;
+  /** Whose it is, as in the file; absent when it is anyone's. */
+  owner?: number;
+};
 
 function isKept(value: unknown): value is Kept {
   if (value === null || typeof value !== "object") {
@@ -131,7 +139,7 @@ onOwnerChange(changed);
 
 /** Whether `run` is of the account signed in now, or nobody's: another
  * account's waits, hidden, until it signs in again (TASK-507). */
-function isMine(run: Kept): boolean {
+function isMine(run: { owner?: number }): boolean {
   return run.owner === undefined || run.owner === currentOwner();
 }
 
@@ -142,6 +150,20 @@ export function subscribeWatchRuns(listener: () => void): () => void {
   };
 }
 
+function pendingOf({ id, receivedAtMs, file, owner }: Kept): PendingWatchRun[] {
+  const read = decodeWatchTrack(file);
+  return read.ok
+    ? [
+        {
+          id,
+          receivedAtMs,
+          track: read.track,
+          ...(owner !== undefined ? { owner } : {}),
+        },
+      ]
+    : [];
+}
+
 /** The workouts waiting, the newest first. */
 export function pendingWatchRuns(
   doors: WatchRunDoors = PHONE_WATCH_RUN_DOORS,
@@ -149,10 +171,7 @@ export function pendingWatchRuns(
   return doors.store
     .load()
     .filter(isMine)
-    .flatMap(({ id, receivedAtMs, file }) => {
-      const read = decodeWatchTrack(file);
-      return read.ok ? [{ id, receivedAtMs, track: read.track }] : [];
-    })
+    .flatMap(pendingOf)
     .sort((a, b) => b.receivedAtMs - a.receivedAtMs);
 }
 
@@ -232,13 +251,46 @@ export async function receiveWatchFile(
   return kept;
 }
 
-/** A workout let go of: opened to the end of a run, or discarded. */
-export function forgetWatchRun(
-  id: string,
+/** Lets go of the workouts waiting, of any account, that `gone` says. */
+export function forgetWatchRunsWhere(
+  gone: (run: PendingWatchRun) => boolean,
   doors: WatchRunDoors = PHONE_WATCH_RUN_DOORS,
 ): void {
-  doors.store.save(doors.store.load().filter((run) => run.id !== id));
-  changed();
+  const list = doors.store.load();
+  const next = list.filter((run) => !pendingOf(run).some(gone));
+  if (next.length !== list.length) {
+    doors.store.save(next);
+    changed();
+  }
+}
+
+/**
+ * Whether `waiting` is the workout `shown` with nothing more in it: what was
+ * saved or discarded is all of it. The watch can send a workout again while
+ * its end is on screen (ADR-0455), and the copy takes its place under
+ * another name; one with more of the line, or more taps, still waits.
+ */
+function isAllIn(waiting: PendingWatchRun, shown: PendingWatchRun): boolean {
+  const [a, b] = [waiting.track, shown.track];
+  return (
+    a.activity === b.activity &&
+    a.startedAtMs === b.startedAtMs &&
+    a.fixes.length <= b.fixes.length &&
+    (a.matchTaps?.length ?? 0) <= (b.matchTaps?.length ?? 0) &&
+    // Without the GPS there is no line to tell them apart.
+    (b.fixes.length > 0 || a.endedAtMs <= b.endedAtMs)
+  );
+}
+
+/** A workout let go of: saved, or discarded (TASK-702). Its match goes with
+ * it: after «Save» it has left its file already. */
+export function letGoOfWatchRun(
+  shown: PendingWatchRun,
+  doors: WatchRunDoors = PHONE_WATCH_RUN_DOORS,
+): void {
+  const { startedAtMs, endedAtMs } = shown.track;
+  forgetMatchOfWatchRun([startedAtMs, endedAtMs], doors.now());
+  forgetWatchRunsWhere((waiting) => isMine(waiting) && isAllIn(waiting, shown), doors);
 }
 
 type Opener = (run: PendingWatchRun) => void;
@@ -250,17 +302,10 @@ export function setWatchRunOpener(open: Opener | null): void {
   opener = open;
 }
 
-/** «Open» on the card: the workout leaves the waiting ones and the app
- * shows it as the end of a run. */
-export function openWatchRun(
-  run: PendingWatchRun,
-  doors: WatchRunDoors = PHONE_WATCH_RUN_DOORS,
-): void {
-  if (opener === null) {
-    return;
-  }
-  forgetWatchRun(run.id, doors);
-  opener(run);
+/** «Open» on the card: the app shows the workout as the end of a run. It
+ * goes on waiting until that end is saved or discarded (TASK-702). */
+export function openWatchRun(run: PendingWatchRun): void {
+  opener?.(run);
 }
 
 /** Lets go of every workout of `owner` waiting: the account is deleted, or

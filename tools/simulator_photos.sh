@@ -89,7 +89,10 @@ bundle() {
 
 photos() {
   node tools/simulator_photos.mjs "$(cat "$STATE/udid")" "$STATE/dist" \
-    "$STATE/config.json" "$OUT" 2>&1 | tee -a "$OUT/times.txt"
+    "$STATE/config.json" "$OUT" 2>&1 | tee -a "$OUT/times.txt" && result=0 || result=1
+  # The simulator goes at once, or sending the photos takes ten minutes.
+  pkill -9 -f CoreSimulator || true
+  return "$result"
 }
 
 case "${1:-}" in

@@ -17,8 +17,16 @@ import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { GymCalendarSheet } from "./GymCalendar";
 import { GymDrawGuide } from "./GymDrawGuide";
 import { GymPlansSheet } from "./GymPlans";
-import { forgetPlans, mergePlans, planForToday, plansOf, workoutPlan } from "./plans";
+import {
+  forgetPlans,
+  keepPlan,
+  mergePlans,
+  planForToday,
+  plansOf,
+  workoutPlan,
+} from "./plans";
 import { isoDate } from "./program";
+import { withRaceWeek } from "./raceWeek";
 import { forgetPaceAsked } from "./runPace";
 import { loadSport } from "../settings/sport";
 import { useDrawDistance } from "../units/useDrawDistance";
@@ -823,6 +831,90 @@ test("a new plan has nothing to delete", async () => {
     />,
   );
   expect(screen.queryByTestId("plan-delete")).toBeNull();
+});
+
+test("a plan the API refuses says it is only on this phone (TASK-704)", async () => {
+  const waiting = { ...MUSCLE, updated_at: new Date().toISOString() };
+  keepPlan(OWNER, waiting.key, waiting);
+  const refusing = jest.fn(async (url: string, init?: RequestInit) =>
+    init?.method === "PUT"
+      ? Response.json(
+          {
+            error: {
+              code: "invalid_request",
+              message: "no",
+              suggested_distance_m: null,
+            },
+          },
+          { status: 422 },
+        )
+      : String(url).includes("/me/gym-calendar")
+        ? Response.json(calendar)
+        : Response.json({ plans: [] }),
+  );
+  await shown(
+    <GymPlansSheet
+      visible
+      onClose={() => {}}
+      fetchFn={refusing as unknown as typeof fetch}
+    />,
+  );
+  await act(async () => {});
+  expect(
+    within(screen.getByTestId("gym-plan-program")).getByTestId("gym-plan-refused"),
+  ).toHaveTextContent(
+    "Only on this phone: your account couldn't save this plan. Open it, check it and save it again.",
+  );
+});
+
+test("a plan waiting for a network says nothing of it (TASK-704)", async () => {
+  keepPlan(OWNER, MUSCLE.key, MUSCLE);
+  await shown(
+    <GymPlansSheet
+      visible
+      onClose={() => {}}
+      fetchFn={jest.fn().mockRejectedValue(new Error("no network"))}
+    />,
+  );
+  await act(async () => {});
+  expect(screen.getByTestId("gym-plan-program")).toBeOnTheScreen();
+  expect(screen.queryByTestId("gym-plan-refused")).toBeNull();
+});
+
+test("in the week of the race the run's sign is on the race's day (TASK-704)", async () => {
+  const now = new Date();
+  const monday = now.getDate() - ((now.getDay() + 6) % 7);
+  const day = (shift: number) =>
+    isoDate(new Date(now.getFullYear(), now.getMonth(), monday + shift));
+  const program = withRaceWeek({
+    starts_on: day(-21),
+    weeks: 4,
+    mode: "same",
+    step_kg: 0,
+    sessions: [
+      { day: 6, name: "Long run", items: [], run: { kind: "long", distance_m: 8000 } },
+    ],
+    custom: [],
+    target: { sport: "run", distance_m: 10_000, on: day(6) },
+  });
+  expect(program.custom.map((one) => one.week)).toEqual([4]);
+  mergePlans(OWNER, [{ ...MUSCLE, days: [6, 7], program }]);
+  await shown(
+    <GymPlansSheet
+      visible
+      onClose={() => {}}
+      fetchFn={jest.fn().mockRejectedValue(new Error("no network"))}
+    />,
+  );
+  const card = screen.getByTestId("gym-plan-program");
+  expect(within(card).getByLabelText("Sun: Long run")).toBeTruthy();
+  expect(within(card).queryByLabelText("Sat: Long run")).toBeNull();
+  expect(
+    within(within(card).getByLabelText("Sun: Long run")).getByTestId(
+      "sport-icon-running",
+      { includeHiddenElements: true },
+    ),
+  ).toBeTruthy();
 });
 
 test("opened on one plan: its page at once, and done with it the sheet closes (TASK-542)", async () => {

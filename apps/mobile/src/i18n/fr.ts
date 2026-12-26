@@ -6010,6 +6010,18 @@ export const FR: Table = {
   // confirmed by the user, 2026-12-25)
   "Recent@@exercises": "Récents",
   // end of TASK-653
+  // TASK-704: a plan the API refused
+  "Only on this phone: your account couldn't save this plan. Open it, check it and save it again.":
+    "Seulement sur ce téléphone : ton compte n'a pas pu enregistrer ce plan. Ouvre-le, vérifie-le et enregistre-le à nouveau.",
+  // The weeks by hand a shorter plan has no room for (approved 2026-12-26)
+  "{count} week you wrote by hand no longer fits in the plan and will not be saved.":
+    "{count} semaine écrite à la main n'entre plus dans le plan et ne sera pas enregistrée.",
+  "{count} weeks you wrote by hand no longer fit in the plan and will not be saved.":
+    "{count} semaines écrites à la main n'entrent plus dans le plan et ne seront pas enregistrées.",
+  // The workouts the week of the race has no room for (approved 2026-12-26)
+  "In the week of the race you skip: {workouts}. The day before the race is a rest day.":
+    "La semaine de la course, tu sautes : {workouts}. La veille de la course est un jour de repos.",
+  // end of TASK-704
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Mensurations",
   "Waist@@measure": "Tour de taille",

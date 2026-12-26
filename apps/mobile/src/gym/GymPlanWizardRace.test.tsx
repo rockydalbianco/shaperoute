@@ -54,8 +54,7 @@ async function guideToTheRace(onSave: (draft: WizardDraft) => void) {
 /** The run of a day of the plan, and the week it is in. */
 function runOn(program: GymProgram, iso: string) {
   const [year, month, day] = iso.split("-").map(Number);
-  // The long run is on Saturday, the day before the date proposed.
-  const found = sessionOn(program, new Date(year, month - 1, day - 1, 9));
+  const found = sessionOn(program, new Date(year, month - 1, day, 9));
   return { week: found?.week, metres: found?.session.run?.distance_m };
 }
 
@@ -159,44 +158,6 @@ test.each([
   const { offered, program } = await savedAgain(KEPT, days[1]);
   expect(offered).toEqual(days);
   expect(program).toEqual({ ...KEPT.program, starts_on: days[1] });
-});
-
-test("a first day that is no longer enough: the day shown is the day saved", async () => {
-  // 20 weeks to Sunday 16 May; from Monday 11 January 18 are left, enough
-  // from 8 km but not from 5.5.
-  onDay(2027, 1, 8);
-  const program = KEPT.program as GymProgram;
-  const plan = {
-    ...KEPT,
-    program: {
-      ...program,
-      weeks: 20,
-      target: { ...program.target!, on: "2027-05-16" },
-    },
-  };
-  const onSave = jest.fn();
-  await render(
-    <GymPlanWizard plan={plan} startAt="plan" onSave={onSave} onClose={() => {}} />,
-  );
-  await press("wizard-next");
-  await press("wizard-next");
-  await press("wizard-start-2027-01-11");
-  expect(screen.getByTestId("wizard-start-2027-01-11")).toBeChecked();
-  await press("wizard-back");
-  await press("wizard-back");
-  await press("wizard-tab-2");
-  for (let i = 0; i < 5; i += 1) {
-    await press("run-less");
-  }
-  await press("wizard-next");
-  await press("wizard-next");
-  expect(screen.queryByTestId("wizard-start-2027-01-11")).toBeNull();
-  expect(screen.getByTestId("wizard-start-2026-12-28")).toBeChecked();
-  await press("wizard-next");
-  expect(onSave.mock.calls[0][0].program).toMatchObject({
-    starts_on: "2026-12-28",
-    weeks: 20,
-  });
 });
 
 test("«Weeks» of a race: neither the mode nor how many; a week by hand still", async () => {

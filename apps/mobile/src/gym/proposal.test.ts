@@ -233,12 +233,13 @@ test("run days: on days without the gym, easy, long, intervals (TASK-433 C)", ()
   ]);
   // The letters count the gym's days only.
   expect([1, 3, 5].map((day) => gymIndex(program.sessions, day))).toEqual([0, 1, 2]);
-  // A run day moves with the runs, the gym's with the gym.
+  // A run day moves with the runs, the gym's with the gym; the one day left
+  // is the long run's (TASK-704).
   const moved = withDays(program, [1, 3, 5], same, [4]);
   expect(moved.sessions.map((one) => [one.day, one.name])).toEqual([
     [1, "Chest, shoulders, triceps"],
     [3, "Back, biceps"],
-    [4, "Easy run"],
+    [4, "Long run"],
     [5, "Legs, core"],
   ]);
   expect(moved.custom[0].sessions.map((one) => one.day)).toEqual([1, 3, 4, 5]);

@@ -5,7 +5,8 @@ import type {
   GymProgram,
 } from "@shaperoute/shared-types";
 
-import { isoDate } from "./program";
+import { isoDate, programDays } from "./program";
+import { withoutRaceWeek } from "./raceWeek";
 
 /**
  * A gym plan and its copy in a post (TASK-485, ADR-0394, the user's choices
@@ -25,13 +26,18 @@ const MAX_NAME = 40;
 export function postedPlan(
   plan: Pick<GymPlan, "name" | "days" | "items" | "program">,
 ): GymPlanPosted {
+  // The week of its owner's race goes with its date (TASK-704).
+  const program = plan.program == null ? null : withoutRaceWeek(plan.program);
   const posted: GymPlanPosted = {
     name: plan.name.trim().slice(0, MAX_NAME),
-    days: [...plan.days],
+    days:
+      program === plan.program || program === null
+        ? [...plan.days]
+        : programDays(program),
     items: plan.items.map((item) => ({ ...item })),
   };
-  if (plan.program != null) {
-    posted.program = postedProgram(plan.program);
+  if (program !== null) {
+    posted.program = postedProgram(program);
   }
   return posted;
 }

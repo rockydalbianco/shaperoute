@@ -34,15 +34,14 @@ import { GymPlanWizard, type WizardStep } from "./GymPlanWizard";
 import { gymStyles } from "./gymStyles";
 import { NextWorkout, nextWorkout } from "./NextWorkout";
 import { adapts, markOf, withAdapt } from "./adapt";
-import { isoDay, useGymPlans } from "./plans";
+import { isoDay, type KeptPlan, MAX_PLANS, useGymPlans } from "./plans";
 import { PlanTable } from "./PlanTable";
 import { cycleWeekOf, sessionsOfWeek } from "./program";
 import { dayLetter, isRunDay } from "./proposal";
 import { MARK_OF, sportOfSession } from "./SportsDoor";
 import { doneOfWeek, useWeekDone, type WeekDone } from "./weekDone";
 
-/** At most this many plans an account keeps (gym_plans.py). */
-export const MAX_PLANS = 20;
+export { MAX_PLANS };
 
 /** «Mon · Thu · 3 exercises»: a plan's days and how many exercises
  * (without them for a plan with weeks). */
@@ -258,6 +257,9 @@ function PlansPage({
                 <Text style={gymStyles.muted}>
                   {`${planLine(plan)} · ${t("always the same")}`}
                 </Text>
+                {plan.refused !== undefined && (
+                  <RefusedPlan full={plan.refused === "full"} />
+                )}
               </View>
               <Text style={styles.chevron}>›</Text>
             </Pressable>
@@ -283,6 +285,20 @@ function PlansPage({
   );
 }
 
+/** A plan the API refused (TASK-704): before, nothing said that it was kept
+ * only on this phone. Never for a network that is not there. */
+function RefusedPlan({ full }: { full: boolean }) {
+  return (
+    <Text style={styles.refused} testID="gym-plan-refused">
+      {full
+        ? t("You already have 20 plans: delete one to add this.")
+        : t(
+            "Only on this phone: your account couldn't save this plan. Open it, check it and save it again.",
+          )}
+    </Text>
+  );
+}
+
 /** A plan with weeks: its name, the week it is in and the cycle as
  * dashes, this week's workouts on their days (today ringed), «Edit»,
  * «Weeks» and «Table». */
@@ -296,7 +312,7 @@ function ProgramCard({
   onTable,
   onAdapt,
 }: {
-  plan: GymPlan;
+  plan: KeptPlan;
   program: GymProgram;
   today: Date;
   /** This week of the gym calendar; null without an account (TASK-506 C). */
@@ -352,7 +368,14 @@ function ProgramCard({
       <View style={styles.planText}>
         <Text style={styles.programName}>{plan.name}</Text>
         <Text style={gymStyles.muted}>
-          {planLine({ days: plan.days, items: [] }, false)}
+          {/* Those of its week: the race's day is of its own week only. */}
+          {planLine(
+            {
+              days: program.sessions.map((one) => one.day).sort((a, b) => a - b),
+              items: [],
+            },
+            false,
+          )}
         </Text>
         {thisWeek !== null && thisWeek.total > 0 && (
           <Text style={gymStyles.muted} testID="gym-plan-done">
@@ -362,6 +385,7 @@ function ProgramCard({
             })}
           </Text>
         )}
+        {plan.refused !== undefined && <RefusedPlan full={plan.refused === "full"} />}
       </View>
       {program.weeks > 1 && (
         <View style={styles.dashes} accessibilityElementsHidden>
@@ -397,7 +421,7 @@ function ProgramCard({
                   ]}
                   accessibilityLabel={`${t(day)}: ${session.name}`}
                 >
-                  {letters.get(number) === null ? (
+                  {session.run !== undefined || session.outing !== undefined ? (
                     <SportIcon
                       activity={MARK_OF[sportOfSession(session)]}
                       size={fontSize.small}
@@ -660,6 +684,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
+  },
+  refused: {
+    ...font.small,
+    color: color.error,
   },
   adaptTitle: {
     color: color.text,

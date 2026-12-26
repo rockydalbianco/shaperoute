@@ -21,6 +21,7 @@ import {
 import { type GymGroup, gymExercise } from "./catalog";
 import { groupName } from "./groups";
 import { DEFAULT_STEP_KG } from "./program";
+import { isLongDay, longDayOf, raceOf } from "./targetWeeks";
 
 /**
  * The plan the guide proposes (docs/sports/gym.md «Le schede guidate», the
@@ -338,6 +339,101 @@ export function proposedRun(index: number, goal: GymPlanGoal): GymPlanRun {
   }
 }
 
+/** The workout that grows in a sport with a distance. */
+export function isLongKind(one: GymPlanSession): boolean {
+  const kind = one.run?.kind ?? one.outing?.kind;
+  return kind === "long" || kind === "climb";
+}
+
+/**
+ * Where the workouts of a sport go on the days it has now, from the old day
+ * of each to its new one (TASK-704): each stays on its day while that is
+ * still one of its sport's; the others take the days left, the long one
+ * first and the last of them. One without a day is not in it, but the long
+ * one `toTarget`, which leads to it, takes the day of another.
+ */
+export function placedOn(
+  own: readonly GymPlanSession[],
+  days: readonly number[],
+  toTarget: boolean,
+): Map<number, number> {
+  const placed = new Map<number, number>();
+  const free = new Set(days);
+  for (const one of own) {
+    if (free.delete(one.day)) {
+      placed.set(one.day, one.day);
+    }
+  }
+  const long = own.filter(isLongKind).sort(byDay).at(-1);
+  if (long !== undefined && !placed.has(long.day)) {
+    const taken = [...placed.keys()].sort((a, b) => a - b).at(-1);
+    if (free.size === 0 && toTarget && taken !== undefined) {
+      placed.delete(taken);
+      free.add(taken);
+    }
+    if (free.size > 0) {
+      const day = Math.max(...free);
+      free.delete(day);
+      placed.set(long.day, day);
+    }
+  }
+  const left = [...free].sort((a, b) => a - b);
+  for (const one of [...own].sort(byDay)) {
+    const day = placed.has(one.day) ? undefined : left.shift();
+    if (day !== undefined) {
+      placed.set(one.day, day);
+    }
+  }
+  // Of two long ones the last leads to the target: it is still the same one.
+  const lead = long === undefined ? undefined : placed.get(long.day);
+  if (toTarget && long !== undefined && lead !== undefined) {
+    const after = own
+      .filter((one) => isLongKind(one) && (placed.get(one.day) ?? 0) > lead)
+      .sort((a, b) => (placed.get(a.day) ?? 0) - (placed.get(b.day) ?? 0))
+      .at(-1);
+    if (after !== undefined) {
+      placed.set(long.day, placed.get(after.day) ?? lead);
+      placed.set(after.day, lead);
+    }
+  }
+  return placed;
+}
+
+/** Whether week 2 of «Weeks A / B in turn» has only workouts the guide gives
+ * a week B, for as many days as it had when it was made: the days of week 1,
+ * its runs and its days out can be others now. */
+export function isGuidesTurn(program: GymProgram): boolean {
+  const week = program.custom.find((one) => one.week === 2);
+  const goal = program.goal ?? "muscle";
+  const naming: Naming = { t: (text) => text, language: "en" };
+  const equipment = equipmentOf({ sessions: week?.sessions ?? [] });
+  const itemsOf = (one: GymPlanSession) =>
+    JSON.stringify(one.items.map((item) => [item.exercise, item.sets, item.reps]));
+  const guides = new Set(
+    [
+      ...Object.values(TURNS)
+        .flat()
+        .map((workout) => sessionOf(workout, 1, goal, naming)),
+      ...[0, 1].map((turn) => bodyweightSession(turn, 1, goal, equipment, naming.t)),
+    ].map(itemsOf),
+  );
+  return (week?.sessions ?? []).every(
+    (one) => one.items.length === 0 || guides.has(itemsOf(one)),
+  );
+}
+
+/** Which run a day more gets: the first kind the plan has not, never a
+ * second long one; only easy ones toward a target, whose runs grow. */
+function runIndex(runs: readonly GymPlanSession[], toTarget: boolean): number {
+  if (toTarget) {
+    return 0;
+  }
+  const missing = [0, 1, 2].find(
+    (index) => !runs.some((one) => one.run?.kind === proposedRun(index, "muscle").kind),
+  );
+  return missing ?? runs.length;
+}
+
 function runSession(
   day: number,
   index: number,
@@ -499,6 +595,10 @@ export function sessionLetter(index: number): string {
 /** The program on other days of the week: its workouts of the gym, in
  * order, move to the new `days`, its run days to `runDays` (TASK-433 C); a
  * day more gets the guide's workout or run, a day less drops the last one.
+ * A day out stays on its day, or goes where `outDays` says, from its day to
+ * the new one, and is dropped when it is not there (TASK-704). A workout is
+ * the gym's or bodyweight by its exercises, or by the day it had: `bodyDaysWere`,
+ * when the guide knows it, so one remade by hand stays where it was.
  * The weeks written by hand follow their workouts' days. */
 export function withDays(
   program: GymProgram,
@@ -506,9 +606,19 @@ export function withDays(
   naming: Naming,
   runDays: number[] = program.sessions.filter(isRunDay).map((one) => one.day),
   bodyDays: number[] = program.sessions.filter(isBodyweightDay).map((one) => one.day),
+  outDays?: ReadonlyMap<number, number>,
+  bodyDaysWere?: readonly number[],
 ): GymProgram {
-  // A day out (TASK-461 B) stays on its day: the others go round it.
-  const outings = program.sessions.filter((one) => one.outing !== undefined);
+  // The others go round the days out (TASK-461 B).
+  const placed = program.sessions
+    .filter((one) => one.outing !== undefined)
+    .flatMap((session) => {
+      const day = outDays === undefined ? session.day : outDays.get(session.day);
+      return day === undefined
+        ? []
+        : [{ from: session.day, session: { ...session, day } }];
+    });
+  const outings = placed.map((one) => one.session);
   const outingDays = new Set(outings.map((one) => one.day));
   const sorted = [...new Set(days)]
     .filter((day) => !outingDays.has(day))
@@ -523,9 +633,26 @@ export function withDays(
     .sort((a, b) => a - b);
   const goal = program.goal ?? "muscle";
   const equipment = equipmentOf(program);
-  const gymBefore = program.sessions.filter(isGymDay).sort(byDay);
-  const bodyBefore = program.sessions.filter(isBodyweightDay).sort(byDay);
+  const isBody = (one: GymPlanSession) =>
+    bodyDaysWere === undefined ? isBodyweightDay(one) : bodyDaysWere.includes(one.day);
+  const strength = program.sessions
+    .filter((one) => one.run === undefined && one.outing === undefined)
+    .sort(byDay);
+  const gymBefore = strength.filter((one) => !isBody(one));
+  const bodyBefore = strength.filter(isBody);
   const runBefore = program.sessions.filter(isRunDay).sort(byDay);
+  const toRun = program.target?.sport === "run";
+  const long = longDayOf(program);
+  const runsPlaced = placedOn(runBefore, runs, long?.run !== undefined);
+  const runsNow: GymPlanSession[] = runBefore.flatMap((session) => {
+    const day = runsPlaced.get(session.day);
+    return day === undefined ? [] : [{ ...session, day }];
+  });
+  for (const day of runs) {
+    if (!runsNow.some((one) => one.day === day)) {
+      runsNow.push(runSession(day, runIndex(runsNow, toRun), goal, naming));
+    }
+  }
   const moved = new Map<number, number>([
     ...gymBefore.flatMap((session, index): [number, number][] =>
       index < sorted.length ? [[session.day, sorted[index]]] : [],
@@ -533,10 +660,8 @@ export function withDays(
     ...bodyBefore.flatMap((session, index): [number, number][] =>
       index < body.length ? [[session.day, body[index]]] : [],
     ),
-    ...runBefore.flatMap((session, index): [number, number][] =>
-      index < runs.length ? [[session.day, runs[index]]] : [],
-    ),
-    ...outings.map((session): [number, number] => [session.day, session.day]),
+    ...runsPlaced,
+    ...placed.map((one): [number, number] => [one.from, one.session.day]),
   ]);
   const count = Math.min(7, Math.max(1, sorted.length));
   const sessions = [
@@ -550,22 +675,43 @@ export function withDays(
         ? { ...bodyBefore[index], day }
         : bodyweightSession(index, day, goal, equipment, naming.t),
     ),
-    ...runs.map((day, index) =>
-      index < runBefore.length
-        ? { ...runBefore[index], day }
-        : runSession(day, index, goal, naming),
-    ),
+    ...runsNow,
     ...outings,
   ].sort(byDay);
-  const custom = program.custom.map((week) => ({
-    ...week,
-    sessions: week.sessions
-      .flatMap((session) => {
-        const day = moved.get(session.day);
-        return day === undefined ? [] : [{ ...session, day }];
-      })
-      .sort(byDay),
-  }));
+  const target = program.target;
+  const custom = program.custom.map((week) => {
+    // The race of the last week can be on a day of no other week, or on one
+    // of another sport: it stays there while the workout that leads to it
+    // does, and goes with it (TASK-704).
+    const race =
+      target === undefined ||
+      week.week !== program.weeks ||
+      program.mode === "alternate"
+        ? undefined
+        : raceOf(week.sessions, program);
+    const aside = race !== undefined && race.day !== long?.day;
+    const stays =
+      target !== undefined &&
+      (aside || target.on !== undefined) &&
+      sessions.some((one) => isLongDay(one, target));
+    const dayOf = (session: GymPlanSession) =>
+      session === race && (aside || stays)
+        ? stays
+          ? session.day
+          : undefined
+        : moved.get(session.day);
+    return {
+      ...week,
+      sessions: week.sessions
+        .flatMap((session) => {
+          const day = dayOf(session);
+          return day === undefined || (stays && session !== race && day === race?.day)
+            ? []
+            : [{ ...session, day }];
+        })
+        .sort(byDay),
+    };
+  });
   return { ...program, sessions, custom };
 }
 

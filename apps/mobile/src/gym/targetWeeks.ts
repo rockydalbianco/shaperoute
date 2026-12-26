@@ -111,7 +111,7 @@ export function isTargetDay(session: GymPlanSession, target: GymPlanTarget): boo
 
 /** The metres a day measures on the ladder: its climb for a target of
  * climb, its distance otherwise; null when it says neither. */
-function measureOf(
+export function measureOf(
   day: GymPlanRun | GymPlanOuting,
   target: GymPlanTarget,
 ): number | null {
@@ -123,7 +123,7 @@ function measureOf(
 
 /** Whether a day is the long one: a long run or ride, or a hike's climb
  * for a target of climb. */
-function isLongDay(session: GymPlanSession, target: GymPlanTarget): boolean {
+export function isLongDay(session: GymPlanSession, target: GymPlanTarget): boolean {
   const day = session.run ?? session.outing;
   if (day === undefined || !isTargetDay(session, target)) {
     return false;
@@ -142,6 +142,65 @@ export function longDayOf(program: GymProgram): GymPlanSession | null {
     .filter((one) => isLongDay(one, target))
     .sort((a, b) => a.day - b.day);
   return longs.at(-1) ?? null;
+}
+
+/** The workout of a week that leads to the target, `day` being where it is
+ * looked for first: another can be a long one too, changed by hand. */
+export function leadingDay(
+  sessions: readonly GymPlanSession[],
+  target: GymPlanTarget,
+  day: number | undefined,
+): GymPlanSession | undefined {
+  const longs = sessions
+    .filter((one) => isLongDay(one, target))
+    .sort((a, b) => a.day - b.day);
+  return longs.find((one) => one.day === day) ?? longs.at(-1);
+}
+
+/** The ISO day of the week (1 Monday) of YYYY-MM-DD. */
+export function weekdayOf(on: string): number {
+  const [year, month, day] = on.split("-").map(Number);
+  const weekday = new Date(year, month - 1, day).getDay();
+  return weekday === 0 ? 7 : weekday;
+}
+
+/** The long workouts of `sessions` that go as far as `goal`, the target's
+ * metres when it is not said: within a step, as a week rounds it. */
+export function goingToTarget(
+  sessions: readonly GymPlanSession[],
+  target: GymPlanTarget,
+  goal: number = target.climb_m ?? target.distance_m ?? 0,
+): GymPlanSession[] {
+  const step = target.climb_m !== undefined ? 50 : distanceStep(target.sport);
+  return sessions.filter((one) => {
+    const day = one.run ?? one.outing;
+    const metres = day === undefined ? null : measureOf(day, target);
+    return isLongDay(one, target) && metres !== null && Math.abs(metres - goal) < step;
+  });
+}
+
+/** The race in the last week of `program`, `sessions` (TASK-704): the only
+ * long one that goes as far as the target, whatever its day; otherwise the
+ * one on the day of its date, or of the long day while there is none; or the
+ * last. The one place that says which workout it is. `goal`: the target the
+ * week was written toward, when it is another. */
+export function raceOf(
+  sessions: readonly GymPlanSession[],
+  program: GymProgram,
+  goal?: number,
+): GymPlanSession | undefined {
+  const target = program.target;
+  if (target === undefined) {
+    return undefined;
+  }
+  const races = goingToTarget(sessions, target, goal);
+  return races.length === 1
+    ? races[0]
+    : leadingDay(
+        sessions,
+        target,
+        target.on === undefined ? longDayOf(program)?.day : weekdayOf(target.on),
+      );
 }
 
 /** The ladder of a program with a target; null without a target or a

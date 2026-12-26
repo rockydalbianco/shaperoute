@@ -91,6 +91,7 @@ export function RunDayEditor({
   mode,
   weeks,
   runner,
+  oneWeek = false,
   onChange,
 }: {
   run: GymPlanRun;
@@ -98,6 +99,8 @@ export function RunDayEditor({
   weeks: number;
   /** The plan's runner (TASK-452): the run's pace is shown under it. */
   runner?: GymPlanRunner;
+  /** The run of a single week: nothing to say of the others. */
+  oneWeek?: boolean;
   onChange: (run: GymPlanRun) => void;
 }) {
   // The run in km or mi, as «Settings» says (TASK-560 A).
@@ -259,12 +262,14 @@ export function RunDayEditor({
           </View>
         )}
       </View>
-      <View style={styles.note}>
-        <Text style={styles.noteTitle}>{t("With the weeks")}</Text>
-        <Text style={styles.noteLine} testID="run-growth">
-          {growthLine(run, mode, weeks, units)}
-        </Text>
-      </View>
+      {!oneWeek && (
+        <View style={styles.note}>
+          <Text style={styles.noteTitle}>{t("With the weeks")}</Text>
+          <Text style={styles.noteLine} testID="run-growth">
+            {growthLine(run, mode, weeks, units)}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }

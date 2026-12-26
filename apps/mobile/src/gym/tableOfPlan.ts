@@ -8,6 +8,7 @@ import { planWeightNumber } from "./planUnits";
 import { WEEK_DAYS } from "./planLimits";
 import { cycleWeekOf, sessionsOfWeek } from "./program";
 import { dayLetter, isGymDay } from "./proposal";
+import { withoutRaceWeek } from "./raceWeek";
 import { runAmount } from "./runDay";
 import { dayShapeText, shapeOfRun } from "./shapePlan";
 import { SHAPE_PLANS_ON } from "./shapePlansOn";
@@ -136,7 +137,9 @@ export function planTable(
   const cycle = where?.cycle ?? 0;
   const numbers = Array.from({ length: program.weeks }, (_, i) => i + 1);
   const weeks = numbers.map((week) => sessionsOfWeek(program, week, cycle));
-  const byHand = numbers.map((week) => program.custom.some((one) => one.week === week));
+  // The week of the race is the guide's own, not one by hand (TASK-704).
+  const { custom } = withoutRaceWeek(program);
+  const byHand = numbers.map((week) => custom.some((one) => one.week === week));
   // Every day with a workout in some week, in the week's order.
   const days = [...new Set(weeks.flat().map((one) => one.day))].sort((a, b) => a - b);
   const tabs = days.map((day) => {

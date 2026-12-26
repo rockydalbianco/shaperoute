@@ -44,9 +44,19 @@ export const LOOK_PIXELS = 1080;
 
 /** The share of the screen's height the picture takes: the looks fit under. */
 const PICTURE_HEIGHT_SHARE = 0.56;
+/** And with «Change photo» between the two. */
+const PHOTO_HEIGHT_SHARE = 0.49;
 
 /** A look in the row, in points. */
 const THUMB_WIDTH = 60;
+/** It is laid out this wide and shown small: its words, laid out at their
+ * tiny size, were cut with dots. */
+const THUMB_LAID = 240;
+const THUMB_SCALE = THUMB_WIDTH / THUMB_LAID;
+
+/** How far the words around the picture grow with the phone's text size:
+ * four names and two formats share a row. */
+const WORDS_GROW = 1.3;
 
 const FORMATS: readonly LookFormat[] = ["story", "post"];
 
@@ -90,11 +100,12 @@ export function LooksPage({ run, onClose, onEdit }: Props) {
     };
   }, []);
 
+  const changes = look === "photo" && photo !== null;
   const own = LOOK_PIXELS / PixelRatio.get();
   const ownHeight = Math.round(own * LOOK_RATIO[format]);
   const scale = Math.min(
     (window.width - 2 * space.lg) / own,
-    (window.height * PICTURE_HEIGHT_SHARE) / ownHeight,
+    (window.height * (changes ? PHOTO_HEIGHT_SHARE : PICTURE_HEIGHT_SHARE)) / ownHeight,
   );
   const palette = lookPalette(look);
   const shot = useMemo(
@@ -207,7 +218,9 @@ export function LooksPage({ run, onClose, onEdit }: Props) {
           accessibilityRole="button"
           testID="looks-edit"
         >
-          <Text style={styles.editText}>{t("Edit")}</Text>
+          <Text style={styles.editText} maxFontSizeMultiplier={WORDS_GROW}>
+            {t("Edit")}
+          </Text>
         </Pressable>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
@@ -243,6 +256,9 @@ export function LooksPage({ run, onClose, onEdit }: Props) {
               />
             </View>
           )}
+          {/* Over the picture, not in it: «Night map» on the dark page, and
+              «Print» on the light one, had no edge to see. */}
+          <View style={styles.rim} pointerEvents="none" />
           {mapWanted && (
             <View style={styles.waiting} pointerEvents="none">
               <ActivityIndicator color={color.text} testID="look-waiting" />
@@ -254,7 +270,7 @@ export function LooksPage({ run, onClose, onEdit }: Props) {
             {problem}
           </Text>
         )}
-        {look === "photo" && !noPhoto && (
+        {changes && (
           <PostButtonRow>
             <PostButton
               text={t("Change photo")}
@@ -348,16 +364,23 @@ function LookThumb({
         importantForAccessibility="no-hide-descendants"
       >
         <View style={styles.thumbPicture}>
-          <LookPicture
-            run={run}
-            look={look}
-            format="post"
-            width={THUMB_WIDTH}
-            photo={look === "photo" ? photo : null}
-          />
+          <View style={styles.thumbLaid}>
+            <LookPicture
+              run={run}
+              look={look}
+              format="post"
+              width={THUMB_LAID}
+              photo={look === "photo" ? photo : null}
+            />
+          </View>
+          <View style={[styles.rim, styles.thumbRim]} pointerEvents="none" />
         </View>
       </View>
-      <Text style={[styles.thumbName, on && styles.thumbNameOn]} numberOfLines={2}>
+      <Text
+        style={[styles.thumbName, on && styles.thumbNameOn]}
+        numberOfLines={2}
+        maxFontSizeMultiplier={WORDS_GROW}
+      >
         {name}
       </Text>
     </Pressable>
@@ -451,19 +474,19 @@ const styles = StyleSheet.create({
   },
   buttonRow: {
     flexDirection: "row",
-    paddingHorizontal: space.sm,
+    paddingHorizontal: space.lg,
   },
   looks: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
-    gap: space.sm,
-    paddingHorizontal: space.lg,
+    gap: space.xs,
+    paddingHorizontal: space.sm,
   },
   thumb: {
     alignItems: "center",
     gap: space.xs,
-    width: THUMB_WIDTH + 2 * space.sm,
+    width: THUMB_WIDTH + 3 * space.sm,
   },
   thumbRing: {
     padding: 2,
@@ -474,7 +497,28 @@ const styles = StyleSheet.create({
   thumbRingOn: {
     borderColor: color.text,
   },
+  thumbLaid: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    transform: fromCorner(THUMB_LAID, THUMB_LAID * LOOK_RATIO.post, THUMB_SCALE),
+  },
+  rim: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderWidth: 1,
+    borderColor: color.hairline,
+    borderRadius: radius.md,
+  },
+  thumbRim: {
+    borderRadius: radius.sm,
+  },
   thumbPicture: {
+    width: THUMB_WIDTH,
+    height: THUMB_WIDTH * LOOK_RATIO.post,
     overflow: "hidden",
     borderRadius: radius.sm,
   },

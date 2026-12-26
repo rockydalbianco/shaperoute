@@ -17,6 +17,7 @@ import {
   sendLiveShareTo,
   sendLiveUpdate,
   setLiveAudience,
+  setLiveHeart,
   startPlannedLiveRequest,
   stopLiveShareRequest,
 } from "./liveShareApi";
@@ -280,6 +281,17 @@ export async function liveInFeed(audience: LiveAudience): Promise<boolean> {
     return false;
   }
   const answer = await setLiveAudience(api, status.id, audience);
+  return answer.kind === "ok";
+}
+
+/** The heart rate shown or not while a share is on; false when it could not
+ * be changed. */
+export async function liveHeart(visible: boolean): Promise<boolean> {
+  const api = sharing;
+  if (status.kind !== "sharing" || api === null) {
+    return false;
+  }
+  const answer = await setLiveHeart(api, status.id, visible);
   return answer.kind === "ok";
 }
 

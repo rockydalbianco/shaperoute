@@ -276,6 +276,23 @@ export function setLiveAudience(
   );
 }
 
+/** PATCH /me/live-shares/{id}: whether its viewers in the app see the heart
+ * rate. */
+export function setLiveHeart(
+  options: LiveApiOptions,
+  id: string,
+  visible: boolean,
+): Promise<LiveAnswer<LiveShare>> {
+  return send(
+    options,
+    "PATCH",
+    `/me/live-shares/${encodeURIComponent(id)}`,
+    { heart_visible: visible },
+    CREATE_TIMEOUT_MS,
+    isShare,
+  );
+}
+
 /** GET /lives: the Feed's row, one's own and the followed accounts' lives
  * (the user's choice 7), the going on first. */
 export function fetchLives(

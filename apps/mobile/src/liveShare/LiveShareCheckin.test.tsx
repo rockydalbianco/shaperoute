@@ -13,6 +13,7 @@ import {
   type Answer,
   API,
   ARMED,
+  bodyOf,
   sent,
   server,
   settle,
@@ -20,7 +21,7 @@ import {
 } from "../safetyCheckin/testing";
 import { FollowsContext } from "../social/followsDoor";
 import { LiveShareButton, type Trackless } from "./LiveShareButton";
-import { liveShareStatus, resetLiveShare } from "./liveShareStore";
+import { liveShareStatus, resetLiveShare, startLiveShare } from "./liveShareStore";
 
 // The safety check-in in the sheet of «Share live» (TASK-597 part C2).
 
@@ -191,4 +192,45 @@ test("an old check-in still open is asked about first, with the sheet up", async
   expect(sent(fetchFn).filter((one) => one === START)).toHaveLength(1);
   expect(screen.getByText("Share this activity live")).toBeOnTheScreen();
   expect(screen.queryByText("Couldn't create the link. Try again.")).toBeNull();
+});
+
+test("a live of one's own started with the sheet up is the one shared, check-in and all", async () => {
+  const share = jest
+    .spyOn(Share, "share")
+    .mockResolvedValue({ action: "sharedAction" });
+  const on = { id: SHARE, url: null, expires_at: "2026-12-09T07:00:00Z" };
+  const fetchFn = await show({
+    [START]: { status: 201, body: on },
+    [`PATCH /me/live-shares/${SHARE}`]: {
+      status: 200,
+      body: { ...on, status: "live" },
+    },
+    [`POST /me/live-shares/${SHARE}/link`]: MADE,
+  });
+  await turnOn();
+  await act(async () => {
+    await startLiveShare(
+      {
+        baseUrl: API,
+        token: "tok",
+        fetchFn: fetchFn as unknown as typeof fetch,
+        key: null,
+      },
+      "running",
+      null,
+      { link: false },
+    );
+  });
+  await fireEvent.press(screen.getByTestId("live-share-confirm"));
+  await settle();
+  // No second live: this one, with the heart rate as the sheet says.
+  expect(sent(fetchFn).filter((one) => one === START)).toHaveLength(1);
+  expect(bodyOf(fetchFn, `PATCH /me/live-shares/${SHARE}`)).toEqual({
+    heart_visible: false,
+  });
+  expect(checkinShown()?.shareId).toBe(SHARE);
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  });
+  expect(share).toHaveBeenCalledTimes(1);
 });

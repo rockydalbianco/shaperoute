@@ -40,9 +40,11 @@ import { SheetModal } from "../ui/SheetModal";
 import { useGlassSheet } from "../ui/SheetGlass";
 import { Tap } from "../ui/Tap";
 import {
+  liveHeart,
   liveInFeed,
   liveShareLink,
   liveShareStatus,
+  type StartOutcome,
   stopLiveShare,
   useLiveShare,
 } from "./liveShareStore";
@@ -144,6 +146,27 @@ export function confirmStopSharing(): void {
   ]);
 }
 
+/** What the sheet asked for, on a live of one's own that started while it was
+ * open (a planned one, say): that live, as chosen here. Before, the button
+ * did nothing and said nothing (TASK-597 part C2). */
+async function shareOneOn(
+  link: boolean,
+  heart: boolean,
+  audience?: LiveAudience,
+): Promise<StartOutcome> {
+  if (
+    !(await liveHeart(heart)) ||
+    (audience !== undefined && !(await liveInFeed(audience)))
+  ) {
+    return { kind: "failed" };
+  }
+  if (!link) {
+    return { kind: "started_without_link" };
+  }
+  const url = await liveShareLink();
+  return url === null ? { kind: "failed" } : { kind: "started", url };
+}
+
 export function LiveShareButton({
   canStart,
   trackless,
@@ -239,13 +262,16 @@ export function LiveShareButton({
       return;
     }
     setProblem(null);
-    const outcome = await startLiveAsking(
+    let outcome = await startLiveAsking(
       api,
       activity,
       trackless?.poolLengthM ?? null,
       { link, heartVisible: heart, audience },
       () => here.current,
     );
+    if (outcome.kind === "busy") {
+      outcome = await shareOneOn(link, heart, audience);
+    }
     if (outcome.kind === "started" || outcome.kind === "started_without_link") {
       notArmed.current = await arm();
     }

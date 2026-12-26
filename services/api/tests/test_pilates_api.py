@@ -6,9 +6,8 @@ A pilates session is saved as a yoga session is (test_yoga_api.py): a run of
 `activity` "pilates" in its body. No route request may ask it, it gives no
 personal best, it is never sent to Strava and no outing of a group is of it.
 
-The server has it before the contract (SERVER_FIRST in
-test_sport_registry_api.py): no app says `pilates` in X-MuW-Reads, so none
-receives a session until part B brings the contract.
+The server had it first (part A); the contract has it since part B, and the
+app says `pilates` in X-MuW-Reads: only such an app receives a session.
 """
 
 from __future__ import annotations
@@ -35,7 +34,7 @@ from test_drawings import (
     signed_up,
     wall,  # noqa: F401
 )
-from test_sport_registry_api import SERVER_FIRST
+from test_sport_registry_api import in_the_contract
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -66,12 +65,12 @@ MIGRATION = "0137_pilates.sql"
 PILATES = "pilates"
 PILATES_KEY = "9f8e7d6c5b4a3f2e"
 YOGA_KEY = "5a4b3c2d1e0f9a8b"
-# The app of today, which reads a yoga session and no pilates; and the one of
-# part B, which says `pilates` too.
-TODAY_APP = json.loads((CONTRACT / "reads.json").read_text(encoding="utf-8"))[
+# The app of today, which says `pilates` (part B); and the one of before, which
+# reads a yoga session and no pilates.
+PILATES_APP = json.loads((CONTRACT / "reads.json").read_text(encoding="utf-8"))[
     "this_app"
 ]
-PILATES_APP = f"{TODAY_APP},{PILATES}"
+TODAY_APP = ",".join(kind for kind in PILATES_APP.split(",") if kind != PILATES)
 Headers = dict[str, str]
 
 
@@ -136,13 +135,28 @@ def test_no_route_no_best_no_strava_and_no_outing_of_a_group() -> None:
     assert PILATES not in OUTING_SPORTS
 
 
-def test_the_server_has_it_before_the_contract() -> None:
-    assert SERVER_FIRST == (PILATES,)
+def test_the_contract_has_it_in_the_same_order() -> None:
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
     reads = json.loads((CONTRACT / "reads.json").read_text())
-    assert PILATES not in run_activities["run_activities"]
-    assert PILATES not in reads["kinds"]
-    assert PILATES not in TODAY_APP.split(",")
+    assert in_the_contract(get_args(RunActivity)) == run_activities["run_activities"]
+    trackless = run_activities["trackless_activities"]
+    assert in_the_contract(TRACKLESS_ACTIVITIES) == trackless
+    assert run_activities["run_activities"][-1] == PILATES
+    assert in_the_contract(KINDS) == reads["kinds"]
+    assert PILATES in PILATES_APP.split(",") and PILATES not in TODAY_APP.split(",")
+    # The contract of the routes keeps only what is drawn: no line there.
+    contract = json.loads((CONTRACT / "contract.json").read_text())
+    assert PILATES not in contract["activities"]
+    assert PILATES not in contract["distance_limits_m"]
+
+
+def test_the_example_of_the_contract_is_a_pilates_session() -> None:
+    example = json.loads(
+        (CONTRACT / "pilates-session.json").read_text(encoding="utf-8")
+    )
+    body = StretchSessionRequestBody.model_validate(example)
+    assert (body.activity, body.routine) == (PILATES, "pilates_core")
+    assert body.duration_s() == 900
 
 
 # --- what an app reads ------------------------------------------------------------

@@ -116,6 +116,7 @@ const NOT_READ_BY_THE_APP = new Set([
   "gym-session-stretch",
   "pool-swim-heart",
   "yoga-session",
+  "pilates-session",
   // A run indoors added from Apple Health (TASK-672 part S2): sent by
   // part A2.
   "indoor-run",

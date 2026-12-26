@@ -2564,9 +2564,9 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
   build 20. In `main` c4d637cf (2026-12-25).
 - **F6d** #2557: anche il golf nell'elenco. CI verde, in bozza: entra solo dopo la
   C8 (#2510) e prima della build 1.3.0.
-- **F6e** (ramo `feat/TASK-552-f6e-match-words-fit`, solo `App/MatchView.swift`):
-  le parole lunghe dei tasti intere. Si compila e si fotografa nel secondo
-  turno. Se entra la F6d, deve entrare anche questa.
+- **F6e** #2577 (solo `App/MatchView.swift`): le parole lunghe dei tasti intere.
+  Bozza finché non è compilata e fotografata nel secondo turno, in italiano,
+  tedesco, francese e spagnolo. Se entra la F6d, deve entrare anche questa.
 
 **2026-12-25, compilazione sul Mac (turno del Coordinatore)**: il target
 `watch` compila con la F6a da sola (4c69cfc5) e con la F6a e la F6c unite

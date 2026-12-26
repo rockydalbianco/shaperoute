@@ -712,6 +712,17 @@ class LiveShares:
                 ),
             ).fetchone()
             assert updated is not None
+            if finished:
+                # The activity is over: its video goes with it (TASK-667
+                # part B). The summary is seen for an hour more; a broadcast
+                # forgotten on would show where its owner is, and the app
+                # has no «Remove video» left. Emptied as by the owner's
+                # DELETE: the row and a report's «Hide» stay.
+                conn.execute(
+                    "UPDATE live_share_videos SET platform = NULL, video_id = NULL"
+                    " WHERE share_id = %s",
+                    (row["id"],),
+                )
         return _share(updated, now, until)
 
     def stop(self, user_id: int, share_id: str) -> None:

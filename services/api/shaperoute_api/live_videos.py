@@ -28,6 +28,9 @@ hidden when the owner changes the video, and when it takes it off and adds
 one again: only «Undo» shows it. Taking a video off empties its row and
 leaves it there, so that a «Hide» pressed after it finds the row too.
 
+The video ends with the activity: «finished» empties it (live_shares.py),
+so the hour the summary stays shows none.
+
 A video keeps no share going. The live the app made for the Live map stops
 when its owner chooses «Nobody» there (live_map._take_back), with a video
 or without: what keeps it is a link, somebody it was sent to, everyone in

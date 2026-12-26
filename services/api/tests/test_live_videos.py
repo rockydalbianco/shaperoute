@@ -415,11 +415,16 @@ def test_only_the_owner_of_a_share_that_goes_on_adds_a_video(
     assert client.get(path_of(share), headers={}).status_code == 401
     assert client.delete(path_of(share), headers={}).status_code == 401
     assert video_of(client, bob, share) is None
-    # Finished: the hour its summary stays, the video stays with it, and no
-    # new one is added.
+    # Finished: the summary stays an hour, its video does not, for its owner
+    # either, and no new one is added.
     assert added(client, ada, share).status_code == 200
-    assert sent(client, ada, share, state="finished").status_code == 200
+    assert sent(client, ada, share, state="paused").status_code == 200
     assert video_of(client, bob, share) == {**YOUTUBE, "mine": False}
+    assert sent(client, ada, share, state="finished").status_code == 200
+    assert in_app(client, bob, share).json()["status"] == "finished"
+    assert video_of(client, bob, share) is None
+    assert video_of(client, ada, share) is None
+    assert client.get(path_of(share), headers=ada).json()["video"] is None
     assert added(client, ada, share, url=TWITCH_LINK).status_code == 410
     # Expired or stopped: the share shows only its status.
     wall.t = START + timedelta(hours=2)

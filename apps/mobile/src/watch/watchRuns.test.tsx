@@ -14,7 +14,7 @@ import type { WatchFile, WatchFiles } from "./watchLink";
 import type { WatchRun } from "./watchRun";
 import { WatchRunCard } from "./WatchRunCard";
 import {
-  forgetWatchRun,
+  letGoOfWatchRun,
   pendingWatchRuns,
   receiveWatchFile,
   WATCH_RUNS_KEPT,
@@ -129,7 +129,7 @@ test("the newest first, and only the last ones wait", async () => {
   const runs = pendingWatchRuns(fake);
   expect(runs).toHaveLength(WATCH_RUNS_KEPT);
   expect(runs[0].id).toBe(String(WATCH_RUNS_KEPT + 1));
-  forgetWatchRun(runs[0].id, fake);
+  letGoOfWatchRun(runs[0], fake);
   expect(pendingWatchRuns(fake)).toHaveLength(WATCH_RUNS_KEPT - 1);
 });
 
@@ -141,10 +141,17 @@ test("the card shows each workout, opens it to the end of a run, or discards it"
   await receiveWatchFile(file("a", "file:///a"), done(), fake);
   await receiveWatchFile(file("f", "file:///f"), done(), fake);
   const opened: WatchRun[] = [];
+  let letGo = () => {};
   const listen = jest.fn<() => void, [(file: WatchFile) => void]>(() => () => {});
   const files: WatchFiles = { listen, done: jest.fn() };
   await renderHook(() =>
-    useWatchRuns((run) => opened.push(run), { files, doors: fake }),
+    useWatchRuns(
+      (run, saved) => {
+        opened.push(run);
+        letGo = saved;
+      },
+      { files, doors: fake },
+    ),
   );
   expect(listen).toHaveBeenCalledTimes(1);
   await render(<WatchRunCard doors={fake} />);
@@ -153,6 +160,9 @@ test("the card shows each workout, opens it to the end of a run, or discards it"
   await fireEvent.press(screen.getAllByRole("button", { name: /^Open, Star/ })[0]);
   expect(opened).toHaveLength(1);
   expect(opened[0].kind).toBe("route");
+  // Still waiting, until its end is saved or discarded (TASK-702).
+  expect(screen.getAllByText("From your Apple Watch")).toHaveLength(2);
+  await act(async () => letGo());
   expect(screen.getAllByText("From your Apple Watch")).toHaveLength(1);
   await fireEvent.press(screen.getByRole("button", { name: /^Discard/ }));
   expect(opened).toHaveLength(1);

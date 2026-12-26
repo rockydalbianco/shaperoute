@@ -12,6 +12,9 @@ export type NativeLiveActivity = {
   start(colors: string, state: string): Promise<boolean>;
   update(state: string): Promise<void>;
   end(state: string, dismissAfterSeconds: number): Promise<void>;
+  /** True where the widget draws the tiles of «Data» (TASK-528 B); missing
+   * on the builds before it. */
+  supportsTiles?(): boolean;
 };
 
 export function nativeLiveActivity(): NativeLiveActivity | null {

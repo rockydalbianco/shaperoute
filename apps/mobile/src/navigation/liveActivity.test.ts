@@ -1,12 +1,14 @@
 import type { Direction, LatLon } from "@shaperoute/shared-types";
 
 import type { NativeLiveActivity } from "../../modules/live-activity";
+import { type LiveTile, publishLiveTiles } from "../runTiles/liveTiles";
 import { paletteOf } from "../theme/tokens";
 import {
   ARRIVED_STAYS_S,
   liveColorsOf,
   type LiveState,
   liveStateOf,
+  startFreeLiveActivity,
   startLiveActivity,
   UPDATE_EVERY_MS,
 } from "./liveActivity";
@@ -174,10 +176,11 @@ test("the widget's colours are the app's tokens", () => {
 });
 
 /** A native module that keeps what it was asked. */
-function native(available = true) {
+function native(available = true, tiles = false) {
   const calls: { kind: string; state: LiveState; extra?: unknown }[] = [];
   const module: NativeLiveActivity = {
     isAvailable: () => available,
+    ...(tiles ? { supportsTiles: () => true } : {}),
     start: async (colors, state) => {
       calls.push({
         kind: "start",
@@ -263,4 +266,72 @@ test("arrived, the end stays five minutes; stopped before, it goes at once", () 
     ["start", liveColorsOf()],
     ["end", 0],
   ]);
+});
+
+// TASK-528 part B: the first tiles of «Data» on a build whose widget draws
+// them; a run without a route has an activity with the tiles alone.
+
+const TILE: LiveTile = {
+  label: "Distance",
+  value: "3.25",
+  unit: "km",
+  color: "#C2AEFB",
+  fill: "#3A3148",
+};
+
+afterEach(() => publishLiveTiles([]));
+
+test("a widget that draws tiles gets the tiles, along a route, as they change", () => {
+  publishLiveTiles([TILE]);
+  const { module, calls } = native(true, true);
+  let ms = 0;
+  const run = startLiveActivity(at(0), module, () => ms)!;
+  expect(calls[0].state).toMatchObject({ route: true, tiles: [TILE] });
+  ms = 5000;
+  publishLiveTiles([{ ...TILE, value: "3.26" }]);
+  expect(calls.at(-1)).toMatchObject({
+    kind: "update",
+    state: { route: true, tiles: [{ value: "3.26" }] },
+  });
+  run.end(at(400));
+  // Ended, the tiles tell it nothing more.
+  ms = 9000;
+  publishLiveTiles([{ ...TILE, value: "3.30" }]);
+  expect(calls.at(-1)?.kind).toBe("end");
+});
+
+test("an older widget keeps the directions alone, and no activity without a route", () => {
+  publishLiveTiles([TILE]);
+  const { module, calls } = native(true, false);
+  startLiveActivity(at(0), module);
+  expect(calls[0].state.tiles).toBeUndefined();
+  expect(calls[0].state.route).toBeUndefined();
+  expect(startFreeLiveActivity(module)).toBeNull();
+});
+
+test("without a route: the tiles alone, at most one update a second, gone at the stop", () => {
+  publishLiveTiles([TILE]);
+  const { module, calls } = native(true, true);
+  let ms = 0;
+  const run = startFreeLiveActivity(module, () => ms)!;
+  expect(calls[0]).toMatchObject({
+    kind: "start",
+    state: { route: false, sign: "", instruction: "", tiles: [TILE] },
+  });
+  ms = 400;
+  publishLiveTiles([{ ...TILE, value: "3.26" }]);
+  expect(calls.filter((c) => c.kind === "update")).toHaveLength(0);
+  ms = 1500;
+  publishLiveTiles([{ ...TILE, value: "3.27" }]);
+  expect(calls.at(-1)).toMatchObject({
+    kind: "update",
+    state: { tiles: [{ value: "3.27" }] },
+  });
+  run.end();
+  expect(calls.at(-1)).toMatchObject({ kind: "end", extra: 0 });
+});
+
+test("Live Activities off: no activity without a route either", () => {
+  expect(startFreeLiveActivity(native(false, true).module)).toBeNull();
+  expect(startFreeLiveActivity(null)).toBeNull();
 });

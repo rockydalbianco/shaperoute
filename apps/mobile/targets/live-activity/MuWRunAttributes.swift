@@ -21,6 +21,25 @@ struct MuWRunAttributes: ActivityAttributes {
     var left: String
     var arrived: Bool
     var off: Bool
+    /// The first tiles of «Data» (TASK-528 part B, ADR-0424); none from an
+    /// app before it.
+    var tiles: [Tile]?
+    /// False on a run without a route: the tiles alone. None from an app
+    /// before TASK-528, which starts an activity only along a route.
+    var route: Bool?
+  }
+
+  /// A tile of «Data», as the app writes it: its name, its number and unit,
+  /// its colour and its face.
+  public struct Tile: Codable, Hashable {
+    var label: String
+    var value: String
+    /// "", or "km", "/km", "bpm"…
+    var unit: String
+    /// The name and the unit, as "#RRGGBB".
+    var color: String
+    /// Under the tile, as "#RRGGBB".
+    var fill: String
   }
 
   /// The app's colours (src/theme/tokens.ts), as "#RRGGBB".

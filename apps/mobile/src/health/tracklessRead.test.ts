@@ -29,7 +29,9 @@ test("a duration that is not a time is none", () => {
 
 test("the pool is Health's lap length, in metres", () => {
   expect(lapLengthM({ HKLapLength: { unit: "m", quantity: 25 } })).toBe(25);
-  expect(lapLengthM({ HKLapLength: { unit: "yd", quantity: 25 } })).toBeCloseTo(22.86);
+  // 25 yd, to the centimetre as the API keeps a pool.
+  expect(lapLengthM({ HKLapLength: { unit: "yd", quantity: 25 } })).toBe(22.86);
+  expect(lapLengthM({ HKLapLength: { unit: "ft", quantity: 82 } })).toBe(24.99);
 });
 
 test("without a lap length there is no pool", () => {

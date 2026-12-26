@@ -10,6 +10,7 @@ import { tracklessKey } from "../health/tracklessWorkouts";
 import type { RouteWorkout } from "../health/workoutRoutes";
 import { t } from "../i18n";
 import { showSavedLogo } from "../intro/SavedLogo";
+import { isPoolLength } from "../pool/poolSwim";
 import { newPoolPost, type PoolPost, poolPostPhotos } from "../pool/PoolPostForm";
 import { keepOrder } from "../social/drawingOrder";
 import { keepForDrawing, sendWaitingDrawings } from "../social/drawingOutbox";
@@ -185,7 +186,12 @@ export function TracklessImport({
         pick={picked}
         sourceName={workout.sourceName}
         kcal={workout.kcal ?? null}
-        healthPoolLengthM={workout.poolLengthM ?? null}
+        // A pool the API would not take is none: the form asks it.
+        healthPoolLengthM={
+          workout.poolLengthM != null && isPoolLength(workout.poolLengthM)
+            ? workout.poolLengthM
+            : null
+        }
         heart={heart}
         nowMs={now}
         busy={busy}

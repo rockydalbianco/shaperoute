@@ -245,3 +245,48 @@ test("signed out, it says how to keep it and sends nothing", async () => {
   expect(onCancel).toHaveBeenCalledTimes(1);
   expect(fetchFn).not.toHaveBeenCalled();
 });
+
+const SWIM: RouteWorkout = {
+  ...GYM,
+  activityType: 46,
+  metres: 1500,
+  poolLengthM: 22.86,
+};
+
+const SAVED_SWIM = {
+  id: KEY,
+  started_at: new Date(START).toISOString(),
+  duration_s: 2700,
+  distance_m: 1509,
+  pool_length_m: 22.86,
+  lengths: 66,
+  source: "file",
+};
+
+test("a swim in a pool of 25 yards goes with Health's pool, nothing asked", async () => {
+  const fetchFn = answers({ status: 201, body: SAVED_SWIM }, new Error("offline"));
+  await show(fetchFn, { workout: SWIM, heart: null });
+  expect(screen.queryByText("Pool length")).toBeNull();
+  await fireEvent.press(screen.getByTestId("trackless-add"));
+  await act(async () => {});
+  const first = sent(fetchFn, 0);
+  expect(first.url).toBe(`http://api/me/pool-swims/${KEY}`);
+  expect(first.body).toMatchObject({ pool_length_m: 22.86, lengths: 66 });
+  expect(loadDrawingOutbox()).toMatchObject([{ key: KEY, activity: "swimming" }]);
+});
+
+test("a swim Health has no pool of asks it, and «Add» waits for it", async () => {
+  const fetchFn = answers({ status: 201, body: SAVED_SWIM }, new Error("offline"));
+  await show(fetchFn, { workout: { ...SWIM, poolLengthM: null }, heart: null });
+  expect(screen.getByText("Pool length")).toBeTruthy();
+  expect(screen.getByTestId("trackless-add")).toBeDisabled();
+  await fireEvent.press(screen.getByTestId("trackless-pool-25"));
+  await fireEvent.press(screen.getByTestId("trackless-add"));
+  await act(async () => {});
+  expect(sent(fetchFn, 0).body).toMatchObject({ pool_length_m: 25, lengths: 60 });
+});
+
+test("a pool of Health the API would not take is asked again", async () => {
+  await show(answers(), { workout: { ...SWIM, poolLengthM: 400 }, heart: null });
+  expect(screen.getByText("Pool length")).toBeTruthy();
+});

@@ -43,8 +43,8 @@ export function healthSeconds(amount: unknown): number | null {
 }
 
 /** The length of the pool of a swim as Health has it (HKMetadataKeyLapLength),
- * in metres; null without one. A pool in yards comes in metres, with its
- * fraction. */
+ * in metres; null without one. A pool in yards comes in metres, to the
+ * centimetre. */
 export function lapLengthM(
   metadata: { readonly [key: string]: unknown } | undefined,
 ): number | null {
@@ -53,7 +53,8 @@ export function lapLengthM(
     return null;
   }
   const metres = metresOf(found);
-  return metres !== null && metres > 0 ? metres : null;
+  // To the centimetre, as the API keeps a pool: 25 yd are 22.86 m.
+  return metres !== null && metres > 0 ? Math.round(metres * 100) / 100 : null;
 }
 
 /** The whole seconds a workout stood paused: the time between its start and

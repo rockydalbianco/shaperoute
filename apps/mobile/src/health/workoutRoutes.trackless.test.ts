@@ -102,3 +102,39 @@ test("switched off, the listed workout has today's fields and no others", async 
     ["endMs", "hasRoute", "id", "metres", "sourceName", "sport", "startMs"].sort(),
   );
 });
+
+test("switched on, what MuW wrote itself is still left out of the list", async () => {
+  const { appleHealthRoutes } = readerWith(true);
+  const own: KitRouteWorkout = {
+    ...gymWorkout(),
+    uuid: "2C9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED",
+    sourceRevision: {
+      source: { name: "MuW", bundleIdentifier: "com.lppl1316.sgrava.watchkitapp" },
+    },
+  };
+  const listed = await appleHealthRoutes(kit([own, gymWorkout()])).workouts(
+    END.getTime() + 1000,
+  );
+  expect(listed.map((workout) => workout.id)).toEqual([
+    "1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED",
+  ]);
+});
+
+test("switched on, the same hour from a watch and from another app is two rows", async () => {
+  // Health gives each its own id: nothing is compared (the user's choice 5).
+  const { appleHealthRoutes } = readerWith(true);
+  const other: KitRouteWorkout = {
+    ...gymWorkout(),
+    uuid: "3D9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED",
+    sourceRevision: {
+      source: { name: "Garmin Connect", bundleIdentifier: "com.garmin.connect.mobile" },
+    },
+  };
+  const listed = await appleHealthRoutes(kit([gymWorkout(), other])).workouts(
+    END.getTime() + 1000,
+  );
+  expect(listed.map((workout) => workout.sourceName)).toEqual([
+    "Apple Watch",
+    "Garmin Connect",
+  ]);
+});

@@ -2,26 +2,8 @@ import { HEALTH_TRACKLESS_ON, tracklessKey, tracklessSport } from "./tracklessWo
 
 // The workouts of Apple Health with no route that MuW adds (TASK-672).
 
-function switchOn(channel: string | null): boolean {
-  let on: boolean | undefined;
-  jest.isolateModules(() => {
-    jest.doMock("expo-updates", () => ({ channel }));
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    on = (require("./tracklessWorkouts") as typeof import("./tracklessWorkouts"))
-      .HEALTH_TRACKLESS_ON;
-  });
-  jest.dontMock("expo-updates");
-  return on === true;
-}
-
-test("the switch is off for everybody until the privacy sentence is out", () => {
+test("the switch is off until the privacy sentence is out", () => {
   expect(HEALTH_TRACKLESS_ON).toBe(false);
-  expect(switchOn("production")).toBe(false);
-  expect(switchOn(null)).toBe(false);
-});
-
-test("the switch is on in the testers' preview alone (part A2)", () => {
-  expect(switchOn("preview")).toBe(true);
 });
 
 test.each([

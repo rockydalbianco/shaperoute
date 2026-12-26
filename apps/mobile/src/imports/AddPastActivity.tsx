@@ -8,7 +8,12 @@ import { RunEnd } from "../activities/RunEnd";
 import { keepFlight } from "../air/flightArchive";
 import { CardMapsCredit } from "../explore/RouteCard";
 import { useFeedMap } from "../feed/FeedMaps";
-import { type HealthRoutes, healthRoutes } from "../health/workoutRoutes";
+import { HEALTH_TRACKLESS_ON } from "../health/tracklessWorkouts";
+import {
+  type HealthRoutes,
+  healthRoutes,
+  type RouteWorkout,
+} from "../health/workoutRoutes";
 import { t } from "../i18n";
 import type { PickPhoto } from "../social/PublicParts";
 import {
@@ -39,6 +44,7 @@ import {
 } from "./pickActivityFile";
 import { PhotoPostForm } from "./PhotoPostForm";
 import { SEVERAL_FLIGHTS_ON } from "./severalFlightsSwitch";
+import { TracklessImport } from "./TracklessImport";
 
 /** The side of the drawing of the file's track over the form. */
 const DRAWING = 160;
@@ -52,6 +58,7 @@ type Stage =
   | { kind: "reading" }
   | { kind: "health" }
   | { kind: "form"; imported: ImportedRun }
+  | { kind: "trackless"; workout: RouteWorkout }
   | { kind: "photos" }
   | { kind: "flights" };
 
@@ -78,6 +85,9 @@ type Props = {
   /** With `opened`, «From Apple Health» alone (its entry in the Feed's «+»):
    * the list opens at once. */
   healthAtOnce?: boolean;
+  /** Whether a workout of Apple Health with no route can be added
+   * (TASK-672 part A2): off until its switch. The tests turn it on. */
+  trackless?: boolean;
 };
 
 /**
@@ -94,7 +104,9 @@ type Props = {
  * file» alone, with «Files» opened at once. «From Apple Health» (TASK-598
  * part A, ex TASK-312 D; ADR-0464) lists the workouts other apps saved in
  * Apple Health; one with a route goes to the same form as a file. The
- * track over the form lies on the map of where it was run (TASK-668).
+ * track over the form lies on the map of where it was run (TASK-668). One
+ * with no route that MuW can add goes to a form without a map (TASK-672
+ * part A2, behind `HEALTH_TRACKLESS_ON`).
  */
 export function AddPastActivity({
   available = filePickerAvailable(),
@@ -107,8 +119,9 @@ export function AddPastActivity({
   fileAtOnce = false,
   routes = healthRoutes(),
   healthAtOnce = false,
+  trackless = HEALTH_TRACKLESS_ON,
 }: Props) {
-  const { recordImported, alreadyKept } = useActivitiesDoor();
+  const { recordImported, alreadyKept, list } = useActivitiesDoor();
   const fromHealthAtOnce = opened && healthAtOnce && routes !== null;
   const [stage, setStage] = useState<Stage>(
     fromHealthAtOnce
@@ -200,7 +213,19 @@ export function AddPastActivity({
   if (stage.kind === "health" && routes !== null) {
     return (
       <View style={styles.add}>
-        <HealthWorkoutList routes={routes} onPick={(track) => void fromHealth(track)} />
+        <HealthWorkoutList
+          routes={routes}
+          onPick={(track) => void fromHealth(track)}
+          trackless={
+            trackless
+              ? {
+                  added: (key) => list.some((activity) => activity.id === key),
+                  alreadyKept,
+                  onPick: (workout) => setStage({ kind: "trackless", workout }),
+                }
+              : undefined
+          }
+        />
         {!fromHealthAtOnce && (
           <Tap
             style={styles.choice}
@@ -211,6 +236,22 @@ export function AddPastActivity({
           </Tap>
         )}
       </View>
+    );
+  }
+
+  // A workout with no route (TASK-672 part A2): its own form, without a map.
+  if (stage.kind === "trackless") {
+    return (
+      <TracklessImport
+        workout={stage.workout}
+        // From the Feed's «+», «Everyone», as every import (TASK-476).
+        visibility={opened ? "everyone" : undefined}
+        onDone={finish}
+        onCancel={() => setStage({ kind: "health" })}
+        pick={pick}
+        fetchFn={fetchFn}
+        apiKey={apiKey}
+      />
     );
   }
 

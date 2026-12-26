@@ -1887,16 +1887,20 @@ vale per uno sport di cui il server non ha il nome.
     lasciata, e l'attesa della corsa che non dura per sempre.
 
 - 2026-12-27: **la live è della registrazione in cui è stata accesa** (PR
-  **#2612**, 6bac9cf9, da main con #2569 dentro; difetto già nell'app
-  pubblica). Con un allenamento in palestra rimpicciolito (TASK-633) sotto una
-  corsa parlavano tutti e due per l'unica live: la palestra che si chiudeva da
-  sola chiudeva quella della corsa, e una corsa senza live mandava punti e
-  numeri sulla live della palestra. Ora ogni live sa di chi è
-  (`liveRecording.ts`: percorso, palestra, piscina): solo quella registrazione
-  le dà numeri e punti, solo la sua fine la chiude, solo la sua schermata dice
-  «Sharing live». Con accesa la live dell'altra il pulsante non c'è. Aspetta
-  la CI e la rilettura; sul Mac non sono stati fatti il giro intero di jest,
-  tipi e stile.
+  **#2612**, 6bac9cf9, da main con #2569 dentro). Due registrazioni possono
+  andare avanti insieme: un allenamento in palestra rimpicciolito (TASK-633)
+  sotto una corsa. Ogni live sa di chi è (`liveRecording.ts`: percorso,
+  palestra, piscina): solo quella registrazione le dà numeri e punti, solo la
+  sua fine la chiude, solo la sua schermata dice «Sharing live». Con accesa la
+  live dell'altra il pulsante non c'è. Aspetta la CI e la rilettura; sul Mac
+  non sono stati fatti il giro intero di jest, tipi e stile.
+  - **Rimasto aperto, per la #2501**: chi ha scelto «Chi mi segue» o «Tutti»
+    e parte a correre con accesa la live della palestra **non compare sulla
+    mappa** per quella corsa: sbaglia dal lato sicuro, ma nessuno glielo dice.
+    E sulla corsa non può accendere la sua finché va avanti l'altra. Da
+    aggiungere lì: «Share live» anche con accesa quella dell'altra, con la
+    domanda già approvata (scelta 30: «Così si ferma la live che stai
+    condividendo adesso.»), e cosa fa la mappa in quel caso.
 - 2026-12-27: **IN PAUSA. Da dove si riprende**, in quest'ordine:
   1. **#2612** se non è ancora in main.
   2. **#2501** (bozza, e2999776): i punti 1–6 della rilettura finale sono

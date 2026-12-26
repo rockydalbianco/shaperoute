@@ -1952,8 +1952,105 @@ profilo finché non lo si elimina.
 
 I badge del golf non si vedono ancora: arrivano col passo 54.
 
+**Il golf non si accende in MuW, deciso il 2026-12-27.** Resta spento per
+il pubblico, col codice in `main`; la #2510 (C8) non si unisce e la C11
+resta in bozza.
+
 **C8 — l'accensione per tutti**: PR in bozza dopo la C7. Si unisce solo
-dopo il passo 54, le foto, la prova qui sopra e il sì dell'utente.
+dopo il passo 54, le foto, la prova qui sopra e il sì dell'utente. È la
+#2510 (b9b3d880), in bozza. Il passo 54 è fatto (2026-12-25, server
+a 1973852f, con C5 e G5). Prima della C8 entra la C10.
+
+**C6b — «Giri giocati» e «Buche giocate» su righe intere** (#2509,
+aaa0a3c7, in `main` dal 2026-12-23): in «Giri» e in «Oggi», come le altre
+righe della C6. Il 2026-12-25 l'utente le ha viste intere sul telefono,
+nell'app di prova («Ora è intera»).
+
+**C9 — i colori dei risultati** (#2535, 1e438c8a). L'utente il 2026-12-25:
+«aggiungi un po di colori», poi «Sì, così» sul bozzetto e «Sì, vanno bene»
+sulle foto. Verde birdie o meglio, blu par, arancione bogey, rosso doppio
+bogey o peggio: sotto i colpi di ogni buca nella scorecard, nella barra e
+nei conteggi; il «Miglior giro» sul giallo del marchio. In «Giri» le buche
+peggiori del bogey sono il pezzo grigio della barra. Nessun testo nuovo.
+File: `GolfColors.tsx` e il suo test, `GolfEnd.tsx`, `GolfPage.tsx`, i test
+`GolfCards` e `GolfPages`.
+Deciso dall'agente su delega dell'utente: i colori sono `food`, `protein`,
+`weather.sun` ed `error`, non `hue.blue` e `hue.orange`, perché il «nero e
+giallo» (TASK-666) ne fa lo stesso giallo; un test tiene i quattro colori
+distinti e a 4,5:1 in ogni tono. Coi caratteri grandi + e − non crescono,
+perché il cerchio è fisso. Non visti: i conteggi in fondo alla scorecard
+coi caratteri grandi e lo schermo da 320 punti.
+
+**C10 — il giro fermato senza GPS** (prima della C8). Oggi «Stop» senza
+punti GPS torna alla schermata iniziale: il giro resta nel file, non si
+salva, l'app non lo dice e il giro dopo ci scrive sopra. Scelta
+dell'utente (2026-12-26, «Sì, l'avviso del golf va bene così», per testo e
+tasti nelle cinque lingue): un avviso; «Riprendi» continua il giro coi
+colpi segnati, «Scarta» lo butta. Scartata l'altra strada, salvare il giro
+senza percorso (serviva un passo server). I tasti sono parole già
+nell'app; il testo nuovo:
+
+- en: Without GPS this round can't be saved. Resume and wait for the
+  signal, or discard it.
+- it: Senza GPS questo giro non si può salvare. Riprendi e aspetta il
+  segnale, oppure scartalo.
+- de: Ohne GPS kann diese Runde nicht gespeichert werden. Mach weiter und
+  warte auf das Signal oder verwirf sie.
+- es: Sin GPS no se puede guardar este recorrido. Reanúdalo y espera la
+  señal, o descártalo.
+- fr: Sans GPS, ce parcours ne peut pas être enregistré. Reprends et
+  attends le signal, ou ignore-le.
+
+È la **#2599** (ab832502), sopra la PR 3 di TASK-700. La rilettura
+(`out/coordinatore/review-2599.md`) ha aggiunto:
+
+- «Riprendi» toglie la pausa (`resumeRun`): col GPS acceso «Stop» esiste
+  solo in pausa, e in pausa nessun punto si tiene;
+- un giro lasciato senza linea, con un colpo o un fairway segnato, si
+  ripropone con lo stesso avviso quando si riapre il golf: prima, dopo 5
+  minuti, il giro nuovo ci scriveva sopra;
+- la posizione rifiutata e poi concessa fa partire la registrazione al
+  ritorno nell'app, solo per il golf (`useFreeRun.ts`);
+- le prove col registratore vero (`golfRecording.test.tsx`).
+
+Resta: un allenamento fatto col solo orologio può scrivere sopra un giro
+lasciato nel telefono (`watchMatchSeed.ts`, parte F, con la #2557).
+
+**C11 — il golf per chi non l'ha mai visto** (**#2602, in bozza**,
+f51b915a, sopra la C10; non si unisce in MuW). Dalla stessa rilettura:
+
+- colpi senza par: a «Save» sparivano in silenzio. Il par si mette nella
+  scorecard finale e «Save» chiede prima di lasciarli andare
+  (`golfMissingPars.ts`);
+- in campo si vede che manca il segnale, o che «Precise Location» è spenta
+  (`GolfSignal.tsx`);
+- la ricerca del campo (`golfCourseSearch.ts`): dice che cerca, un errore
+  non è «nessun campo», si riprova, e la risposta dopo «Done» vale. A giro
+  iniziato riprova da sola ogni 2 minuti, 3 volte al massimo;
+- 9 buche già scelte su un campo da 9; 18 ci ripetono par e green;
+- la buca lasciata a metà non conta come birdie né per il badge.
+
+**Proposti e NON ancora approvati dall'utente**, già nel codice della
+bozza:
+
+1. a «Save», se mancano dei par, l'app lo chiede: i colpi si perdono solo
+   con «Save anyway»;
+2. è «non finita» la buca dell'ultimo colpo, se ha meno colpi del par e
+   nessun putt: resta fuori dal conto finché non si tocca «Count this hole».
+
+| | en | it | de | es | fr |
+|---|---|---|---|---|---|
+| A | Precise Location is off. Turn it on for MuW in Settings to record your round. | La posizione esatta è disattivata. Attivala per MuW nelle Impostazioni per registrare il giro. | Der genaue Standort ist aus. Schalte ihn für MuW in den Einstellungen ein, um deine Runde aufzuzeichnen. | La ubicación exacta está desactivada. Actívala para MuW en Ajustes para grabar tu recorrido. | La position exacte est désactivée. Active-la pour MuW dans Réglages pour enregistrer ton parcours. |
+| B | Some holes have no par: without it their strokes can't be saved. | Alcune buche non hanno il par: senza, i loro colpi non si possono salvare. | Bei einigen Löchern fehlt das Par: Ohne Par können ihre Schläge nicht gespeichert werden. | Algunos hoyos no tienen par: sin él, sus golpes no se pueden guardar. | Certains trous n'ont pas de par : sans lui, leurs coups ne peuvent pas être enregistrés. |
+| C | Save anyway | Salva lo stesso | Trotzdem speichern | Guardar igualmente | Enregistrer quand même |
+| D | Not finished | Non finita | Nicht beendet | Sin terminar | Pas terminé |
+| E | Count this hole | Conta questa buca | Dieses Loch zählen | Contar este hoyo | Compter ce trou |
+
+Foto (2026-12-27, it e de): `out/TASK-552-c11/foto/`, con l'attrezzo per
+rifarle accanto; l'utente non le ha ancora viste. Non fatte: scuro con
+testo grande, «Precise Location» spenta su un telefono vero. Le prove nuove
+(17) sono verdi solo col runner leggero: jest e tsc veri li fa la CI della
+bozza. Fuori dalla C11, da rilettura: l'uscita dall'account durante il giro.
 
 **Condizione per accendere `GOLF_ON`** (rilettura della #2319, S3): un
 tetto globale alle chiamate a Overpass per celle nuove, condiviso con i

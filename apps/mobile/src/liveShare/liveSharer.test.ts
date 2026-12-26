@@ -21,6 +21,8 @@ type Rig = {
   sent: LiveUpdate[];
   stops: number;
   ends: LiveEnd[];
+  /** What was said of each end: whether the server has it. */
+  told: boolean[];
   clock: { now: number };
   state: { paused: boolean };
   answers: LiveAnswer<LiveShare>[];
@@ -38,6 +40,7 @@ function rig(): Rig {
     sent: [],
     stops: 0,
     ends: [],
+    told: [],
     clock: { now: T0 },
     state: { paused: false },
     answers: [],
@@ -56,6 +59,7 @@ function rig(): Rig {
     state: () => (r.state.paused ? "paused" : "live"),
     now: () => r.clock.now,
     onEnd: (why) => r.ends.push(why),
+    onTold: (heard) => r.told.push(heard),
   });
   return r;
 }
@@ -277,6 +281,7 @@ test("stopped while an update is on its way: its answer changes nothing", async 
     state: () => "live",
     now: () => T0,
     onEnd: (why) => r.ends.push(why),
+    onTold: (heard) => r.told.push(heard),
   });
   const flight = slow.tick();
   await slow.stop();
@@ -301,6 +306,7 @@ test("one update at a time: a tick while one is on its way sends nothing", async
     state: () => "live",
     now: () => clock.now,
     onEnd: () => {},
+    onTold: () => {},
   });
   const first = sharer.tick();
   clock.now = T0 + 20_000;
@@ -341,4 +347,50 @@ test("a fix without its error goes as it comes, as before", () => {
     r.sharer.point(north(metres), 11.1, T0 + i * 5_000);
   }
   expect(r.sharer.waiting).toBe(4);
+});
+
+test("an end is said once, and whether the server has it", async () => {
+  const GONE: LiveAnswer<never> = { kind: "ended" };
+  const NO: LiveAnswer<never> = { kind: "rejected", status: 422 };
+  const over = { ...OK, value: { ...OK.value, status: "stopped" } } as typeof OK;
+  // «Stop sharing»: at once, at the second try, never; or not there.
+  for (const [answers, heard] of [
+    [[], true],
+    [[OFFLINE], true],
+    [[OFFLINE, OFFLINE], false],
+    [[GONE], false],
+  ] as [LiveAnswer<null>[], boolean][]) {
+    const r = rig();
+    await at(r, 0);
+    r.stopAnswers = [...answers];
+    await r.sharer.stop();
+    expect([r.ends, r.told]).toEqual([["stopped"], [heard]]);
+  }
+  // The end of the activity: heard, not taken, not there, never.
+  for (const [answer, heard] of [
+    [OK, true],
+    [NO, false],
+    [GONE, false],
+    [OFFLINE, false],
+  ] as const) {
+    const r = rig();
+    await at(r, 0);
+    r.answers = Array.from({ length: FINISH_TRIES }, () => answer);
+    await r.sharer.finish();
+    for (let s = 15; s <= 120; s += 15) {
+      await at(r, s);
+    }
+    expect(r.told).toEqual([heard]);
+  }
+  // While it goes on: gone, which may be the session's end; or over.
+  for (const [answer, heard] of [
+    [GONE, false],
+    [over, true],
+  ] as const) {
+    const r = rig();
+    r.answers = [answer];
+    await at(r, 0);
+    await at(r, 60);
+    expect([r.ends, r.told]).toEqual([["ended"], [heard]]);
+  }
 });

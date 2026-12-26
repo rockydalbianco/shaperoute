@@ -194,6 +194,7 @@ import { StretchReminder } from "./src/screens/StretchReminder";
 import { clearSkiDay, queueSkiDay } from "./src/ski/skiDayStore";
 import { useSkiDayOutbox } from "./src/ski/useSkiDayOutbox";
 import { useLiveMapAtStart } from "./src/liveMap/useLiveMapAtStart";
+import { useLiveEnds } from "./src/liveShare/useLiveEnds";
 import { MorningReadyLayer } from "./src/readiness/MorningReadyLayer";
 import { MorningStretchLayer } from "./src/stretch/MorningStretchLayer";
 import { StretchScreen } from "./src/stretch/StretchScreen";
@@ -522,6 +523,8 @@ function MuW() {
   // Who chose the Live map goes on it when an activity starts (TASK-592
   // part D); nothing while LIVE_MAP_ON is off.
   useLiveMapAtStart();
+  // The end of a live that the server did not hear is told again.
+  useLiveEnds();
   // The time under the distance of «Draw» (TASK-361): the pace of the last
   // runs saved, or a usual one.
   const pace = useMemo(() => averagePace(savedRuns), [savedRuns]);

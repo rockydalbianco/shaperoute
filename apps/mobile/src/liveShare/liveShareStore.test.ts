@@ -9,7 +9,8 @@ import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 import type { LiveUpdate } from "@shaperoute/shared-types";
 
-import { answers } from "../account/testing";
+import { setCurrentOwner } from "../account/currentOwner";
+import { answers, held } from "../account/testing";
 import { RUN_LOCATION_TASK, watchRunPosition } from "../navigation/runPosition";
 import {
   addFix,
@@ -17,6 +18,7 @@ import {
   pauseTrack,
   type Track,
 } from "../navigation/trackRecorder";
+import { livesToEnd, reopenLiveEnds } from "./liveEnds";
 import {
   finishLiveShare,
   liveShareStatus,
@@ -37,6 +39,7 @@ jest.mock("expo-location", () => ({
   stopLocationUpdatesAsync: jest.fn(async () => undefined),
   watchPositionAsync: jest.fn(),
 }));
+jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
 jest.mock("expo-task-manager", () => ({
   defineTask: jest.fn(),
   isAvailableAsync: jest.fn(async () => true),
@@ -380,4 +383,19 @@ test("a run after a workout: its track's numbers again, not the workout's", asyn
     kcal: null,
     heart_bpm: null,
   });
+});
+
+test("a live is of the account that asked for it, whoever is signed in when it is made", async () => {
+  // Its end is told with that account's token, or not at all (`liveEnds.ts`).
+  setCurrentOwner(7);
+  const waiting = held();
+  const made = startLiveShare(api(waiting.fetchFn as unknown as Fetch), "running");
+  setCurrentOwner(8);
+  waiting.answer(CREATED.status, CREATED.body);
+  await made;
+  // As the app opens again, with the live never ended.
+  reopenLiveEnds();
+  expect(livesToEnd(7).map((live) => live.id)).toEqual(["s1"]);
+  expect(livesToEnd(8)).toEqual([]);
+  setCurrentOwner(null);
 });

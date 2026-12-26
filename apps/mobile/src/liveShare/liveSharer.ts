@@ -27,6 +27,8 @@ import type { LiveAnswer } from "./liveShareApi";
  * - Without network the points wait, 500 at most: the oldest go first.
  * - A 410 (or 404, 401) ends the link here too; the end of the activity
  *   sends `finished`, tried a few times.
+ * - An end the server did not hear is said (`onTold`): it is told again
+ *   later, from what the phone keeps (`liveEnds.ts`).
  */
 
 export const UPDATE_EVERY_MS = LIVE_UPDATE_EVERY_S * 1000;
@@ -35,7 +37,7 @@ export const POINT_EVERY_MS = LIVE_POINT_EVERY_S * 1000;
 export const POINTS_PER_UPDATE = LIVE_POINTS_PER_UPDATE_MAX;
 /** Points kept while the network is away: 40 minutes at one every 5 s. */
 export const QUEUE_MAX = 500;
-/** Times the end is sent before giving up: the link expires by itself. */
+/** Times the end is sent before giving up: `useLiveEnds` goes on. */
 export const FINISH_TRIES = 4;
 /** A fix nearer than this to the last point kept, or than its own error
  * when that is larger, is not a move (TASK-592, review of #2317): a phone
@@ -59,6 +61,10 @@ export type LiveSharerDeps = {
   now: () => number;
   /** Called once, when the link is over. */
   onEnd: (why: LiveEnd) => void;
+  /** Called once after `onEnd`: whether the server has the end too. Not when
+   * it only answered that the link is not there (410, 404), nor yours (401):
+   * the two are told apart by who asks again. */
+  onTold: (heard: boolean) => void;
 };
 
 export class LiveSharer {
@@ -167,11 +173,12 @@ export class LiveSharer {
       return;
     }
     this.end("stopped");
-    const answer = await this.deps.stop();
+    let answer = await this.deps.stop();
     if (answer.kind === "retry") {
-      // Once more: else the link lasts until it expires by itself.
-      await this.deps.stop();
+      // Once more, at once.
+      answer = await this.deps.stop();
     }
+    this.deps.onTold(answer.kind === "ok");
   }
 
   private end(why: LiveEnd): void {
@@ -205,6 +212,7 @@ export class LiveSharer {
     this.lastTryOk = answer.kind === "ok";
     if (answer.kind === "ended") {
       this.end("ended");
+      this.deps.onTold(false);
       return;
     }
     if (answer.kind === "ok" || answer.kind === "rejected") {
@@ -219,6 +227,7 @@ export class LiveSharer {
       this.finishTries += 1;
       if (answer.kind !== "retry" || this.finishTries >= FINISH_TRIES) {
         this.end("finished");
+        this.deps.onTold(answer.kind === "ok");
       }
       return;
     }
@@ -228,6 +237,7 @@ export class LiveSharer {
       answer.value.status !== "paused"
     ) {
       this.end("ended");
+      this.deps.onTold(true);
     }
   }
 }

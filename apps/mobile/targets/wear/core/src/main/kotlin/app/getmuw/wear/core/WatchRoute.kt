@@ -154,9 +154,9 @@ data class WatchRoute(
             )
         }
 
-        /** A text or JSON null; a missing field is refused, as in Swift. */
+        /** A text, or empty: null, or not there at all, as in Swift. React
+         * Native leaves out the nulls of what the phone sends. */
         private fun nullableString(fields: Map<*, *>, key: String): String? {
-            if (!fields.containsKey(key)) fail(WatchMessageError.INVALID_FIELD)
             val value = fields[key] ?: return null
             return value as? String ?: fail(WatchMessageError.INVALID_FIELD)
         }

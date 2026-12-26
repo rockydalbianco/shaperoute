@@ -46,15 +46,16 @@ export function golfWithoutLine(nowMs: number, track: Track): GolfUnderWay | nul
     : null;
 }
 
-/** Asks what to do with the round. «Resume» touches nothing: the recording
- * never stopped. */
-export function askGolfWithoutGps(onDiscard: () => void): void {
+/** Asks what to do with the round: at «Stop», where «Resume» touches
+ * nothing (the recording never stopped), and when golf opens on a round
+ * left by another recording (GolfLive.tsx), which `onResume` takes up. */
+export function askGolfWithoutGps(onDiscard: () => void, onResume?: () => void): void {
   // The words are one text, with no title of their own.
   Alert.alert(
     "",
     t(GOLF_WITHOUT_GPS),
     [
-      { text: t("Resume"), style: "cancel" },
+      { text: t("Resume"), style: "cancel", onPress: onResume },
       { text: t("Discard"), style: "destructive", onPress: onDiscard },
     ],
     { cancelable: false },

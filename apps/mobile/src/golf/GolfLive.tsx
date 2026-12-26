@@ -5,7 +5,7 @@ import {
   type GolfCourse,
   type GolfHoleCount,
 } from "@shaperoute/shared-types/src/golf";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { currentOwner } from "../account/currentOwner";
@@ -29,6 +29,7 @@ import {
   currentHole,
   golfBelongsToRun,
   golfFairway,
+  golfMarked,
   golfPutt,
   golfStroke,
   golfUndo,
@@ -38,6 +39,7 @@ import {
   setGolfPar,
 } from "./golfState";
 import { loadGolfRound, saveGolfRound } from "./golfStore";
+import { askGolfWithoutGps } from "./golfWithoutGps";
 import { fairwayText, greenDistanceText, holeText, parText } from "./golfText";
 import { rememberedPars } from "./parMemory";
 import { useWatchGolf } from "../watch/useWatchLiveMatch";
@@ -61,10 +63,17 @@ type Update = (change: (round: GolfUnderWay) => GolfUnderWay) => void;
 
 /** The round of this recording, kept at each change: the one in the file
  * when it is this recording's (back from the end with «Keep running», it
- * goes on), else none until the player starts it. */
+ * goes on), else none until the player starts it.
+ *
+ * One left by another recording that had no line (the app closed in the
+ * middle without GPS), with anything marked on it, is offered as the
+ * screen opens: taken up here, or discarded, never written over by the
+ * next one in silence. `offers` is false at the end of a run, which starts
+ * no round. */
 export function useGolfUnderWay(
   track: Track,
   now: () => number = Date.now,
+  offers = true,
 ): [GolfUnderWay | null, Update, (round: GolfUnderWay) => void] {
   const [round, setRound] = useState<GolfUnderWay | null>(() => {
     const kept = loadGolfRound();
@@ -92,6 +101,19 @@ export function useGolfUnderWay(
     saveGolfRound(fresh);
     setRound(fresh);
   }, []);
+  const [left] = useState<GolfUnderWay | null>(() => {
+    const kept = offers && round === null ? loadGolfRound() : null;
+    return kept !== null && golfMarked(kept) ? kept : null;
+  });
+  useEffect(() => {
+    if (left !== null) {
+      askGolfWithoutGps(
+        () => saveGolfRound(null),
+        // Its first fix is then this recording's (useFirstFixKept).
+        () => start({ ...left, endedMs: null }),
+      );
+    }
+  }, [left, start]);
   useFirstFixKept(track, round, update);
   return [round, update, start];
 }

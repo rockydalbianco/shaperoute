@@ -32,7 +32,7 @@ barra della registrazione aspetta #1798. **Copia per le foto pronta** su
 simulatore adesso; l'aspetto entra acceso con `isPreview()` nell'app di
 prova dopo la prossima, così l'utente lo giudica usandolo, e il secondo
 giro di foto si fa subito prima. **Z1** (l'accensione nella sola app di
-prova) = **bozza #2543**, pronta; si unisce dopo il passo 54 e il secondo
+prova) = **bozza #2543**, CI verde a 588c38ff (2026-12-26), pronta; si unisce dopo il passo 54 e il secondo
 giro di foto, quando lo scrive il Coordinatore. La riga del Cibo è già in
 `main` (694 A1). Dal giro sono
 uscite cose che stonano (vedi G): per questo **la domanda
@@ -530,7 +530,10 @@ bb58a26a, il lavoro vero è uno solo:
 - `activities/EndFoldedStrip.tsx` (592 E2): nessuna pagina lo mostra
   ancora; il suo «Save» segue quando verrà collegato;
 - `imports/AddPastActivity.tsx` (mostra `RunEnd`): prende le pillole da
-  solo; il resto del modulo dopo #2422.
+  solo. Riletto il 2026-12-26 dopo #2422 in `main`: l'unico pulsante suo,
+  «Add past activity», è grigio neutro (apre l'elenco delle scelte, non
+  è l'azione della pagina) e le scelte sono schede: **niente da cambiare,
+  chiuso senza codice**.
 
 ### E — il Profilo (una PR, spenta)
 

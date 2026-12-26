@@ -1,6 +1,6 @@
 # TASK-702 — L'allenamento dell'orologio si perde fra «Open» e «Save»
 
-**Stato**: In lavorazione — PR da `fix/TASK-702-watch-workout-kept`
+**Stato**: In lavorazione — parte A in `main` (#2607, 979028b5, 2026-12-27); parte A2 da `fix/TASK-702-a2-watch-ends`; poi parte B
 **Fase**: 5 · numero dal Coordinatore il 2026-12-25
 
 ## Obiettivo
@@ -76,6 +76,28 @@ la fine di un'altra corsa prendeva il suo posto.
   punteggio) si perdono se la si lascia e se ne apre un'altra dell'orologio:
   la partita riparte dai tocchi del polso.
 
+## Parte A2 — dopo la rilettura di #2607
+
+Rilettura in `out/coordinatore/review-2607.md`: niente perso né doppio in 740
+giri con l'app chiusa a ogni scrittura. Da lì, prima della build 1.3.0:
+
+- **Ogni fine corsa ha la sua scheda e il suo modulo** (`key` da
+  `navigation/endKey.ts`): «Open» con un'altra fine ancora montata usava il
+  modulo di quella, e salvava con il suo sport, il suo titolo e le sue foto.
+- **Oltre i dieci in attesa** se ne vanno prima gli allenamenti senza linea,
+  dal più vecchio, poi gli altri: dieci palestre aperte e lasciate non
+  spingono fuori una corsa mai vista. Se i dieci hanno tutti la linea e
+  arriva una palestra, è lei a non entrare, e non parte la notifica. La
+  parte B toglie questa regola, quando anche quelli si salvano.
+- **Una partita mai toccata non tiene fuori quella del polso**
+  (`watch/watchMatchSeed.ts`): la fa F6 nella #2603 (TASK-552 F6h), che
+  cambia già quel file. Deciso dal Coordinatore il 2026-12-27.
+
+File toccati: `apps/mobile/App.tsx`, `apps/mobile/src/navigation/endKey.ts`
+(nuovo), `apps/mobile/src/watch/watchRuns.ts`,
+`apps/mobile/src/watch/watchRunKept.test.tsx`,
+`apps/mobile/__tests__/AppWatchRunKept.test.tsx`, questo file.
+
 ## Parte B — gli allenamenti dell'orologio senza GPS (da fare)
 
 **Quando**: dopo che TASK-672 A2 è in `main` (Coordinatore, 2026-12-27), da
@@ -98,6 +120,8 @@ che vuole la traccia e fa la chiave dal primo punto; con meno di due punti
   `source: file` e `routine: appleHealth`, cioè «Imported».
 - Battito: il server vuole media e massimo insieme, l'orologio manda solo la
   media. Il massimo da Apple Salute se si legge; altrimenti si salva senza.
+- Si toglie la regola «senza linea via per primi» di `withinLimit`
+  (`watch/watchRuns.ts`, parte A2): da lì anche quelli si possono salvare.
 - L'allenamento lascia la scheda solo con `letGo`, dopo «Save» o «Discard»,
   come nella parte A. Serve una chiave sempre uguale per lo stesso
   allenamento (sport e inizio), e `watchRunSaved.ts` deve guardare anche le

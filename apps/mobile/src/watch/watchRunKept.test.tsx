@@ -20,6 +20,7 @@ import {
   pendingWatchRuns,
   receiveWatchFile,
   WATCH_RUNS_FILE,
+  WATCH_RUNS_KEPT,
 } from "./watchRuns";
 
 // A workout of the watch leaves its file only once saved or discarded
@@ -82,20 +83,24 @@ function workout(
 }
 
 /** The workout comes from the watch. */
-async function comes(id: string, json: unknown): Promise<void> {
+async function comes(
+  id: string,
+  json: unknown,
+  { notify = async () => {}, done = jest.fn() } = {},
+): Promise<boolean> {
   const url = `file:///${id}`;
   disk.set(url, JSON.stringify(json));
   const { PHONE_WATCH_RUN_DOORS } =
     jest.requireActual<typeof import("./watchRuns")>("./watchRuns");
   const file: WatchFile = { id, url, metadata: { type: "track", v: 1 } };
-  await receiveWatchFile(
+  return receiveWatchFile(
     file,
-    { done: jest.fn() },
+    { done },
     {
       ...PHONE_WATCH_RUN_DOORS,
       read: (from) => disk.get(from) ?? null,
       remove: (from) => void disk.delete(from),
-      notify: async () => {},
+      notify,
     },
   );
 }
@@ -259,6 +264,45 @@ test("sent again with more of it: what was not on screen still waits", async () 
   await act(async () => end.letGo());
   expect(ids()).toEqual(["w"]);
   expect(cards()).toHaveLength(1);
+});
+
+describe("over the ten that wait", () => {
+  const gym = (min: number) =>
+    workout(T0 + min * MIN, { activity: "gym", fixes: 0, endMin: 20 });
+
+  test("ten at the gym, opened and left, never push out a run not seen", async () => {
+    await comes("run", workout(T0));
+    for (let i = 1; i <= WATCH_RUNS_KEPT; i += 1) {
+      await comes(`gym${i}`, gym(i * 60));
+    }
+    expect(ids()).toHaveLength(WATCH_RUNS_KEPT);
+    // The oldest without a line has gone, not the run.
+    expect(ids()).toContain("run");
+    expect(ids()).not.toContain("gym1");
+    expect(ids()).toContain("gym2");
+  });
+
+  test("with a line all of them: the oldest goes, as before", async () => {
+    for (let i = 0; i <= WATCH_RUNS_KEPT; i += 1) {
+      await comes(`run${i}`, workout(T0 + i * 60 * MIN));
+    }
+    expect(ids()).toHaveLength(WATCH_RUNS_KEPT);
+    expect(ids()).not.toContain("run0");
+  });
+
+  test("ten runs wait and one at the gym comes: the runs stay, it is not told", async () => {
+    for (let i = 0; i < WATCH_RUNS_KEPT; i += 1) {
+      await comes(`run${i}`, workout(T0 + i * 60 * MIN));
+    }
+    const notify = jest.fn(async () => {});
+    const done = jest.fn();
+    expect(await comes("gym", gym(1200), { notify, done })).toBe(false);
+    expect(ids()).toHaveLength(WATCH_RUNS_KEPT);
+    expect(ids()).not.toContain("gym");
+    expect(notify).not.toHaveBeenCalled();
+    // Given back: it would come again at every opening.
+    expect(done).toHaveBeenCalledWith("gym");
+  });
 });
 
 test("came with nobody signed in, sent again to an account: gone both", async () => {

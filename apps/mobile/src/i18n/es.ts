@@ -6129,6 +6129,9 @@ export const ES: Table = {
   "Press one heel down": "Baja un talón",
   "Switch heels, hips still": "Cambia de talón, cadera quieta",
   // end of TASK-676 C1
+  // src/pilates/PilatesSessions.tsx (TASK-676 D2, approved 2026-12-25)
+  Sessions: "Sesiones",
+  // end of TASK-676 D2
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Tendencia {weight}",
   "The trend smooths out day-to-day changes in water and food.":

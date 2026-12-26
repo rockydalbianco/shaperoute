@@ -7,7 +7,7 @@ import {
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
-import { isDrawingPhoto, isDrawingTag } from "./drawings";
+import { descriptionOf, isDrawingPhoto, isDrawingTag, titleOf } from "./drawings";
 import { isRecord } from "./guards";
 
 /**
@@ -83,8 +83,10 @@ export function savePhotoPost(
   options: Options = {},
 ): Promise<AccountOutcome<MyPhotoPost>> {
   const body: PhotoPostRequest = {
-    title: choice.title,
-    description: choice.description,
+    // Cleaned here, for what waits on the phone too: the API refuses the whole
+    // post for a control character pasted in it (TASK-705).
+    title: choice.title === null ? null : titleOf(choice.title),
+    description: choice.description === null ? null : descriptionOf(choice.description),
     visibility: choice.visibility,
     tags: choice.tags,
   };

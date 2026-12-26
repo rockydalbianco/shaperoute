@@ -105,6 +105,7 @@ export async function syncOrder(
   key: string,
   visibility: Visibility,
   options: Options = {},
+  isCurrent: () => boolean = () => true,
 ): Promise<Synced> {
   const mine = loadDrawingOrders().find((item) => same(item, owner, key));
   if (mine === undefined) {
@@ -119,12 +120,16 @@ export async function syncOrder(
   if (mine.sent) {
     return "done";
   }
+  if (!isCurrent()) {
+    return "this_waits";
+  }
   const outcome = await saveDrawingOrder(baseUrl, token, key, mine.order, options);
   const now = orderOnPhone(owner, key);
   const unchanged = JSON.stringify(now) === JSON.stringify(mine.order);
   if (outcome.kind === "ok") {
-    if (!unchanged) {
-      // Another chosen while this one went: that one is to go.
+    if (!unchanged || !isCurrent()) {
+      // Another chosen while this one went: that one is to go. Or the run was
+      // hidden, and the API let this one go.
       return now === null ? "done" : "this_waits";
     }
     const list = loadDrawingOrders().filter((item) => !same(item, owner, key));

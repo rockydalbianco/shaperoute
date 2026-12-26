@@ -142,6 +142,7 @@ social/drawingsDoor.ts
 PR B, con le prove accanto:
 
 ```
+apps/mobile/src/api/photoPosts.ts
 apps/mobile/src/feed/PhotoPostSettings.tsx
 apps/mobile/src/social/photoPostOutbox.ts
 apps/mobile/src/social/drawingOrder.ts
@@ -245,13 +246,34 @@ Dove non dice «Fatto», resta da decidere.
 - Una corsa nascosta da un altro telefono, o da questo con la risposta persa,
   lasciava segnate «inviate» le foto che il server aveva buttato: riaperta, non
   ripartivano, e i capi taggati si perdevano. **Fatto nella PR B** quando il
-  telefono lo viene a sapere: se non aveva niente in coda, non lo sa.
+  telefono lo viene a sapere: se non aveva niente in coda, non lo sa. I capi
+  che il server aveva già ripartono come nuovi, solo dopo il suo 422: i loro
+  conteggi si azzerano.
 - L'iscrizione alla sfida aspetta le foto della sua corsa: può arrivare a
   sfida chiusa.
 - Cambiando conto durante un giro, ciò che aspetta per il conto nuovo parte
   solo al ritorno in primo piano.
 - Una corsa nascosta nell'istante in cui la sua scelta di prima è già in
   viaggio può tornare com'era: il server non sa quale delle due è l'ultima.
+
+Dalla rilettura della #2605 (2026-12-27), **fatti nella PR B**:
+
+- le impostazioni di un post di sole foto partono da com'è sul server, non dalla
+  copia della pagina: un post ristretto tornava «Everyone» al «Save» dopo;
+- ogni scelta nel file ha un timbro: fatta, cambiata e rifatta mentre una
+  risposta tarda, non viene presa per la prima;
+- finché una corsa ha foto da mandare o da togliere, un ordine o dei capi, resta
+  nel file come «già presa»: con l'app chiusa a metà, il giro dopo continua. Non
+  se il file è già pieno. Non si è scelto di mandare un DELETE per ogni segno
+  senza corsa nel file: cancellerebbe una foto messa lì da un altro telefono;
+- un «Solo io» rifiutato resta in coda, e il giro nasconde la corsa senza tag;
+- un post di sole foto parte senza caratteri di controllo e, se rifiutato, senza
+  i tag;
+- ordine e capi non partono, né risultano inviati, se intanto la scelta cambia;
+- l'iscrizione alla sfida di una scelta risposta in ritardo parte lo stesso.
+
+Restano i segni di foto tolte lasciati dalla versione di prima senza niente nel
+file: escono al prossimo salvataggio di quella corsa.
 
 ## Esito
 

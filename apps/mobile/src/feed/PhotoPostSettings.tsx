@@ -97,11 +97,12 @@ export function PhotoPostSettings({
       const waiting = owner === null ? null : waitingPost(owner, mine.key);
       setFound({ kind: "found", key: mine.key, tags: mine.tags });
       setTags(mine.tags);
-      if (waiting !== null && waiting.taken !== true) {
-        setTitle(waiting.choice.title ?? "");
-        setDescription(waiting.choice.description ?? "");
-        setVisibility(waiting.choice.visibility);
-      }
+      // The post as the page got it may be older than both: narrowed since, it
+      // would show «Everyone», and the next «Save» would make it so.
+      const now = waiting !== null && waiting.taken !== true ? waiting.choice : mine;
+      setTitle(now.title ?? "");
+      setDescription(now.description ?? "");
+      setVisibility(now.visibility);
     });
     return () => {
       live = false;

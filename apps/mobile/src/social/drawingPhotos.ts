@@ -16,6 +16,7 @@ import {
   forgetAllOutfitsOf,
   forgetOutfit,
   forgetOutfitsOf,
+  hasOutfitsToSend,
   outfitToSendAgain,
   syncOutfits,
 } from "./outfit/outfitKept";
@@ -249,7 +250,7 @@ export async function syncPhotos(
     isCurrent,
   );
   return photos === "done"
-    ? syncOutfits(baseUrl, token, owner, key, visibility, options)
+    ? syncOutfits(baseUrl, token, owner, key, visibility, options, isCurrent)
     : photos;
 }
 
@@ -422,6 +423,16 @@ export function sendAllAgain(owner: number, key: string): void {
       keepOrder(owner, key, order);
     }
   }
+}
+
+/** Whether anything is still to go after the choice of the run: a photo, one
+ * to take off, the order or the items tagged. */
+export function hasRestToSend(owner: number, key: string): boolean {
+  return (
+    hasPhotosToSend(owner, key) ||
+    hasOrderToSend(owner, key) ||
+    hasOutfitsToSend(owner, key)
+  );
 }
 
 /** Whether a photo of the run is still to go, or to be taken off. */

@@ -174,3 +174,18 @@ test("an order chosen while another goes is not taken for it (TASK-705)", async 
     { owner: 1, key: "a", order: ["drawing", "photo:1"], sent: false },
   ]);
 });
+
+test("hidden while its order goes, it is not taken for sent (TASK-705)", async () => {
+  keepOrder(1, "a", ORDER);
+  let current = true;
+  const fetchFn = jest.fn(async () => {
+    current = false;
+    return Response.json(myDrawing);
+  });
+  const send = () =>
+    syncOrder(URL, TOKEN, 1, "a", "everyone", options(fetchFn), () => current);
+  await expect(send()).resolves.toBe("this_waits");
+  expect(loadDrawingOrders()).toMatchObject([{ order: ORDER, sent: false }]);
+  await expect(send()).resolves.toBe("this_waits");
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+});

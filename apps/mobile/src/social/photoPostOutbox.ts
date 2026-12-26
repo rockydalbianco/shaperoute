@@ -400,7 +400,18 @@ export async function sendWaitingPhotoPosts(
       continue;
     }
     if (item.taken !== true) {
-      const post = await savePhotoPost(url, token, item.key, item.choice, options);
+      let post = await savePhotoPost(url, token, item.key, item.choice, options);
+      if (
+        post.kind === "api_error" &&
+        post.code === "invalid_request" &&
+        item.choice.tags.length > 0 &&
+        isStillSame(item)
+      ) {
+        // A tag may be of an account since deleted: without them the post
+        // goes, and one to narrow does not stay open to everyone.
+        const untagged = { ...item.choice, tags: [] };
+        post = await savePhotoPost(url, token, item.key, untagged, options);
+      }
       const refused = refusal(post);
       if (refused !== null) {
         // The «no» is to the post as it was sent. Deleted or changed while it

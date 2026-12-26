@@ -80,13 +80,17 @@ import { t } from "../i18n";
 import { keepOrder, orderOnPhone, syncOrder } from "./drawingOrder";
 import {
   type DrawingWaiting,
+  dropForDrawing,
   forgetForDrawing,
   keptDrawing,
   keepForDrawing,
+  keepForRest,
+  sendingFromForm,
   tellDrawingsPublished,
   waitingDrawing,
 } from "./drawingOutbox";
 import {
+  hasRestToSend,
   keepPhoto,
   loadDrawingPhotos,
   phonePhotoUri,
@@ -568,7 +572,7 @@ export function useDrawingsOf(
     [baseUrl, ended, fetchFn, key, owner, publicId, token],
   );
 
-  const choose = useCallback(
+  const chooseNow = useCallback(
     async (runKey: string, choice: DrawingChoice): Promise<Chosen | null> => {
       if (token === null || owner === null || baseUrl === null) {
         return null;
@@ -580,6 +584,12 @@ export function useDrawingsOf(
       // a run hidden (TASK-705). Not with nothing there: the file may be full.
       const before = keptDrawing(owner, runKey);
       const inPlace = before !== null && keepForDrawing(mine);
+      if (before === null) {
+        // With nothing there, what goes after it: a photo to take off would be
+        // forgotten with the app closed now, and still seen. As one the API
+        // has, it shows the run to nobody else whatever becomes of this one.
+        keepForRest(mine, { id: null });
+      }
       if (!isSeen(choice.visibility)) {
         // Whatever its answer, the API may take it and let the photos go.
         sendAllAgain(owner, runKey);
@@ -591,13 +601,25 @@ export function useDrawingsOf(
       if (outcome.kind === "ok") {
         const kept = choiceOfDrawing(outcome.value);
         if (!isLatest()) {
-          // Another was chosen since: the photos, the order and the entry are
-          // that one's to send, as it finds them (TASK-705).
+          // Another was chosen since: the photos and the order are that one's
+          // to send, as it finds them (TASK-705). It may not know of the entry.
+          await sendEntry(baseUrl, token, outcome.value.id, choice, { fetchFn, key });
           return { kind: "saved", drawing: outcome.value };
         }
         // The API has this choice: an older one still waiting on the phone
-        // would undo it when it is sent (TASK-252).
-        forgetForDrawing(owner, runKey);
+        // would undo it when it is sent (TASK-252). With photos to go it stays
+        // there as taken until they went: the app may be closed first.
+        const left = {
+          owner,
+          key: runKey,
+          ...kept,
+          ...(choice.entry === undefined ? {} : { entry: choice.entry }),
+        };
+        const taken = { id: outcome.value.id };
+        const resting = keepForRest(left, taken);
+        if (resting === null) {
+          forgetForDrawing(owner, runKey);
+        }
         mark(token, runKey, isSeen(kept.visibility), kept.title);
         // Then the photos (TASK-208): those the phone has and the API has
         // not, while others see the run, and the places emptied here. A
@@ -626,25 +648,28 @@ export function useDrawingsOf(
         // hidden meanwhile is not to be shown again by this one.
         const keepLeft = () => {
           if (isLatest() && waitingDrawing(owner, runKey) === null) {
-            keepForDrawing(
-              {
-                owner,
-                key: runKey,
-                ...kept,
-                ...(choice.entry === undefined ? {} : { entry: choice.entry }),
-              },
-              { id: outcome.value.id },
-            );
+            keepForDrawing(left, taken);
           }
         };
         // Then where the map stands among them (TASK-348), once they went.
         const order =
           photos === "done"
-            ? await syncOrder(baseUrl, token, owner, runKey, kept.visibility, {
-                fetchFn,
-                key,
-              })
+            ? await syncOrder(
+                baseUrl,
+                token,
+                owner,
+                runKey,
+                kept.visibility,
+                { fetchFn, key },
+                isLatest,
+              )
             : photos;
+        if (
+          resting !== null &&
+          (order === "not_seen" || (order === "done" && !hasRestToSend(owner, runKey)))
+        ) {
+          dropForDrawing(resting);
+        }
         if (order === "not_seen") {
           sendAllAgain(owner, runKey);
         } else if (order !== "done") {
@@ -709,20 +734,51 @@ export function useDrawingsOf(
           return { kind: "waiting" };
         }
       } else if (
+        choice.visibility === "only_me" &&
+        before?.visibility !== "only_me" &&
+        outcome.kind === "api_error" &&
+        outcome.code === "invalid_request"
+      ) {
+        // For its texts or a tag: the run is to be hidden all the same, and the
+        // next round does so without them (drawingOutbox.ts, `insteadOf`).
+        if (inPlace || keepForDrawing(mine)) {
+          mark(token, runKey, false, choice.title);
+          return { kind: "waiting" };
+        }
+      } else if (
         before !== null &&
-        before.visibility !== "everyone" &&
-        seenBy(choice.visibility) >= seenBy(before.visibility)
+        (before.taken !== undefined ||
+          (before.visibility !== "everyone" &&
+            seenBy(choice.visibility) >= seenBy(before.visibility)))
       ) {
         // Refused, for its title or a tag: the run is still to be hidden, or
         // narrowed. Not after one that fewer were to see: that would open it.
+        // One the API has shows it to nobody else, and carries its photos.
         keepForDrawing(before, before.taken);
       } else {
-        // Refused, and told so: the older choice does not go behind it.
+        // Refused, and told so: the older choice does not go behind it, but a
+        // photo taken off still does.
         forgetForDrawing(owner, runKey);
+        keepForRest(mine, { id: null });
       }
       return failed;
     },
     [baseUrl, endSession, ended, fetchFn, key, mark, owner, token],
+  );
+
+  const choose = useCallback(
+    async (runKey: string, choice: DrawingChoice): Promise<Chosen | null> => {
+      if (owner === null) {
+        return null;
+      }
+      const sent = sendingFromForm(owner, runKey);
+      try {
+        return await chooseNow(runKey, choice);
+      } finally {
+        sent();
+      }
+    },
+    [chooseNow, owner],
   );
 
   const photoSource = useCallback(

@@ -14,7 +14,7 @@ import type { AccountState } from "../account/useAccount";
 import { isFeedPage } from "../api/feed";
 import { MessagesContext, type MessagesDoor } from "../messages/messagesDoor";
 import { FollowsContext } from "../social/followsDoor";
-import { loadPhotoPostOutbox } from "../social/photoPostOutbox";
+import { loadPhotoPostOutbox, PHOTO_POST_OUTBOX_FILE } from "../social/photoPostOutbox";
 import { shownPost } from "./feedPosts";
 import { PhotoFeedPost, photoPages } from "./PhotoFeedPost";
 import { PhotoPostSettings } from "./PhotoPostSettings";
@@ -179,6 +179,60 @@ test("the owner's settings find the post by its id, «Save» sends the change", 
     visibility: "followers",
   });
   expect(loadPhotoPostOutbox()).toEqual([]);
+});
+
+test("opened again on an old post, the settings show the post as it is now", async () => {
+  const [, published] = myPhotoPosts.photo_posts;
+  // The page still has it for everyone; it was narrowed since (TASK-705).
+  const post = { ...examplePost(), id: published.id };
+  const narrowed = { ...published, title: "Lake", visibility: "followers" };
+  const waiting = { title: "Pond", description: null, tags: [] };
+  for (const [here, title] of [
+    // Nothing waits; the API has the choice and a photo waits; a change waits.
+    [null, "Lake"],
+    [{ ...waiting, visibility: "everyone", taken: true }, "Lake"],
+    [{ ...waiting, visibility: "followers", taken: false }, "Pond"],
+  ] as const) {
+    files.clear();
+    if (here !== null) {
+      const { taken, ...choice } = here;
+      const item = {
+        owner: signedIn.user.id,
+        key: published.key,
+        choice,
+        photos: [],
+        removed: [],
+        order: null,
+        ...(taken ? { taken } : {}),
+      };
+      files.set(`file:///documents/${PHOTO_POST_OUTBOX_FILE}`, JSON.stringify([item]));
+    }
+    // The list is answered, and no change goes: as it opens.
+    const fetchFn = jest.fn(async (_url: string, init?: RequestInit) => {
+      if ((init?.method ?? "GET") !== "GET") {
+        throw new TypeError("Network request failed");
+      }
+      return Response.json({ photo_posts: [narrowed] });
+    });
+    const { unmount } = await render(
+      around(
+        <PhotoPostSettings
+          post={shownPost(post)}
+          onSaved={() => {}}
+          onDeleted={() => {}}
+          fetchFn={fetchFn as unknown as typeof fetch}
+          apiKey={null}
+        />,
+      ),
+    );
+    await act(async () => {});
+    expect(screen.getByLabelText("Title").props.value).toBe(title);
+    expect(screen.getByRole("radio", { name: "Followers" })).toBeChecked();
+    // «Save» after another change does not open it again.
+    await fireEvent.press(screen.getByTestId("photo-post-save"));
+    expect(loadPhotoPostOutbox()[0].choice.visibility).toBe("followers");
+    await unmount();
+  }
 });
 
 test("«Delete» asks first, then deletes the post on the API", async () => {

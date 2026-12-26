@@ -8,9 +8,11 @@ import { toDrawingOf, type Waiting } from "../activities/outbox";
 import { nextTurn } from "./drawingCounts";
 import {
   DRAWING_OUTBOX_FILE,
+  type DrawingKept,
   dropForDrawing,
   forgetForDrawing,
   keepForDrawing,
+  keptDrawing,
   loadDrawingOutbox,
   MAX_DRAWINGS_WAITING,
   onDrawingsPublished,
@@ -20,6 +22,7 @@ import {
 } from "./drawingOutbox";
 import { keepOrder } from "./drawingOrder";
 import { keepPhoto, loadDrawingPhotos, removePhoto } from "./drawingPhotos";
+import { keepOutfit } from "./outfit/outfitKept";
 
 // The phone's documents folder, in memory.
 jest.mock("expo-file-system", () => {
@@ -86,13 +89,26 @@ test("only the latest choice for a run waits, for its account", () => {
   expect(waitingDrawing(1, "b")).toBeNull();
 });
 
+/** The item in the file for the run `key`, with its mark and its stamp. */
+function kept(key: string): DrawingKept {
+  const item = keptDrawing(1, key);
+  if (item === null) {
+    throw new Error(`nothing kept for ${key}`);
+  }
+  return item;
+}
+
 test("a choice leaves the file only if no newer one took its place", () => {
   keepForDrawing(HEART);
-  dropForDrawing({ ...HEART, visibility: "only_me" });
+  const first = kept("a");
+  keepForDrawing({ ...HEART, visibility: "only_me" });
+  dropForDrawing(first);
+  expect(loadDrawingOutbox()).toEqual([{ ...HEART, visibility: "only_me" }]);
+  // Made again, it is not the first (TASK-705).
+  keepForDrawing(HEART);
+  dropForDrawing(first);
   expect(loadDrawingOutbox()).toEqual([HEART]);
-  dropForDrawing({ ...HEART, tags: [] });
-  expect(loadDrawingOutbox()).toEqual([HEART]);
-  dropForDrawing(HEART);
+  dropForDrawing(kept("a"));
   expect(files.has(URI)).toBe(false);
 });
 
@@ -522,7 +538,7 @@ describe("what is not a «no» of the API (TASK-705)", () => {
     keepPhoto(1, "a", 1, "AAAA");
     await send(answers(OK, LATER[1]));
     keepForDrawing(B);
-    dropForDrawing(B);
+    dropForDrawing(kept("b"));
     const again = answers(OK);
     await send(again);
     expect(paths(again)).toEqual(["a/drawing/photos/1"]);
@@ -819,6 +835,44 @@ describe("a choice made while others go (TASK-705)", () => {
       // One taken off meanwhile does not come back.
       expect(calls).not.toContain("PUT a/drawing/photos/2");
     }
+  });
+
+  test("chosen, changed and chosen again while one answer is slow, it is not the first", async () => {
+    for (const visibility of ["only_me", "followers"] as const) {
+      const again = { ...HEART, visibility };
+      keepForDrawing(again);
+      let first = true;
+      const calls = await sendWhile(() => {
+        if (first) {
+          first = false;
+          // «Everyone» taken from the form, then this one kept, the API away.
+          forgetForDrawing(1, "a");
+          keepForDrawing(again);
+        }
+      });
+      expect(drawings(calls)).toEqual([
+        `PUT a/drawing ${visibility}`,
+        `PUT a/drawing ${visibility}`,
+      ]);
+      expect(loadDrawingOutbox()).toEqual([]);
+    }
+  });
+
+  test("items tagged during the last call of a round still go", async () => {
+    keepForDrawing(HEART, { id: myDrawing.id });
+    keepOrder(1, "a", ["photo:1", "drawing"]);
+    keepPhoto(1, "a", 1, "AAAA");
+    await sendWhile(({ path }) => {
+      if (path === "PUT a/drawing/order") {
+        keepOutfit(1, "a", 1, []);
+      }
+    });
+    expect(loadDrawingOutbox()).toEqual([HEART]);
+    const calls = await sendWhile(({ path }) =>
+      path.endsWith("/tags") ? Response.json({ tags: [] }) : undefined,
+    );
+    expect(calls.map(({ path }) => path)).toEqual(["PUT a/drawing/photos/1/tags"]);
+    expect(loadDrawingOutbox()).toEqual([]);
   });
 
   test("a photo taken off during the last call of a round still goes", async () => {

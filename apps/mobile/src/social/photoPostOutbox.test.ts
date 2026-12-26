@@ -619,4 +619,22 @@ describe("a post the API has is not sent whole again (TASK-705)", () => {
     expect(waitingPost(1, KEY)?.refused?.message).toBe(taken);
     expect(await sendWhile(() => {})).toEqual([]);
   });
+
+  test("a pasted tab, or a tag of an account since deleted, stops no post", async () => {
+    const bodies: { title: string; tags: string[] }[] = [];
+    const fetchFn = jest.fn(async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body));
+      bodies.push(body);
+      return body.tags.length > 0
+        ? said(422, "invalid_request")
+        : Response.json(myPhotoPost);
+    }) as unknown as typeof fetch;
+    keep(KEY, { ...CHOICE, title: "Lake\tmorning", tags: ["gone-id"] as never[] });
+    await sendWaitingPhotoPosts(API, "token", 1, { fetchFn });
+    expect(bodies.map(({ title, tags }) => [title, tags])).toEqual([
+      ["Lake morning", ["gone-id"]],
+      ["Lake morning", []],
+    ]);
+    expect(loadPhotoPostOutbox()).toEqual([]);
+  });
 });

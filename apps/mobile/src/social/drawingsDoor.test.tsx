@@ -9,6 +9,7 @@ import type { Account } from "../account/useAccount";
 import { type DrawingChoice, NOT_CHOSEN } from "../api/drawings";
 import {
   keepForDrawing,
+  keptDrawing,
   loadDrawingOutbox,
   sendWaitingDrawings,
 } from "./drawingOutbox";
@@ -115,7 +116,8 @@ test("a choice the API refuses takes the older one out of the file too", async (
     await door.current.choose("a", ON);
   });
   await act(async () => {
-    expect(await door.current.choose("a", OFF)).toMatchObject({ kind: "failed" });
+    const chosen = await door.current.choose("a", { ...ON, title: "Star" });
+    expect(chosen).toMatchObject({ kind: "failed" });
   });
   expect(loadDrawingOutbox()).toEqual([]);
 });
@@ -548,14 +550,12 @@ describe("a run hidden stays hidden (TASK-705)", () => {
     expect(loadDrawingOutbox()).toEqual([{ ...RUN, ...OFF }]);
   });
 
-  test("nor the narrowing that waits, but after one that fewer were to see", async () => {
+  test("nor the narrowing that waits", async () => {
     const no = { status: 422, body: apiError("invalid_request", "A tag is gone.") };
     const followers = { ...ON, visibility: "followers" as const };
     for (const [chosen, left] of [
       [{ ...followers, title: "New" }, [{ ...RUN, ...followers }]],
       [{ ...ON, title: "New" }, [{ ...RUN, ...followers }]],
-      // Hidden on the API already: the one that waits would open it.
-      [OFF, []],
     ] as const) {
       files.clear();
       keepForDrawing({ ...RUN, ...followers });
@@ -586,5 +586,116 @@ describe("a run hidden stays hidden (TASK-705)", () => {
     });
     expect(String(fetchFn.mock.calls[2][0])).toContain("/photos/2");
     expect(loadDrawingPhotos()).toEqual([]);
+  });
+
+  test("«Only me» refused is kept, and the round hides the run without its tag", async () => {
+    const no = { status: 422, body: apiError("invalid_request", "A tag is gone.") };
+    const ada = { public_id: "gone-id", username: "ada" };
+    const hide = { ...OFF, tags: [ada] };
+    for (const before of [null, { ...ON, visibility: "followers" as const }]) {
+      files.clear();
+      if (before !== null) {
+        keepForDrawing({ ...RUN, ...before });
+      }
+      const door = await doorTo(answers(no));
+      await act(async () => {
+        expect(await door.current.choose("a", hide)).toEqual({ kind: "waiting" });
+      });
+      expect(loadDrawingOutbox()).toEqual([{ ...RUN, ...hide }]);
+      const fetchFn = answers(no, HIDDEN);
+      await sendWaitingDrawings(URL, signedIn.token, OWNER, options(fetchFn));
+      expect(JSON.parse(String(fetchFn.mock.calls[1][1]?.body))).toMatchObject({
+        visibility: "only_me",
+        tags: [],
+      });
+      expect(loadDrawingOutbox()).toEqual([]);
+    }
+  });
+
+  test("with a photo to send or to take off, the file has the run until it went", async () => {
+    // Each its own run: these choices never end, as with the app closed.
+    let n = 0;
+    for (const change of [
+      (key: string) => removePhoto(OWNER, key, 1),
+      (key: string) => keepPhoto(OWNER, key, 1, "AAAA"),
+    ]) {
+      for (const answered of [0, 1]) {
+        files.clear();
+        n += 1;
+        const key = `closed-${n}`;
+        change(key);
+        const { calls, fetchFn } = slow();
+        const door = await doorTo(fetchFn);
+        await act(async () => {
+          void door.current.choose(key, ON);
+          if (answered === 1) {
+            calls[0].answer(taken(SAVED));
+            await waitFor(() => expect(calls).toHaveLength(2));
+          }
+        });
+        // As one the API has: the next round sends the photo alone, and shows
+        // the run to nobody else.
+        expect(keptDrawing(OWNER, key)).toMatchObject({
+          visibility: "everyone",
+          taken: { id: answered === 1 ? myDrawing.id : null },
+        });
+      }
+    }
+  });
+
+  test("a photo taken off goes though a later change was refused, or the session was over", async () => {
+    for (const reply of [
+      { status: 422, body: apiError("invalid_request") },
+      { status: 401, body: apiError("session_expired") },
+    ]) {
+      files.clear();
+      removePhoto(OWNER, "a", 1);
+      const door = await doorTo(answers(reply));
+      await act(async () => {
+        const chosen = await door.current.choose("a", { ...ON, title: "Star" });
+        expect(chosen).toMatchObject({ kind: "failed" });
+      });
+      // The photo alone: nothing of the change that failed.
+      const next = answers({ status: 204 });
+      await sendWaitingDrawings(URL, signedIn.token, OWNER, options(next));
+      expect(next.mock.calls.map(([, init]) => init?.method)).toEqual(["DELETE"]);
+      expect(loadDrawingOutbox()).toEqual([]);
+    }
+  });
+
+  test("a round beside the form leaves it the photos it is sending", async () => {
+    keepPhoto(OWNER, "a", 1, "AAAA");
+    const { calls, fetchFn } = slow();
+    const door = await doorTo(fetchFn);
+    await act(async () => {
+      const chosen = door.current.choose("a", ON);
+      calls[0].answer(taken(SAVED));
+      await waitFor(() => expect(calls).toHaveLength(2));
+      const beside = answers();
+      await sendWaitingDrawings(URL, signedIn.token, OWNER, options(beside));
+      expect(beside).not.toHaveBeenCalled();
+      calls[1].answer(taken(SAVED));
+      await chosen;
+    });
+    expect(loadDrawingOutbox()).toEqual([]);
+  });
+
+  test("the entry of a choice answered late still goes", async () => {
+    const { calls, fetchFn } = slow();
+    const door = await doorTo(fetchFn);
+    await act(async () => {
+      const entry = { contest: "the-contest", entered: true };
+      const old = door.current.choose("a", { ...ON, entry });
+      const late = door.current.choose("a", { ...ON, title: "Star" });
+      calls[1].answer(taken(SAVED));
+      await late;
+      calls[0].answer(taken(SAVED));
+      await waitFor(() => expect(calls).toHaveLength(3));
+      calls[2].answer(new Response(null, { status: 204 }));
+      await old;
+    });
+    expect(String(fetchFn.mock.calls[2][0])).toContain(
+      "/contests/the-contest/entries/",
+    );
   });
 });

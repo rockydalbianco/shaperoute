@@ -35,6 +35,7 @@ import { buttonGlass } from "../ui/buttonGlass";
 import { Cascade } from "../ui/Cascade";
 import { IslandLayer } from "../ui/IslandLayer";
 import { useGlassSheet } from "../ui/SheetGlass";
+import { askChoices } from "../ui/askChoices";
 import { SheetModal } from "../ui/SheetModal";
 import { useGlassMode } from "../ui/useGlassMode";
 import { useBlockedNow } from "./blockedNow";
@@ -200,7 +201,8 @@ export function CommentsSheet({ visible, comments, onClose }: SheetProps) {
     if (actions.length === 1 && actions[0] === "delete") {
       askDelete(comment);
     } else if (actions.length > 0) {
-      Alert.alert(t("Report or block"), undefined, [
+      // Up to four choices, more than Android's alert shows (TASK-720).
+      askChoices(t("Report or block"), undefined, [
         ...actions.map((action) => ({
           text: actionLabel(comment, action),
           style: action === "report" ? ("default" as const) : ("destructive" as const),

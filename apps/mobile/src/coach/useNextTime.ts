@@ -14,18 +14,16 @@ import { nextTimeTip } from "./nextTime";
 import type { Tip } from "./rules";
 
 /**
- * The «Next time» tip of a workout just ended (TASK-491 part C): the
- * account's workouts from the API with this one added, and the phone's
- * plans when it has them. Signed out, nothing is asked and there is none;
- * while the API answers, or when it does not, none either.
+ * What the account did at the gym in the last weeks, as the API has it, for
+ * the end of a workout: «Next time», and how it went against the last one of
+ * its plan (TASK-664). Signed out, nothing is asked and it is null; while
+ * the API answers, or when it does not, null too.
  */
-export function useNextTime(
-  workout: Workout,
+export function useGymWeeks(
   fetchersOf: (apiUrl: string, token: string) => CoachFetchers = apiFetchers,
-): Tip | null {
+): CoachRaw | null {
   const { apiUrl, account } = useFollowsDoor();
   const owner = useActivitiesDoor().owner ?? null;
-  const plans = useKeptPlans();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
   const asked =
@@ -33,7 +31,6 @@ export function useNextTime(
       ? `${apiUrl}|${owner}|${token}`
       : null;
   const [answer, setAnswer] = useState<{ asked: string; raw: CoachRaw } | null>(null);
-  const raw = answer !== null && answer.asked === asked ? answer.raw : null;
 
   useEffect(() => {
     if (apiUrl === null || token === null || asked === null) {
@@ -57,6 +54,16 @@ export function useNextTime(
     };
   }, [apiUrl, token, asked, fetchersOf]);
 
+  return answer !== null && answer.asked === asked ? answer.raw : null;
+}
+
+/**
+ * The «Next time» tip of a workout just ended (TASK-491 part C): the
+ * account's workouts of `raw` (useGymWeeks) with this one added, and the
+ * phone's plans when it has them; none without them.
+ */
+export function useNextTime(workout: Workout, raw: CoachRaw | null): Tip | null {
+  const plans = useKeptPlans();
   return useMemo(
     () =>
       raw === null

@@ -6,6 +6,7 @@ import type {
 import { SKI_RATING_MAX } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { notNow } from "./notNow";
 import { type SkiDaySent, UNKNOWN_DAY } from "./skiDays";
 
 /**
@@ -81,7 +82,8 @@ export function notesSentOf(outcome: AccountOutcome<unknown>): SkiDaySent {
   if (
     outcome.kind === "api_error" &&
     (outcome.code === "invalid_request" ||
-      (outcome.code === "http_error" && outcome.message !== UNKNOWN_DAY))
+      (outcome.code === "http_error" && outcome.message !== UNKNOWN_DAY)) &&
+    notNow(outcome) === null
   ) {
     return "refused";
   }

@@ -9,7 +9,8 @@ import type { ActivityRequest } from "../api/activities";
 import { NO_BODY } from "../body/bodyProfile";
 import { activeKcal } from "../body/energy";
 import { useActivitiesOf } from "./activitiesDoor";
-import { keepWaiting, type Waiting } from "./outbox";
+import { keepWaiting, loadOutbox, type Waiting } from "./outbox";
+import { MAX_SENT_FIXES } from "./recordedRun";
 
 // The figures of a post (TASK-410 part C): once the API has taken a run,
 // the door sends its profile and its calories, counted on this phone.
@@ -150,4 +151,44 @@ test("a run the API did not take sends no figures", async () => {
   await door(fetchFn);
   await waitFor(() => expect(calls.some((c) => c.method === "PUT")).toBe(true));
   expect(calls.some((c) => c.path.endsWith("/stats"))).toBe(false);
+});
+
+test("a run longer than the API takes goes thinned; the phone keeps it whole", async () => {
+  // A ride of 20,001 fixes (TASK-701): one more than the API takes.
+  const first = (request as ActivityRequest).track[0];
+  const track = Array.from({ length: MAX_SENT_FIXES + 1 }, (_, i) => ({
+    ...first,
+    point: [first.point[0] + i * 1e-5, first.point[1]] as [number, number],
+    time_ms: first.time_ms + i * 1000,
+  }));
+  keepWaiting({
+    id: "a",
+    owner: OWNER,
+    request: { ...(request as ActivityRequest), track, pauses: [] },
+  } as Waiting);
+  // The API answers only when the test says so.
+  let answer: () => void = () => {};
+  const answered = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  const { fetchFn: plain, calls } = api();
+  const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+    const response = plain(url, init);
+    if (init?.method === "PUT" && !url.endsWith("/stats")) {
+      await answered;
+    }
+    return response;
+  });
+  await door(fetchFn);
+  await waitFor(() => expect(calls.some((c) => c.method === "PUT")).toBe(true));
+  const put = calls.find((c) => c.method === "PUT")?.body as ActivityRequest;
+  expect(put.track).toHaveLength(MAX_SENT_FIXES);
+  expect(put.track[0]).toEqual(track[0]);
+  expect(put.track[put.track.length - 1]).toEqual(track[track.length - 1]);
+  // Until the API answers, the file on the phone holds the whole ride.
+  expect(loadOutbox().find((run) => run.id === "a")?.request.track).toHaveLength(
+    MAX_SENT_FIXES + 1,
+  );
+  answer();
+  await waitFor(() => expect(loadOutbox().some((run) => run.id === "a")).toBe(false));
 });

@@ -1,4 +1,5 @@
 import { sessionEnded } from "../account/messages";
+import { notNow } from "../api/notNow";
 import { sendToStrava, worthAgain } from "../api/strava";
 import { keptList } from "../storage/keptList";
 
@@ -97,15 +98,19 @@ export async function sendWaitingToStrava(
     if (sessionEnded(outcome)) {
       return "session_ended";
     }
-    if (!worthAgain(outcome)) {
-      dropForStrava(owner, run.key);
-      continue;
-    }
-    if (outcome.kind === "ok") {
+    if (outcome.kind === "ok" && worthAgain(outcome)) {
       // Strava is reading it: the others may go meanwhile.
       continue;
     }
-    break;
+    const waits = notNow(outcome);
+    if (waits === "all_wait" || worthAgain(outcome)) {
+      break;
+    }
+    if (waits === "this_waits") {
+      // Not a «no» (an API without the route yet): it alone waits.
+      continue;
+    }
+    dropForStrava(owner, run.key);
   }
   return "done";
 }

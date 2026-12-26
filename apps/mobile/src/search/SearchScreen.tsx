@@ -15,6 +15,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
+import { searchable } from "../api/people";
 import type { SamplePost } from "../feed/sampleFeed";
 import { t, tLater } from "../i18n";
 import { useDrawingsDoor } from "../social/drawingsDoor";
@@ -274,6 +275,7 @@ function SearchPage({ onClose, onOpenExample }: Omit<Props, "visible">) {
       </ScrollView>
       {tab === "people" ? (
         <PeopleList
+          typed={typed}
           shown={search.people}
           onPick={pickPerson}
           onLogIn={() => {
@@ -336,12 +338,16 @@ function SearchPage({ onClose, onOpenExample }: Omit<Props, "visible">) {
   );
 }
 
-/** The members found in the tab «People». */
+/** The members found in the tab «People». Before that, what «Find friends»
+ * says (`../social/PeopleSearch`): the page was blank until then (TASK-680). */
 function PeopleList({
+  typed,
   shown,
   onPick,
   onLogIn,
 }: {
+  /** What is in the field now, before the typing pauses. */
+  typed: string;
   shown: ReturnType<typeof useDrawingSearch>["people"];
   onPick: (person: Person) => void;
   onLogIn: () => void;
@@ -353,10 +359,16 @@ function PeopleList({
       </Pressable>
     );
   }
+  if (!searchable(typed)) {
+    return <Text style={styles.note}>{t("Type at least 2 letters of a name.")}</Text>;
+  }
+  if (shown.kind === "idle" || shown.kind === "loading") {
+    return <Text style={styles.note}>{t("Searching…")}</Text>;
+  }
   if (shown.kind === "failed") {
     return <Text style={styles.note}>{shown.problem}</Text>;
   }
-  if (shown.kind === "ready" && shown.people.length === 0) {
+  if (shown.people.length === 0) {
     return <Text style={styles.note}>{t("Nobody has a name like that.")}</Text>;
   }
   return (
@@ -365,7 +377,7 @@ function PeopleList({
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >
-      {shown.kind === "ready" && <PeopleRows people={shown.people} onPick={onPick} />}
+      <PeopleRows people={shown.people} onPick={onPick} />
     </ScrollView>
   );
 }

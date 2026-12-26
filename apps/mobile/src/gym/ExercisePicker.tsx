@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 
+import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { t } from "../i18n";
 import { appLanguage } from "../i18n/language";
 import type { Language } from "../i18n/languages";
@@ -25,6 +26,9 @@ import { gymStyles } from "./gymStyles";
 import { moveOf } from "./moves";
 import { MuscleMap } from "./MuscleMap";
 import { musclesOf } from "./muscles";
+import { RecentExercisesRow } from "./RecentExercisesRow";
+import { recentOf } from "./recentExercises";
+import { RECENT_EXERCISES_ON } from "./recentExercisesOn";
 import type { Entry } from "./setKinds";
 
 /** The side of the figure on a row of the search. */
@@ -120,16 +124,26 @@ const FoundRow = memo(function FoundRow({
  * macchinari»); typing searches every group, as a list. Each exercise has
  * its figure beside its name and «ⓘ» for its guide (part E, the user's
  * «Omino nell'app»): moving in the grids, still in the search's list,
- * where many show at once (TASK-535 part D).
+ * where many show at once (TASK-535 part D). Over the groups, «Recent»:
+ * what was done in the last four weeks (TASK-653, behind
+ * RECENT_EXERCISES_ON).
  */
 export function ExercisePicker({
   onPick,
   onClose,
+  recentFits,
 }: {
   onPick: (entry: Entry) => void;
   onClose: () => void;
+  /** Which exercises «Recent» may show here; every one when left out. */
+  recentFits?: (entry: Entry) => boolean;
 }) {
   const language = appLanguage();
+  const { owner } = useActivitiesDoor();
+  // Read as the picker opens, not at each letter typed.
+  const [recent] = useState(() =>
+    RECENT_EXERCISES_ON ? recentOf(owner, recentFits) : [],
+  );
   const [search, setSearch] = useState("");
   const [group, setGroup] = useState<GymGroup | null>(null);
   const [own, setOwn] = useState<string | null>(null);
@@ -258,7 +272,14 @@ export function ExercisePicker({
           contentContainerStyle={styles.list}
         >
           {group === null ? (
-            <GroupGrid language={language} onGroup={setGroup} />
+            <>
+              <RecentExercisesRow
+                entries={recent}
+                language={language}
+                onPick={onPick}
+              />
+              <GroupGrid language={language} onGroup={setGroup} />
+            </>
           ) : (
             <MachineGrid
               group={group}

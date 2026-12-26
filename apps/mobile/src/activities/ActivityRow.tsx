@@ -16,6 +16,7 @@ import { isPoolSwimRun, PoolTile } from "../pool/PoolTile";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
+import { ActivityDrawing } from "./ActivityDrawing";
 import { ActivityMenu } from "./ActivityMenu";
 import { ActivityPostChoice } from "./ActivityPost";
 import {
@@ -25,7 +26,6 @@ import {
   startedLabel,
   whereAndWhat,
 } from "./activityText";
-import { RunDrawing } from "./RunDrawing";
 import { isTrackless } from "./snow";
 
 /** The side of a run's drawing in the list. */
@@ -45,7 +45,8 @@ type Props = {
 };
 
 /**
- * A run in the list of «My activities» (TASK-172): its drawing, and beside
+ * A run in the list of «My activities» (TASK-172): its drawing, on the map
+ * of where it was (TASK-670, `ActivityDrawing`), and beside
  * it the title of its post when it has one, with the day and the time
  * under it (TASK-456), else the day and the time alone; then where it was
  * and what it drew, how far and how fast. A tap opens it on the map. A
@@ -133,13 +134,8 @@ export function ActivityRow({
         ) : indoor ? (
           <IndoorTile activity={activity.activity} width={DRAWING} height={DRAWING} />
         ) : (
-          <RunDrawing
-            route={activity.route_preview}
-            track={activity.track_preview}
-            width={DRAWING}
-            height={DRAWING}
-            rotationDeg={activity.rotation_deg}
-          />
+          // On the map of where it was, once the row is on screen (TASK-670).
+          <ActivityDrawing activity={activity} size={DRAWING} />
         )}
         <View style={styles.words}>
           <Text style={styles.heading} numberOfLines={1} testID="activity-heading">

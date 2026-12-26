@@ -37,6 +37,13 @@ final class WatchSportsTests: XCTestCase {
         XCTAssertFalse(try WatchSports.offered().contains(swim))
     }
 
+    func testTheFieldSportsAreOfferedWithTheirMatch() throws {
+        // TASK-552 part F6: each opens the page of its match; golf waits.
+        let offered = Set(try WatchSports.offered().map(\.activity))
+        let match = WatchMatchSport.allCases.filter { offered.contains($0.rawValue) }
+        XCTAssertEqual(match, [.football, .futsal, .basketball, .tennis, .padel])
+    }
+
     func testAnotherVersionIsRefused() {
         let data = Data(#"{"version":2,"sports":[]}"#.utf8)
         XCTAssertThrowsError(try WatchSports.read(data))

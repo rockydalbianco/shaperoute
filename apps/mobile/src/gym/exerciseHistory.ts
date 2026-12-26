@@ -130,6 +130,12 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+/** The sets that make a point or a record: all but the warm-up ones
+ * (TASK-623 part B, ADR-0484), as gym_history._counted. */
+function counted(sets: readonly GymSet[]): GymSet[] {
+  return sets.filter((set) => set.warmup !== true);
+}
+
 /** What `set` gives to the record `kind`; 0 for nothing. */
 function recordValue(kind: GymHistoryRecordKind, set: GymSet): number {
   switch (kind) {
@@ -171,16 +177,14 @@ function recordsWith(
       }
     };
     for (const workout of workouts) {
+      const sets = counted(workout.sets);
       if (kind === "best_volume_kg") {
         offer(
-          workout.sets.reduce(
-            (sum, set) => sum + (set.load_kg ?? 0) * (set.reps ?? 0),
-            0,
-          ),
+          sets.reduce((sum, set) => sum + (set.load_kg ?? 0) * (set.reps ?? 0), 0),
           workout,
         );
       } else {
-        for (const set of workout.sets) {
+        for (const set of sets) {
           offer(recordValue(kind, set), workout, set);
         }
       }
@@ -196,7 +200,8 @@ export type WaitingWorkout = { key: string; request: GymSessionRequest };
 
 /**
  * `history` with the workouts of `waiting` that have the exercise and that
- * the API has not yet: their points, their records, first in the list. The
+ * the API has not yet: their points, their records, first in the list. A
+ * warm-up set is in the list and makes neither a point nor a record. The
  * page the API gave and its `next` stay as they were.
  */
 export function withWaiting(
@@ -232,13 +237,13 @@ export function withWaiting(
       own.flatMap((w) => w.sets),
     );
   const added: GymHistoryWorkout[] = own.map((workout) => {
-    const best = bestOf(workout.sets, measure);
+    const best = bestOf(counted(workout.sets), measure);
     return best === null ? workout : { ...workout, value: round2(best.value) };
   });
   const points: GymHistoryPoint[] = [
     ...history.points,
     ...added.flatMap((workout) => {
-      const best = bestOf(workout.sets, measure);
+      const best = bestOf(counted(workout.sets), measure);
       return best === null
         ? []
         : [

@@ -224,11 +224,11 @@ test("their energy is the Compendium's, whatever the speed", () => {
   }
 });
 
-test("the watch does not offer them until a build knows them", () => {
+test("the watch offers them since part F6, golf not yet", () => {
   for (const { activity } of FIELD) {
     const watch = WATCH_SPORTS.find((sport) => sport.activity === activity);
     expect(watch).toMatchObject({
-      onWatch: false,
+      onWatch: activity !== "golf",
       gps: true,
       guided: false,
       onWater: false,

@@ -65,21 +65,34 @@ function api(remote: GymPlan[]) {
   });
 }
 
-async function shown(
-  signedIn: boolean,
-  fetchFn: jest.Mock,
-  onLogIn = jest.fn(),
-  open = jest.fn(),
-) {
-  await render(
+type PageProps = {
+  fetchFn: jest.Mock;
+  /** The session open; null: nobody signed in. */
+  token?: string | null;
+  /** How many activities the account has: one more, and the month is read
+   * again. */
+  total?: number;
+  onLogIn?: () => void;
+  open?: jest.Mock;
+};
+
+function Page({
+  fetchFn,
+  token = session.token,
+  total = 3,
+  onLogIn = () => {},
+  open,
+}: PageProps) {
+  return (
     <FollowsContext.Provider
       value={
         {
           apiUrl: "http://api",
           account: {
-            state: signedIn
-              ? { status: "signedIn", session: session as Session }
-              : { status: "signedOut" },
+            state:
+              token !== null
+                ? { status: "signedIn", session: { ...(session as Session), token } }
+                : { status: "signedOut" },
             sessionEnded: () => {},
           },
           openProfile: () => {},
@@ -89,8 +102,8 @@ async function shown(
       <ActivitiesContext.Provider
         value={
           {
-            owner: signedIn ? OWNER : null,
-            total: 3,
+            owner: token !== null ? OWNER : null,
+            total,
             list: [],
           } as unknown as ActivitiesDoor
         }
@@ -102,15 +115,30 @@ async function shown(
           />
         </DrawingsContext.Provider>
       </ActivitiesContext.Provider>
-    </FollowsContext.Provider>,
+    </FollowsContext.Provider>
+  );
+}
+
+async function shown(
+  signedIn: boolean,
+  fetchFn: jest.Mock,
+  onLogIn = jest.fn(),
+  open = jest.fn(),
+) {
+  const token = signedIn ? session.token : null;
+  const page = await render(
+    <Page fetchFn={fetchFn} token={token} onLogIn={onLogIn} open={open} />,
   );
   await act(async () => {});
+  return page;
 }
 
 beforeEach(() => {
   files.clear();
   forgetPlans();
 });
+
+afterEach(() => jest.useRealTimers());
 
 test("the workouts of the month, the latest first", () => {
   const ids = workoutsOf(calendar as GymCalendar).map((workout) => workout.id);
@@ -234,4 +262,115 @@ test("a workout done with a post opens it; one without is words only (TASK-542)"
     "accessibilityRole",
     "text",
   );
+});
+
+// A gym with no signal (TASK-680): the month read last stays; when none was
+// read, the page says why, and does not look like a month without workouts.
+
+const TIMES = `${calendar.count} times`;
+const NO_SIGNAL = /^No connection\. Check the network and try again\./;
+
+/** The API of a phone that has a signal, or not. */
+function inTheGym(signal: boolean) {
+  const phone = { signal, months: 0 };
+  const online = api([]);
+  const fetchFn = jest.fn(async (url: string) => {
+    if (String(url).includes("/me/gym-calendar")) {
+      phone.months += 1;
+    }
+    if (!phone.signal) {
+      throw new TypeError("Network request failed");
+    }
+    return online(url);
+  });
+  return { phone, fetchFn };
+}
+
+test("no month read yet: why, and «Try again», which asks again", async () => {
+  const { phone, fetchFn } = inTheGym(false);
+  await shown(true, fetchFn);
+  expect(await screen.findByText(NO_SIGNAL)).toBeOnTheScreen();
+  expect(screen.queryByText("0 times")).toBeNull();
+  expect(phone.months).toBe(1);
+
+  // Still no signal: asked, and said again.
+  await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByText(NO_SIGNAL)).toBeOnTheScreen();
+  expect(phone.months).toBe(2);
+
+  phone.signal = true;
+  await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByText(TIMES)).toBeOnTheScreen();
+  expect(screen.queryByText(NO_SIGNAL)).toBeNull();
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});
+
+test("while the month is on its way the page says so", async () => {
+  let come: () => void = () => {};
+  const waits = new Promise<void>((resolve) => {
+    come = resolve;
+  });
+  const online = api([]);
+  const fetchFn = jest.fn(async (url: string) => {
+    await waits;
+    return online(url);
+  });
+  await shown(true, fetchFn);
+  expect(screen.getByText("Loading…")).toBeOnTheScreen();
+  await act(async () => come());
+  expect(await screen.findByText(TIMES)).toBeOnTheScreen();
+  expect(screen.queryByText("Loading…")).toBeNull();
+});
+
+test("a later read that fails leaves the month and its workouts", async () => {
+  const { phone, fetchFn } = inTheGym(true);
+  const page = await shown(true, fetchFn);
+  expect(await screen.findByText(TIMES)).toBeOnTheScreen();
+  phone.signal = false;
+  await page.rerender(<Page fetchFn={fetchFn} total={4} />);
+  await act(async () => {});
+  expect(phone.months).toBe(2);
+  expect(screen.getByText(TIMES)).toBeOnTheScreen();
+  for (const workout of workoutsOf(calendar as GymCalendar)) {
+    expect(screen.getByTestId(`training-done-${workout.id}`)).toBeOnTheScreen();
+  }
+  expect(screen.queryByText(NO_SIGNAL)).toBeNull();
+});
+
+test("another account does not see the month of the one before", async () => {
+  const { phone, fetchFn } = inTheGym(true);
+  const page = await shown(true, fetchFn);
+  expect(await screen.findByText(TIMES)).toBeOnTheScreen();
+  phone.signal = false;
+  await page.rerender(<Page fetchFn={fetchFn} token="another" />);
+  expect(screen.queryByText(TIMES)).toBeNull();
+  expect(await screen.findByText(NO_SIGNAL)).toBeOnTheScreen();
+  expect(screen.queryByText(TIMES)).toBeNull();
+});
+
+test("in a new month last month's workouts do not stay in its place", async () => {
+  // Only the clock is the test's: the timers stay real.
+  jest.useFakeTimers({
+    now: new Date(2026, 10, 30, 20),
+    doNotFake: [
+      "nextTick",
+      "queueMicrotask",
+      "requestAnimationFrame",
+      "cancelAnimationFrame",
+      "setImmediate",
+      "clearImmediate",
+      "setInterval",
+      "clearInterval",
+      "setTimeout",
+      "clearTimeout",
+    ],
+  });
+  const { phone, fetchFn } = inTheGym(true);
+  const page = await shown(true, fetchFn);
+  expect(await screen.findByText(TIMES)).toBeOnTheScreen();
+  phone.signal = false;
+  jest.setSystemTime(new Date(2026, 11, 1, 8));
+  await page.rerender(<Page fetchFn={fetchFn} total={4} />);
+  expect(await screen.findByText(NO_SIGNAL)).toBeOnTheScreen();
+  expect(screen.queryByText(TIMES)).toBeNull();
 });

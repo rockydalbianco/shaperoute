@@ -222,6 +222,24 @@ def test_the_limit_is_for_each_client() -> None:
     assert limiter.wait_s("phone") == 40
 
 
+def test_a_hit_given_back_does_not_count() -> None:
+    clock = Clock()
+    limiter = RateLimiter(2, clock=clock)
+    assert limiter.wait_s("phone") == 0
+    clock.now += 20
+    assert limiter.wait_s("phone") == 0
+    # The last one: the first still holds its place until its minute ends.
+    limiter.give_back("phone")
+    assert limiter.wait_s("phone") == 0
+    assert limiter.wait_s("phone") == 40
+    # With none left, or none ever, nothing to give.
+    limiter.give_back("phone")
+    limiter.give_back("phone")
+    limiter.give_back("phone")
+    limiter.give_back("laptop")
+    assert limiter.wait_s("phone") == 0
+
+
 def test_a_limit_of_zero_is_no_limit() -> None:
     client = guarded(Access(posts_per_minute=0))
     assert all(client.post("/thing").status_code == 200 for _ in range(50))

@@ -6,6 +6,10 @@
  * it with packages/shared-types/fixtures/live-view.json.
  *
  * The shapes mirror packages/shared-types/src/liveShare.ts (`LiveView`).
+ *
+ * The link of a safety check-in's warning, `#c.<token>` (TASK-597 part B,
+ * ADR-0463), asks GET /live/checkin instead: the same live, and why the
+ * contacts were warned (`SafetyLiveView` of safetyCheckin.ts).
  */
 
 /** The API that answers the page; only this site may read it (CORS). */
@@ -21,6 +25,8 @@ export const BUSY_EVERY_MS = 30_000;
 export const STALE_MS = 120_000;
 /** What secrets.token_urlsafe(16) gives (live_shares.TOKEN_PATTERN). */
 export const TOKEN_PATTERN = /^[A-Za-z0-9_-]{22}$/;
+/** Before the token of a warning's link (safety_checkins.ALERT_PREFIX). */
+export const ALERT_PREFIX = "c.";
 
 const METRES_PER_MILE = 1609.344;
 const METRES_PER_FOOT = 0.3048;
@@ -55,6 +61,19 @@ export function tokenFromHash(hash) {
 }
 
 /**
+ * What the address asks for: a live, or the one of a safety check-in's
+ * warning; null when there is no token worth asking for.
+ * @param {string} hash location.hash
+ * @returns {{token: string, alert: boolean} | null}
+ */
+export function linkFromHash(hash) {
+  const plain = String(hash ?? "").replace(/^#/, "");
+  const alert = plain.startsWith(ALERT_PREFIX);
+  const token = tokenFromHash(alert ? plain.slice(ALERT_PREFIX.length) : plain);
+  return token === null ? null : { token, alert };
+}
+
+/**
  * The API to ask: always api.getmuw.app, except on the Mac, where
  * `?api=http://127.0.0.1:8000` points a local copy at a local API.
  * @param {{hostname: string, search: string}} location
@@ -71,14 +90,16 @@ export function apiBase(location) {
 }
 
 /**
- * GET /live with the points after `after`.
+ * GET /live with the points after `after`, or GET /live/checkin for the
+ * link of a warning.
  * @param {string} api
  * @param {string} token
  * @param {number} after
+ * @param {boolean} [alert]
  * @returns {string}
  */
-export function viewUrl(api, token, after) {
-  return `${api}/live?t=${encodeURIComponent(token)}&after=${Math.max(0, Math.floor(after))}`;
+export function viewUrl(api, token, after, alert = false) {
+  return `${api}/live${alert ? "/checkin" : ""}?t=${encodeURIComponent(token)}&after=${Math.max(0, Math.floor(after))}`;
 }
 
 /**
@@ -98,6 +119,8 @@ export function emptyState() {
     /** [lat, lon, epoch seconds], every point so far. */
     points: [],
     lastSeq: 0,
+    /** Why the contacts were warned: a SafetyAlert, on a warning's link. */
+    alert: null,
   };
 }
 
@@ -157,7 +180,56 @@ export function applyView(state, view, nowMs) {
       ? state.points.concat(fresh.map((p) => [p[0], p[1], p[2] ?? null]))
       : state.points,
     lastSeq: Number.isInteger(view.last_seq) ? Math.max(state.lastSeq, view.last_seq) : state.lastSeq,
+    alert: state.alert,
   };
+}
+
+/**
+ * The state after an answer of GET /live/checkin. Once the activity is
+ * finished the server gives no position any more, and the ones already here
+ * go too: the contacts had them for the warning only.
+ * @param {ReturnType<typeof emptyState>} state
+ * @param {any} body a SafetyLiveView
+ * @param {number} nowMs
+ */
+export function applyCheckin(state, body, nowMs) {
+  const view = body?.live;
+  if (!view || typeof view.status !== "string") {
+    return state;
+  }
+  const next =
+    view.status === "finished"
+      ? { ...emptyState(), status: "finished", finishedAtMs: timeOf(view.finished_at) }
+      : applyView(state, view, nowMs);
+  const alert = body.alert && typeof body.alert.username === "string" ? body.alert : null;
+  return { ...next, alert };
+}
+
+/**
+ * The lines of a warning's page, above the live, as text keys with what fills
+ * them: why the contacts were warned and what to do, or that the person is
+ * OK. None once the activity is finished: the line under the title says so.
+ * @param {ReturnType<typeof emptyState>} state
+ * @returns {{key: string, name: string, time: number | null}[]}
+ */
+export function alertLinesOf(state) {
+  const alert = state.alert;
+  if (alert === null) {
+    return [];
+  }
+  const line = (key, time) => ({ key, name: alert.username, time: timeOf(time) });
+  if (timeOf(alert.ok_at) !== null) {
+    return [line(alert.ok_by === "arrived" ? "alertArrived" : "alertOk", alert.ok_at)];
+  }
+  if (state.status !== "live" && state.status !== "paused") {
+    return [];
+  }
+  return [
+    alert.reason === "still"
+      ? line("alertStill", alert.still_since ?? alert.back_by)
+      : line("alertLate", alert.back_by),
+    line("alertTodo", null),
+  ];
 }
 
 /**
@@ -223,6 +295,10 @@ export function elapsedS(state, nowMs) {
  * @returns {{badge: "live" | "paused" | null, line: {key: string, n?: number, time?: number} | null}}
  */
 export function statusOf(state, nowMs) {
+  if (timeOf(state.alert?.ok_at) !== null) {
+    // «… is OK» says it all: «Sharing stopped» under it would worry.
+    return { badge: null, line: null };
+  }
   switch (state.status) {
     case "expired":
     case "stopped":
@@ -257,6 +333,10 @@ export function statusOf(state, nowMs) {
  */
 export function kindOf(state) {
   if (state.status === null || state.status === "stopped" || state.status === "expired") {
+    return null;
+  }
+  if (state.alert !== null && state.status === "finished") {
+    // A warning's link once the activity ended: its numbers are gone.
     return null;
   }
   if (state.activity === "gym") {

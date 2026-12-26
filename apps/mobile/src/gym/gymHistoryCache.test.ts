@@ -1,9 +1,12 @@
 import type { GymHistory } from "@shaperoute/shared-types";
 import example from "@shaperoute/shared-types/fixtures/gym-history.json";
 
+import type { WaitingWorkout } from "./exerciseHistory";
 import {
   GYM_HISTORY_FILE,
   keepHistory,
+  keepWorkout,
+  keptHistories,
   keptHistory,
   MAX_KEPT_HISTORIES,
 } from "./gymHistoryCache";
@@ -65,4 +68,66 @@ test("a newer history takes the place of the old, and the oldest go", () => {
 test("a broken file is no history", () => {
   files.set(`file:///documents/${GYM_HISTORY_FILE}`, '[{"owner":1}]');
   expect(keptHistory(1, "bench_press")).toBeNull();
+});
+
+describe("a workout just sent (TASK-653)", () => {
+  function sent(key: string, exercises: string[]): WaitingWorkout {
+    return {
+      key,
+      request: {
+        started_at: "2026-12-20T17:00:00Z",
+        ended_at: "2026-12-20T18:00:00Z",
+        sets: exercises.map((exercise) => ({
+          exercise,
+          kind: "load" as const,
+          reps: 8,
+          load_kg: 60,
+          at_s: 60,
+          live: true,
+        })),
+      },
+    };
+  }
+
+  test("goes first in the history of its exercise, once", () => {
+    keepHistory(1, "bench_press", history);
+    keepWorkout(1, sent("new", ["bench_press", "bench_press"]));
+    keepWorkout(1, sent("new", ["bench_press"]));
+    const kept = keptHistory(1, "bench_press");
+    expect(kept?.workouts.map((workout) => workout.id)).toEqual([
+      "new",
+      ...history.workouts.map((workout) => workout.id),
+    ]);
+    expect(kept?.workouts[0].sets).toHaveLength(2);
+    expect(kept?.workouts_count).toBe(history.workouts_count + 1);
+    expect(keptHistories(2)).toEqual([]);
+  });
+
+  test("an exercise the phone knows nothing of has no history to show from it", () => {
+    keepWorkout(1, sent("new", ["back_squat"]));
+    keepWorkout(1, sent("newer", ["back_squat"]));
+    expect(keptHistory(1, "back_squat")).toBeNull();
+    expect(keptHistories(1).map((one) => one.workouts.length)).toEqual([2]);
+    // The API's answer takes its place, and is shown.
+    keepHistory(1, "back_squat", history);
+    expect(keptHistory(1, "back_squat")).toEqual(history);
+    expect(keptHistories(1)).toEqual([history]);
+  });
+
+  test("its exercises come first, and the most kept stays the same", () => {
+    for (let n = 0; n < MAX_KEPT_HISTORIES; n += 1) {
+      keepHistory(1, `lift_${n}`, history);
+    }
+    keepWorkout(1, sent("new", ["back_squat", "lift_0"]));
+    expect(keptHistories(1)).toHaveLength(MAX_KEPT_HISTORIES);
+    expect(keptHistory(1, "lift_0")?.workouts[0].id).toBe("new");
+    // The one asked for longest ago makes room.
+    expect(keptHistory(1, "lift_1")).toBeNull();
+    expect(keptHistory(1, "lift_2")).not.toBeNull();
+  });
+
+  test("a workout with no exercises writes nothing", () => {
+    keepWorkout(1, sent("new", []));
+    expect(files.size).toBe(0);
+  });
 });

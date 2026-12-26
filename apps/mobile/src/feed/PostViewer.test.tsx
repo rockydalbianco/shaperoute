@@ -91,8 +91,8 @@ function litDot(): number {
 const afterTheWait = () =>
   act(() => new Promise<void>((resolve) => setTimeout(resolve, DOUBLE_TAP_MS + 50)));
 
-test("the switch is off: «Feed» is as before", () => {
-  expect(POST_VIEWER_ON).toBe(false);
+test("the switch is on", () => {
+  expect(POST_VIEWER_ON).toBe(true);
 });
 
 test("opens on the page asked for", async () => {

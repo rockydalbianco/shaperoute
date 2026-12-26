@@ -236,3 +236,54 @@ test("signed out, or not ended: nothing is kept", async () => {
   ).toBe("nothing");
   expect(loadIndoorOutbox()).toEqual([]);
 });
+
+test("an API without the routes yet holds nobody and loses nothing (TASK-705)", async () => {
+  const noRoute: Reply = {
+    status: 404,
+    body: { error: { code: "http_error", message: "Not Found" } },
+  };
+  const taken: Reply = {
+    status: 409,
+    body: {
+      error: { code: "http_error", message: "This key is of a run, not of a match…" },
+    },
+  };
+  // The first round: no route for the run of k1.
+  const fake = api({
+    run: [noRoute, noRoute, taken, ok(RUN_SAVED)],
+    match: [noRoute, ok(MATCH_SAVED)],
+  });
+  const { result } = await renderHook(() => useIndoorOutbox(fake.fetchFn), { wrapper });
+  await act(async () => {
+    result.current.save(played("k1"), null);
+  });
+  await waitFor(() => expect(fake.calls).toEqual(["PUT /me/indoor-matches/k1"]));
+  expect(indoorToSend().map((item) => item.key)).toEqual(["k1"]);
+  // k1 again without a route; k2, a true refusal, is marked after it.
+  await act(async () => {
+    result.current.save(played("k2"), null);
+  });
+  await waitFor(() => expect(fake.calls).toHaveLength(3));
+  await waitFor(() =>
+    expect(loadIndoorOutbox().map((item) => item.refused !== undefined)).toEqual([
+      false,
+      true,
+    ]),
+  );
+  // The run goes, its match has no route: only the match is left to send.
+  await act(async () => {
+    result.current.save(played("k1"), null);
+  });
+  await waitFor(() => expect(indoorToSend()[0]?.runSent).toBe(true));
+  await waitFor(() => expect(fake.calls).toHaveLength(5));
+  expect(indoorToSend().map((item) => item.key)).toEqual(["k1"]);
+  await act(async () => {
+    result.current.save(played("k1"), null);
+  });
+  await waitFor(() => expect(indoorToSend()).toEqual([]));
+  expect(fake.calls.slice(3)).toEqual([
+    "PUT /me/indoor-matches/k1",
+    "PUT /me/matches/k1",
+    "PUT /me/matches/k1",
+  ]);
+});

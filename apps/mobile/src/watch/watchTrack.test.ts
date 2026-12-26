@@ -1,7 +1,7 @@
 import { readFileSync } from "fs";
 import path from "path";
 
-import { decodeWatchTrack } from "./watchTrack";
+import { decodeWatchTrack, MAX_WATCH_MATCH_TAPS } from "./watchTrack";
 
 // The watch's workout as a file for the phone (TASK-370 part B3c): the
 // same fixtures as the watch's XCTest.
@@ -127,7 +127,11 @@ describe("the match's taps in the file (TASK-552 part F1b)", () => {
     ["a time before 1970", [{ id: "a", key: "goal", atMs: -1 }]],
     [
       "too many",
-      Array.from({ length: 401 }, (_, i) => ({ id: `t${i}`, key: "goal", atMs: i })),
+      Array.from({ length: MAX_WATCH_MATCH_TAPS + 1 }, (_, i) => ({
+        id: `t${i}`,
+        key: "goal",
+        atMs: i,
+      })),
     ],
   ])("not right (%s) leave the workout as it is, without taps", (_name, taps) => {
     const read = decodeWatchTrack({ ...json, matchTaps: taps });

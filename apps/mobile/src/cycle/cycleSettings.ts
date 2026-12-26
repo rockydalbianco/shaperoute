@@ -1,5 +1,5 @@
 import { currentOwner, onOwnerChange } from "../account/currentOwner";
-import { CYCLE_ON } from "./cycleSwitch";
+import { CYCLE_ON } from "./cycleOn";
 import { phoneOnlyKept } from "./phoneOnlyFile";
 
 /**

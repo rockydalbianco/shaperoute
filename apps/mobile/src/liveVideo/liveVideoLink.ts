@@ -15,8 +15,13 @@ export const PLATFORM_NAME: Record<LiveVideoPlatform, string> = {
   twitch: "Twitch",
 };
 
-/** A video of YouTube: eleven letters, digits, «-» or «_». */
-export const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+/**
+ * A video of YouTube: eleven letters, digits, «-» or «_». Not the two names
+ * of YouTube's own player that are as long as an id and sit where one does:
+ * «/embed/live_stream» (the live of a channel) and «/embed/videoseries» (a
+ * playlist) are not a video.
+ */
+export const YOUTUBE_VIDEO_ID = /^(?!live_stream$|videoseries$)[A-Za-z0-9_-]{11}$/;
 
 /** A channel of Twitch, in small letters: 4 to 25 letters, digits or «_»,
  * not «_» first. */

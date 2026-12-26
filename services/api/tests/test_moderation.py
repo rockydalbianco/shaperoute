@@ -55,6 +55,8 @@ from shaperoute_api.moderation import (
 (OUTFIT_TAGS,) = [p for p in migrations() if p.name.endswith("_outfit_tags.sql")]
 # Then the gear (TASK-486).
 (GROUP_CHAT,) = [p for p in migrations() if p.name.endswith("_group_chat.sql")]
+# Then the video of a live share (TASK-667 part B1).
+(LIVE_VIDEOS,) = [p for p in migrations() if p.name.endswith("_live_share_videos.sql")]
 Headers = dict[str, str]
 
 
@@ -136,10 +138,11 @@ def test_the_example_is_the_body() -> None:
 
 def test_the_migration_holds_the_same_lists() -> None:
     sql = MODERATION.read_text(encoding="utf-8")
-    # The latest check of the kinds is the group chat's (TASK-495 part E),
-    # after the groups' (TASK-495), the gear's (TASK-486), the items'
-    # (TASK-394), the messages' (TASK-319) and the group runs' (TASK-309).
-    kinds = GROUP_CHAT.read_text(encoding="utf-8").split("reports_kind_check")[-1]
+    # The latest check of the kinds is the live videos' (TASK-667 part B1),
+    # after the group chat's (TASK-495 part E), the groups' (TASK-495), the
+    # gear's (TASK-486), the items' (TASK-394), the messages' (TASK-319) and
+    # the group runs' (TASK-309).
+    kinds = LIVE_VIDEOS.read_text(encoding="utf-8").split("reports_kind_check")[-1]
     for kind in REPORT_KINDS:
         assert f"'{kind}'" in kinds
     for reason in REPORT_REASONS:

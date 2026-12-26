@@ -95,6 +95,9 @@ export const WATCH_TEXTS: readonly string[] = [
   "Error",
   "Set {number}",
   "Undo",
+  // tennis and padel by points (part F6): src/match/play/TennisPlay.tsx
+  "Advantage",
+  "Tie-break",
   // golf from the wrist (TASK-552 part F4c): the phone's words,
   // src/golf/GolfLive.tsx and golfText.ts
   "Stroke",

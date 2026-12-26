@@ -637,6 +637,30 @@ export type RunRecorder = {
   track(): Track;
 };
 
+/** The run in the file when it is this account's (TASK-507): another
+ * account's is never gone on with. */
+function mineOf(saved: SavedRun | null): SavedRun | null {
+  return saved === null || saved.owner === undefined || saved.owner === currentOwner()
+    ? saved
+    : null;
+}
+
+/**
+ * The track `startRun(route, nowMs)` would go on with, from `saved` (the
+ * file): the run the app was closed during, or one stopped lately; null when
+ * it would start a new one (TASK-700). The one place that decides, for the
+ * recorder and for the match of a recording, which looks before the
+ * recorder starts.
+ */
+export function wouldResume(
+  saved: SavedRun | null,
+  route: LatLon[],
+  nowMs: number,
+): Track | null {
+  const mine = mineOf(saved);
+  return reopened(mine, route, nowMs)?.track ?? resumable(mine, route, nowMs);
+}
+
 /**
  * Records the run along `route` and keeps the file up to date. Starting
  * again the route of a run stopped lately goes on with its track; anything
@@ -664,12 +688,10 @@ export function startRun(
   { directions = [], word = null, onFoot = [] }: FollowedRoute = {},
 ): RunRecorder {
   // Another account's run goes aside first (TASK-507): never written over.
-  const saved = loadRun();
   const owner = currentOwner();
-  const mine =
-    saved === null || saved.owner === undefined || saved.owner === owner ? saved : null;
+  const mine = mineOf(loadRun());
   const taken = reopened(mine, route, nowMs);
-  let track = taken?.track ?? resumable(mine, route, nowMs) ?? emptyTrack();
+  let track = taken?.track ?? wouldResume(mine, route, nowMs) ?? emptyTrack();
   let status: RunStatus = "running";
   let savedMs: number | null = null;
   let unsaved = false;

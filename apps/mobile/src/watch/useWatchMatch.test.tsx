@@ -64,7 +64,7 @@ async function render(props: WatchMatchProps) {
 }
 
 describe("useWatchMatch", () => {
-  it("is off in this build", () => {
+  it("is off without a build number, as here and in Expo Go", () => {
     expect(WATCH_MATCH_ON).toBe(false);
   });
 

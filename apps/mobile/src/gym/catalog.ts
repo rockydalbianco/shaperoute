@@ -449,6 +449,21 @@ export const GYM_EXERCISES: readonly GymExercise[] = [
     "Face pull",
     "Face pull",
   ]),
+  // TASK-634 (ADR-0481): one exercise per rotation, with a band or a cable.
+  exercise("shoulder_internal_rotation", "shoulders", "load", [
+    "Shoulder internal rotation",
+    "Rotazione interna della spalla",
+    "Schulter-Innenrotation",
+    "Rotation interne de l'épaule",
+    "Rotación interna de hombro",
+  ]),
+  exercise("shoulder_external_rotation", "shoulders", "load", [
+    "Shoulder external rotation",
+    "Rotazione esterna della spalla",
+    "Schulter-Außenrotation",
+    "Rotation externe de l'épaule",
+    "Rotación externa de hombro",
+  ]),
   exercise("upright_row", "shoulders", "load", [
     "Upright row",
     "Tirate al mento",

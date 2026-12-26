@@ -8,6 +8,8 @@ import WatchCore
 /// it; without it the buttons count on their own and the taps go with the
 /// workout's file. Golf (part F4c) has its hole above, a stroke and a putt
 /// counted, the fairway marked, and the two buttons from hole to hole.
+/// Tennis and padel (part F6) have their score above, by points
+/// (TennisMatchView.swift), then «Undo», then the four taps.
 struct MatchView: View {
     @EnvironmentObject private var workouts: WorkoutManager
     /// The tap whose text shows now; nil once its second is over.
@@ -17,28 +19,17 @@ struct MatchView: View {
         if let pad = workouts.matchPad {
             ScrollView {
                 VStack(spacing: 6) {
-                    header(pad)
-                    if let shown {
-                        Text(MatchWords.tapText(shown, pad: pad))
-                            .font(.title3.weight(.semibold))
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity, minHeight: 90)
-                            .accessibilityAddTraits(.updatesFrequently)
-                    } else {
-                        LazyVGrid(
-                            columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6
-                        ) {
-                            ForEach(MatchWords.shownKeys(pad), id: \.self) { key in
-                                button(key, pad: pad)
-                            }
+                    if let score = pad.score {
+                        TennisScoreView(score: score) { side in
+                            workouts.matchTap(side.rawValue)
                         }
-                    }
-                    if pad.last != nil {
-                        Button {
-                            workouts.matchUndo()
-                            shown = nil
-                        } label: {
-                            Label(tr("Undo"), systemImage: "arrow.uturn.backward")
+                        undo(pad)
+                        taps(pad)
+                    } else {
+                        header(pad)
+                        taps(pad)
+                        if pad.last != nil {
+                            undo(pad)
                         }
                     }
                 }
@@ -47,6 +38,34 @@ struct MatchView: View {
                 show(flash)
             }
         }
+    }
+
+    /// The buttons, or for about a second the tap just made.
+    @ViewBuilder
+    private func taps(_ pad: MatchPad) -> some View {
+        if let shown {
+            Text(MatchWords.tapText(shown, pad: pad))
+                .font(.title3.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: 90)
+                .accessibilityAddTraits(.updatesFrequently)
+        } else {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                ForEach(MatchWords.shownKeys(pad), id: \.self) { key in
+                    button(key, pad: pad)
+                }
+            }
+        }
+    }
+
+    private func undo(_ pad: MatchPad) -> some View {
+        Button {
+            workouts.matchUndo()
+            shown = nil
+        } label: {
+            Label(tr("Undo"), systemImage: "arrow.uturn.backward")
+        }
+        .disabled(pad.last == nil)
     }
 
     @ViewBuilder
@@ -144,9 +163,13 @@ enum MatchWords {
     }
 
     /// The buttons in the order shown: golf's «‹» on the left and «›» on
-    /// the right, as on the phone; the others as the match gives them.
+    /// the right, as on the phone; the others as the match gives them. By
+    /// points, «Us» and «Them» are the two halves of the score instead.
     static func shownKeys(_ pad: MatchPad) -> [String] {
         var keys = pad.keys
+        if pad.score != nil {
+            keys.removeAll { TennisSide(rawValue: $0) != nil }
+        }
         if pad.sport == .golf, let next = keys.firstIndex(of: "next_hole"),
             let previous = keys.firstIndex(of: "previous_hole"), next < previous
         {
@@ -187,6 +210,11 @@ enum MatchWords {
         }
     }
 
+    /// «Set 2».
+    static func setText(_ number: Int) -> String {
+        numbered("Set {number}", number)
+    }
+
     /// «Hole 3».
     static func hole(_ number: Int) -> String {
         numbered("Hole {number}", max(1, number))
@@ -224,7 +252,7 @@ enum MatchWords {
         case .basketball:
             return card.period == 0 ? "" : numbered("Q{number}", card.period)
         case .tennis, .padel:
-            return card.period == 0 ? "" : numbered("Set {number}", card.period)
+            return card.period == 0 ? "" : setText(card.period)
         case .golf:
             return hole(card.period)
         }

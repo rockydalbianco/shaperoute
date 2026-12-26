@@ -66,7 +66,7 @@ def backfill(database: Database) -> Backfilled:
         with database.connect() as conn:
             rows = conn.execute(
                 "SELECT id, pauses, ST_AsText(track) AS track FROM runs"
-                " WHERE id > %s ORDER BY id LIMIT %s",
+                " WHERE id > %s AND track IS NOT NULL ORDER BY id LIMIT %s",
                 (after, BATCH),
             ).fetchall()
         if not rows:

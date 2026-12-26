@@ -147,6 +147,7 @@ describe("the card the wrist is sent", () => {
       scoreUs: 1,
       scoreThem: 0,
       games: { us: 0, them: 1 },
+      points: { us: 0, them: 0 },
     });
     expect(card.counts.slice(0, 2)).toEqual([0, 1]);
   });
@@ -252,7 +253,7 @@ describe("a tap from the wrist", () => {
     ]);
   });
 
-  it("gives a game of tennis to the side pressed", () => {
+  it("gives a point of tennis to the side pressed", () => {
     const live: LiveMatch = {
       kind: "tennis",
       match: withTennisSetup(
@@ -266,8 +267,9 @@ describe("a tap from the wrist", () => {
       tapOf("b", "ace", T0 + 5 * MIN),
     ]).live;
     expect(watchMatchCard(next)).toMatchObject({
-      games: { us: 0, them: 1 },
-      counts: [0, 1, 1, 0, 0, 0],
+      games: { us: 0, them: 0 },
+      points: { us: 0, them: 1 },
+      counts: [0, 0, 1, 0, 0, 0],
     });
   });
 
@@ -319,7 +321,7 @@ describe("«Undo» on the wrist", () => {
     expect(eventsOf(live)).toEqual([{ kind: "goal", atMs: T0 + 5 * MIN }]);
   });
 
-  it("takes back a game of tennis", () => {
+  it("takes back a point of tennis", () => {
     const live: LiveMatch = {
       kind: "tennis",
       match: withTennisSetup(
@@ -328,8 +330,10 @@ describe("«Undo» on the wrist", () => {
         T0,
       ),
     };
-    const next = apply(live, [tapOf("a", "us", T0 + 4 * MIN), undoOf("a")]).live;
-    expect(watchMatchCard(next).games).toEqual({ us: 0, them: 0 });
+    const one = apply(live, [tapOf("a", "us", T0 + 4 * MIN)]);
+    expect(watchMatchCard(one.live).points).toEqual({ us: 1, them: 0 });
+    const next = apply(one.live, [undoOf("a")], undefined, one.ledger).live;
+    expect(watchMatchCard(next).points).toEqual({ us: 0, them: 0 });
   });
 });
 

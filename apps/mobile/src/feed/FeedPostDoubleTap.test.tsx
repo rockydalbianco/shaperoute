@@ -112,6 +112,13 @@ const afterTheWait = () =>
 
 const sheet = () => screen.queryByRole("header", { name: "Super like" });
 
+/** The viewer is there, and its «Close» closes it. */
+async function closeTheViewer() {
+  const viewer = screen.getByTestId("post-viewer");
+  await fireEvent.press(within(viewer).getByTestId("post-viewer-close"));
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
+}
+
 test("two taps on the drawing ask for the super like, and open nothing", async () => {
   const onOpen = jest.fn();
   const value = door(withMine(SUMMARY, null));
@@ -133,17 +140,22 @@ test("two taps on a photo too, and the photo stays where it is", async () => {
   await tapOn(1);
   expect(await screen.findByRole("header", { name: "Super like" })).toBeOnTheScreen();
   await afterTheWait();
-  expect(screen.queryByTestId("feed-photo-viewer")).toBeNull();
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
   expect(onOpen).not.toHaveBeenCalled();
 });
 
-test("one tap waits to know it is alone, then opens the post", async () => {
+// A post with photos opens on the whole screen (TASK-671), on the page
+// that was tapped; the page of the post is a tap away from there.
+test("one tap waits to know it is alone, then opens the post on the whole screen", async () => {
   const onOpen = jest.fn();
   await show(OTHERS, door(withMine(SUMMARY, null)), onOpen);
   await tapOn(0);
-  expect(onOpen).not.toHaveBeenCalled();
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
   await afterTheWait();
-  expect(onOpen).toHaveBeenCalledTimes(1);
+  expect(
+    within(screen.getByTestId("post-viewer")).getByTestId("post-viewer-activity"),
+  ).toBeOnTheScreen();
+  expect(onOpen).not.toHaveBeenCalled();
   expect(sheet()).toBeNull();
 });
 
@@ -151,9 +163,11 @@ test("one tap on a photo opens it on the whole screen, after the wait", async ()
   await show(OTHERS, door(withMine(SUMMARY, null)), jest.fn());
   await toThePhoto();
   await tapOn(1);
-  expect(screen.queryByTestId("feed-photo-viewer")).toBeNull();
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
   await afterTheWait();
-  expect(screen.getByTestId("feed-photo-viewer")).toBeOnTheScreen();
+  expect(
+    within(screen.getByTestId("post-viewer")).getByTestId("post-viewer-photo"),
+  ).toBeOnTheScreen();
 });
 
 test("two taps far apart in time are two taps", async () => {
@@ -161,9 +175,11 @@ test("two taps far apart in time are two taps", async () => {
   await show(OTHERS, door(withMine(SUMMARY, null)), onOpen);
   await tapOn(0);
   await afterTheWait();
+  await closeTheViewer();
   await tapOn(0);
   await afterTheWait();
-  expect(onOpen).toHaveBeenCalledTimes(2);
+  // Each of them opened the post, and neither was the super like.
+  expect(screen.getByTestId("post-viewer")).toBeOnTheScreen();
   expect(sheet()).toBeNull();
 });
 
@@ -175,7 +191,7 @@ test("the end of a swipe is not one of the two", async () => {
   await fireEvent.press(pages()[0], at(340, 300));
   await afterTheWait();
   expect(sheet()).toBeNull();
-  expect(onOpen).toHaveBeenCalledTimes(1);
+  expect(screen.getByTestId("post-viewer")).toBeOnTheScreen();
 });
 
 test("on one's own post too, as the heart of the bar there", async () => {
@@ -207,11 +223,12 @@ test("with «Reduce Motion» two taps ask the same, and one opens the same", asy
   await show(OTHERS, door(withMine(SUMMARY, null)), onOpen);
   await tapOn(0);
   await afterTheWait();
-  expect(onOpen).toHaveBeenCalledTimes(1);
+  await closeTheViewer();
   await tapOn(0);
   await tapOn(0);
   expect(await screen.findByRole("header", { name: "Super like" })).toBeOnTheScreen();
-  expect(onOpen).toHaveBeenCalledTimes(1);
+  expect(screen.queryByTestId("post-viewer")).toBeNull();
+  expect(onOpen).not.toHaveBeenCalled();
 });
 
 test("without reactions to read two taps do nothing", async () => {

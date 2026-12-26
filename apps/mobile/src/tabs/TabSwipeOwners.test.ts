@@ -64,6 +64,9 @@ const ROWS = [
   // In the activity calendar, over the whole screen: the chips of the
   // sports (TASK-462 B).
   "activities/ActivityCalendar.tsx",
+  // «Recent» on top of «+ Exercise», over the whole screen, and in the page
+  // «Workouts» of the training mode (TASK-653).
+  "gym/RecentExercisesRow.tsx",
   // The flight screen, over the whole screen in its own Modal: its pages of
   // widgets (TASK-479 B1).
   "air/FlightScreen.tsx",

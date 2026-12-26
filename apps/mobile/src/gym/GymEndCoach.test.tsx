@@ -14,6 +14,13 @@ import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { GymEnd } from "./GymEnd";
 import type { Workout } from "./workout";
 
+// The switch of «vs last» (TASK-664): on in the testers' preview only.
+let mockVersus = false;
+jest.mock("./newBestOn", () => ({
+  get NEW_BEST_ON() {
+    return mockVersus;
+  },
+}));
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
@@ -177,7 +184,10 @@ async function shown(
   await act(async () => {});
 }
 
-beforeEach(() => coach.mockClear());
+beforeEach(() => {
+  mockVersus = false;
+  coach.mockClear();
+});
 
 test("all the reps twice in a row: the weight for next time", async () => {
   await shown(10, SignedIn);
@@ -196,4 +206,22 @@ test("signed out: nothing asked, no line", async () => {
   await shown(10, SignedOut);
   expect(coach).not.toHaveBeenCalled();
   expect(screen.queryByTestId("gym-end-next-time")).toBeNull();
+});
+
+test("against the last one of the plan, with what «Next time» asked", async () => {
+  mockVersus = true;
+  await shown(8, SignedIn);
+  // Three sets of 60 kg, two reps less each.
+  expect(await screen.findByTestId("gym-end-versus")).toHaveTextContent(
+    "vs last Push: −360 kg",
+  );
+  expect(coach).toHaveBeenCalledTimes(1);
+});
+
+test("switched off, or signed out, nothing is said of the last one", async () => {
+  await shown(8, SignedIn);
+  expect(screen.queryByTestId("gym-end-versus")).toBeNull();
+  mockVersus = true;
+  await shown(8, SignedOut);
+  expect(screen.queryByTestId("gym-end-versus")).toBeNull();
 });

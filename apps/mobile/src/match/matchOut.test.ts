@@ -113,3 +113,40 @@ test("only the account signed in sends; an old match is dropped", async () => {
   forgetMatchesOf(8);
   expect(keys()).toEqual([]);
 });
+
+test("an answer that is not a «no» drops nothing, nor holds the next (TASK-705)", async () => {
+  const answer = { status: 201, body: saved };
+  for (const later of [
+    { status: 404, body: apiError("http_error", "Not Found") },
+    { status: 500, body: apiError("engine_error") },
+    // The page of a public Wi-Fi.
+    { status: 200, body: "Log in" },
+  ]) {
+    keepMatchFor(OWNER, "a", body, NOW);
+    keepMatchFor(OWNER, "b", body, NOW);
+    const older = answers(later, answer);
+    expect(await sendWaitingMatches(API, "token", OWNER, { fetchFn: older }, NOW)).toBe(
+      "done",
+    );
+    expect(older).toHaveBeenCalledTimes(2);
+    expect(keys()).toEqual(["7:a"]);
+    await sendWaitingMatches(API, "token", OWNER, { fetchFn: answers(answer) }, NOW);
+    expect(loadMatchOutbox()).toEqual([]);
+  }
+});
+
+test("with the API's database away they all wait; its own 404 drops one", async () => {
+  keepMatchFor(OWNER, "a", body, NOW);
+  keepMatchFor(OWNER, "b", body, NOW);
+  const busy = answers({ status: 503, body: apiError("accounts_unavailable") });
+  await sendWaitingMatches(API, "token", OWNER, { fetchFn: busy }, NOW);
+  expect(busy).toHaveBeenCalledTimes(1);
+  expect(keys()).toEqual(["7:a", "7:b"]);
+  const unknown = "No activity with this key.";
+  const gone = answers(
+    { status: 404, body: apiError("http_error", unknown) },
+    { status: 201, body: saved },
+  );
+  await sendWaitingMatches(API, "token", OWNER, { fetchFn: gone }, NOW);
+  expect(loadMatchOutbox()).toEqual([]);
+});

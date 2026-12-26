@@ -78,6 +78,8 @@ class FakeExpo:
         self.dead_now: set[str] = set()
         # Tokens Apple or Google call dead later, in the receipt.
         self.dead_later: set[str] = set()
+        # What their receipt says: another error leaves the token there.
+        self.receipt_error = DEVICE_NOT_REGISTERED
         self.ready = True
         self._tokens: dict[str, str] = {}
 
@@ -103,7 +105,7 @@ class FakeExpo:
                 if self._tokens.get(ticket) in self.dead_later:
                     receipts[ticket] = {
                         "status": "error",
-                        "details": {"error": DEVICE_NOT_REGISTERED},
+                        "details": {"error": self.receipt_error},
                     }
                 else:
                     receipts[ticket] = {"status": "ok"}

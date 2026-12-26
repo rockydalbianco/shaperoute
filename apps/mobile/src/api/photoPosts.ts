@@ -36,8 +36,10 @@ function isStringOrNull(value: unknown): value is string | null {
   return value === null || typeof value === "string";
 }
 
-function isNothing(body: unknown): body is null {
-  return body === null || body === undefined || body === "";
+/** The API's 204, and no other: a page of a public Wi-Fi answers 200, and the
+ * post would stay on the API with its deletion forgotten (TASK-705). */
+function isNothing(body: unknown, status: number): body is null {
+  return status === 204 && body === null;
 }
 
 export function isPhotoPostVisibility(value: unknown): value is PhotoPostVisibility {

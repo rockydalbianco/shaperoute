@@ -2,6 +2,8 @@ import type { GymHistory } from "@shaperoute/shared-types";
 
 import { isGymHistory } from "../api/gymHistory";
 import { keptList } from "../storage/keptList";
+import { historyKey, type WaitingWorkout, withWaiting } from "./exerciseHistory";
+import { entryOf } from "./setKinds";
 
 /**
  * The last history the API gave for each exercise (TASK-483 part B), kept
@@ -21,6 +23,9 @@ type KeptHistory = {
   /** exerciseHistory.historyKey of the exercise. */
   of: string;
   history: GymHistory;
+  /** Made here from the workouts sent, with no answer of the API under it
+   * (TASK-653): for «Recent» only, as it may miss what was done before. */
+  partial?: true;
 };
 
 function isKeptHistory(value: unknown): value is KeptHistory {
@@ -37,11 +42,72 @@ function isKeptHistory(value: unknown): value is KeptHistory {
 
 const kept = keptList(GYM_HISTORY_FILE, isKeptHistory);
 
+/** The history of an exercise never done. */
+const NOTHING_YET: GymHistory = {
+  workouts_count: 0,
+  points: [],
+  records: [],
+  workouts: [],
+};
+
 /** The history of `of` the phone has for `owner`; null when none. */
 export function keptHistory(owner: number, of: string): GymHistory | null {
-  return (
-    kept.load().find((item) => item.owner === owner && item.of === of)?.history ?? null
+  const item = kept.load().find((one) => one.owner === owner && one.of === of);
+  return item === undefined || item.partial === true ? null : item.history;
+}
+
+/** keptHistory for the exercises of a whole workout, in one read of the file
+ * (TASK-664). */
+export function keptHistoriesFor(owner: number): (of: string) => GymHistory | null {
+  const mine = kept
+    .load()
+    .filter((item) => item.owner === owner && item.partial !== true);
+  return (of) => mine.find((item) => item.of === of)?.history ?? null;
+}
+
+/** Every history the phone has for `owner`, the partial ones too: what
+ * «Recent» of «+ Exercise» counts (TASK-653). */
+export function keptHistories(owner: number): GymHistory[] {
+  return kept
+    .load()
+    .filter((item) => item.owner === owner)
+    .map((item) => item.history);
+}
+
+/**
+ * Adds `workout`, which the API has just taken, to the history of each of
+ * its exercises (TASK-653). A history is read as an exercise is chosen, so
+ * it misses the very workout it was chosen for: once that one has left the
+ * phone's file, «Recent» would not know it, nor «Last time» in a gym without
+ * a network. An exercise with no history here gets a partial one. One read
+ * and one write for the whole workout; its exercises come first, as if just
+ * asked for. The API's next answer takes their place, as ever.
+ */
+export function keepWorkout(owner: number, workout: WaitingWorkout): void {
+  const list = kept.load();
+  const mine = new Map(
+    list.flatMap((item) => (item.owner === owner ? [[item.of, item] as const] : [])),
   );
+  const done = new Map<string, KeptHistory>();
+  for (const set of workout.request.sets ?? []) {
+    const entry = entryOf(set);
+    const of = historyKey(entry);
+    if (done.has(of)) {
+      continue;
+    }
+    const before = mine.get(of);
+    done.set(of, {
+      owner,
+      of,
+      history: withWaiting(before?.history ?? NOTHING_YET, [workout], entry),
+      ...(before === undefined || before.partial === true ? { partial: true } : {}),
+    });
+  }
+  if (done.size === 0) {
+    return;
+  }
+  const others = list.filter((item) => !(item.owner === owner && done.has(item.of)));
+  kept.save([...done.values(), ...others].slice(0, MAX_KEPT_HISTORIES));
 }
 
 /** Keeps `history` of `of` for `owner`, first; the oldest go past the most. */

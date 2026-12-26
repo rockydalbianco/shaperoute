@@ -94,8 +94,8 @@ public struct WatchTrack: Equatable, Sendable {
     public var matchTaps: [MatchTapRecord] = []
 
     /// At most this many taps: the API's taps in a match (MATCH_EVENTS_MAX)
-    /// and the games of a long tennis match.
-    public static let maxMatchTaps = 400
+    /// and the points of a long tennis match, each a tap (part F6).
+    public static let maxMatchTaps = 2000
 
     /// The file's JSON values.
     public func encoded() -> [String: Any] {

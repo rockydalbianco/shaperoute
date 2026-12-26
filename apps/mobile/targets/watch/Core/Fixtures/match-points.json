@@ -1,0 +1,331 @@
+{
+  "messages": [
+    {
+      "name": "before the first set",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "padel",
+        "keys": ["us", "them", "ace", "double_fault", "winner", "error"],
+        "counts": [0, 0, 0, 0, 0, 0],
+        "phase": "before",
+        "period": 0,
+        "periodFromMs": null,
+        "baseMinutes": 0,
+        "scoreUs": 0,
+        "scoreThem": 0,
+        "games": null,
+        "points": { "us": 0, "them": 0 },
+        "at": 1762360900000
+      },
+      "score": "0-0 1 0-0 0-0"
+    },
+    {
+      "name": "in the second set, at 40-30",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "tennis",
+        "keys": ["us", "them", "ace", "double_fault", "winner", "error"],
+        "counts": [4, 3, 1, 0, 5, 3],
+        "phase": "period",
+        "period": 2,
+        "periodFromMs": 1762360200000,
+        "baseMinutes": 0,
+        "scoreUs": 1,
+        "scoreThem": 0,
+        "games": { "us": 4, "them": 3 },
+        "points": { "us": 3, "them": 2 },
+        "at": 1762360900000
+      },
+      "score": "1-0 2 4-3 40-30"
+    },
+    {
+      "name": "the advantage, after three deuces",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "padel",
+        "keys": ["us", "them", "ace", "double_fault", "winner", "error"],
+        "counts": [2, 5, 0, 0, 0, 0],
+        "phase": "period",
+        "period": 3,
+        "periodFromMs": 1762360200000,
+        "baseMinutes": 0,
+        "scoreUs": 1,
+        "scoreThem": 1,
+        "games": { "us": 2, "them": 5 },
+        "points": { "us": 5, "them": 6 },
+        "at": 1762360900000
+      },
+      "score": "1-1 3 2-5 40-A"
+    },
+    {
+      "name": "the tie-break, past 6-6",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "tennis",
+        "keys": ["us", "them", "ace", "double_fault", "winner", "error"],
+        "counts": [6, 6, 0, 0, 0, 0],
+        "phase": "period",
+        "period": 1,
+        "periodFromMs": 1762360200000,
+        "baseMinutes": 0,
+        "scoreUs": 0,
+        "scoreThem": 0,
+        "games": { "us": 6, "them": 6 },
+        "points": { "us": 8, "them": 7 },
+        "at": 1762360900000
+      },
+      "score": "0-0 1 6-6 8-7"
+    },
+    {
+      "name": "over, after the last set",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "padel",
+        "keys": ["us", "them", "ace", "double_fault", "winner", "error"],
+        "counts": [0, 0, 0, 0, 0, 0],
+        "phase": "over",
+        "period": 3,
+        "periodFromMs": null,
+        "baseMinutes": 0,
+        "scoreUs": 2,
+        "scoreThem": 1,
+        "games": null,
+        "points": { "us": 0, "them": 0 },
+        "at": 1762360900000
+      },
+      "score": "2-1 3 over"
+    }
+  ],
+  "gamesOnly": [
+    {
+      "name": "in the second set, without points",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "tennis",
+        "keys": ["us", "them", "ace", "double_fault", "winner", "error"],
+        "counts": [4, 3, 0, 0, 0, 0],
+        "phase": "period",
+        "period": 2,
+        "periodFromMs": 1762360200000,
+        "baseMinutes": 0,
+        "scoreUs": 1,
+        "scoreThem": 0,
+        "games": { "us": 4, "them": 3 },
+        "at": 1762360900000
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "points that are one number",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "tennis",
+        "keys": ["us", "them", "ace", "double_fault", "winner", "error"],
+        "counts": [0, 0, 0, 0, 0, 0],
+        "phase": "period",
+        "period": 1,
+        "periodFromMs": 1762360200000,
+        "baseMinutes": 0,
+        "scoreUs": 0,
+        "scoreThem": 0,
+        "games": { "us": 0, "them": 0 },
+        "points": 3,
+        "at": 1762360900000
+      },
+      "error": "invalidField"
+    },
+    {
+      "name": "points of one side alone",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "tennis",
+        "keys": ["us", "them", "ace", "double_fault", "winner", "error"],
+        "counts": [0, 0, 0, 0, 0, 0],
+        "phase": "period",
+        "period": 1,
+        "periodFromMs": 1762360200000,
+        "baseMinutes": 0,
+        "scoreUs": 0,
+        "scoreThem": 0,
+        "games": { "us": 0, "them": 0 },
+        "points": { "us": 1 },
+        "at": 1762360900000
+      },
+      "error": "invalidField"
+    },
+    {
+      "name": "points below nothing",
+      "json": {
+        "v": 1,
+        "type": "match",
+        "sport": "padel",
+        "keys": ["us", "them", "ace", "double_fault", "winner", "error"],
+        "counts": [0, 0, 0, 0, 0, 0],
+        "phase": "period",
+        "period": 1,
+        "periodFromMs": 1762360200000,
+        "baseMinutes": 0,
+        "scoreUs": 0,
+        "scoreThem": 0,
+        "games": { "us": 0, "them": 0 },
+        "points": { "us": 1, "them": -1 },
+        "at": 1762360900000
+      },
+      "error": "invalidField"
+    }
+  ],
+  "matches": [
+    {
+      "name": "a game, point by point",
+      "sport": "tennis",
+      "steps": [
+        ["us", 1, "0-0 1 0-0 15-0"],
+        ["us", 1, "0-0 1 0-0 30-0"],
+        ["them", 1, "0-0 1 0-0 30-15"],
+        ["us", 1, "0-0 1 0-0 40-15"],
+        ["us", 1, "0-0 1 1-0 0-0"],
+        ["them", 3, "0-0 1 1-0 0-40"],
+        ["them", 1, "0-0 1 1-1 0-0"]
+      ]
+    },
+    {
+      "name": "deuce, the advantage and back",
+      "sport": "padel",
+      "steps": [
+        ["us", 3, "0-0 1 0-0 40-0"],
+        ["them", 3, "0-0 1 0-0 40-40"],
+        ["us", 1, "0-0 1 0-0 A-40"],
+        ["them", 1, "0-0 1 0-0 40-40"],
+        ["them", 1, "0-0 1 0-0 40-A"],
+        ["us", 1, "0-0 1 0-0 40-40"],
+        ["them", 1, "0-0 1 0-0 40-A"],
+        ["them", 1, "0-0 1 0-1 0-0"]
+      ]
+    },
+    {
+      "name": "a set closed at 7-5, the next at 6-0",
+      "sport": "tennis",
+      "steps": [
+        ["us", 20, "0-0 1 5-0 0-0"],
+        ["them", 20, "0-0 1 5-5 0-0"],
+        ["us", 4, "0-0 1 6-5 0-0"],
+        ["us", 3, "0-0 1 6-5 40-0"],
+        ["us", 1, "1-0 2 0-0 0-0"],
+        ["them", 24, "1-1 3 0-0 0-0"]
+      ]
+    },
+    {
+      "name": "the tie-break at 6-6, with two ahead",
+      "sport": "tennis",
+      "steps": [
+        ["us", 20, "0-0 1 5-0 0-0"],
+        ["them", 24, "0-0 1 5-6 0-0"],
+        ["us", 4, "0-0 1 6-6 0-0"],
+        ["us", 1, "0-0 1 6-6 1-0"],
+        ["us", 4, "0-0 1 6-6 5-0"],
+        ["them", 6, "0-0 1 6-6 5-6"],
+        ["us", 1, "0-0 1 6-6 6-6"],
+        ["us", 1, "0-0 1 6-6 7-6"],
+        ["them", 1, "0-0 1 6-6 7-7"],
+        ["them", 1, "0-0 1 6-6 7-8"],
+        ["them", 1, "0-1 2 0-0 0-0"]
+      ]
+    },
+    {
+      "name": "«Undo» takes back the last point, once",
+      "sport": "tennis",
+      "steps": [
+        ["us", 2, "0-0 1 0-0 30-0"],
+        ["undo", 1, "0-0 1 0-0 15-0"],
+        ["undo", 1, "0-0 1 0-0 15-0"],
+        ["them", 1, "0-0 1 0-0 15-15"],
+        ["undo", 1, "0-0 1 0-0 15-0"],
+        ["us", 1, "0-0 1 0-0 30-0"]
+      ]
+    },
+    {
+      "name": "«Undo» opens a game again",
+      "sport": "tennis",
+      "steps": [
+        ["us", 3, "0-0 1 0-0 40-0"],
+        ["them", 2, "0-0 1 0-0 40-30"],
+        ["us", 1, "0-0 1 1-0 0-0"],
+        ["undo", 1, "0-0 1 0-0 40-30"],
+        ["them", 1, "0-0 1 0-0 40-40"],
+        ["us", 1, "0-0 1 0-0 A-40"],
+        ["us", 1, "0-0 1 1-0 0-0"],
+        ["undo", 1, "0-0 1 0-0 A-40"]
+      ]
+    },
+    {
+      "name": "«Undo» opens a set again",
+      "sport": "padel",
+      "steps": [
+        ["us", 23, "0-0 1 5-0 40-0"],
+        ["us", 1, "1-0 2 0-0 0-0"],
+        ["undo", 1, "0-0 1 5-0 40-0"],
+        ["us", 1, "1-0 2 0-0 0-0"],
+        ["them", 1, "1-0 2 0-0 0-15"],
+        ["undo", 1, "1-0 2 0-0 0-0"],
+        ["undo", 1, "1-0 2 0-0 0-0"]
+      ]
+    },
+    {
+      "name": "«Undo» opens a tie-break again",
+      "sport": "padel",
+      "steps": [
+        ["us", 20, "0-0 1 5-0 0-0"],
+        ["them", 24, "0-0 1 5-6 0-0"],
+        ["us", 4, "0-0 1 6-6 0-0"],
+        ["us", 6, "0-0 1 6-6 6-0"],
+        ["us", 1, "1-0 2 0-0 0-0"],
+        ["undo", 1, "0-0 1 6-6 6-0"],
+        ["them", 1, "0-0 1 6-6 6-1"]
+      ]
+    },
+    {
+      "name": "an ace, a double fault, a winner, an error: no points",
+      "sport": "tennis",
+      "steps": [
+        ["ace", 1, "0-0 1 0-0 0-0"],
+        ["us", 1, "0-0 1 0-0 15-0"],
+        ["double_fault", 1, "0-0 1 0-0 15-0"],
+        ["winner", 1, "0-0 1 0-0 15-0"],
+        ["error", 1, "0-0 1 0-0 15-0"],
+        ["undo", 1, "0-0 1 0-0 15-0"],
+        ["them", 1, "0-0 1 0-0 15-15"]
+      ]
+    },
+    {
+      "name": "padel, over after three sets",
+      "sport": "padel",
+      "steps": [
+        ["us", 24, "1-0 2 0-0 0-0"],
+        ["them", 24, "1-1 3 0-0 0-0"],
+        ["us", 23, "1-1 3 5-0 40-0"],
+        ["us", 1, "2-1 3 over"],
+        ["them", 3, "2-1 3 over"],
+        ["undo", 1, "1-1 3 5-0 40-0"],
+        ["us", 1, "2-1 3 over"],
+        ["ace", 1, "2-1 3 over"]
+      ]
+    },
+    {
+      "name": "tennis, on to the fifth set",
+      "sport": "tennis",
+      "steps": [
+        ["us", 72, "3-0 4 0-0 0-0"],
+        ["them", 48, "3-2 5 over"]
+      ]
+    }
+  ]
+}

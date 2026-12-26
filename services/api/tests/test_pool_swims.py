@@ -161,7 +161,7 @@ def test_only_the_gym_and_a_swim_go_without_a_track(
             conn.execute(
                 "INSERT INTO runs (user_id, key, track, started_at, distance_m,"
                 " duration_s, created_at, activity) VALUES"
-                " (%s, 'abcdefgh12345678', NULL, now(), 0, 60, now(), 'running')",
+                " (%s, 'abcdefgh12345678', NULL, now(), 0, 60, now(), 'hiking')",
                 (row["user_id"],),
             )
 

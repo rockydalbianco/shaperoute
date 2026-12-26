@@ -95,11 +95,11 @@ final class MatchPadTests: XCTestCase {
     func testTheKeysAreThePhonesOnceItSpeaks() {
         var pad = MatchPad(sport: .tennis, startedAtMs: start)
         var tennis = card(.tennis, counts: [3, 2, 1, 0, 0, 0])
-        tennis.games = MatchGames(us: 3, them: 2)
+        tennis.games = MatchPair(us: 3, them: 2)
         pad.apply(tennis)
         XCTAssertEqual(pad.keys, WatchMatchSport.tennis.keys)
         XCTAssertEqual(pad.count(of: "us"), 3)
-        XCTAssertEqual(pad.card?.games, MatchGames(us: 3, them: 2))
+        XCTAssertEqual(pad.card?.games, MatchPair(us: 3, them: 2))
     }
 
     func testGolfMovesFromHoleToHoleOnTheWrist() throws {

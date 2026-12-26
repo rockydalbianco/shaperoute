@@ -142,7 +142,7 @@ test("the game left in the middle counts for nobody and stays on the phone", () 
   });
 });
 
-test("a whole game from the watch: the points begin again, «Undo» finds them", () => {
+test("a game won: the points begin again, «Undo» finds them", () => {
   const m = points(started(), "ut");
   const won = tennisGame(m, "them", T0 + MIN);
   expect(setOf(won)).toEqual([0, 1]);

@@ -4,7 +4,11 @@ import { test } from "node:test";
 import request from "../fixtures/live-share-request.json" with { type: "json" };
 import update from "../fixtures/live-share-update.json" with { type: "json" };
 import send from "../fixtures/live-share-send-request.json" with { type: "json" };
+import videoLinks from "../fixtures/live-video-links.json" with { type: "json" };
+import videoRequest from "../fixtures/live-video-request.json" with { type: "json" };
+import videoState from "../fixtures/live-video-state.json" with { type: "json" };
 import view from "../fixtures/live-view.json" with { type: "json" };
+import viewVideo from "../fixtures/live-view-video.json" with { type: "json" };
 import {
   LIVE_AFTER_FINISH_S,
   LIVE_AUDIENCES,
@@ -15,7 +19,10 @@ import {
   LIVE_POINTS_PER_UPDATE_MAX,
   type LiveShareRequest,
   type LiveShareSend,
+  type LiveShareVideo,
   type LiveUpdate,
+  type LiveVideoRequest,
+  type LiveVideoState,
   type LiveView,
   RUN_ACTIVITIES,
 } from "../src/index.ts";
@@ -72,4 +79,41 @@ test("a share is in nobody's Feed unless its owner says so", () => {
   assert.equal(body.audience_feed ?? "none", "none");
   assert.equal(body.heart_visible ?? false, false);
   assert.deepEqual([...LIVE_AUDIENCES], ["none", "followers", "everyone"]);
+});
+
+// The video of a live share (TASK-667 part B1, ADR-0486). The same fixtures
+// are checked by the API's test_live_videos.py and test_live_video_link.py,
+// and the link cases by the app's liveVideoLink.test.ts.
+
+test("the view with a video is the example view and where its video is", () => {
+  const { video, ...rest } = viewVideo as LiveView;
+  assert.deepEqual(rest, view);
+  assert.deepEqual(video, { platform: "youtube", id: "dQw4w9WgXcQ", mine: false });
+});
+
+test("the example link is one of the shared cases and reads as the state", () => {
+  const asked = videoRequest as LiveVideoRequest;
+  const state = videoState as LiveVideoState;
+  const read = videoLinks.cases.find((c) => c.link === asked.url)?.video ?? null;
+  assert.ok(read !== null);
+  assert.deepEqual(state.video, { ...read, mine: true });
+  assert.equal(state.adult_confirmed, asked.adult);
+});
+
+test("a link case keeps only the platform and an id that looks like one", () => {
+  const looks: Record<LiveShareVideo["platform"], RegExp> = {
+    youtube: /^[A-Za-z0-9_-]{11}$/,
+    twitch: /^[a-z0-9][a-z0-9_]{3,24}$/,
+  };
+  const links = videoLinks.cases.map((c) => c.link);
+  assert.ok(links.length >= 60);
+  assert.equal(new Set(links).size, links.length);
+  for (const { video } of videoLinks.cases) {
+    if (video === null) {
+      continue;
+    }
+    assert.deepEqual(Object.keys(video).sort(), ["id", "platform"]);
+    assert.ok(video.platform === "youtube" || video.platform === "twitch");
+    assert.match(video.id, looks[video.platform]);
+  }
 });

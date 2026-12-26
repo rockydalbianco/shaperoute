@@ -1,10 +1,12 @@
 import type { GymPlanSession, GymProgram } from "@shaperoute/shared-types";
 
 import { isGymProgram } from "../api/gymPlans";
+import { isoDate, sessionOn, sessionsOfWeek } from "./program";
 import {
   type TargetPlan,
   type TargetPlanAnswers,
   type UnnamedDay,
+  startingOn,
   targetPlan,
   weeksUntil,
 } from "./targetPlan";
@@ -311,4 +313,106 @@ test("toward another target the plan goes on without shapes", () => {
     ),
   );
   expect(bike.shapes).toBeUndefined();
+});
+
+// TASK-704: a plan toward a date, started on another day than the one it was
+// made for. The race is on Sunday 24 January 2027, the 10th week.
+const RACE = "2027-01-24";
+const TODAY = "2026-11-10";
+
+function toRace(): GymProgram {
+  return programOf(
+    targetPlan(
+      answers({ aim: { sport: "run", distance_m: 10_000, on: RACE }, days: [3, 7] }),
+    ),
+  );
+}
+
+/** The long runs of a program, week by week. */
+function longsOf(program: GymProgram): (number | undefined)[] {
+  return Array.from({ length: program.weeks }, (_, i) =>
+    sessionsOfWeek(program, i + 1).find((one) => one.run?.kind === "long"),
+  ).map((one) => one?.run?.distance_m);
+}
+
+test.each([10, 11, 12, 13, 14, 15])(
+  "started on the %i, the week before: a week more, and the race is on its day",
+  (day) => {
+    const program = toRace();
+    expect(program.weeks).toBe(10);
+    const today = startingOn(program, isoDate(new Date(2026, 10, day)), TODAY);
+    expect(today).toMatchObject({ starts_on: `2026-11-${day}`, weeks: 11 });
+    const race = sessionOn(today as GymProgram, new Date(2027, 0, 24, 9));
+    expect(race).toMatchObject({ week: 11, cycle: 0 });
+    expect(race?.session.run?.distance_m).toBe(10_000);
+    // And back to Monday: the plan as it was made.
+    expect(startingOn(today as GymProgram, "2026-11-16", TODAY)).toEqual(program);
+  },
+);
+
+test("without a date only the first day moves", () => {
+  const program = programOf(targetPlan(answers({})));
+  expect(startingOn(program, "2026-11-12", TODAY)).toEqual({
+    ...program,
+    starts_on: "2026-11-12",
+  });
+});
+
+test("no start the race cannot be reached from: too late, after it, too early", () => {
+  const program = toRace();
+  // 8 weeks are needed from 6.2 km: until Sunday 6 December they are there.
+  expect(startingOn(program, "2026-12-06", TODAY)?.weeks).toBe(8);
+  expect(startingOn(program, "2026-12-07", TODAY)).toBeNull();
+  // Less than a week before the race, on its day, the day after, long after.
+  for (const late of ["2027-01-19", RACE, "2027-01-25", "2027-03-01"]) {
+    expect(startingOn(program, late, TODAY)).toBeNull();
+  }
+  // The race earlier in the same week.
+  const wednesday = { ...program, target: { ...program.target!, on: "2027-01-20" } };
+  expect(startingOn(wednesday, "2027-01-22", TODAY)).toBeNull();
+  // 24 weeks at most.
+  expect(startingOn(program, "2026-08-10", TODAY)?.weeks).toBe(24);
+  expect(startingOn(program, "2026-08-09", TODAY)).toBeNull();
+});
+
+test("on the day it starts already a plan is as it was kept", () => {
+  // One cut to 4 weeks before this fix too.
+  const program = toRace();
+  expect(startingOn(program, program.starts_on, TODAY)).toEqual(program);
+  const cut = { ...program, weeks: 4 };
+  expect(startingOn(cut, cut.starts_on, TODAY)).toEqual(cut);
+  // On another day its weeks are those up to the race again.
+  const again = startingOn(cut, "2026-11-23", TODAY);
+  expect(again?.weeks).toBe(9);
+  expect(
+    Math.max(
+      ...longsOf(again as GymProgram)
+        .slice(0, 8)
+        .map(Number),
+    ),
+  ).toBeLessThan(10_000);
+});
+
+test("the weeks written by hand stay on their days", () => {
+  const program = toRace();
+  const written = {
+    ...program,
+    custom: [2, 5].map((week) => ({ week, sessions: [GYM] })),
+  };
+  const earlier = startingOn(written, "2026-11-12", TODAY);
+  expect(earlier?.custom.map((one) => one.week)).toEqual([3, 6]);
+  // A week later the second is the first: the plan's own.
+  expect(
+    startingOn(written, "2026-11-23", TODAY)?.custom.map((one) => one.week),
+  ).toEqual([4]);
+});
+
+test("a race gone by is no date any more: the plan starts again, as long as it was", () => {
+  const program = toRace();
+  expect(startingOn(program, "2027-01-25", "2027-01-25")).toEqual({
+    ...program,
+    starts_on: "2027-01-25",
+  });
+  // On the race's day it is not gone by yet.
+  expect(startingOn(program, "2027-01-25", RACE)).toBeNull();
 });

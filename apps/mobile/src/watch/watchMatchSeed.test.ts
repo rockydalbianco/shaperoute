@@ -83,7 +83,7 @@ describe("the match of a workout of the watch alone", () => {
     expect(live?.kind === "basketball" && basketPointsOf(live.match)).toBe(6);
   });
 
-  it("plays tennis's games in the first set, begun with the workout", () => {
+  it("plays tennis's points in the first set, begun with the workout", () => {
     const live = matchOfWatchTrack(
       workout("padel", taps("us", "them", "us", "ace")),
       true,
@@ -92,7 +92,8 @@ describe("the match of a workout of the watch alone", () => {
     if (live?.kind !== "tennis") {
       return;
     }
-    expect(live.match.sets[0]).toMatchObject({ fromMs: T0, us: 2, them: 1 });
+    expect(live.match.sets).toEqual([{ fromMs: T0, toMs: null, us: 0, them: 0 }]);
+    expect(live.match.points).toEqual({ us: 2, them: 1 });
     expect(tennisCountOf(live.match, "ace")).toBe(1);
   });
 

@@ -20,7 +20,9 @@ Norway has no single hour holding the meeting time (its steps of six hours
 have no wind), when it answers nothing and nothing is kept, and in an app
 without MET Norway (the tests, unless they give a fake): never a 500 for
 the weather. An old answer kept because MET Norway does not answer comes
-with `stale`. Only numbers and their source: never a word on whether to go.
+with `stale`, up to MAX_STALE after MET Norway made it (the user's choice
+N5, 2026-12-18): older, or without its time, `weather` is null. Only numbers
+and their source: never a word on whether to go.
 """
 
 from __future__ import annotations
@@ -56,6 +58,9 @@ log = logging.getLogger(__name__)
 # From this long before the start until the start (the proposal approved on
 # 2026-12-12; the app says so before, the user's choice D2).
 WINDOW = timedelta(hours=48)
+# An old answer, kept while MET Norway does not answer, is shown up to this
+# long after MET Norway made it (N5).
+MAX_STALE = timedelta(hours=6)
 # Beyond this an hour's rain is not read.
 MAX_RAIN_MM = 500.0
 
@@ -123,11 +128,21 @@ def body_of(
     )
 
 
+def too_old(updated_at: datetime | None, now: datetime) -> bool:
+    """Whether an old answer kept is no longer shown (N5)."""
+    return updated_at is None or now - updated_at > MAX_STALE
+
+
 def forecast_at(
-    weather: ResortWeather, lat: float, lon: float, starts_at: datetime
+    weather: ResortWeather,
+    lat: float,
+    lon: float,
+    starts_at: datetime,
+    now: datetime,
 ) -> OutingWeatherBody | None:
     """The forecast of the meeting, from MET Norway or its cache; none when
-    it cannot be had. The place, rounded here, is never logged."""
+    it cannot be had, or kept too long. The place, rounded here, is never
+    logged."""
     try:
         series, stale = weather.series(round(lat, DECIMALS), round(lon, DECIMALS))
     except WeatherUnavailable as exc:
@@ -135,6 +150,8 @@ def forecast_at(
         return None
     except Exception as exc:  # noqa: BLE001 - the page never fails for it.
         log.warning("the weather of an outing failed: %s", type(exc).__name__)
+        return None
+    if stale and too_old(series.updated_at, now):
         return None
     hour = hour_at(series.hours, starts_at)
     return None if hour is None else body_of(hour, series.updated_at, stale)
@@ -174,9 +191,10 @@ class OutingWeather:
     ) -> OutingWeatherAnswerBody:
         meeting = self.meeting(viewer_id, group_run_id, reads)
         starts_at: datetime = meeting["starts_at"]
-        if met is None or meeting["cancelled"] or not in_window(starts_at, self.now()):
+        now = self.now()
+        if met is None or meeting["cancelled"] or not in_window(starts_at, now):
             return OutingWeatherAnswerBody(weather=None)
-        found = forecast_at(met, meeting["lat"], meeting["lon"], starts_at)
+        found = forecast_at(met, meeting["lat"], meeting["lon"], starts_at, now)
         return OutingWeatherAnswerBody(weather=found)
 
 

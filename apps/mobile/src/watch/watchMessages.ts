@@ -109,7 +109,8 @@ export const WATCH_MATCH_ID_MAX = 64;
 export type WatchMatchCard = {
   sport: WatchMatchSport;
   /** The buttons in their order, as the API names the taps (and «us» and
-   * «them» for a game of tennis or padel); `counts` has one for each. */
+   * «them» for a point of tennis or padel, whose counts are the games of
+   * the set on); `counts` has one for each. */
   keys: string[];
   counts: number[];
   phase: WatchMatchPhase;
@@ -124,6 +125,11 @@ export type WatchMatchCard = {
   scoreThem: number;
   /** Tennis and padel: the games of the set on; null otherwise. */
   games: { us: number; them: number } | null;
+  /** Tennis and padel (part F6): the points of the game on, counted one by
+   * one (0, 1, 2, 3 are 0, 15, 30 and 40), 0-0 outside a set. Absent in the
+   * other sports, and from a phone that counted games alone: the wrist
+   * shows the games then. */
+  points?: { us: number; them: number };
 };
 
 /** Why a message was not read: the same codes as the watch's. */
@@ -207,8 +213,17 @@ function tapId(value: unknown): string {
   return value;
 }
 
+/** A count for each side: the games of a set, the points of a game. */
+function pair(value: unknown): { us: number; them: number } {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    throw new InvalidField();
+  }
+  const { us, them } = value as Fields;
+  return { us: count(us), them: count(them) };
+}
+
 function matchCard(fields: Fields): WatchMatchCard {
-  const { keys, counts, games, periodFromMs } = fields;
+  const { keys, counts, games, points, periodFromMs } = fields;
   if (
     !Array.isArray(keys) ||
     keys.length === 0 ||
@@ -220,14 +235,6 @@ function matchCard(fields: Fields): WatchMatchCard {
   ) {
     throw new InvalidField();
   }
-  let gamesOn: WatchMatchCard["games"] = null;
-  if (games !== null) {
-    if (typeof games !== "object" || Array.isArray(games)) {
-      throw new InvalidField();
-    }
-    const { us, them } = games as Fields;
-    gamesOn = { us: count(us), them: count(them) };
-  }
   return {
     sport: oneOf(WATCH_MATCH_SPORTS, fields.sport),
     keys: keys as string[],
@@ -238,7 +245,8 @@ function matchCard(fields: Fields): WatchMatchCard {
     baseMinutes: count(fields.baseMinutes),
     scoreUs: count(fields.scoreUs),
     scoreThem: count(fields.scoreThem),
-    games: gamesOn,
+    games: games === null ? null : pair(games),
+    ...(points === undefined || points === null ? {} : { points: pair(points) }),
   };
 }
 

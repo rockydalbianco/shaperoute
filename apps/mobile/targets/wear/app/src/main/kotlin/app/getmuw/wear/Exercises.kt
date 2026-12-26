@@ -34,6 +34,11 @@ object Exercises {
         // the three boards): no windsurf or kitesurf exercise of their own.
         "sailing" -> ExerciseType.SAILING
         "windsurfing", "kitesurfing", "surfing" -> ExerciseType.SURFING
+        // The field sports with a match (TASK-552 part F6), as Health Connect
+        // on the phone and the iPhone's map: futsal is football, padel tennis.
+        "football", "futsal" -> ExerciseType.SOCCER
+        "basketball" -> ExerciseType.BASKETBALL
+        "tennis", "padel" -> ExerciseType.TENNIS
         else -> ExerciseType.WORKOUT
     }
 }

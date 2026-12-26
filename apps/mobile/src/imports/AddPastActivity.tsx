@@ -3,9 +3,11 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { startedLabel } from "../activities/activityText";
-import { RunDrawing } from "../activities/RunDrawing";
+import { RUN_DRAWING_PAD, RunDrawing } from "../activities/RunDrawing";
 import { RunEnd } from "../activities/RunEnd";
 import { keepFlight } from "../air/flightArchive";
+import { CardMapsCredit } from "../explore/RouteCard";
+import { useFeedMap } from "../feed/FeedMaps";
 import { type HealthRoutes, healthRoutes } from "../health/workoutRoutes";
 import { t } from "../i18n";
 import type { PickPhoto } from "../social/PublicParts";
@@ -21,6 +23,7 @@ import { Tap } from "../ui/Tap";
 import type { FileTrack } from "./fileTrack";
 import { HealthWorkoutList } from "./HealthWorkoutList";
 import { ImportSeveralFlights } from "./ImportSeveralFlights";
+import { IMPORT_FORM_MAP_ON } from "./importFormMapOn";
 import {
   type ImportedRun,
   importedRun,
@@ -39,6 +42,9 @@ import { SEVERAL_FLIGHTS_ON } from "./severalFlightsSwitch";
 
 /** The side of the drawing of the file's track over the form. */
 const DRAWING = 160;
+
+/** No line: no picture of the map is asked for. */
+const NO_LINE: ImportedRun["line"] = [];
 
 type Stage =
   | { kind: "closed" }
@@ -87,7 +93,8 @@ type Props = {
  * button and starts at the choices; from its list (TASK-481) it is «From a
  * file» alone, with «Files» opened at once. «From Apple Health» (TASK-598
  * part A, ex TASK-312 D; ADR-0464) lists the workouts other apps saved in
- * Apple Health; one with a route goes to the same form as a file.
+ * Apple Health; one with a route goes to the same form as a file. The
+ * track over the form lies on the map of where it was run (TASK-668).
  */
 export function AddPastActivity({
   available = filePickerAvailable(),
@@ -213,14 +220,7 @@ export function AddPastActivity({
     return (
       <View style={styles.card} testID="imported-form">
         <Text style={styles.when}>{startedLabel(started)}</Text>
-        <View style={styles.drawing}>
-          <RunDrawing
-            route={null}
-            track={imported.line}
-            width={DRAWING}
-            height={DRAWING}
-          />
-        </View>
+        <ImportedDrawing imported={imported} />
         <RunEnd
           // From the Feed's «+», «Everyone» (TASK-476, the user's choice).
           imported={{
@@ -341,6 +341,35 @@ export function AddPastActivity({
           )}
         </>
       )}
+    </View>
+  );
+}
+
+/**
+ * The track of the file or of the workout over the form, on a picture of
+ * the map of where it was run, as a drawing of «Feed» (TASK-668; TASK-332,
+ * ADR-0131): until the picture comes, and without one, the line on the
+ * dark. With the map, its credit under it. Off (`IMPORT_FORM_MAP_ON`), no
+ * picture is asked for.
+ */
+function ImportedDrawing({ imported }: { imported: ImportedRun }) {
+  const map = useFeedMap(
+    `import:${imported.id}`,
+    IMPORT_FORM_MAP_ON ? imported.line : NO_LINE,
+    DRAWING,
+    DRAWING,
+    RUN_DRAWING_PAD,
+  );
+  return (
+    <View style={styles.drawing}>
+      <RunDrawing
+        route={null}
+        track={imported.line}
+        width={DRAWING}
+        height={DRAWING}
+        map={map}
+      />
+      {map !== null && <CardMapsCredit />}
     </View>
   );
 }

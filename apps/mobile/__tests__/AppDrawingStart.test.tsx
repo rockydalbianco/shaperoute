@@ -9,11 +9,41 @@
 import drawing from "@shaperoute/shared-types/fixtures/drawing-details.json";
 import feed from "@shaperoute/shared-types/fixtures/feed.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react-native";
 import * as Location from "expo-location";
 import { Vibration } from "react-native";
 
 import App from "../App";
+
+/**
+ * A post with photos opens on the whole screen first (TASK-671): a tap on
+ * its activity there closes the viewer and opens the page of the post.
+ */
+async function fromTheViewerToThePage() {
+  const viewer = await screen.findByTestId("post-viewer");
+  const activity = within(viewer).getByTestId("post-viewer-activity-tap");
+  await fireEvent(activity, "pressIn", { nativeEvent: { pageX: 200, pageY: 400 } });
+  await fireEvent.press(activity, { nativeEvent: { pageX: 203, pageY: 402 } });
+}
+
+/**
+ * On the page the map is one of the post's pages: a tap opens the viewer
+ * on it, and a tap on the map there opens the route.
+ */
+async function fromThePageToTheRoute() {
+  await fireEvent.press(await screen.findByTestId("post-map"));
+  const viewer = await screen.findByTestId("post-viewer");
+  await fireEvent.press(
+    within(viewer).getByRole("button", { name: String(feed.posts[0].title) }),
+  );
+}
 import { apiError, type MemorySecureStore } from "../src/account/testing";
 import { saveOutbox } from "../src/activities/outbox";
 import { forgetFeed } from "../src/feed/useFeed";
@@ -171,8 +201,9 @@ async function drawingOpened() {
   });
   await fireEvent.press(screen.getByRole("tab", { name: "Feed" }));
   await fireEvent.press(await screen.findByText(String(feed.posts[0].title)));
+  await fromTheViewerToThePage();
   // The page of the post (TASK-410): a tap on its drawing opens the map.
-  await fireEvent.press(await screen.findByTestId("post-map"));
+  await fromThePageToTheRoute();
   // The tap waits to know it is alone (TASK-454 part B), and the page of the
   // post has the description too: «Start» is on the map only.
   await screen.findByRole("button", { name: "Start" });

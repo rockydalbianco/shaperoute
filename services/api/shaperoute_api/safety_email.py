@@ -810,6 +810,8 @@ class SafetyEmails:
     def _send_added(
         self, owner_id: int, email: str, contact_id: UUID, key: str | None = None
     ) -> InviteOutcome:
+        mailbox = email_hash(email).hex()
+        counted = False
         try:
             if self._stopped((email,)):
                 return "failed"
@@ -821,8 +823,9 @@ class SafetyEmails:
                 ).fetchone()
             if owner is None:
                 return "failed"
-            if self.by_address.wait_s(email_hash(email).hex()) > 0:
+            if self.by_address.wait_s(mailbox) > 0:
                 return "too_soon"
+            counted = True
             language = language_of(owner["language"])
             words = WORDS[language]
             consent = CONSENT_WORDS[language]
@@ -846,10 +849,14 @@ class SafetyEmails:
             )
             if sent is None:
                 log.warning("safety email: an «added you» was not taken")
+                # Only a letter that left counts for the address's day.
+                self.by_address.give_back(mailbox)
                 return "failed"
             return "sent"
         except Exception:
             log.exception("safety email: an «added you» failed")
+            if counted:
+                self.by_address.give_back(mailbox)
             return "failed"
 
     def warn(

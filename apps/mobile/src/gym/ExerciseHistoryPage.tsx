@@ -31,6 +31,8 @@ import { ExerciseSetupLine } from "./ExerciseSetupLine";
 import { setupKeyOf } from "./exerciseSetup";
 import { gymStyles } from "./gymStyles";
 import { HistoryChart, shortDay } from "./HistoryChart";
+import { RepTableCard } from "./RepTableCard";
+import { REP_TABLE_ON } from "./repTableOn";
 import type { ExerciseHistoryState } from "./useExerciseHistory";
 
 /** What the chart follows, over it. */
@@ -98,10 +100,10 @@ export function arrowLabel(
 /**
  * «History» of one exercise (TASK-483 part B, ADR-0392, the user's «Sì,
  * così»): the chart over 1M, 3M, 1Y or all of it, of the estimated max for
- * a load (said «estimated»), the reps, the seconds or the metres; the
- * records; every workout, the newest first, with its sets, an arrow against
- * the one before and «PR» on a record. In place of the screen it opens
- * from, as the guide.
+ * a load (said «estimated»), the reps, the seconds or the metres; that max
+ * «For reps» (TASK-640); the records; every workout, the newest first, with
+ * its sets, an arrow against the one before and «PR» on a record. In place
+ * of the screen it opens from, as the guide.
  */
 export function ExerciseHistory({
   title,
@@ -212,6 +214,7 @@ function Shown({
           </Text>
         )}
       </View>
+      {REP_TABLE_ON && <RepTableCard history={history} units={units} />}
       {history.records.length > 0 && (
         <>
           <Text style={styles.heading} accessibilityRole="header">

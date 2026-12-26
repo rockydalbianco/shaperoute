@@ -19,8 +19,9 @@ import {
   type TennisSide,
   type TennisUnderWay,
   tennisCountOf,
-  tennisGame,
   tennisPhaseOf,
+  tennisPoint,
+  tennisPointsOf,
   tennisScoreOf,
   tennisTap,
   tennisUndoLast,
@@ -57,8 +58,8 @@ export type LiveMatch =
   | { kind: "tennis"; match: TennisUnderWay }
   | { kind: "golf"; match: GolfUnderWay };
 
-/** The game buttons of tennis and padel, before the taps. */
-const GAME_KEYS: readonly TennisSide[] = ["us", "them"];
+/** The point buttons of tennis and padel, before the taps. */
+const POINT_KEYS: readonly TennisSide[] = ["us", "them"];
 
 /** The buttons of a round of golf (part F4): those of the phone's card. */
 export const GOLF_WATCH_KEYS = [
@@ -81,7 +82,7 @@ export function watchKeysOf(live: LiveMatch): readonly string[] {
     case "basketball":
       return BASKET_KINDS;
     case "tennis":
-      return [...GAME_KEYS, ...TENNIS_KINDS];
+      return [...POINT_KEYS, ...TENNIS_KINDS];
     case "golf":
       return GOLF_WATCH_KEYS;
   }
@@ -196,6 +197,7 @@ export function watchMatchCard(live: LiveMatch): WatchMatchCard {
         scoreUs: score.us,
         scoreThem: score.them,
         games: on === undefined ? null : games,
+        points: on === undefined ? { us: 0, them: 0 } : tennisPointsOf(match),
       };
     }
     case "golf": {
@@ -225,8 +227,9 @@ export function watchMatchCard(live: LiveMatch): WatchMatchCard {
   }
 }
 
-/** The most tap ids kept, to count each tap once: more than a match holds. */
-export const WATCH_TAPS_SEEN = 400;
+/** The most tap ids kept, to count each tap once: more than a match holds,
+ * also a long one of tennis counted by points (part F6). */
+export const WATCH_TAPS_SEEN = 2000;
 
 /** The wrist's taps already taken, and the last one, which «Undo» on the
  * wrist may take back while nothing came after it. */
@@ -291,9 +294,9 @@ function tapped(live: LiveMatch, key: string, atMs: number): LiveMatch {
           };
     }
     case "tennis": {
-      const side = GAME_KEYS.find((one) => one === key);
+      const side = POINT_KEYS.find((one) => one === key);
       if (side !== undefined) {
-        const next = tennisGame(live.match, side, atMs);
+        const next = tennisPoint(live.match, side, atMs);
         return next === live.match ? live : { kind: "tennis", match: next };
       }
       const kind = TENNIS_KINDS.find((one) => one === key);

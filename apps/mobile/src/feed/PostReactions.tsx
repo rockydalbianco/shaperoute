@@ -9,6 +9,7 @@ import { REACTION_BAR_HEIGHT, ReactionBar } from "../social/DrawingReactions";
 import { SuperLikeHeart, SuperLikeSheet } from "../social/SuperLikeSheet";
 import type { DrawingReactions } from "../social/useDrawingReactions";
 import { space } from "../theme/tokens";
+import { useOpenOver } from "../ui/openOver";
 
 /** Where the row of a post's actions is on the screen, in the window's points. */
 export type RowBox = { x: number; y: number; width: number };
@@ -84,6 +85,7 @@ export function PostReactions({
   const [hearts, setHearts] = useState(0);
   const { mine } = reactions;
   const ready = reactions.status === "ready";
+  useOpenOver(open);
 
   function askSuperLike() {
     reactions.forgetSendProblem();

@@ -24,10 +24,23 @@ highest temperature, the precipitation and the fresh snow, the same estimate
 counted over the hours and, after the first two days, over the six-hour
 steps MET Norway gives there. The same answer, no other call. In the tests the transport
 is a fake: no network, the same answers every time.
+
+Since TASK-616 (N1 of the review of #2360): after MET Norway fails for a
+place, `series` (the outings' page, asked at each view) does not ask it
+again for `FAIL_PAUSE`, or for as long as its 429 or 503 says in
+`Retry-After` (seconds or an HTTP date), within `MAX_PAUSE`, counted from
+the end of the failed call; the longer pause wins. In the pause it gives the
+last answer kept as stale, without a call; without one, WeatherUnavailable
+at once. `forecasts` (the ski resorts' page and the posts' weather, asked
+once) never obeys a pause and asks as before. A fresh answer kept is never
+hidden by a pause. The pause is by place as the cache keys it (already
+rounded), never by who asks. Views that arrive together before the first
+failure has ended still ask once each.
 """
 
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import os
@@ -63,11 +76,20 @@ MIN_KEEP = timedelta(minutes=1)
 MAX_KEEP = timedelta(hours=6)
 # Places and altitudes kept, at most; the oldest asked go first.
 MAX_CACHED = 4000
+# After MET Norway fails for a place, it is not asked again for this long;
+# a Retry-After (429, 503) is followed within FAIL_PAUSE and MAX_PAUSE.
+FAIL_PAUSE = timedelta(seconds=60)
+MAX_PAUSE = timedelta(minutes=10)
 MAX_BODY_BYTES = 2_000_000
 
 
 class WeatherUnavailable(RuntimeError):
-    """MET Norway did not answer, or not in a way that can be read."""
+    """MET Norway did not answer, or not in a way that can be read.
+    `retry_after` is its Retry-After header, as it came, with a 429 or a 503."""
+
+    def __init__(self, message: str = "", retry_after: str | None = None) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
 
 
 @dataclass(frozen=True)
@@ -135,8 +157,13 @@ class MetTransport:
                     _http_date(exc.headers.get("Expires")),
                     exc.headers.get("Last-Modified") or if_modified_since,
                 )
-            raise WeatherUnavailable(f"MET Norway answered {exc.code}") from exc
-        except (OSError, ValueError) as exc:
+            retry_after = None
+            if exc.code in (429, 503) and exc.headers is not None:
+                retry_after = exc.headers.get("Retry-After")
+            raise WeatherUnavailable(
+                f"MET Norway answered {exc.code}", retry_after=retry_after
+            ) from exc
+        except (OSError, ValueError, http.client.HTTPException) as exc:
             raise WeatherUnavailable(f"MET Norway did not answer: {exc}") from exc
         if len(data) > MAX_BODY_BYTES:
             raise WeatherUnavailable("MET Norway's answer is too large")
@@ -152,9 +179,35 @@ def _http_date(value: str | None) -> datetime | None:
         return None
     try:
         when = parsedate_to_datetime(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     return when if when.tzinfo else when.replace(tzinfo=UTC)
+
+
+def pause_of(retry_after: str | None, now: datetime) -> timedelta:
+    """How long a place is not asked again after a failure: its Retry-After,
+    in seconds or as an HTTP date, within FAIL_PAUSE and MAX_PAUSE;
+    FAIL_PAUSE without one, or with one that cannot be read. Never an
+    error."""
+    pause = FAIL_PAUSE
+    value = (retry_after or "").strip()
+    try:
+        if value.isdigit():
+            seconds = int(value)
+            pause = (
+                MAX_PAUSE
+                if seconds >= MAX_PAUSE.total_seconds()
+                else timedelta(seconds=seconds)
+            )
+        elif value:
+            when = _http_date(value)
+            if when is not None:
+                pause = when - now
+    except (ValueError, OverflowError):
+        # «1²» is a digit for isdigit() and not for int(); a number of
+        # thousands of digits, or a date past datetime's years.
+        pause = FAIL_PAUSE
+    return min(max(pause, FAIL_PAUSE), MAX_PAUSE)
 
 
 @dataclass(frozen=True)
@@ -422,6 +475,8 @@ class ResortWeather:
         self.transport = transport
         self.now = now
         self._kept: dict[Key, _Kept] = {}
+        # Until when each place that failed is not asked again (N1).
+        self._paused: dict[Key, datetime] = {}
         self._lock = threading.Lock()
 
     def forecasts(
@@ -434,7 +489,8 @@ class ResortWeather:
         out: list[Forecast] = []
         stale = False
         for altitude in altitudes:
-            series, old = self._series((lat, lon, altitude), now)
+            # Asked once (a post) or by a public page: never paused.
+            series, old = self._series((lat, lon, altitude), now, paused=False)
             stale = stale or old
             out.append(forecast_of(series, altitude, now, utc_offset_of(lon)))
         return out, stale
@@ -446,15 +502,27 @@ class ResortWeather:
         `forecasts`, and whether it is an old answer kept because MET Norway
         did not answer (the weather of a group outing, TASK-616: up to 48
         hours ahead, past the HOURS of a forecast). WeatherUnavailable
-        without any answer."""
-        lat, lon = round(lat, DECIMALS), round(lon, DECIMALS)
-        return self._series((lat, lon, altitude), self.now())
+        without any answer.
 
-    def _series(self, key: Key, now: datetime) -> tuple[Series, bool]:
+        It rounds only to the DECIMALS MET Norway takes: a caller that owes
+        a rounder place to the privacy (the outings, about 1 km) rounds it
+        before. After a failure here it obeys the pause (N1)."""
+        lat, lon = round(lat, DECIMALS), round(lon, DECIMALS)
+        return self._series((lat, lon, altitude), self.now(), paused=True)
+
+    def _series(self, key: Key, now: datetime, paused: bool) -> tuple[Series, bool]:
+        """The series of `key`; with `paused`, not asked while its pause
+        lasts."""
         with self._lock:
             kept = self._kept.get(key)
+            until = self._paused.get(key)
         if kept is not None and now < kept.expires:
             return kept.series, False
+        if paused and until is not None and now < until:
+            # MET Norway failed here a moment ago: not asked again yet.
+            if kept is None:
+                raise WeatherUnavailable("MET Norway is not asked again yet")
+            return kept.series, True
         lat, lon, altitude = key
         try:
             answer = self.transport.get(
@@ -467,12 +535,38 @@ class ResortWeather:
             else:
                 raise WeatherUnavailable("MET Norway answered 304 to a first ask")
         except WeatherUnavailable as exc:
+            # Counted from the end of the call, which may have taken
+            # TIMEOUT_S or more.
+            failed = self.now()
+            end = failed + pause_of(exc.retry_after, failed)
+            with self._lock:
+                latest = self._kept.get(key)
+                if (
+                    latest is not None
+                    and latest is not kept
+                    and failed < latest.expires
+                ):
+                    # Another request was answered meanwhile: its answer.
+                    return latest.series, False
+                # The longer pause wins: a timeout never shortens a
+                # Retry-After written by another request.
+                end = max(end, self._paused.pop(key, end))
+                self._paused[key] = end
+                while len(self._paused) > MAX_CACHED:
+                    del self._paused[next(iter(self._paused))]
+            log.info(
+                "MET Norway: not asked again here for %d s",
+                (end - failed).total_seconds(),
+            )
+            if latest is not None:
+                kept = latest
             if kept is None:
                 raise
             log.warning("MET Norway: %s; the last forecast kept is given", exc)
             return kept.series, True
         fresh = _Kept(series, _keep_until(answer.expires, now), answer.last_modified)
         with self._lock:
+            self._paused.pop(key, None)
             self._kept.pop(key, None)
             self._kept[key] = fresh
             while len(self._kept) > MAX_CACHED:

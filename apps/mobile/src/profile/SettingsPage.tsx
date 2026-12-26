@@ -12,6 +12,7 @@ import { t } from "../i18n";
 import { AppsDevicesSetting } from "../settings/AppsDevicesSetting";
 import { ApproveFollowersSetting } from "../settings/ApproveFollowersSetting";
 import { BodySetting } from "../settings/BodySetting";
+import { CycleSetting } from "../settings/CycleSetting";
 import { DataCopySetting } from "../settings/DataCopySetting";
 import { EmailSetting } from "../settings/EmailSetting";
 import { FeedbackSetting } from "../settings/FeedbackSetting";
@@ -185,6 +186,8 @@ export function SettingsPage({
             <OfflineMapsSetting />
             <UnitsSetting />
             <BodySetting />
+            {/* «My cycle», kept on this phone only, shown with CYCLE_ON (TASK-673). */}
+            <CycleSetting />
             {/* The reminder after the alarm, kept on this phone (TASK-466 part D). */}
             <MorningStretchSetting />
             {/* The yes of the VO₂ max on the profile, kept by the API (TASK-397). */}

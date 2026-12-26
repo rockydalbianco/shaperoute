@@ -27,6 +27,8 @@ export type FigureColours = {
   readonly rail: string;
   /** The wheels and the grip of the bar. */
   readonly grip: string;
+  /** What the hands or the feet hold: ring, ball, band, straps. */
+  readonly tool: string;
   /** The part that works, and the edge round it. */
   readonly work: string;
   readonly workEdge: string;
@@ -46,6 +48,7 @@ const BODY = {
     mat: "#B9C4CC",
     metal: "#8A9199",
     rail: "#CFD4D8",
+    tool: "#3F8482",
   },
   dark: {
     skin: "#D6AA8B",
@@ -58,6 +61,7 @@ const BODY = {
     mat: "#3F4A53",
     metal: "#8F969E",
     rail: "#454B52",
+    tool: "#6FB3B0",
   },
 } as const;
 

@@ -765,6 +765,8 @@ lasciando le righe d'indice.
 - ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 - ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 - ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
+- ADR-0392, precisazione (TASK-640, 653, 664) — Tre usi dello storico di un esercizio: «For reps», «Recent» in cima a «+ Exercise», «New best» e «vs last» a fine allenamento; solo dal telefono, il riscaldamento fuori, la prima volta non è un record; dietro interruttori accesi solo nell'app di prova · 2026-12-25 · Attiva
+- ADR-0375, precisazione (TASK-665) — I record battuti a fine volo: gli stessi valori dell'API, letti prima del decollo e tenuti in memoria, mai contro sé stesso, nessuna riga al primo volo; acceso solo nell'app di prova · 2026-12-25 · Attiva
 
 ## Voci nuove
 
@@ -16284,3 +16286,69 @@ nell'uscita libera (`StartPointer`), non quando si segue una forma.
 
 **Conseguenze**: A è solo JS, senza server, migrazione, nativo né privacy.
 C chiede i contorni dei laghi, che l'app non ha: `lakes.json` ha solo punti.
+
+## ADR-0392, precisazione (TASK-640, TASK-653, TASK-664) — Tre usi dello storico di un esercizio
+
+**Stato**: Attiva · 2026-12-25. **Deciso dall'agente su delega dell'utente**
+(«prendi le decisioni», due ore da soli il 2026-12-25); l'utente giudica
+nell'app di prova.
+
+**Contesto**: lo storico di un esercizio (ADR-0392) è già sul telefono per
+«Last time». Tre funzioni approvate lo usano senza chiedere altro all'API.
+
+**Decisione**:
+- **Solo dal telefono**: nessuna richiesta, nessuna tabella e nessun file in
+  più. «vs last» usa quello che «Next time» (ADR-0399) chiede già.
+- **L'allenamento appena mandato entra negli storici tenuti** (653): uno
+  storico si legge quando l'esercizio si sceglie, e senza questo mancherebbe
+  proprio l'ultimo allenamento. Dove il telefono non aveva niente nasce uno
+  storico **parziale**, usato solo da «Recent»: «History» e «New best» non lo
+  leggono, perché può mancare quello che c'era prima.
+- **Record** (664): solo se strettamente migliore **e** se si legge diverso;
+  la prima volta non è un record; il riscaldamento non conta mai (ADR-0484),
+  nemmeno in un allenamento che aspetta sul telefono (640). Una riga per
+  esercizio: peso, poi massimale stimato, poi ripetizioni al peso più alto
+  di oggi, e queste solo con tutto lo storico sul telefono.
+- **«vs last»** confronta la stessa scheda con più di metà degli esercizi in
+  comune: i giorni di un programma hanno una chiave sola. Conta anche gli
+  allenamenti ancora sul telefono; se una delle ultime settimane non è
+  arrivata non dice niente. Grigio, mai rosso, mai «peggio».
+- **Le macchine il cui peso aiuta** (`gym/weightHelps.ts`: trazioni e dip
+  assistiti): niente record, niente tabella, niente pesi dal Coach; «Try …»
+  sotto «Last time» e un piano che cresce a chili tolgono un passo invece di
+  aggiungerlo; «History» mostra solo gli allenamenti.
+- **Un allenamento eliminato** esce anche dagli storici tenuti, quando
+  l'API ha detto sì; gli altri allenamenti restano.
+- **«For reps»** (640) rigira la stima che c'è già (Epley), fino a 12
+  ripetizioni; una ripetizione è il massimale stesso, non arrotondato.
+- Dietro `REP_TABLE_ON`, `RECENT_EXERCISES_ON`, `NEW_BEST_ON`: accesi solo sul
+  canale `preview`, spenti per tutti fino al sì dell'utente.
+
+**Conseguenze**: con «Recent» acceso, «Last time» senza rete dice l'ultimo
+allenamento e non quello prima.
+
+## ADR-0375, precisazione (TASK-665) — I record battuti a fine volo
+
+**Stato**: Attiva · 2026-12-25. **Deciso dall'agente su delega dell'utente**
+il 2026-12-25; l'utente giudica nell'app di prova.
+
+**Contesto**: si atterra spesso senza rete, e appena il volo è salvato i
+record dell'API sono già i suoi.
+
+**Decisione**:
+- I record si leggono sulla pagina «Record your flight», prima del decollo,
+  e restano **in memoria**, per account: nessun file. Un'app ripartita in
+  volo non sa niente e non dice niente.
+- Si confrontano **i valori che l'API terrà** (secondi interi senza le
+  pause, metri interi, la velocità della gara solo in aria): la riga non
+  dice mai quello che «Your best flights» non dirà.
+- Una riga solo per un record battuto, che si legge diverso; mai al primo
+  volo, mai contro sé stesso. Un volo finito prima nella giornata conta per
+  il successivo, partito o scartato che sia.
+- Tempo e distanza si contano sulla traccia come la pulisce l'API (senza i
+  tratti sopra i 12 m/s); se la scheda dice un altro numero, o separa la
+  camminata dal volo, la riga manca.
+- Dietro `FLIGHT_RECORDS_ON`, acceso solo sul canale `preview`.
+
+**Conseguenze**: chi non apre la pagina con la rete prima del decollo non
+vede righe; i record restano comunque in «Your best flights».

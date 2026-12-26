@@ -41,13 +41,16 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Test, fixture, criteri di accettazione | `TESTING.md` |
 | Branch, PR, review, rilasci | `TEAM_WORKFLOW.md` |
 | Il sito | `SITO.md`, `tasks/TASK-588.md` |
+| Che cosa provare nell'app di prova prima di accendere una funzione a tutti | `PROVE-APP-DI-PROVA.md` |
 | Pubblicità, AdMob, pagamenti | `PUBBLICITA.md`, ADR-0198 |
 | Feed: schede, filtri «Tutti»/«Seguiti», percorsi di MuW | `API.md` «Feed», ADR-0306, ADR-0308, ADR-0310 |
+| Il Feed che si aggiorna da solo; like e commenti uguali in lista e nel post aperto | `tasks/TASK-679.md` |
 | Post: video, compositore, calorie e battito | `API.md` «Drawings», `tasks/TASK-336.md`, `tasks/TASK-348.md`, `tasks/TASK-345.md` |
 | La pagina del post (foto, video, foglio, sezioni, `run_stats`) | `tasks/TASK-410.md`, ADR-0340 (precisazioni C, D, F), `API.md` «Run stats», `DATABASE.md` (0064) |
 | La mia immagine al posto dell'animale nel video (foto tonda, GIF, cartellino sul 3D) e il video «Together» con le persone taggate sullo stesso orologio | `tasks/TASK-417.md`, `DECISIONS.md` ADR-0345 e ADR-0339, `tasks/TASK-408.md` |
 | Video della corsa ed editor con l'animale 3D | ADR-0303, ADR-0339, `UI.md` «Il post da condividere», `tasks/TASK-408.md` |
 | Messaggi, chat, allegati | `API.md` «Messages», `UI.md`, ADR-0279, ADR-0305 |
+| Le liste che si rileggono da sole e restano senza rete: messaggi, «Workouts», persone nella ricerca | `tasks/TASK-680.md` |
 | Condividere un post: «Share» sui post, il post mandato in chat come rimando, il link di un post | `tasks/TASK-455.md`, ADR-0382, `API.md` «Un post in un messaggio» |
 | Il link di un post che apre l'app: la barra di Safari, l'indirizzo letto dall'app, i link verificati | `tasks/TASK-482.md`, ADR-0391, ADR-0382, `SITO.md` |
 | Profilo: record personali, badge, il mio corpo, VO₂ max | `API.md` «Profile», ADR-0312, ADR-0318, `tasks/TASK-341.md`, `tasks/TASK-397.md` |
@@ -75,6 +78,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | I voli e le ore di prima di MuW nel libretto di volo, scritti dal pilota, solo sul telefono | `tasks/TASK-645.md`, `tasks/TASK-617.md`, ADR-0388, ADR-0446 |
 | L'obiettivo dell'anno nel libretto di volo: ore e/o voli scritti dal pilota, la barra, solo sul telefono; mai promemoria | `tasks/TASK-655.md`, `tasks/TASK-617.md`, ADR-0388, ADR-0446 |
 | La nota del volo scritta dal pilota a fine volo: nella scheda del volo e nel CSV del libretto, solo sul telefono | `tasks/TASK-659.md`, `tasks/TASK-617.md`, ADR-0388, ADR-0446 |
+| I record battuti a fine volo: «Your highest flight», letti prima del decollo e tenuti in memoria | `tasks/TASK-665.md`, ADR-0375, ADR-0388 |
 | Il tramonto e la fine del crepuscolo civile in «Ready to fly» e il riquadro «To sunset» in volo, calcolati sul telefono; mai avvisi | `tasks/TASK-622.md`, ADR-0388, `tasks/TASK-479.md` |
 | «My thermals»: le termiche dei voli passati tenuti sul telefono come punti sulla mappa del volo, il bottone, l'unione entro 150 m; mai «vai lì» | `tasks/TASK-625.md`, ADR-0388, `tasks/TASK-479.md` |
 | La lista dei controlli prima del decollo in «Ready to fly»: la lista del pilota, le spunte, l'azzeramento; MuW non controlla e non blocca | `tasks/TASK-628.md`, ADR-0388, `tasks/TASK-479.md` |
@@ -120,6 +124,9 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Le schede della palestra guidate: la guida in 5 passi, le settimane che cambiano, «My plans», l'app di prima che le legge | `sports/gym.md` «Le schede guidate», ADR-0360, ADR-0341, `API.md` «Gym», `tasks/TASK-433.md` |
 | I giorni di corsa nella scheda della palestra, «Come funzionano le schede» al primo tocco di Palestra | `sports/gym.md` «Le schede guidate», ADR-0363, `tasks/TASK-433.md` (parti B e C) |
 | Lo storico di un esercizio in palestra: «Last time», i campi già compilati, il suggerimento, «History» col massimale stimato | `tasks/TASK-483.md`, ADR-0392, `sports/gym.md`, ADR-0327 |
+| Il massimale di un esercizio detto in ripetizioni: la tabella «For reps» in «History», l'arrotondamento dei pesi | `tasks/TASK-640.md`, ADR-0392, `tasks/TASK-483.md` |
+| Gli esercizi recenti in cima a «+ Exercise», e l'allenamento appena mandato negli storici tenuti sul telefono | `tasks/TASK-653.md`, ADR-0392, `tasks/TASK-483.md` |
+| «New best» a fine allenamento e «vs last» sulla stessa scheda | `tasks/TASK-664.md`, ADR-0392, ADR-0399 |
 | La corsa su misura nelle schede della palestra: il ritmo sui 10 km e il lungo nella guida, i ritmi di ogni corsa, la proposta a fine ciclo dalle corse salvate | `sports/gym.md` «Le schede guidate», ADR-0369, `API.md` «Gym», `tasks/TASK-452.md` |
 | La scheda che si adatta: «Come ti è sembrata la scheda?» a fine allenamento e a fine corsa, i passi in `adapt`, i segni ↑ = ↓ e l'interruttore in «My plans» | `sports/gym.md` «La scheda si adatta», ADR-0396, `API.md` «Gym», `tasks/TASK-488.md` |
 | «Delete plan» in ogni passo della guida quando si modifica una scheda della palestra | `sports/gym.md` «Le schede guidate» («My plans»), `tasks/TASK-492.md` |

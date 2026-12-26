@@ -12,8 +12,8 @@
 
 MuW è sull'App Store (la 1.2.2 con l'app per Apple Watch, dal 2026-12-06;
 OTA di produzione fino al 49, del 2026-12-25 da `d62ca915`: i cinque sport
-di campo accesi per tutti; server al passo 53) e in preparazione su
-Google Play (TASK-294).
+di campo accesi per tutti; server al passo 53) e su Google Play dal
+2026-12-16 (la 1.2.0, in 178 paesi).
 L'API gira sul server Hetzner (`api.getmuw.app`) con PostgreSQL; il sito è
 `getmuw.app`. L'app disegna forme, parole, foto e disegni a mano come
 percorsi veri a piedi, in bici, in canoa e a nuoto; registra anche gli sport
@@ -50,8 +50,18 @@ EAS): 503 B–D, 520 G, 523 D ed E, 525 B e C, 528 A, 510 C, 479 F3c e F4a,
 504 A. Resta la prova dell'utente sul telefono. Non nel 29: 526 A3 (#1828).
 **TASK-525** (chiuso, uscito con l'OTA 29): sul telefono una foto con la
 traccia e uno Sticker incollato in una Storia di Instagram.
-**TASK-294**: resta l'uscita su Google Play (test chiuso con 12 tester
-per 14 giorni, poi la produzione), coi sì dell'utente nella Play Console.
+**TASK-294** (chiuso, su Google Play): la prossima build Android con R8
+acceso, entro febbraio 2027 (riga in `archive/COMPLETATI.md`).
+**Nell'app di prova** (delega dell'utente del 2026-12-25): dopo il prossimo
+OTA su `preview`, l'utente guarda 610, 611, 615, 638, 639, 645, 647, 648,
+652, 655, 659, 669, 674, le nuove 640, 653, 664, 665 e quelle delle altre
+sessioni, coi passi in `PROVE-APP-DI-PROVA.md`; per ognuna un sì prima di
+accenderla a tutti.
+**TASK-680, 682, 679** (chiusi): dopo il prossimo OTA, sul telefono, i passi
+«Da provare» nei loro task file.
+**TASK-620** (chiuso, OTA 49): sul telefono, un post della palestra con
+tanti esercizi: «+ N more» li apre tutti (`tasks/TASK-620.md`).
+**TASK-547** (chiuso): sul telefono, il menu «…» di una corsa già su Strava.
 **Le prove sul campo** (neve, volo, corsa vera): una riga per prova in
 `docs/PROVE-SUL-CAMPO.md` (406 E, 429, 375 E, 415, 305, 479), da
 fare quando capita; i task con solo quella prova sono chiusi.
@@ -84,6 +94,21 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-664 — «New best» e «vs last time» a fine allenamento** ·
+  precisazione di ADR-0392; A e A2 in #2541, accese solo nell'app di
+  prova. Prossimo: la prova dell'utente, poi B (accensione) col suo sì.
+  File: — · `tasks/TASK-664.md`
+- **TASK-653 — Gli esercizi recenti in cima a «+ Exercise»** · precisazione
+  di ADR-0392; A in #2536, accesa solo nell'app di prova. Prossimo: la
+  prova dell'utente, poi B (accensione) col suo sì. File: — ·
+  `tasks/TASK-653.md`
+- **TASK-640 — La tabella dei carichi per ripetizioni in «History»** ·
+  precisazione di ADR-0392; A in #2531, accesa solo nell'app di prova.
+  Prossimo: la prova dell'utente, poi B (accensione) col suo sì. File: — ·
+  `tasks/TASK-640.md`
+- **TASK-665 — I record del volo a fine volo** · precisazione di ADR-0375;
+  A in #2533, accesa solo nell'app di prova. Prossimo: la prova
+  dell'utente, poi B (accensione) col suo sì. File: — · `tasks/TASK-665.md`
 - **TASK-656 — La domanda per chi chiede di entrare in un gruppo** ·
   ADR-0490; parte 0 (soli documenti) chiusa il 2026-12-22: sei scelte,
   testi e privacy approvati. Prossimo: A (server, migrazione 0133, modulo
@@ -101,8 +126,8 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   YouTube sì, Twitch pulsante; restano iPhone e Android. File: — · `tasks/TASK-667.md`
 - **TASK-630 — «My setup»: una nota fissa per esercizio della palestra** ·
   nessuna ADR (solo sul telefono, per account); parte 0 chiusa il 2026-12-21;
-  A (#2392, riga in «History») in `main` 50f22f2b, spenta. Prossimo: B
-  (riga nell'allenamento) dopo 613 e 633 A in `main`; C col sì dell'utente.
+  A (#2392, riga in «History») e B (#2596, riga nell'allenamento), accese
+  solo nell'app di prova. Prossimo: la prova, poi C col sì dell'utente.
   File: — · `tasks/TASK-630.md`
 - **TASK-634 — «Prevenzione»: routine per zona e consigli per evitare
   infortuni** · ADR-0481, migrazione 0131; parte 0 chiusa il 2026-12-21
@@ -118,74 +143,70 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   fattibilità (orecchio, tasca, scarpone da sci), tutto nascosto. Prossimo:
   A, modulo locale + schermata di prova, bozza fino al taglio nativo
   (lista file al Coordinatore). File: — · `tasks/TASK-627.md`
-- **TASK-620 — Il post della palestra nel Feed: riepilogo stile Apple e
-  foto intere** · ADR-0474; bozzetto approvato dall'utente il 2026-12-16.
-  In corso su `feat/TASK-620-gym-feed-summary`. File: `feed/FeedPost.tsx`,
-  `gym/GymFeedSummary.tsx` (nuovo), `gym/GymFeedTile.test.tsx`, i18n
-  («Lifted») · `tasks/TASK-620.md`
 - **TASK-610 — Le uscite di gruppo che si ripetono** · ADR-0473; A e B1
   sul server (0126), B2 (app, `GROUP_SERIES_ON` spento) in `main` con #2420
-  (`2f83e516`, 2026-12-22). Prossimo: OTA, prova sul telefono, poi C
-  (accensione), ognuna col sì dell'utente. File: — ·
-  `tasks/TASK-610.md`
-- **TASK-616 — Il meteo dell'uscita di gruppo** · ADR-0477; parte 0
-  (solo documenti) chiusa il 2026-12-17: D1–D6, testi e privacy approvati.
-  Prossimo: A (server, `outing_weather.py`, senza migrazione), poi B (app,
-  spenta) dopo 610 B2 e 612 B, P al turno privacy. File: — ·
-  `tasks/TASK-616.md`
+  (`2f83e516`, 2026-12-22), nell'OTA 49. Accesa nell'app di prova con
+  #2525. Prossimo: la prova, poi C (accensione) col sì dell'utente.
+  File: — · `tasks/TASK-610.md`
+- **TASK-616 — Il meteo dell'uscita di gruppo** · ADR-0477; A (server,
+  #2360) in produzione col passo 53; B (app) nella #2551, accesa solo
+  nell'app di prova. Prossimo: la prova, poi C (accensione) col sì
+  dell'utente. File: — · `tasks/TASK-616.md`
 - **TASK-674 — Le misure del corpo una volta al mese** · ADR-0397,
   precisazione 17; allarga 624; parte 0 chiusa il 2026-12-23: notifica il
   1° del mese e scheda nel diario, peso e altezza nel modulo, tabella per
-  mese, riepilogo solo numeri; testi approvati. Prossimo: A (promemoria,
-  spenta) dopo 624 C. File: — · `tasks/TASK-674.md`
+  mese, riepilogo solo numeri. A, B, C in `main` (#2486, #2498, #2504,
+  #2511); accesa nell'app di prova con #2525. Prossimo: la prova, poi
+  l'accensione col sì dell'utente. File: — · `tasks/TASK-674.md`
 - **TASK-612 — «Who was there»: l'uscita di gruppo tiene le attività di chi
-  è venuto** · ADR-0476; parte 0 (solo documenti) chiusa il 2026-12-16:
-  D1–D5, testi e frase della privacy approvati. Prossimo: A (server,
-  migrazione 0127) al via del Coordinatore, dopo 610 A e B. File: — ·
+  è venuto** · ADR-0476; A (server, #2364), la privacy (#2359) e B (app,
+  #2376, `WHO_WAS_THERE_ON` spento) in `main`. Prossimo: la frase della
+  privacy sul sito, poi C (accensione) col sì dell'utente. File: — ·
   `tasks/TASK-612.md`
 - **TASK-615 — «Sono atterrato»: il punto per il recupero** (parapendio) ·
   precisazione di ADR-0388; parte 0 chiusa il 2026-12-16; A in `main`
-  (#2327, 029938f7, spenta). Resta l'accensione col sì dell'utente, poi l'OTA.
-  File: — · `tasks/TASK-615.md`
+  (#2327, 029938f7); accesa nell'app di prova con #2525. Resta
+  l'accensione per tutti col sì dell'utente. File: — · `tasks/TASK-615.md`
 - **TASK-605 — Sport nuovi adatti alla forma** · ADR-0471; e-bike A1, A1b,
   A2, A2b in `main` (spenta). Prossimo: passi 52 (0120) e 53, poi la PR di
   accensione col sito e il sì dell'utente. File: — · `tasks/TASK-605.md`
 - **TASK-639 — «My takeoffs»: i decolli preferiti in cima alla mappa** ·
   precisazione C di ADR-0400; parte 0 chiusa il 2026-12-22 (otto risposte,
   testi approvati): stella sulla scheda, fila sopra la mappa, solo sul
-  telefono, al più 10. Prossimo: A dopo il via del Coordinatore sulla lista
-  dei file. File: — · `tasks/TASK-639.md`
+  telefono, al più 10. A (#2414) e B (#2451) in `main`; accesa nell'app di
+  prova con #2525. Prossimo: la prova, poi C (accensione) col sì
+  dell'utente. File: — · `tasks/TASK-639.md`
 - **TASK-645 — Il libretto di volo: i voli di prima di MuW** · precisazione
   di ADR-0388; voli e ore di prima solo in «In totale» con «incl. … before
-  MuW», riga in cima al CSV; solo telefono. A, B in `main` (spenta).
-  Prossimo: foto al turno del simulatore, poi C col sì dell'utente.
-  File: — · `tasks/TASK-645.md`
+  MuW», riga in cima al CSV; solo telefono. A, B in `main`; accesa
+  nell'app di prova con #2525. Prossimo: la prova, poi C col sì
+  dell'utente. File: — · `tasks/TASK-645.md`
 - **TASK-655 — Il libretto di volo: il mio obiettivo dell'anno** ·
   precisazione di ADR-0388; ore e/o voli del pilota, barra nella pagina e
-  sulla scheda, solo telefono. A (#2459) e B (#2484) in `main`, spente.
-  Prossimo: foto (turno con 659), poi C (accensione) col sì dell'utente e
-  l'OTA. File: — · `tasks/TASK-655.md`
+  sulla scheda, solo telefono. A (#2459) e B (#2484) in `main`; accese
+  nell'app di prova con #2525. Prossimo: la prova, poi C (accensione)
+  col sì dell'utente. File: — · `tasks/TASK-655.md`
 - **TASK-659 — La nota del volo** · precisazione di ADR-0388; parte 0
   chiusa il 2026-12-23 (quattro risposte, testi approvati): 280 caratteri
   a fine volo e in «My activities», ottava colonna del CSV; solo telefono,
   per account, mai nel post. A, B e la riga di `phoneOwners` in `main`
-  (#2455, #2466, #2481), spente. Prossimo: foto col 655 B, poi C.
-  File: — · `tasks/TASK-659.md`
+  (#2455, #2466, #2481); accesa nell'app di prova con #2525. Prossimo:
+  la prova, poi C. File: — · `tasks/TASK-659.md`
 - **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
   server (passo 49). D (interruttore acceso + nota alla prima apertura) in
   bozza #2251: aspetta la prova dell'utente e il suo sì al Coordinatore,
   poi l'OTA. File: `gym/shapePlansOn.ts`, `gym/shapeNoteSeen.ts`,
   `gym/GymDrawGuide.tsx` · `tasks/TASK-600.md`
 - **TASK-597 — Il controllo di sicurezza per chi esce da solo** · ADR-0463;
-  parte 0 (solo documenti) chiusa il 2026-12-08: scelte, testi e paragrafo
-  della privacy approvati dall'utente. Prossimo: la lista dei file della
-  parte A (server) e il numero di migrazione dal Coordinatore; niente codice
-  prima del suo sì. File: — · `tasks/TASK-597.md`
-- **TASK-592 — La mappa Live e il tifo dal vivo** · ADR-0456; parte 0
-  (solo documenti) chiusa il 2026-12-08: scelte, testi e paragrafo della
-  privacy approvati dall'utente. Prossimo: la lista dei file della parte A
-  (server) al Coordinatore; niente codice prima del suo sì.
-  File: — · `tasks/TASK-592.md`
+  parte 0 chiusa il 2026-12-08; il lato server A1–A4 e A3b (#2398) in
+  `main`, spento, con le condizioni dell'accensione scritte nel task file.
+  Prossimo: B e C (l'app), la lista dei file al Coordinatore. File: — ·
+  `tasks/TASK-597.md`
+- **TASK-592 — La mappa Live e il tifo dal vivo** · ADR-0456; A–D, E1–E3,
+  E4a (#2471) ed E4c (#2497) in `main`, spente; E4b nella bozza #2501, testi
+  approvati il 2026-12-25. Prossimo: il giro del simulatore, il sì
+  dell'utente sulle foto e il passo server 54. File: `outingInvites/*`
+  (#2501) · `tasks/TASK-592.md`
 - **TASK-528 — La pagina «Data» della corsa a riquadri colorati** · ADR-0424;
   0, A (riquadri) e C (guida) in `main` il 2026-12-02 (#1780, #1788); OTA
   dal Coordinatore. B (i riquadri nella Live Activity, anche corsa libera)
@@ -202,14 +223,16 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   File: lista nel task file · `tasks/TASK-533.md`
 - **TASK-548 — Lezioni di yoga online tenute da insegnanti** · ADR-0432;
   parte 0 chiusa il 2026-12-03: dal vivo sul link dell'insegnante, pagate
-  in-app (80 % all'insegnante), niente vendita prima della società; prima
-  le lezioni di prova gratuite (parti A–D), poi il pagamento (E). Parte A
-  (server) nella PR #1910, la unisce il Coordinatore; B, C, D aspettano il
-  suo via. File: — · `tasks/TASK-548.md`
+  in-app (80 % all'insegnante), niente vendita prima della società. Le
+  lezioni di prova gratuite (A–D) sono in `main` e accese dal 2026-12-05
+  (#2008). Restano gli insegnanti da accendere, uno per uno, col sì
+  dell'utente; E (il pagamento) dopo la società. File: — ·
+  `tasks/TASK-548.md`
 - **TASK-552 — Gli sport di campo: calcio, calcetto, basket, golf, tennis,
-  padel** · ADR-0436; richiesta dell'utente del 2026-12-04. Parte 0 in
-  corso, una scelta alla volta (1–6 e 1 bis fatte); poi le parti A–H, la
-  lista dei file al Coordinatore prima di ognuna. File: — ·
+  padel** · ADR-0436. I cinque sport sono accesi per tutti con l'OTA 49
+  (2026-12-25). Restano: il controllo dei set di padel sul telefono, il golf
+  (acceso nell'app di prova; per tutti con la bozza #2510), F al polso con
+  la build nativa 1.3.0, I3 (app) dopo il passo server 54. File: — ·
   `tasks/TASK-552.md`
 - **TASK-565 — Una richiesta non deve poter fermare il server** (scansione
   del 2026-12-05, gruppo 1) · ADR-0443; C1, C2, A+B+D, E (file del repo) e
@@ -238,13 +261,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-214 — Il motore dei percorsi sul telefono** · A, B, C, A2, B2 in
   `main`; restano tempi e memoria su un iPhone vero e le zone dove il server
   dà 404. File: — · `tasks/TASK-214.md`
-- **TASK-294 — MuW su Google Play** · A, B, C in `main` (pagina di
-  cancellazione online); restano la prova su un Android vero, l'URL nella
-  Play Console e l'uscita su Play («Prossimo passo»). File: — ·
-  `tasks/TASK-294.md`
-- **TASK-309 — Le corse di gruppo** · documenti e A (API) in `main`;
-  prossimo B (app), poi C. File: — · `tasks/TASK-309.md`
-  **2026-11-22**: B1 (app) in `main` (#1369); prossima B2 dopo 312 C2.
+- **TASK-309 — Le corse di gruppo** · A (API), B1 (#1369) e B2 (la fila
+  nel Feed, #1654) in `main` e in produzione; resta C (i commenti).
+  File: — · `tasks/TASK-309.md`
 - **TASK-316 — Explore pronto prima** · A e B in `main`; C (server,
   `draw_examples`) col sì dell'utente. File: — · `tasks/TASK-316.md`
 - **TASK-321 — L'attività in Apple Salute e Health Connect** · A e B
@@ -316,21 +335,16 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   online. D (link verificati in `app.json`): bozza #1461, da unire solo al
   taglio della build nativa; poi la prova dell'utente sul telefono. Sessione
   archiviata: chi riprende legge il Registro. File: — · `tasks/TASK-482.md`
-- **TASK-547 — Strava: la firma con l'indirizzo, il poster, «sgrava» fuori
-  dai nomi dei file** · precisazione di ADR-0156; chiesto dall'utente il
-  2026-12-03. Server #1888 (poi un passo sul server), app #1889 (poi OTA):
-  aspettano il sì dell'utente ai due testi e le foto della riga. File:
-  `strava.py`, `app.py` (`gpx_file_name`), `StravaActivityRow.tsx`, `api/gpx.ts`, i18n · `tasks/TASK-547.md`
 - **TASK-594 — MuW nel browser: la stessa app su web e desktop** · ADR-0460;
-  chiesto dall'utente il 2026-12-08. Parte 0 (solo documenti) scritta;
-  nessun codice. La parte A aspetta l'ordine del Coordinatore e il vincolo
-  dell'impronta nativa (dipendenze nuove). Annunci spenti fino alla società.
-  File: — · `tasks/TASK-594.md`
+  chiesto dall'utente il 2026-12-08. A1, A2a e tutto il lato server in
+  `main`, spenti; A2b nella bozza #2433, senza build nativa. Prossimo: il
+  turno per i file in comune, poi le fette B–E. Annunci spenti fino alla
+  società. File: — · `tasks/TASK-594.md`
 - **TASK-564 — Le ricette degli utenti: scriverle, pubblicarle nel Feed,
-  mandarle agli amici** · richiesta dell'utente del 2026-12-05; parte 0
-  chiusa lo stesso giorno (sette scelte, testi dell'invito approvati),
-  nessun codice. Parti A (server), B, B0 (privacy), C1, C2, D (chat, dopo
-  562 B2), E: aspettano il via del Coordinatore. File: — · `tasks/TASK-564.md`
+  mandarle agli amici** · richiesta dell'utente del 2026-12-05. A, B, B0,
+  C1, C2 e D in `main`, spente (`USER_RECIPES_ON`). Prossimo: E
+  (l'accensione): le foto della scheda in chat, una prova con una ricetta
+  vera, il sì dell'utente. File: — · `tasks/TASK-564.md`
 - **TASK-670 — La mappa sotto le miniature di «My activities» e della
   ricerca** · nessuna ADR; due sì dell'utente del 2026-12-22. Bozza #2425
   (solo app, senza interruttore); resta la foto al simulatore per l'utente,

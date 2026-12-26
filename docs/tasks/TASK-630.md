@@ -1,7 +1,7 @@
 # TASK-630 — «My setup»: una nota fissa per ogni esercizio della palestra
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-21; A in `main` il
-2026-12-22 (#2392, spenta); prossimo: B dopo 613 e 633 A in `main`
+**Stato**: In corso · parte 0 chiusa il 2026-12-21; A (#2392) e B (#2596),
+accese solo nell'app di prova; prossimo: la prova, poi C
 **Fase**: 5 · **Branch**: `docs/TASK-630-part-0` (spinto senza PR, nel
 lotto del Coordinatore); il codice in `feat/TASK-630-a-my-setup`
 **ADR**: nessuna nuova (scelta 4: solo sul telefono; segue ADR-0398, la
@@ -164,4 +164,7 @@ nobody else sees it.».
 ## Esito
 
 - 2026-12-21: parte 0 chiusa (scelte 1–4 e testi approvati).
-- 2026-12-22: parte A = #2392 in `main` (50f22f2b), interruttore spento; `phoneOwners` e i18n usati ai loro turni. Prossimo: B dopo 613 e 633 A in `main`; C (accensione) col sì dell'utente dopo la sua prova, poi OTA.
+- 2026-12-22: parte A = #2392 in `main` (50f22f2b), interruttore spento; `phoneOwners` e i18n usati ai loro turni. Prossimo: C (accensione) col sì dell'utente dopo la sua prova, poi OTA.
+- 2026-12-27: parte B = #2596, la riga sotto il nome durante l'allenamento,
+  anche la prima volta e senza rete; accesa solo nell'app di prova (delega
+  dell'utente). La parte app di 613 non è iniziata: chi la fa tiene la riga.

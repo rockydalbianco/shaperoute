@@ -87,9 +87,10 @@ const MAX_SESSION_MS = 4 * 3600 * 1000;
  * exercise held to its end (left at once: nothing to keep), one whose
  * length was not chosen, or one longer than the API keeps.
  *
- * Only a yoga session says its `activity` (TASK-531 part B3, ADR-0426): an
- * API without migration 0096 refuses the field, and a stretching session
- * must go on being taken by every API, so it never sends it.
+ * A yoga session says its `activity` (TASK-531 part B3, ADR-0426), and so
+ * does a pilates one (TASK-676, ADR-0492). An API without migration 0096
+ * refuses the field, and a stretching session must go on being taken by
+ * every API, so it never sends it.
  */
 export function stretchRequest(
   done: StretchDone,
@@ -115,7 +116,7 @@ export function stretchRequest(
     routine: done.routine,
     minutes: done.minutes,
     exercises: done.exercises,
-    ...(activity === "yoga" ? { activity } : {}),
+    ...(activity === "yoga" || activity === "pilates" ? { activity } : {}),
   };
 }
 

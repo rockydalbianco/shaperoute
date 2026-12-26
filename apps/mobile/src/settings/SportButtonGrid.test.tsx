@@ -150,12 +150,12 @@ test("the dark around the panel closes it and changes nothing", async () => {
   expect(saveSport).not.toHaveBeenCalled();
 });
 
-test("every sport of the app has a family other than «Other» but gym, paragliding, stretching, yoga", () => {
+test("every sport of the app has a family other than «Other» but gym, paragliding, stretching, yoga, pilates", () => {
   const groups = groupSports(SPORTS);
   const other = groups.find((g) => g.family === "other")?.sports.map((s) => s.id) ?? [];
   expect(
-    other.every(
-      (id) => id === "gym" || id === "paragliding" || id === "stretch" || id === "yoga",
+    other.every((id) =>
+      ["gym", "paragliding", "stretch", "yoga", "pilates"].includes(id),
     ),
   ).toBe(true);
   expect(groups.flatMap((g) => g.sports)).toHaveLength(SPORTS.length);
@@ -226,13 +226,15 @@ test("on a common phone the sports' rows fit the panel; what does not, scrolls",
   const store = rowsOf(shownSports(ALL_SPORTS, true));
   expect(store).toBe(11);
   expect(8 * row).toBeLessThan(max);
+  // «Pilates · Soon» (TASK-676 part B) of a try-out build sits beside yoga,
+  // in the same row.
   const rows = rowsOf(SPORTS);
   expect(rows).toBe(11);
   expect(
     groupSports(SPORTS)
       .at(-1)
       ?.sports.map((option) => option.id),
-  ).toEqual(["gym", "paragliding", "stretch", "yoga"]);
+  ).toEqual(["gym", "paragliding", "stretch", "yoga", "pilates"]);
   await render(<SportButton />);
   await open();
   const panel = StyleSheet.flatten(

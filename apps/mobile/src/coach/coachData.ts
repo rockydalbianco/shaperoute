@@ -51,6 +51,9 @@ export type CoachRaw = {
   plans: GymPlan[];
   activities: Activity[];
   sleepScore?: number | null;
+  /** A month or a workout asked for did not come: the latest workout may be
+   * one of those left out (TASK-664). Absent when they all came. */
+  gaps?: true;
 };
 
 function ageMs(now: Date, moment: string): number {
@@ -253,7 +256,8 @@ export function atMost(cap: number): <T>(ask: () => Promise<T>) => Promise<T> {
 
 /**
  * Everything the Coach reads. A month, a workout or a page that fails is
- * left out; only when nothing at all came back is it «unreachable».
+ * left out, and a month or a workout says so (`gaps`); only when nothing at
+ * all came back is it «unreachable».
  * The months, the workouts, the plans and the pages of runs are asked
  * `MAX_AT_ONCE` at a time (TASK-501); each list keeps the order of one
  * request after the other. The pages of runs follow one another: each
@@ -290,6 +294,7 @@ export async function fetchCoachRaw(
       sessions: read.flatMap((outcome) =>
         outcome.kind === "ok" ? [outcome.value] : [],
       ),
+      gaps: [...months, ...read].some((outcome) => outcome.kind !== "ok"),
     };
   })();
 
@@ -335,6 +340,7 @@ export async function fetchCoachRaw(
       plans: plansOutcome.kind === "ok" ? plansOutcome.value.plans : [],
       activities: ran.activities,
       sleepScore,
+      ...(read.gaps ? { gaps: true } : {}),
     },
   };
 }

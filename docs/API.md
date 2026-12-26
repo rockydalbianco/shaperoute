@@ -4701,14 +4701,14 @@ Chi sta facendo sport adesso, come punti su una mappa, **solo per chi l'ha
 acceso**. Il server c'è; l'app lo usa dietro l'interruttore `LIVE_MAP_ON`,
 spento finché l'utente non dice di accenderlo. Modulo `live_map.py`, tipi
 in `liveMap.ts`, esempi in `fixtures/live-map.json`,
-`live-map-pref.json`, `live-map-pref-request.json`. Tutti gli endpoint
-vogliono l'account.
+`live-map-pref.json`, `live-map-pref-request.json`,
+`live-map-share-request.json`. Tutti gli endpoint vogliono l'account.
 
 | Endpoint | Cosa | Risposta |
 |---|---|---|
 | `GET /me/live-map` | chi può vedermi sulla mappa | `200` `LiveMapPref` (`audience`, `adult_confirmed`); senza una scelta: `nobody`, `false` |
-| `PUT /me/live-map` | `audience` (`nobody`/`followers`/`everyone`) e, facoltativo, `adult` («ho almeno 18 anni», detto adesso) | `200` `LiveMapPref`; `422` per `everyone` senza conferma, data adesso o prima |
-| `PUT /me/live-shares/{id}/map` | mette sulla mappa una propria live in corso | `204`; `404` se non è sua; `410` se è finita, fermata o scaduta; `422` con la mappa su `nobody` |
+| `PUT /me/live-map` | `audience` (`nobody`/`followers`/`everyone`) e, facoltativo, `adult` («ho almeno 18 anni», detto adesso) | `200` `LiveMapPref`; `422` per `everyone` senza conferma, data adesso o prima. `nobody` riprende quello che la mappa ha dato (sotto) |
+| `PUT /me/live-shares/{id}/map` | mette sulla mappa una propria live in corso; facoltativo, `made_for_map` (`true`: l'app l'ha appena fatta da sola, per la mappa; senza corpo vale `false`) | `204`; `404` se non è sua; `410` se è finita, fermata o scaduta; `422` con la mappa su `nobody` |
 | `DELETE /me/live-shares/{id}/map` | la toglie dalla mappa; la live continua | `204`; `404` se non è sua |
 | `GET /live-map?south=&west=&north=&east=` | chi c'è nel riquadro, come lo può vedere chi chiede | `200` `LiveMapView` (`dots`, `more`); `422` se `south` non è sotto `north` o i gradi sono fuori dal mondo; `429` oltre 30 richieste al minuto per persona |
 
@@ -4801,6 +4801,29 @@ vogliono l'account.
 - **Chi esce dalla mappa**: una live finita, fermata o scaduta; una che
   tace da 10 minuti (il telefono se n'è andato); tutte quelle di chi passa
   a `nobody` (riaccendendo, non tornano da sole).
+- **`nobody` durante un'attività** (scelta 28 dell'utente, 2026-12-25): la
+  live **nata per la mappa** esce anche dal Feed di chi segue e si ferma, coi
+  suoi punti cancellati; il telefono che registra riceve `410` al prossimo
+  aggiornamento e smette di mandare. Vale anche per quella finita da meno di
+  un'ora, che nel Feed si vede ancora. Nata per la mappa è quella che l'app
+  dice di aver fatto da sola quando ce la mette (`made_for_map: true` nel
+  suo primo `PUT …/map`; `live_map_shares.made_for_map`, migrazione 0138).
+  Il server non lo indovina da com'è la live: mentre il `PUT` è in viaggio
+  la persona può averne già preso il link, e una avviata da lei può essere
+  uguale.
+  **Continua**, ma fuori dal Feed di chi segue, se intanto qualcosa conta su
+  di lei: un link, qualcuno a cui è stata mandata in chat, un controllo di
+  sicurezza ancora aperto (`armed`, `asking`, `alerted`: fermandola finirebbe
+  anche quello, senza dirlo a nessuno), o uno finito dopo aver avvisato i
+  contatti, senza «Sto bene» (per un'ora il link della loro lettera dice
+  `finished`; fermandola non direbbe più niente). I contatti avvisati la
+  vedono come sempre, nell'app o dal link della loro lettera
+  (`GET /live/checkin`), col posto di adesso; chi non è stato avvisato no.
+  Chiuso il controllo non la apre più nessuno, quel link compreso, anche se
+  il telefono la manda fino alla fine dell'attività. Continua com'è se la
+  persona l'ha aperta a tutti nel Feed. Una live che la persona ha avviato
+  da sé, o che ha tolto dalla mappa con `DELETE`, esce dalla mappa e basta.
+  Test in `test_live_map_nobody.py`.
 - **Il riquadro**: `west` maggiore di `east` è un riquadro a cavallo del
   180° meridiano. Al più 200 punti per risposta, prima chi si segue; oltre,
   `more: true`. Il punto di uno sconosciuto è nel riquadro quando lo è il
@@ -5154,10 +5177,18 @@ vogliono l'account.
   più ogni 10 minuti).
 - **Al più una al giorno per persona** (`told_at`): la riga si prende in
   una sola istruzione (`UPDATE … RETURNING` su righe prese con `FOR UPDATE
-  SKIP LOCKED`), così due processi non avvisano due volte. Al più 500
-  avvisi per giro; un giro senza niente da dire non scrive nel log.
+  SKIP LOCKED`), così due processi non avvisano due volte. Il giorno è
+  speso prima che la notifica parta: se in quel momento il server si
+  riavvia, o Expo non risponde, quella si perde. Al più 50 campanelle per
+  giro, perché tutte le notifiche dell'API partono da un solo thread, una
+  dopo l'altra, e un messaggio o un follow aspetterebbe dietro a queste;
+  le altre passano al giro dopo, circa 1000 nei 10 minuti. Oltre, si
+  perdono. Un giro pieno scrive nel log quante ne ha lasciate indietro;
+  uno che non è pieno non scrive niente.
 - **Chi ha chiesto «Remind me»** di una live programmata è avvisato da
-  quella (`planned_live_started`), non una seconda volta da qui.
+  quella (`planned_live_started`), non una seconda volta da qui, e il suo
+  giorno è speso: un'altra live della stessa persona nelle 24 ore dopo non
+  fa suonare la sua campanella.
 - **Solo notifica push**: `live_started` non entra nella campanella
   dell'app né nell'email del giorno, dove «è partito» si leggerebbe quando
   non è più vero. Testo «{name} started: {sport}», con lo sport come lo

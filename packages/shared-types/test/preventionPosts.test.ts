@@ -73,8 +73,9 @@ test("`prevention` is a kind an app may read, and a source of a drawing", () => 
     reads.kinds.indexOf(PREVENTION_READ),
     reads.kinds.indexOf("recipes") + 1,
   );
-  // The app says it from part D on: the server goes out first.
-  assert.ok(!reads.this_app.split(",").includes(PREVENTION_READ));
+  // The app says it since part D, whether the section is on or not: it
+  // draws the posts of others.
+  assert.ok(reads.this_app.split(",").includes(PREVENTION_READ));
 });
 
 test("a post written before is still read, without `prevention`", () => {

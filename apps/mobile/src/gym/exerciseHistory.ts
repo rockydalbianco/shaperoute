@@ -17,6 +17,7 @@ import { clockLabel } from "../navigation/freeRun";
 import { distanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import { CARDIO_FIELDS, type Entry, type SetValues } from "./setKinds";
+import { WEIGHT_HELPS } from "./weightHelps";
 
 /**
  * The history of one exercise, read on the phone (TASK-483 part B,
@@ -320,6 +321,8 @@ export type Suggestion = { values: SetValues; again: boolean };
  * reps → a little more (+2.5 kg, +1 rep on the body, +5 s for a timed
  * set), otherwise the same again. The reps to reach are the plan's
  * (`target`), otherwise last time's first set's. A cardio block has none.
+ * On a machine whose weight helps the step forward is 2.5 kg less of it,
+ * and none is left to suggest once it would take the help away.
  */
 export function suggestion(
   last: GymHistoryWorkout,
@@ -339,10 +342,12 @@ export function suggestion(
         return null;
       }
       const reached = last.sets.every((set) => (set.reps ?? 0) >= reps);
-      return {
-        values: { reps, load_kg: reached ? round2(kg + weightStepKg(units)) : kg },
-        again: !reached,
-      };
+      if (!reached) {
+        return { values: { reps, load_kg: kg }, again: true };
+      }
+      const helps = first.exercise !== undefined && WEIGHT_HELPS.has(first.exercise);
+      const next = round2(kg + (helps ? -1 : 1) * weightStepKg(units));
+      return next > 0 ? { values: { reps, load_kg: next }, again: false } : null;
     }
     case "bodyweight": {
       const reps = target?.reps ?? first.reps;

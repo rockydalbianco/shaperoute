@@ -1,7 +1,8 @@
 # TASK-705 — Le code di invio tengono ciò che il server non ha rifiutato
 
 **Stato**: In corso
-**Fase**: 3 · **Branch**: `fix/TASK-705-queues-wait-for-route` (PR 1), PR 2 dopo la #2552
+**Fase**: 3 · **Branch**: `fix/TASK-705-queues-wait-for-route` (PR 1, #2564,
+in `main` dal 2026-12-26), `fix/TASK-705-send-on-return` (PR C); PR 2 dopo la #2552
 
 ## Obiettivo
 
@@ -30,8 +31,9 @@ che manca. Tutto il resto dell'API è un no, anche un 404 con parole proprie.
 In un post di sole foto aspetta solo la foto che non è passata: le altre
 partono, l'ordine va per ultimo. Le cancellazioni partono prima di tutto.
 
-Nessun timer nuovo: ogni coda usa le occasioni che aveva già, che non sono le
-stesse per tutte (vedi «Seguito», punto 4). Le giornate di sci riprovano già
+Nessun timer nuovo: ogni coda usa le occasioni che aveva già. Dalla PR C anche
+palestra, piscina, stretching e partite al chiuso partono al ritorno in primo
+piano, se in quella coda aspetta qualcosa (`api/useSendOnReturn.ts`). Le giornate di sci riprovano già
 ogni minuto con l'app davanti, per 7 giorni al massimo: ora anche con la rotta
 che manca. Restano i limiti di prima: 20 elementi per conto (per Strava 20 sul
 telefono), o 30 giorni per partite, sonno e attrezzatura.
@@ -46,7 +48,34 @@ Perciò sempre prima il server, poi l'app.
    di sci. Per primo: un post cancellato resta in coda con la sessione scaduta.
    La cancellazione è fatta solo col 204 dell'API.
 2. **PR 2**, dopo la #2552: le scelte dei disegni, le loro foto, l'ordine, i
-   capi taggati e l'iscrizione alla sfida del mese.
+   capi taggati e l'iscrizione alla sfida del mese. Una corsa da nascondere
+   parte per prima. La scelta che il server ha già preso non si rimanda: nel
+   file resta il segno, e si mandano solo le foto, l'ordine o l'iscrizione che
+   mancano. Così non annulla una modifica fatta dopo da un altro telefono; se
+   lì la corsa è stata nascosta o cancellata, la scelta esce dalla coda e le
+   foto restano sul telefono. Dalla rilettura della #2581 (2026-12-26), una
+   corsa nascosta non torna pubblica:
+   - ogni giro rilegge il file prima di ogni invio;
+   - «Solo io» non si perde mai: né per una risposta che non è un no, né per
+     un 422 (riparte senza tag, poi senza testi), né per il tetto di 20;
+   - una scelta o una foto finita in ritardo non prende il posto di quella
+     fatta intanto;
+   - il modulo chiede al server una scelta che il server ha già;
+   - partono prima le corse da nascondere, poi quelle ai soli follower, poi le
+     foto da togliere, poi il resto;
+   - dopo due errori di fila le foto di quella corsa aspettano il giro dopo.
+
+   Dalla seconda rilettura (ec83cc04, 2026-12-26):
+   - se per la corsa aspetta già qualcosa, la scelta nuova ne prende il posto
+     nel file prima di partire (non sempre: con 20 in attesa ne cadrebbe una);
+   - solo l'ultima scelta fatta su una corsa scrive o svuota il file;
+   - a sessione finita resta nel file quella che vedono in meno, e un «Solo io»
+     che aspetta non cade per un titolo rifiutato;
+   - una foto tolta lascia sempre il segno da svuotare sul server;
+   - se una corsa ha una scelta nuova, le sue foto non partono più.
+
+   `social/drawingsHidden.test.tsx` gioca 100 partite a caso con un seme fisso:
+   nessuna corsa finisce vista da più persone di quelle scelte per ultime.
 
 ## Criteri di accettazione
 
@@ -59,6 +88,8 @@ Perciò sempre prima il server, poi l'app.
       viene cancellato lo stesso, e prima delle foto degli altri.
 - [ ] Un allenamento con gli esercizi da nascondere non pubblica il post
       finché il server non li ha nascosti.
+- [ ] Palestra, piscina, stretching e partite al chiuso: ciò che aspetta parte
+      al ritorno in primo piano, una volta sola.
 - [ ] Nessun testo nuovo.
 
 ## File toccati
@@ -85,10 +116,21 @@ stretchSport/useStretchOutbox.test.tsx
 services/api/tests/test_missing_route_words.py (nuovo)
 ```
 
+PR C, in `apps/mobile/src`:
+
+```
+api/useSendOnReturn.ts (nuovo)
+api/useSendOnReturn.test.tsx (nuovo)
+gym/useGymOutbox.ts
+gym/GymByHand.tsx
+pool/usePoolOutbox.ts
+stretchSport/useStretchOutbox.ts
+match/useIndoorOutbox.ts
+```
+
 PR 2:
 
 ```
-api/drawings.ts
 contest/sendEntry.ts
 social/drawingOrder.ts
 social/drawingOutbox.ts
@@ -104,11 +146,26 @@ social/outfit/outfitKept.ts
 - `courtOut`, `courtIndoorOut`, `golfOut` tengono già in attesa sul 404.
 - «Strava non è attivo qui» (503 con parole sue) fa ancora uscire la corsa,
   come deciso in TASK-187.
+- Un server senza le sfide del mese (404) fa ancora uscire l'iscrizione, come
+  deciso in TASK-343.
+- Una scelta, un ordine o una foto che il server non ha ancora ricevuto vale
+  quando arriva, anche se un altro telefono ha cambiato la corsa nel
+  frattempo: il server non sa quando è stata fatta. Era così già senza rete.
 
 ## Seguito
 
-Dalla rilettura della #2564 (2026-12-25). Non sono in queste due PR; divisione
-e numeri li decide il Coordinatore.
+Dalla rilettura della #2564 (2026-12-25), tutto dentro TASK-705. Ordine del
+Coordinatore, una PR alla volta: PR 2 (disegni, dopo la #2552), PR C (punto 4),
+PR B (punto 3), PR A (punti 1 e 2). La C è passata avanti perché la #2552 non
+era ancora in `main`.
+
+Scelte di Luca per la PR A (2026-12-25 e 26):
+
+- gli allenamenti fermi per un errore del server ripartono da soli;
+- i vecchi post già segnati «rifiutati» non si pubblicano da soli: restano sul
+  telefono con «Try again» («sì, lasciali sul telefono con «Try again»») e non
+  contano nei 20. Dove si vedono e i testi, nelle cinque lingue, li approva
+  Luca prima che si scriva il codice.
 
 1. **Lo stato HTTP dentro `api_error`**: oggi l'app riconosce un 5xx dal
    codice, e uno con un codice che non conosce passa per un no. Con lo stato
@@ -124,7 +181,35 @@ e numeri li decide il Coordinatore.
    dispositivo. Tenere nel file la scelta che il server ha già preso, e non
    rimandarla se è la stessa.
 4. **Il ritorno in primo piano** per palestra, piscina, stretching e partite
-   al chiuso: oggi partono solo all'apertura, all'accesso o a un nuovo «Salva».
+   al chiuso, che partivano solo all'apertura, all'accesso o a un nuovo
+   «Salva». **Fatto nella PR C.**
+
+Dalle due riletture della #2581 (2026-12-26), anche questi non sono nella PR 2.
+Il primo prima degli altri:
+
+- **Restringere ai follower con il tag di un conto cancellato**: il server dice
+  di no, la scelta viene lasciata andare e la corsa resta visibile a tutti.
+  Deve ripartire senza quel tag, poi «Solo io» senza tag.
+- Una foto cambiata o tolta durante l'ultima richiesta di un giro esce dalla
+  coda con la scelta: prima di togliere la scelta va riguardato se restano foto
+  o un ordine da mandare.
+- Una corsa ristretta, o una foto da togliere, aspetta dietro le foto dei post
+  per i follower: il turno va dato solo a ciò che il server non ha ancora.
+- Un «Solo io» scelto di nuovo nello stesso giro aspetta il giro dopo.
+- Due foto che il server rifiuta sempre fermano le altre della stessa corsa.
+- Il tetto di 20 può ancora buttare una corsa ristretta ai follower o una foto
+  da togliere.
+- **«Elimina» senza rete** cancella le foto dal telefono anche se la corsa
+  torna (`activities/activitiesDoor.ts`): perdita vera, PR sua subito dopo.
+- Una corsa nascosta da un altro telefono lascia segnate «inviate» le foto che
+  il server ha buttato: riaperta da qui, non ripartono. I capi taggati che
+  aspettavano si perdono.
+- L'iscrizione alla sfida aspetta le foto della sua corsa: può arrivare a
+  sfida chiusa.
+- Cambiando conto durante un giro, ciò che aspetta per il conto nuovo parte
+  solo al ritorno in primo piano.
+- Una corsa nascosta nell'istante in cui la sua scelta di prima è già in
+  viaggio può tornare com'era: il server non sa quale delle due è l'ultima.
 
 ## Esito
 

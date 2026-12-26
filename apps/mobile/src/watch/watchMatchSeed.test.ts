@@ -3,10 +3,12 @@ import { loadGolfRound, saveGolfRound } from "../golf/golfStore";
 import { basketPointsOf } from "../match/basketState";
 import { loadCourtMatch, saveCourtMatch } from "../match/courtStore";
 import { countOf, newMatch, tap, whistle } from "../match/matchState";
+import { keepMatchOfRun } from "../match/matchOut";
 import { loadMatch, saveMatch } from "../match/matchStore";
 import { tennisCountOf } from "../match/tennisState";
 import { loadTennisMatch } from "../match/tennisStore";
 import { matchOfWatchTrack, seedWatchMatch } from "./watchMatchSeed";
+import { watchRunOf } from "./watchRun";
 import type { WatchTrack, WatchTrackTap } from "./watchTrack";
 
 // A match recorded with the watch alone (TASK-552 part F1b): its taps on
@@ -195,5 +197,53 @@ describe("a round of golf of the watch alone (part F4)", () => {
     expect(loadGolfRound()?.holes[0].strokes).toBe(1);
     expect(seedWatchMatch(track, { ...ON, golfOn: true })).toBe(false);
     saveGolfRound(null);
+  });
+});
+
+describe("the first fix of the watch late (TASK-700)", () => {
+  const LATE = T0 + 12 * 60_000;
+
+  /** A workout whose first fix came 12 minutes after its start. */
+  function lateWorkout(activity: string, matchTaps: WatchTrackTap[]): WatchTrack {
+    const track = workout(activity, matchTaps);
+    return {
+      ...track,
+      fixes: [{ ...track.fixes[0], timeMs: LATE }, track.fixes[1]],
+    };
+  }
+
+  it("stamps the match with the first fix the end reads, and «Save» finds it", () => {
+    const track = lateWorkout("football", taps("goal", "goal"));
+    expect(seedWatchMatch(track, ON)).toBe(true);
+    expect(loadMatch()?.firstFixMs).toBe(LATE);
+    const fixes = watchRunOf(track).run.track.fixes.map((fix) => ({
+      time_ms: fix.timeMs,
+    }));
+    expect(fixes[0].time_ms).toBe(LATE);
+    expect(keepMatchOfRun(7, "k", "football", fixes, ON.nowMs)).toBe(true);
+  });
+
+  it("keeps the match already stamped for this workout: no second one", () => {
+    const track = lateWorkout("football", taps("goal"));
+    const phone = {
+      ...tap(newMatch("football", T0), "goal", T0 + 60_000),
+      firstFixMs: LATE,
+    };
+    saveMatch(phone);
+    expect(seedWatchMatch(track, ON)).toBe(false);
+    expect(loadMatch()).toEqual(phone);
+  });
+
+  it("an old match never touched does not take the new workout's first fix", () => {
+    const old = {
+      ...newMatch("football", T0 - 3 * 3_600_000),
+      firstFixMs: T0 - 3 * 3_600_000,
+    };
+    saveMatch(old);
+    expect(seedWatchMatch(lateWorkout("football", taps("goal")), ON)).toBe(true);
+    const now = loadMatch();
+    expect(now?.startedMs).toBe(T0);
+    expect(now?.firstFixMs).toBe(LATE);
+    expect(now !== null && countOf(now, "goal")).toBe(1);
   });
 });

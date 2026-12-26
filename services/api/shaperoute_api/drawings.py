@@ -1240,8 +1240,8 @@ def drawing_routes() -> APIRouter:
         if kept is None:
             raise HTTPException(404, UNKNOWN_ACTIVITY)
         pushed_tags(request, user, kept, before)
-        # A fast sport that comes only now: its run is counted again, whole,
-        # once this answer has gone (TASK-707, ADR-0511).
+        # A fast sport that comes only now, or is corrected: its run is counted
+        # again, whole, once this answer has gone (TASK-707, ADR-0511).
         if body.activity is not None:
             background.add_task(
                 count_again,

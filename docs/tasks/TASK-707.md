@@ -1,7 +1,8 @@
 # TASK-707 — Una parola lunga non blocca il server; i tratti veloci si salvano interi
 
-**Stato**: In lavorazione — PR 1 (API) #2575 in main; PR 2 (motore e API) e
-PR 3a (app) in bozza; poi PR 5, PR 3b e PR 4
+**Stato**: In lavorazione — PR 1 (API) #2575 in main; PR 2 (motore e API)
+#2600, in bozza fino a dopo il passo 55; PR 3a (app) #2604; PR 5 (il meteo della
+neve); poi PR 3b e PR 4
 **Fase**: manutenzione · **ADR**: ADR-0511 · nessuna migrazione · numero dal
 Coordinatore (fork 7), 2026-12-25
 
@@ -25,6 +26,11 @@ può battere un record vecchio salvato corto; una bici lasciata accesa in auto
 conta anche l'auto; «Play» conta solo gli sport a piedi, e le forme già
 sbloccate restano.
 
+**Scelta dell'utente, 2026-12-27: «ok si»**, alla domanda del Coordinatore
+«Dalla prossima uscita per tutti, lascio fuori da "Play" partite, alpinismo, sci
+alpinismo e surf, tenendo a tutti le forme già sbloccate?». Vale con la PR 3a, ed
+è in `GIOCO.md` §3.
+
 ## Le parti
 
 - **PR 1 — l'API rifiuta la parola prima del motore** (#2575, passo 55 del
@@ -42,43 +48,52 @@ sbloccate restano.
   - Il limite di velocità diventa un parametro di `clean_track` e di
     `score_track`, col valore di oggi se non è detto; l'API passa quello dello
     sport (`track_speeds.py`). I salti isolati del GPS spariscono ancora.
-  - **Senza sport**: l'app di oggi lo manda dopo, col disegno, e per una corsa
+  - **Senza sport**: l'app pubblicata lo manda dopo, col disegno, e per una corsa
     senza niente di scelto non lo manda mai. L'attività si salva come una
     corsa, uguale a prima. Se restano fuori tratti veloci la richiesta aspetta
-    in memoria, e quando arriva uno sport veloce si riconta intera
-    (`recent_runs.py`, `run_recount.py`): traccia, chilometri, tempo, linea del
-    post, parziali, record, decollo, nomi di impianti e piste, e la riga in
+    in memoria, al massimo un'ora, e quando arriva uno sport veloce si riconta
+    intera (`recent_runs.py`, `run_recount.py`); vale anche per chi corregge uno
+    sport sbagliato. Cambiano traccia, chilometri, tempo, linea del post,
+    punteggio, parziali, record, decollo, nomi di impianti e piste, e la riga in
     campana dell'attrezzatura che supera un limite. «Play», le calorie e il
     meteo restano quelli del salvataggio.
+  - In due passi, ognuno tentato due volte: la traccia con la riga bloccata, il
+    resto senza. Se il secondo non riesce il log lo dice: l'attività è intera,
+    con parziali, record e punteggio di prima.
   - Prova «stessi percorsi» e `engine.zip` rifatto per ultimo.
-- **PR 3a — il telefono dice lo sport quando salva**
-  (`feat/TASK-707-sport-at-save`; app, solo JS, da unire e pubblicare **prima**
-  del passo 56). Vale per tutte le strade che passano da «Save»: telefono,
-  orologio, file, Apple Salute col percorso, e ciò che aspetta già in coda. Va
-  bene anche col server di oggi: così un volo tiene punto più alto e velocità
-  massima, una giornata di sci i nomi degli impianti, un'uscita sull'acqua le
-  onde, che col disegno arrivavano tardi e si perdevano.
+- **PR 3a — il telefono dice lo sport quando salva** (#2604; app, solo JS, da
+  pubblicare **prima** del passo 56). Vale per tutte le strade che passano da
+  «Save»: telefono, orologio, file, Apple Salute col percorso, e ciò che aspetta
+  già in coda. Va bene anche col server di oggi: una giornata di sci tiene i
+  nomi di impianti e piste, che si trovano al salvataggio. Le cifre di volo e
+  d'acqua le tiene già TASK-665, che le manda dopo il disegno.
   - **Uno sport che il server non conosce**: risponde `422`, e l'attività
     riparte una volta senza sport, con la stessa chiave; poi il disegno lo dice
     come oggi. Le altre dello stesso sport, in quel giro, partono già senza.
   - **Un `422` per un altro motivo** resta quello che l'app mostra.
-  - **Cosa cambia per «Play»**: oggi ogni attività è giudicata come una corsa,
-    perché lo sport arriva dopo. Da qui valgono le regole di `GIOCO.md`:
-    contano corsa, camminata, escursione, ciaspole, carrozzina e pattini; bici,
-    pagaia, nuoto e sci no. Chilometri e forme già contati restano. Partite,
-    alpinismo, sci alpinismo e surf nelle regole non ci sono: li chiede il
-    Coordinatore all'utente, e la PR aspetta la risposta.
+  - **Cosa cambia per «Play»**: prima ogni attività era giudicata come una
+    corsa, perché lo sport arrivava dopo. Da qui valgono le regole di
+    `GIOCO.md` §3. Camminata, escursione, ciaspole, carrozzina e pattini danno
+    metri ma non più tempi; bici, pagaia, nuoto, sci, partite, alpinismo e surf
+    non danno niente. Forme e metri già contati restano. Uno sport corretto dopo
+    «Save» non si rigiudica: la stessa corsa di 5,2 km sblocca 19 forme come
+    corsa, 3 come camminata, nessuna come bici.
 - **PR 3b — la copia della regola nell'app** (`air/flightRecords.ts`, #2573:
   12 m/s, 40 m, 1 m), da portare alla regola nuova dei voli dopo il passo 56.
 - **PR 4 — la bici in auto** (solo server, dopo il passo 56): la sezione qui
   sotto.
-- **PR 5 — i telefoni che non si aggiornano** (solo server, dopo la PR 2, nel
-  passo 56): le cifre di volo e d'acqua che arrivano prima dello sport si
-  tengono finché lo sport arriva. Regole del Coordinatore (2026-12-26): non si
-  vedono da nessuna parte finché lo sport non arriva; se lo sport detto non le
-  usa si cancellano; se non arriva mai vanno via dopo un giorno; stanno anche
-  nella copia dei dati e nella cancellazione dell'attività. Nessuna promessa
-  sulle attività già salvate.
+- **PR 5 — il meteo della neve** (`fix/TASK-707-snow-weather`; solo server, nel
+  passo 56, chiesta dal Coordinatore il 2026-12-27). La Privacy promette che per
+  lo sci a MET Norway va la posizione della stazione, mai quella dell'utente. Il
+  server salta la neve guardando lo sport; l'app pubblicata il 2026-12-25 (OTA
+  49) lo manda dopo le cifre, e in quel momento una giornata di sci è una corsa.
+  Ora il meteo si chiede solo quando qualcuno ha detto lo sport: il telefono al
+  salvataggio, o il disegno. Se manca si riguarda una volta dopo un minuto; se
+  non c'è ancora, niente meteo. Da un'app vecchia una corsa senza niente di
+  scelto resta quindi senza: per questo la PR 3a esce prima. Volo, acqua, golf e
+  campi: controllati, la Privacy è rispettata (`golf_courses.py`, `courts.py` e
+  `pitches.py` chiedono a Overpass un riquadro fisso, non centrato su chi
+  chiede).
 
 I passi 55 e 56 li chiede il Coordinatore all'utente.
 
@@ -112,6 +127,8 @@ PR 2:
 - [x] Riga per riga nel database, un'attività ricontata è quella che avrebbe
       salvato un telefono che dice subito lo sport.
 - [x] «Play» non cambia col riconteggio: né forme né chilometri.
+- [x] Un passo che il database non prende si ritenta una volta; se fallisce
+      ancora il log dice quale, senza posizioni.
 - [x] La prova dice «stessi percorsi».
 
 PR 3a:
@@ -120,7 +137,13 @@ PR 3a:
       attività già in coda sul telefono.
 - [x] Uno sport che il server non conosce: l'attività si salva una volta sola,
       con la stessa chiave, e il disegno porta lo sport.
-- [ ] La risposta dell'utente su «Play».
+- [x] La risposta dell'utente su «Play».
+
+PR 5:
+
+- [ ] Attività, cifre e disegno nell'ordine dell'app pubblicata, con ognuno dei
+      quattro sport sulla neve: nessuna richiesta parte per MET Norway.
+- [ ] Una corsa, detta tale o col suo disegno, ha il meteo come prima.
 
 ## File toccati
 
@@ -154,12 +177,20 @@ apps/mobile/src/activities/activitiesDoorSport.test.tsx (nuovo)
 apps/mobile/src/api/activities.ts
 apps/mobile/src/api/activitySport.test.ts (nuovo)
 apps/mobile/src/imports/flightQueue.ts (un commento)
-apps/mobile/src/imports/importedDoor.test.tsx (una riga)
-docs/tasks/TASK-707.md
+apps/mobile/src/imports/importedDoor.test.tsx (due righe)
+apps/mobile/__tests__/AppActivities.test.tsx (due righe)
+```
+
+PR 5:
+
+```
+services/api/shaperoute_api/sport_said.py (nuovo)
+services/api/shaperoute_api/run_weather.py, run_stats.py, activities.py
+services/api/tests/test_run_weather.py, test_run_weather_pause.py
 ```
 
 PR 3b (ok del Coordinatore, 2026-12-26): `apps/mobile/src/air/flightRecords.ts`
-e i suoi test. PR 4 e PR 5: la lista si dà al Coordinatore prima.
+e i suoi test. PR 4: la lista si dà al Coordinatore prima.
 
 ## Fuori scope
 

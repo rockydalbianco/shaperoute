@@ -1,24 +1,37 @@
 """A run counted again, whole, when its fast sport comes after it (TASK-707,
 ADR-0511): from the request recent_runs.py holds, as if it had said the sport.
 
-An app older than TASK-707 says it with the drawing. The drawing is answered
-first, as fast as ever; then the run is written again, with what was made from
-it: the line of its drawing, a flight's takeoff, the splits of its post, its
-personal bests, the lifts and pistes of a day of skiing, and the line in the
-bell of the gear its new metres take past a limit.
+An app older than TASK-707 says it with the drawing, and there its owner can
+correct it. The drawing is answered first, as fast as ever; then the run is
+written again, with what was made from it, in two steps:
+
+1. its track, metres and time, with the line of its drawing and a flight's
+   takeoff. The run is locked meanwhile: Strava, asked right after the drawing,
+   waits and sends it whole. Measured on a Mac, from 30 to 60 ms for fifty
+   minutes, up to 0.4 s for the longest request there is;
+2. what is slow to count, without the lock: its score along a route (a second
+   for two hours), the splits of its post (seconds, with many pauses), its
+   personal bests, the lifts and pistes of a day of skiing, and the line in the
+   bell of the gear its new metres take past a limit.
 
 The rest stays as it was. The shape game judged the run when it was saved, and
 a shape unlocked stays (docs/GIOCO.md, 3). The calories are the phone's own,
 from the metres it was answered. The weather is that of the end it had. What
-Strava has already is not sent again.
+Strava has already is not sent again. Nor is a run cut that goes back from a
+fast sport to one on foot: it keeps what the fast one kept.
 """
 
 from __future__ import annotations
 
 import logging
+import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
+from pathlib import Path
+from typing import TypeVar
 
+import psycopg
 from fastapi import Request
 from psycopg import Connection
 from psycopg.rows import DictRow
@@ -45,9 +58,25 @@ from shaperoute_api.track_speeds import max_speed_mps
 
 log = logging.getLogger(__name__)
 
-# An account being deleted locks the same rows in another order. The recount
-# gives way, before PostgreSQL stops one of the two (after a second).
+# An account being deleted may lock the drawing before the run. The recount asks
+# for both before it counts, and gives way: PostgreSQL, which looks for two that
+# wait for each other after a second, never has to stop the deletion.
 GIVE_WAY = "SET LOCAL lock_timeout = '500ms'"
+# How long after a step the database did not take it is tried again.
+AGAIN_S = 2.0
+
+T = TypeVar("T")
+
+
+@dataclass(frozen=True)
+class _Counted:
+    """The run as the first step wrote it, for the second."""
+
+    run_id: int
+    body: ActivityRequestBody
+    run: RecordedRun
+    more_m: int
+    """The metres it did not have before."""
 
 
 def count_again(
@@ -58,70 +87,106 @@ def count_again(
     key: str,
     activity: RunActivity,
 ) -> None:
-    """In the background of the drawing that says the run was `activity`. Once:
-    what is held is taken, whatever the sport. A failure leaves the run as it
-    was, and only its kind in the log: a message could quote positions."""
+    """In the background of the drawing that says the run was `activity`. A
+    fast sport uses what is held, once; one on foot leaves it, for who corrects
+    it within the hour."""
+    if max_speed_mps(activity) <= MAX_SPEED_MPS:
+        return
     runs: RecentRuns = request.app.state.recent_runs
     held = runs.take(user_id, key)
-    if held is None or max_speed_mps(activity) <= MAX_SPEED_MPS:
+    if held is None:
         return
+    counted_run = tried(
+        "a run was not counted again",
+        lambda: _count(database, now, user_id, held),
+    )
+    if counted_run is None:
+        return
+    ski_dir = getattr(request.app.state, "ski_dir", None)
+    past = tried(
+        "a run counted again keeps the splits, bests and score it had",
+        lambda: _count_the_rest(database, now, user_id, counted_run, ski_dir),
+    )
+    for event in past or []:
+        notify(request, event)
+
+
+def tried(undone: str, step: Callable[[], T]) -> T | None:
+    """What `step` gives, tried once more when the database did not take it (no
+    connection free, a lock not had). A failure goes in the log as what it
+    leaves `undone` and its kind: its message could quote positions."""
     try:
-        for event in _count(request, database, now, user_id, held):
-            notify(request, event)
+        try:
+            return step()
+        except psycopg.OperationalError:
+            time.sleep(AGAIN_S)
+            return step()
     except Exception as exc:  # noqa: BLE001 - the drawing is answered already
-        log.warning("a run was not counted again: %s", type(exc).__name__)
+        log.warning("%s: %s", undone, type(exc).__name__)
+        return None
 
 
 def _count(
-    request: Request,
-    database: Database,
-    now: Callable[[], datetime],
-    user_id: int,
-    held: Held,
-) -> list[PushEvent]:
-    """The run written again, in two steps, and what there is to tell."""
+    database: Database, now: Callable[[], datetime], user_id: int, held: Held
+) -> _Counted | None:
+    """The first step; None when there is nothing to count again."""
     with database.connect() as conn:
-        # Locked before it is counted: Strava, asked right after the drawing,
-        # locks the run too, and so sends it whole. A photo sent in these tens
-        # of milliseconds waits as well (drawings.shared_drawing).
         row = conn.execute(
             "SELECT activity, distance_m FROM runs WHERE id = %s AND user_id = %s"
             " FOR NO KEY UPDATE",
             (held.run_id, user_id),
         ).fetchone()
-        # Gone, or of a slow sport by now.
+        # Gone, or on foot by now.
         if row is None or max_speed_mps(row["activity"]) <= MAX_SPEED_MPS:
-            return []
+            return None
         conn.execute(GIVE_WAY)
+        conn.execute(
+            "SELECT 1 FROM drawings WHERE run_id = %s FOR NO KEY UPDATE",
+            (held.run_id,),
+        )
         activity: RunActivity = row["activity"]
         body = ActivityRequestBody.model_validate_json(held.body_json)
-        run = recorded(body.model_copy(update={"activity": activity}), now())
+        body = body.model_copy(update={"activity": activity})
+        no_route = {"points": None, "similarity": None, "walks": []}
+        run = recorded(body.model_copy(update=no_route), now())
         _write(conn, held.run_id, activity, run, now())
-    # Without the lock: with many pauses the splits take seconds.
+    return _Counted(held.run_id, body, run, run.distance_m - int(row["distance_m"]))
+
+
+def _count_the_rest(
+    database: Database,
+    now: Callable[[], datetime],
+    user_id: int,
+    counted_run: _Counted,
+    ski_dir: Path | None,
+) -> list[PushEvent]:
+    """The second step, and what there is to tell of it."""
+    run_id, body, run = counted_run.run_id, counted_run.body, counted_run.run
+    if body.points is not None:
+        run = recorded(body, now())
     splits = Jsonb(counted(run.track, run.pauses))
-    bests = bests_of(run, activity)
-    ski_dir = getattr(request.app.state, "ski_dir", None)
-    ski_names = ski_names_of(run, activity, ski_dir)
+    bests = bests_of(run, body.activity)
+    ski_names = ski_names_of(run, body.activity, ski_dir)
     with database.connect() as conn:
         here = conn.execute(
-            "SELECT 1 FROM runs WHERE id = %s FOR NO KEY UPDATE", (held.run_id,)
+            "SELECT 1 FROM runs WHERE id = %s FOR NO KEY UPDATE", (run_id,)
         ).fetchone()
         if here is None:  # deleted meanwhile
             return []
         conn.execute(GIVE_WAY)
-        keep_run_bests(conn, held.run_id, bests)
-        # Sent by the phone right after the run, so there already as a rule.
+        conn.execute(
+            "UPDATE runs SET score = %s, fidelity = %s,"
+            " ski_names = coalesce(%s, ski_names) WHERE id = %s",
+            (run.score, run.fidelity, ski_names, run_id),
+        )
+        keep_run_bests(conn, run_id, bests)
+        # Not there yet when the phone sends them after the drawing (TASK-665):
+        # they are then counted on the new track as they come.
         conn.execute(
             "UPDATE run_stats SET stats = stats || %s WHERE run_id = %s",
-            (splits, held.run_id),
+            (splits, run_id),
         )
-        if ski_names is not None:
-            conn.execute(
-                "UPDATE runs SET ski_names = %s WHERE id = %s",
-                (ski_names, held.run_id),
-            )
-        more_m = run.distance_m - int(row["distance_m"])
-        return _past_a_limit(conn, database, now, user_id, held.run_id, more_m)
+        return _past_a_limit(conn, database, now, user_id, run_id, counted_run.more_m)
 
 
 def _write(
@@ -134,16 +199,13 @@ def _write(
     """`run` over the row it was saved as, and over the line of its drawing."""
     conn.execute(
         "UPDATE runs SET track = ST_GeomFromText(%s, 4326), pauses = %s,"
-        " distance_m = %s, duration_s = %s, climb_m = %s, score = %s,"
-        " fidelity = %s WHERE id = %s",
+        " distance_m = %s, duration_s = %s, climb_m = %s WHERE id = %s",
         (
             _track_wkt(run.track),
             Jsonb([_pause(pause) for pause in run.pauses]),
             run.distance_m,
             run.duration_s,
             run.climb_m,
-            run.score,
-            run.fidelity,
             run_id,
         ),
     )

@@ -1,23 +1,24 @@
-"""The requests of the runs just saved without a sport, held until it comes
-(TASK-707, ADR-0511).
+"""The requests of the runs just saved as on foot that a faster sport would keep
+more of, held until it comes (TASK-707, ADR-0511).
 
 The track of a run is cleaned up to the most its sport goes (track_speeds.py),
 and only the cleaned one is written. But an app older than TASK-707 says the
 sport after the run, with its drawing, and sends no drawing at all for a run
 with nothing chosen (ADR-0159): without a sport it is a run on foot until
-told. When that left fast stretches out, the request waits here for the
-drawing, a few seconds later, and run_recount.py counts it again.
+told. And an owner may correct a sport left wrong. When the run on foot left
+fast stretches out, the request waits here, and run_recount.py counts it again.
 
 They are positions, so they are held as little as possible: in the memory of
 the API, never on disk nor in a log; taken out by the first drawing that says a
-sport, whatever it is, and with the run or its account; none for longer than
-MAX_AGE_S, nor more than MAX_BYTES in all, the oldest out first. The API is one
-process (docs/DEPLOY.md): with more, or after a restart, a request is not
-found, and the run stays as it was saved.
+fast sport, and with the run or its account; none for longer than MAX_AGE_S,
+nor more than MAX_BYTES in all, the oldest out first; past half of that the log
+says so. The API is one process (docs/DEPLOY.md): with more, or after a restart,
+a request is not found, and the run stays as it was saved.
 """
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 import zlib
@@ -25,12 +26,15 @@ from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass
 
+log = logging.getLogger(__name__)
+
 # The drawing leaves the phone right after the run: an hour is for a network
-# that goes away in between.
+# that goes away in between, and for who corrects the sport.
 MAX_AGE_S = 3600.0
-# Fifty minutes on skis are 52 KB packed, the longest request (20,000
-# positions) 490.
-MAX_BYTES = 16 * 1024 * 1024
+# Packed, fifty minutes are 50 KB, two hours up to 290, the longest request
+# (20,000 positions) up to 730: room for 90 of those. A phone back from days
+# without a network sends 20 activities, then their drawings (outbox.ts).
+MAX_BYTES = 64 * 1024 * 1024
 
 
 @dataclass(frozen=True)
@@ -75,6 +79,13 @@ class RecentRuns:
             self._held[user_id, key] = Held(run_id, packed, self._clock())
             self._bytes += len(packed)
             self._tidy()
+            half = self._max_bytes // 2
+            if self._bytes - len(packed) <= half < self._bytes:
+                log.warning(
+                    "%d runs waiting for their sport take over half of %d bytes",
+                    len(self._held),
+                    self._max_bytes,
+                )
 
     def take(self, user_id: int, key: str) -> Held | None:
         """What is held of the run, once: it is not here any more."""
@@ -84,7 +95,8 @@ class RecentRuns:
 
     def forget_account(self, user_id: int) -> None:
         """Called before the account is deleted: a run of its own being saved
-        meanwhile is not held either."""
+        meanwhile is not held either. If the deletion then fails, none of its
+        runs is held until the API starts again."""
         with self._lock:
             self._gone.add(user_id)
             for run in [run for run in self._held if run[0] == user_id]:
@@ -105,12 +117,16 @@ class RecentRuns:
     def _tidy(self) -> None:
         """The oldest out while they are too many or too old, and a sweep for
         when the oldest left is too old."""
+        no_room = 0
         while self._held:
             oldest, held = next(iter(self._held.items()))
             left_s = held.since + self._max_age_s - self._clock()
             if left_s > 0 and self._bytes <= self._max_bytes:
                 break
+            no_room += left_s > 0
             self._out(oldest)
+        if no_room > 0:
+            log.warning("no room to hold %d runs until their sport comes", no_room)
         if self._held and self._sweeper is None:
             sweeper = threading.Timer(left_s, self.sweep)
             sweeper.daemon = True

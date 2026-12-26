@@ -61,6 +61,7 @@ from pydantic import (
 from route_engine.geo import haversine_m
 from route_engine.pen_up import walks_problem
 from route_engine.track_score import (
+    MAX_SPEED_MPS,
     TrackNotScorableError,
     TrackPoint,
     clean_track,
@@ -697,10 +698,11 @@ def _fixes(body: ActivityRequestBody) -> list[TrackPoint]:
 
 
 def waits_for_its_sport(body: ActivityRequestBody, run: RecordedRun) -> bool:
-    """Whether `run` was kept as a run on foot only because the phone did not
-    say its sport, and a faster one would keep more of it (TASK-707): an app
-    older than that says it with the drawing."""
-    if "activity" in body.model_fields_set or len(run.track) == len(body.track):
+    """Whether `run` was kept as on foot and a faster sport would keep more of
+    it (TASK-707): its drawing may say one in a moment, as an app older than
+    that does, or its owner correct it (recent_runs.py)."""
+    on_foot = max_speed_mps(body.activity) <= MAX_SPEED_MPS
+    if not on_foot or len(run.track) == len(body.track):
         return False
     fastest_mps = max(FAST_SPORTS_MPS.values())
     return len(clean_track(_fixes(body), fastest_mps)) > len(run.track)
@@ -1016,7 +1018,7 @@ class Activities:
         # of the account short.
         found = bests_of(run, body.activity)
         ski_names = ski_names_of(run, body.activity, self.ski_dir)
-        # Its drawing may say a faster sport in a moment (run_recount.py).
+        # Its drawing may say a faster sport after it (run_recount.py).
         waiting = (
             body.model_dump_json(exclude_unset=True)
             if self.recent is not None and waits_for_its_sport(body, run)

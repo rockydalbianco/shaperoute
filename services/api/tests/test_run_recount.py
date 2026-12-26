@@ -1,8 +1,8 @@
 """A run whose sport comes after it (TASK-707, ADR-0511), in a real PostgreSQL.
 An app older than TASK-707 saves every run without its sport, and says it a
-moment later with the drawing: a fast sport is then counted again, whole, and
-a run on foot stays exactly as it was saved. The tracks are those of
-test_track_speeds.py."""
+moment later with the drawing; an owner may correct it. A fast sport is then
+counted again, whole, and a run on foot stays exactly as it was saved. The
+tracks are those of test_track_speeds.py."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
+import psycopg
 import pytest
 from fastapi import Request
 from fastapi.testclient import TestClient
@@ -96,6 +97,11 @@ def held(client: TestClient) -> RecentRuns:  # noqa: F811
     runs = client.app.state.recent_runs  # type: ignore[attr-defined]
     assert isinstance(runs, RecentRuns)
     return runs
+
+
+@pytest.fixture(autouse=True)
+def tried_again_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(run_recount, "AGAIN_S", 0.01)
 
 
 def user_ids(database: Database) -> list[int]:  # noqa: F811
@@ -270,27 +276,30 @@ def test_a_run_stays_exactly_as_it_was_saved(
     assert len(held(client)) == (1 if way_home else 0)
     drawn(client, me, activity=activity)
     assert {**whole(client, me), "activity": "running"} == before
-    assert len(held(client)) == 0
+    # On foot it still can: who left a wrong sport may correct it for an hour.
+    assert len(held(client)) == (1 if way_home else 0)
 
 
-def test_only_the_first_sport_said_counts_it_again(
+@pytest.mark.parametrize("said", [{}, {"activity": "running"}], ids=["old app", "new"])
+def test_a_sport_corrected_within_the_hour_counts_it_again_once(
     client: TestClient,  # noqa: F811
+    said: dict[str, str],
 ) -> None:
     me = signed_up(client)
     fixes = ridden(DOWNHILL_HOME)
-    short = saved(client, me, fixes)["distance_m"]
-    # A drawing that says no sport says nothing of it.
+    short = saved(client, me, fixes, **said)["distance_m"]
+    # Shared without its sport, then as a walk: still on foot, still held.
     drawn(client, me)
-    assert len(held(client)) == 1
-    drawn(client, me, activity="running")
-    drawn(client, me, activity="cycling")
+    drawn(client, me, activity="walking")
     assert whole(client, me)["distance_m"] == short
-    # And one counted again is not cut when its sport is changed.
-    saved(client, me, fixes, OTHER_KEY)
-    drawn(client, me, OTHER_KEY, activity="cycling")
-    long = whole(client, me, OTHER_KEY)["distance_m"]
-    drawn(client, me, OTHER_KEY, activity="running")
-    assert whole(client, me, OTHER_KEY)["distance_m"] == long > short
+    assert len(held(client)) == 1
+    drawn(client, me, activity="cycling")
+    long = whole(client, me)["distance_m"]
+    assert long >= 0.99 * metres([point for point, _ in fixes]) > short
+    assert len(held(client)) == 0
+    # Once counted again it is not cut when its sport is changed.
+    drawn(client, me, activity="running")
+    assert whole(client, me)["distance_m"] == long
 
 
 def test_a_drawing_refused_does_not_lose_the_ride(
@@ -383,7 +392,10 @@ def test_a_failure_leaves_the_run_and_no_position_in_the_log(
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
+    tries: list[int] = []
+
     def fails(*_: Any) -> None:
+        tries.append(1)
         raise ValueError("LINESTRING M (11.3 46.0 0)")
 
     me = signed_up(client)
@@ -394,6 +406,47 @@ def test_a_failure_leaves_the_run_and_no_position_in_the_log(
     assert whole(client, me)["distance_m"] == short
     assert "a run was not counted again: ValueError" in caplog.text
     assert "LINESTRING" not in caplog.text and "46.0" not in caplog.text
+    # It would fail again: only what the database did not take is tried again.
+    assert len(tries) == 1
+
+
+@pytest.mark.parametrize("failures", [1, 2])
+@pytest.mark.parametrize("step", ["_write", "keep_run_bests"])
+def test_a_step_the_database_does_not_take_is_tried_once_more(
+    client: TestClient,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    step: str,
+    failures: int,
+) -> None:
+    me = signed_up(client)
+    fixes = ridden(DOWNHILL_HOME)
+    short = saved(client, me, fixes)["distance_m"]
+    real, left = getattr(run_recount, step), [failures]
+
+    def busy(*args: Any) -> Any:
+        real(*args)  # written, and then all of the step is undone
+        if left[0] > 0:
+            left[0] -= 1
+            raise psycopg.OperationalError("no connection free")
+
+    monkeypatch.setattr(run_recount, step, busy)
+    drawn(client, me, activity="cycling")
+    told = [r.getMessage() for r in caplog.records if "a run " in r.getMessage()]
+    long = whole(client, me)["distance_m"] > short
+    twenty_km = ("cycling", "20k") in bests(client, me)
+    if failures == 1:
+        assert long and twenty_km and told == []
+    elif step == "_write":
+        assert not long and not twenty_km
+        assert told == ["a run was not counted again: OperationalError"]
+    else:
+        # The run is whole, and the log says what is not.
+        assert long and not twenty_km
+        assert told == [
+            "a run counted again keeps the splits, bests and score it had:"
+            " OperationalError"
+        ]
 
 
 def test_after_a_restart_the_ride_stays_as_it_was(
@@ -523,11 +576,9 @@ def test_only_a_run_whose_sport_matters_is_held(
     assert len(held(client)) == 1
     assert client.delete("/me", headers=you).status_code == 204
     assert len(held(client)) == 0
-    # Nor does one that says its sport at once, even on foot, wait for it.
-    for activity in ("cycling", "running"):
-        saved(client, me, ridden(DOWNHILL_HOME), OTHER_KEY, activity=activity)
-        assert len(held(client)) == 0
-        client.delete(f"/me/activities/{OTHER_KEY}", headers=me)
+    # One that says a fast sport at once has nothing to wait for.
+    saved(client, me, ridden(DOWNHILL_HOME), OTHER_KEY, activity="cycling")
+    assert len(held(client)) == 0
 
 
 # --- What waits in memory ---
@@ -552,13 +603,21 @@ def test_what_is_held_is_taken_once_and_not_after_an_hour() -> None:
     assert len(runs) == 0
 
 
-def test_the_oldest_leave_when_the_room_is_over() -> None:
+def test_the_oldest_leave_when_the_room_is_over(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     texts = [f"{n}" * 3 + bytes(range(n, n + 60)).hex() for n in range(8)]
     runs = RecentRuns(max_bytes=400)
     for n, text in enumerate(texts):
         runs.hold(1, str(n), n, text)
         runs.hold(1, str(n), n, text)  # sent twice, held once
     assert 1 <= len(runs) < len(texts)
+    # Told as a number alone: not whose, nor which.
+    told = [record.getMessage() for record in caplog.records]
+    assert set(told) == {
+        "no room to hold 1 runs until their sport comes",
+        "3 runs waiting for their sport take over half of 400 bytes",
+    }
     assert runs.take(1, "0") is None
     last = runs.take(1, "7")
     assert last is not None and last.body_json == texts[7]

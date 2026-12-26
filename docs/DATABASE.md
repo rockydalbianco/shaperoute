@@ -2170,6 +2170,21 @@ numero è del Coordinatore, prima di 605 che prende la `0120`):
   riceve mai uno di questi preferiti (`reads.py`). Test in
   `test_sailing_routes_api.py`.
 
+Migrazione `0131_prevention_posts.sql` (TASK-634 parte C, ADR-0481,
+`API.md` «Prevention posts»; numero del Coordinatore). Sul server dal passo
+54:
+
+- **`drawings.prevention`** (`jsonb`, senza valore di partenza): la routine
+  di «Prevenzione» finita e pubblicata, cioè zona, minuti e chiavi degli
+  esercizi, controllati da `prevention_posts.py`. `NULL` per ogni altro
+  disegno.
+- `drawings_prevention_post_check`: una riga con `prevention` non ha corsa,
+  notte, scheda, routine né ricetta, è pubblicata ed è `everyone` o
+  `followers`. È aggiunto `NOT VALID`, con `lock_timeout` di 5 secondi: non
+  legge la tabella, e le righe di prima, tutte `NULL`, lo rispettano.
+- Nessuna tabella nuova: foto, reazioni, commenti e segnalazioni sono
+  quelli dei disegni. Con «Post to Feed» spento non nasce nessuna riga.
+
 Migrazione `0134_group_run_invites.sql` (TASK-592 parte E4, ADR-0456,
 `API.md` «Invite to an outing»; numero del Coordinatore):
 

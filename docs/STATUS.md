@@ -105,10 +105,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   (riga nell'allenamento) dopo 613 e 633 A in `main`; C col sì dell'utente.
   File: — · `tasks/TASK-630.md`
 - **TASK-634 — «Prevenzione»: routine per zona e consigli per evitare
-  infortuni** · ADR-0481, migrazione 0131; parte 0 chiusa il 2026-12-21
-  (scelte e testi approvati). In corso A: le due rotazioni della spalla nel
-  catalogo, `feat/TASK-634-a-shoulder-rotations`. File: `gym/catalog.ts`,
-  `moves.ts`, `muscles.ts`, `guides/*`, fixture, `gym_catalog.py` · `tasks/TASK-634.md`
+  infortuni** · ADR-0481, migrazione 0131 sul server (passo 54). Parti A–E
+  in `main`, accesa solo nell'app di prova (#2495). Prossimo: prova
+  dell'utente sul telefono, poi il suo sì per tutti. File: — ·
+  `tasks/TASK-634.md`
 - **TASK-635 — Gli allenamenti nel calendario del telefono** · ADR-0482;
   parte 0 (soli documenti) chiusa il 2026-12-21: scelte, `expo-calendar`,
   testi e privacy approvati. Prossimo: A, in bozza fino al taglio nativo

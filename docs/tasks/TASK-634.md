@@ -376,47 +376,45 @@ stessi file; le due rotazioni della spalla restano di TASK-634.
 
 ## Dove si riparte
 
-**Stato al 2026-12-25, sera.** Tutto spento, anche nell'app di prova.
-Si aspetta il passo 54 sul server (sì dell'utente nella sessione del
-Coordinatore).
+**Stato al 2026-12-27.** Tutto il codice è in `main` e il server è pronto
+(passo 54). «Prevenzione» è **accesa solo nell'app di prova**
+(`PREVENTION_ON = isPreview()`); per tutti gli altri è spenta.
 
-| Pezzo | PR / ramo | Testa | Stato |
-|---|---|---|---|
-| A palestra (rotazioni) | #2403 | la tiene allineata il Coordinatore | la unisce lui subito prima del passo 54 |
-| B sezione | #2407 | in main | spenta |
-| C server | #2421 | in main (a0b37dd3) | va sul server col passo 54 (migrazione 0131) |
-| D post nell'app | #2490 (bozza) | 19b08966 | CI verde, senza conflitti; «Share» nascosto sul post |
-| Privacy P4 | #2494 | in main | sul sito alla prossima copia del Coordinatore |
-| E accensione | #2495 (bozza) | 5cc786e1 | CI verde, senza conflitti; ultima della catena, contiene #2490 |
-| Copia per le foto | `local/TASK-634-shots` (solo locale, mai spinta) | 6a75c5d5 | vecchia: prima delle foto si rifà da #2495 + #2403 |
+| Pezzo | PR | Stato |
+|---|---|---|
+| A palestra (rotazioni) | #2403 | in main |
+| B sezione | #2407 | in main |
+| C server | #2421 | in main; migrazione 0131 applicata al passo 54 |
+| D post nell'app | #2490 | in main (2dc92720) |
+| Privacy P4 | #2494 | in main; la copia sul sito è un sì a parte |
+| E accensione, solo app di prova | #2495 | in main (39d9c3ce) |
+| Altre code di invio | TASK-705 | task a parte, nato da qui |
 
-**Scelta dell'utente (2026-12-25): «Dopo il passo 54»** — «Prevenzione» si
-accende nell'app di prova solo dopo il passo 54, così prova tutto insieme,
-post compreso. Scartato: accenderla subito con «Post to Feed» nascosto.
-**Perché**: prima del passo il server risponde 404 (`http_error`) a
-`PUT /me/prevention-posts/{key}`; `worthAgain` non lo ritenta, quindi il
-post resta sul telefono segnato `refused`: non arriva nemmeno dopo il
-passo, e nessun avviso lo dice. Non è il sì all'accensione per tutti né a
-un OTA.
+**Scelta dell'utente (2026-12-25): «Dopo il passo 54»** — accesa nell'app
+di prova solo dopo il passo, così prova tutto insieme, post compreso.
+**Post con la rotta mancante** (Coordinatore, 2026-12-25): il post resta in
+attesa sul telefono invece di essere segnato `refused`
+(`api/preventionPosts.ts`, `routeMissing`).
 
 Passi che restano, nell'ordine:
-1. **Passo 54 sul server** (Coordinatore, sì dell'utente). Poi i documenti
-   di C (`API.md`, `DATABASE.md`, precisazione ad ADR-0481).
-2. **App di prova, dopo il passo 54 e al messaggio del Coordinatore**: in
-   #2490 `PREVENTION_ON = isPreview()` (`updates/channel.ts`) e la sua riga
-   in `updates/previewOnly.test.ts`; un merge di main se serve; «#2490
-   pronta <sha>». Per tutti resta spenta.
-3. **«simulatore tuo»** (in coda dopo 676 P, golf e 690 A): foto sulla
-   copia locale, con l'API propria sulla propria porta — routine intera
-   («Routine done» con l'interruttore), routine con uno «Skip» (nessuna
-   schermata finale, zona «Fatta oggi»), il post nel Feed, una con testo
-   grande; chiaro e scuro. Foto all'utente.
-4. **Sì dell'utente all'accensione** → un merge di main in #2495, caselle
-   spuntate, «#2495 pronta <sha>»; OTA col suo sì nella sessione del
-   Coordinatore; prova sul telefono.
+1. **Aggiornamento dell'app di prova** (Coordinatore, col sì dell'utente);
+   le righe per la guida gliele ho mandate il 2026-12-26.
+2. **Prova dell'utente sul telefono**: una routine intera col suo post nel
+   Feed (l'ultimo esercizio va lasciato finire da solo: «Done» prima della
+   fine conta come saltato), una con uno «Skip» (niente schermata finale,
+   zona «Fatta oggi»), chiaro e scuro, testo grande. Prende il posto delle
+   foto al simulatore, se il Coordinatore non dice altro.
+3. **Copia del sito con la riga sulla privacy**: sì a parte, prima
+   dell'accensione per tutti.
+4. **Sì dell'utente per tutti** → PR piccola: `PREVENTION_ON = true`, la
+   voce esce da `updates/previewOnly.test.ts`, `zones.test.ts` e le prove a
+   interruttore spento si adeguano (com'erano in f184ce58); poi l'OTA col
+   suo sì nella sessione del Coordinatore.
 5. Dopo: figure nello stile unico (TASK-677) con una PR di solo disegno;
    il ramo `feat/TASK-634-figure-full` (97a77fab) resta come materiale.
-   Idea non decisa: sorgente `prevention` nel contratto dei messaggi.
+   Idea non decisa: poter mandare il post a un amico. Verificato il
+   2026-12-27: oggi il server rifiuta l'invio (`404`, `SENDABLE_SQL`); la
+   nota del 12-23 qui sotto sulla tessera quasi vuota non è esatta.
 6. Chiusura: riga in `docs/archive/COMPLETATI.md`, voce fuori da
    `STATUS.md`, task file a `Done`.
 

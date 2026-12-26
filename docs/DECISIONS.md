@@ -1370,6 +1370,24 @@ nella prima versione (fuori scope).
 condivisi del catalogo a «turno catalogo» con TASK-636; `shared-types` e i
 file del Feed a turno nella parte C e D; molte figure nuove nella parte B.
 
+**Precisazione (2026-12-27, parti C, D, E; deciso dall'agente su delega
+dell'utente, salvo dove è scritto)**:
+- **Forma**: nessuna tabella nuova, una colonna `drawings.prevention`
+  (`{ zone, minutes, exercises }`) su un disegno senza corsa, come schede,
+  routine e ricette. Rotte `/me/prevention-posts/{key}`; che cosa è stato
+  fatto resta quello del primo invio, cambiano solo riga e visibilità.
+- **Un tipo a sé in `X-MuW-Reads`** (`prevention`): un'app di prima non lo
+  riceve, invece di mostrarlo come un post di foto vuoto.
+- **Il post nasce solo da una routine intera**: con uno «Skip» nominerebbe
+  un esercizio non fatto. La zona dice comunque «Done today».
+- **Niente «Share» sul post**: in chat non si manda (`SENDABLE_SQL` non lo
+  comprende, l'invio è `404`), e non ha linea per poster o link.
+- **Il post aspetta sul telefono** se il server non ha ancora la rotta o se
+  la risposta non è dell'API: segnato «rifiutato» andrebbe perso senza
+  avviso. Un rifiuto vero resta un rifiuto.
+- **Accesa solo nell'app di prova** (`PREVENTION_ON = isPreview()`), dopo il
+  passo 54 (scelta dell'utente del 2026-12-25). Per tutti serve un altro sì.
+
 ## ADR-0483 — Superserie e circuiti nelle schede della palestra
 
 **Stato**: Accettata · 2026-12-21 · TASK-613. Numero dal Coordinatore

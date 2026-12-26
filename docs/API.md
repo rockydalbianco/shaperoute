@@ -1366,6 +1366,13 @@ ha delle foto, e l'app delle sole foto la mostrerebbe come un post di sole
 foto, senza la ricetta. L'app lo dirà a interruttore acceso (parte E); il
 server esce prima.
 
+Un'app dice **`prevention`** quando sa mostrare una routine di
+«Prevenzione» finita e pubblicata, un disegno senza corsa che porta la zona
+e gli esercizi (TASK-634 parte C, ADR-0481, «Prevention posts», sotto):
+senza, ogni elenco la lascia fuori e `GET /drawings/{id}` è `404`. È un
+tipo a sé e non `photos`: l'app delle sole foto la mostrerebbe come un post
+senza foto. L'app lo dice dalla parte D, che la sezione sia accesa o no.
+
 Un'app dice **`sail_routes`** quando sa aprire un percorso a vela
 (TASK-533 parte G2b, sopra «A vela»): senza, nessun elenco le manda un
 preferito a vela, un'uscita di gruppo a vela con la sua linea (un'uscita
@@ -3188,6 +3195,48 @@ non in `schemas.py`); tipi in `shared-types` (`RecipePostRequest`,
   `/me/photo-posts`, `/me/plan-posts` e `/me/routine-posts` non la vedono.
 - Cancellare la ricetta o l'account toglie la riga e le foto (`ON DELETE
   CASCADE`).
+
+### Prevention posts (TASK-634 parte C, ADR-0481)
+
+Una **routine di «Prevenzione» finita e pubblicata** è un disegno senza
+corsa che porta che cosa è stato fatto (`drawings.prevention`, migrazione
+`0131`). Vogliono il token. Codice in `prevention_posts.py` (gli schemi
+sono lì, non in `schemas.py`); tipi in `shared-types`
+(`PreventionPostRequest`, `MyPreventionPost`, `PreventionDone`,
+`PREVENTION_SOURCE`, `PREVENTION_READ`, `PREVENTION_ZONES`,
+`preventionPosts.ts`); esempi in `fixtures/prevention-post-request.json` e
+`my-prevention-post.json`.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /me/prevention-posts/{key}` | la mia routine pubblicata | `200` `MyPreventionPost`, `404` |
+| `PUT /me/prevention-posts/{key}` | farla, o cambiarne riga e visibilità | `200` `MyPreventionPost`; `409`, `422` |
+| `DELETE /me/prevention-posts/{key}` | toglierla | `204` sempre |
+
+- **`prevention`** (`PreventionDone`): `zone` (`shoulder`, `knee`,
+  `lowerBack`, `ankle`, `hip`), `minutes` (intero, 1–60) ed `exercises`
+  (1–12 chiavi `[A-Za-z0-9_]{1,40}`, in ordine). Le routine sono dati
+  dell'app: il server controlla la forma delle chiavi, non che esistano.
+  Ogni campo in più è `422`. Niente sul dolore o sulla salute.
+- **`visibility`** `everyone` o `followers`, mai «Only me»; `description`
+  facoltativa, al più 500 caratteri.
+- **`PUT`** fa il post e lo pubblica subito; `key` scelta dal telefono.
+  Rimandato, cambiano solo riga e visibilità: **che cosa è stato fatto
+  resta quello della prima volta**. `409 http_error` se la chiave è di un
+  altro post dell'account.
+- **Si legge come ogni disegno**, con `source: "prevention"` e il contenuto
+  nel campo `prevention` (`null` per ogni altro post): in `GET /feed`, `GET
+  /users/{id}/drawings` e `GET /drawings/{id}`, **solo** a un'app che dice
+  `prevention` in `X-MuW-Reads`. Niente attività, linea né titolo.
+- Reazioni, commenti, segnalazioni, blocchi e nascosti come ogni disegno.
+  Fuori da concorso, gioco, badge e totali, e senza link pubblico. Il
+  numero dei disegni sul profilo la conta sempre, come schede, routine e
+  ricette: a un'app che non la legge il numero è più alto dell'elenco.
+- **In chat non si manda** (`messages.SENDABLE_SQL` non la comprende:
+  mandarla è `404`), e l'app non offre «Condividi» su questo post.
+- **Un'app più nuova del server** riceve il `404` di una rotta che non c'è
+  (`http_error`, «Not Found»): il post resta in attesa sul telefono e parte
+  quando la rotta c'è (`api/preventionPosts.ts`).
 
 ### Stretching routines (TASK-466 parte EA, ADR-0378)
 

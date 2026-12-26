@@ -1100,7 +1100,8 @@ mappa Live»; il numero è del Coordinatore):
   senza la conferma. Nessuna posizione. È nella copia dei dati
   dell'account (`data_copy.USER_COLUMNS`).
 - **`live_map_shares`**: le live che stanno sulla mappa (`share_id`,
-  chiave, `CASCADE` su `live_shares`; `added_at`). Nessuna posizione: la
+  chiave, `CASCADE` su `live_shares`; `added_at`; `made_for_map`, dalla
+  0138). Nessuna posizione: la
   mappa legge `live_share_points`. Va via con la live, quindi con
   l'account.
 - **Cancellare l'account**: le due tabelle vanno via per `CASCADE`
@@ -2223,6 +2224,21 @@ Coordinatore). **Una sessione di pilates**:
   ferma invece di aspettare, e l'API non parte; si riavvia e riprova.
 - L'API di prima non conosce `pilates`: tornando indietro, prima si
   guarda se ne sono state salvate. Test in `test_pilates_api.py`.
+
+Migrazione `0138_live_map_made.sql` (TASK-592, scelta 28 dell'utente,
+ADR-0456, `API.md` «La mappa Live»; numero del Coordinatore):
+
+- **`live_map_shares.made_for_map`** (`boolean NOT NULL`, default `false`):
+  la live l'ha fatta l'app da sola, per la mappa. La scrive il primo
+  `PUT /me/live-shares/{id}/map`, come dice l'app; la legge
+  `PUT /me/live-map` con `nobody`, che ferma solo quelle
+  (`live_map._take_back`). `false` se l'app non lo dice e per le righe che
+  ci sono già: la mappa non le ferma mai.
+- Il default è costante, quindi la tabella non si riscrive.
+  `SET LOCAL lock_timeout = '5s'`, come la 0136.
+- L'API di prima scrive senza la colonna e prende `false`: tornare indietro
+  non chiede pulizia. I dati della tabella restano fuori dalle copie
+  notturne, come prima.
 
 ## Come si memorizza una traccia
 

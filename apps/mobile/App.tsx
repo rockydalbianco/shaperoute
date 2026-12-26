@@ -198,6 +198,7 @@ import { StretchReminder } from "./src/screens/StretchReminder";
 import { clearSkiDay, queueSkiDay } from "./src/ski/skiDayStore";
 import { useSkiDayOutbox } from "./src/ski/useSkiDayOutbox";
 import { useLiveMapAtStart } from "./src/liveMap/useLiveMapAtStart";
+import { useLiveEnds } from "./src/liveShare/useLiveEnds";
 import { MorningReadyLayer } from "./src/readiness/MorningReadyLayer";
 import { MorningStretchLayer } from "./src/stretch/MorningStretchLayer";
 import { StretchScreen } from "./src/stretch/StretchScreen";
@@ -270,6 +271,10 @@ import { useUnits } from "./src/units/useUnits";
 import { StretchRoutinesPage } from "./src/stretch/StretchRoutinesPage";
 import { StretchTabIcon } from "./src/stretch/StretchTabIcon";
 import { StretchToday } from "./src/stretch/StretchToday";
+import { PilatesSessionHost } from "./src/pilates/PilatesSessionHost";
+import { PilatesSessions } from "./src/pilates/PilatesSessions";
+import { PilatesTabIcon } from "./src/pilates/PilatesTabIcon";
+import { PilatesToday } from "./src/pilates/PilatesToday";
 import { YogaPractice } from "./src/yoga/YogaPractice";
 import { YogaTabIcon } from "./src/yoga/YogaTabIcon";
 import { YogaToday } from "./src/yoga/YogaToday";
@@ -285,6 +290,7 @@ import { MatchesPage } from "./src/match/MatchesPage";
 import { MatchesTabIcon } from "./src/match/MatchesTabIcon";
 import { MatchesToday } from "./src/match/MatchesToday";
 import { isMatchesModeSport } from "./src/match/courtSport";
+import { ChoicesHost } from "./src/ui/ChoicesHost";
 
 /** A route without directions: one list, so navigation does not restart. */
 const NO_DIRECTIONS: Direction[] = [];
@@ -331,7 +337,9 @@ type Screen =
   // The page of the football and five-a-side mode (TASK-552 part B4b).
   | "matches"
   // The page of the Stretching mode (TASK-526 part B): «Routines».
-  | "stretchRoutines";
+  | "stretchRoutines"
+  // The page of the Pilates mode (TASK-676 part D2, ADR-0492): «Sessions».
+  | "pilatesSessions";
 
 /** The screens that are pages of the tab bar, in the order of their tabs
  * (TASK-367, ADR-0311): «Feed», «Draw», «Messages», «Explore», «Profile».
@@ -544,6 +552,8 @@ function MuW() {
   // Who chose the Live map goes on it when an activity starts (TASK-592
   // part D); nothing while LIVE_MAP_ON is off.
   useLiveMapAtStart();
+  // The end of a live that the server did not hear is told again.
+  useLiveEnds();
   // The time under the distance of «Draw» (TASK-361): the pace of the last
   // runs saved, or a usual one.
   const pace = useMemo(() => averagePace(savedRuns), [savedRuns]);
@@ -2783,6 +2793,30 @@ function MuW() {
                         render: () => <YogaPractice />,
                       },
                     },
+              // The Pilates mode's own pages (TASK-676 part D2, ADR-0492): only
+              // while PILATES_ON puts the sport in it.
+              pilates:
+                mode !== "pilates"
+                  ? undefined
+                  : {
+                      choose: {
+                        title: t("Today"),
+                        label: t("Today"),
+                        face: (selected) => (
+                          <PilatesTabIcon name="today" selected={selected} />
+                        ),
+                        render: () => <PilatesToday />,
+                      },
+                      pilatesSessions: {
+                        title: t("Sessions"),
+                        label: t("Sessions"),
+                        face: (selected) => (
+                          <PilatesTabIcon name="sessions" selected={selected} />
+                        ),
+                        lazy: true,
+                        render: () => <PilatesSessions />,
+                      },
+                    },
               // The football and five-a-side mode's own pages (TASK-552 part
               // B4b, ADR-0436): only while MATCHES_ON puts the sport in it.
               matches: golfMode
@@ -2926,12 +2960,16 @@ function MuW() {
       <WorkoutBar />
       {/* A stretching session of the sport «Stretching» (TASK-475 part B). */}
       <StretchSessionHost />
+      {/* A pilates session (TASK-676 part D2). */}
+      <PilatesSessionHost />
       <PoolSwimHost />
       {/* A match indoors, without the GPS (TASK-552 part B6b). */}
       <IndoorMatchHost />
       {/* «Nutrition» opened by its push where the bar has no «Food» tab
           (TASK-489 part M3c). */}
       <NutritionWindow open={nutritionWindow} onClose={nutritionShown} />
+      {/* A question with more choices than Android's alert shows (TASK-720). */}
+      <ChoicesHost />
     </View>
   );
 }

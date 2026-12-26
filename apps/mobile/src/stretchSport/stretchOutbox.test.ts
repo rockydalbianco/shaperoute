@@ -61,7 +61,7 @@ test("a session done is the request of the contract's example", () => {
   });
 });
 
-test("only a yoga session says what it is saved as (TASK-531 part B3)", () => {
+test("a stretching session never says what it is saved as, a yoga one does (TASK-531 part B3)", () => {
   // An API without migration 0096 refuses the field: stretching never sends it.
   expect(stretchRequest(DONE)).not.toHaveProperty("activity");
   expect(stretchRequest(DONE, "stretching")).not.toHaveProperty("activity");
@@ -75,6 +75,15 @@ test("only a yoga session says what it is saved as (TASK-531 part B3)", () => {
     activity: "yoga",
   });
   expect(stretchRequest({ ...DONE, exercises: 0 }, "yoga")).toBeNull();
+});
+
+test("a pilates session says so too (TASK-676 part D2)", () => {
+  expect(stretchRequest({ ...DONE, routine: "pilates_core" }, "pilates")).toMatchObject(
+    {
+      routine: "pilates_core",
+      activity: "pilates",
+    },
+  );
 });
 
 test("nothing to keep: no exercise held, no length, or too long", () => {

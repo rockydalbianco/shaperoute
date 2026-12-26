@@ -14,7 +14,7 @@
  * and «matchUndo» (TASK-552 part F), came without a new version.
  */
 
-import { decodeWatchRoute, type WatchRoute } from "./watchRoute";
+import { decodeWatchRoute, isEmptyField, type WatchRoute } from "./watchRoute";
 
 export const WATCH_PROTOCOL_VERSION = 1;
 
@@ -241,12 +241,12 @@ function matchCard(fields: Fields): WatchMatchCard {
     counts: counts.map((value) => count(value)),
     phase: oneOf(WATCH_MATCH_PHASES, fields.phase),
     period: count(fields.period, 99),
-    periodFromMs: periodFromMs === null ? null : time(periodFromMs),
+    periodFromMs: isEmptyField(periodFromMs) ? null : time(periodFromMs),
     baseMinutes: count(fields.baseMinutes),
     scoreUs: count(fields.scoreUs),
     scoreThem: count(fields.scoreThem),
-    games: games === null ? null : pair(games),
-    ...(points === undefined || points === null ? {} : { points: pair(points) }),
+    games: isEmptyField(games) ? null : pair(games),
+    ...(isEmptyField(points) ? {} : { points: pair(points) }),
   };
 }
 

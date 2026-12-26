@@ -7,7 +7,11 @@ import { act, renderHook } from "@testing-library/react-native";
 import { answers, apiError } from "../account/testing";
 import type { Account } from "../account/useAccount";
 import { type DrawingChoice, NOT_CHOSEN } from "../api/drawings";
-import { loadDrawingOutbox, sendWaitingDrawings } from "./drawingOutbox";
+import {
+  keepForDrawing,
+  loadDrawingOutbox,
+  sendWaitingDrawings,
+} from "./drawingOutbox";
 import { keepPhoto } from "./drawingPhotos";
 import { holdDrawing, onDrawingsPublished, useDrawingsOf } from "./drawingsDoor";
 
@@ -151,7 +155,9 @@ test("a session that ended leaves what waits for the account's next sign-in", as
     await door.current.choose("a", ON);
   });
   await act(async () => {
-    expect(await door.current.choose("a", OFF)).toMatchObject({ kind: "failed" });
+    expect(await door.current.choose("a", { ...ON, title: "Star" })).toMatchObject({
+      kind: "failed",
+    });
   });
   expect(sessionEnded).toHaveBeenCalledWith(signedIn.token);
   expect(loadDrawingOutbox()).toEqual([{ owner: OWNER, key: "a", ...ON }]);
@@ -304,4 +310,241 @@ test("a drawing asked another way is not the one held", async () => {
   expect(other).toHaveBeenCalledTimes(1);
   page.release();
   elsewhere.release();
+});
+
+describe("what cannot go after the choice waits with it (TASK-705)", () => {
+  const SAVED = { status: 200, body: { ...myDrawing, key: "a", public: true } };
+  const ENDED = { status: 401, body: apiError("session_expired") };
+  const ENTRY = { contest: "the-contest", entered: true };
+
+  async function chosen(choice: DrawingChoice, ...replies: Parameters<typeof answers>) {
+    const sessionEnded = jest.fn();
+    const { result: door } = await renderHook(() =>
+      useDrawingsOf(
+        URL,
+        account({ sessionEnded }),
+        doors,
+        options(answers(...replies)),
+      ),
+    );
+    let outcome: unknown;
+    await act(async () => {
+      outcome = await door.current.choose("a", choice);
+    });
+    return { outcome, sessionEnded };
+  }
+
+  test("a photo with the session over, or that the API fails on", async () => {
+    for (const [reply, ends] of [
+      [ENDED, true],
+      [{ status: 500, body: apiError("engine_error") }, false],
+    ] as const) {
+      files.clear();
+      keepPhoto(OWNER, "a", 1, "AAAA");
+      const { outcome, sessionEnded } = await chosen(ON, SAVED, reply);
+      expect(outcome).toMatchObject({ kind: "saved" });
+      expect(sessionEnded.mock.calls.length > 0).toBe(ends);
+      expect(loadDrawingOutbox()).toMatchObject([{ owner: OWNER, key: "a" }]);
+      // The API has the choice: only the photo goes with the next round.
+      const later = answers(SAVED);
+      await sendWaitingDrawings(URL, signedIn.token, OWNER, options(later));
+      expect(later.mock.calls.map(([url]) => url)).toEqual([
+        "http://api/me/activities/a/drawing/photos/1",
+      ]);
+      expect(loadDrawingOutbox()).toEqual([]);
+    }
+  });
+
+  test("an entry with the session over; one that did not go is told, as before", async () => {
+    const ended = await chosen({ ...ON, entry: ENTRY }, SAVED, ENDED);
+    expect(ended.sessionEnded).toHaveBeenCalled();
+    expect(loadDrawingOutbox()).toMatchObject([{ key: "a", entry: ENTRY }]);
+    files.clear();
+    const failed = { status: 500, body: apiError("engine_error") };
+    const { outcome } = await chosen({ ...ON, entry: ENTRY }, SAVED, failed);
+    expect(outcome).toMatchObject({ kind: "saved", entryProblem: expect.any(String) });
+    expect(loadDrawingOutbox()).toEqual([]);
+  });
+});
+
+describe("a run hidden stays hidden (TASK-705)", () => {
+  const SAVED = { status: 200, body: { ...myDrawing, key: "a", public: true } };
+  const HIDDEN = {
+    status: 200,
+    body: { ...myDrawing, key: "a", public: false, visibility: "only_me" },
+  };
+  const FAILS = { status: 500, body: apiError("engine_error") };
+  const doorTo = async (fetchFn: jest.Mock) =>
+    (await renderHook(() => useDrawingsOf(URL, account(), doors, options(fetchFn))))
+      .result;
+
+  test("«Only me» waits after an answer that is not the API's «no»", async () => {
+    for (const reply of [
+      FAILS,
+      { status: 503, body: apiError("accounts_unavailable") },
+      // The page of a public Wi-Fi.
+      { status: 200, body: "Log in" },
+    ]) {
+      const door = await doorTo(answers(new Error("offline"), reply));
+      await act(async () => {
+        await door.current.choose("a", OFF);
+      });
+      const renamed = { ...OFF, title: "Lake" };
+      await act(async () => {
+        expect(await door.current.choose("a", renamed)).toEqual({ kind: "waiting" });
+      });
+      expect(loadDrawingOutbox()).toEqual([{ owner: OWNER, key: "a", ...renamed }]);
+    }
+  });
+
+  test("the form asks for a choice the API has, and keeps the entry to send", async () => {
+    const entry = { contest: "the-contest", entered: true };
+    keepForDrawing({ owner: OWNER, key: "a", ...ON, entry }, { id: myDrawing.id });
+    // Hidden from another phone since.
+    const door = await doorTo(answers(HIDDEN, new Error("offline"), FAILS));
+    await act(async () => {
+      expect(await door.current.choiceOf("a")).toMatchObject({
+        kind: "known",
+        waiting: false,
+        choice: { visibility: "only_me", entry },
+      });
+      // Without an answer, the one on the phone.
+      for (let i = 0; i < 2; i += 1) {
+        expect(await door.current.choiceOf("a")).toMatchObject({
+          waiting: true,
+          choice: { visibility: "everyone", entry },
+        });
+      }
+    });
+  });
+
+  test("a photo that ends late does not take the place of «Only me»", async () => {
+    keepPhoto(OWNER, "a", 1, "AAAA");
+    const hide = { owner: OWNER, key: "a", ...OFF };
+    const replies = [
+      () => Response.json(SAVED.body),
+      () => {
+        // Kept from the form opened again, with the API away.
+        keepForDrawing(hide);
+        return new Response("Bad gateway", { status: 502 });
+      },
+    ];
+    const door = await doorTo(jest.fn(async () => replies.shift()?.()));
+    await act(async () => {
+      await door.current.choose("a", ON);
+    });
+    expect(loadDrawingOutbox()).toEqual([hide]);
+  });
+
+  test("a run hidden elsewhere while its photo goes is not kept as seen", async () => {
+    keepPhoto(OWNER, "a", 1, "AAAA");
+    const no = { status: 409, body: apiError("http_error", "Only you see it.") };
+    const door = await doorTo(answers(SAVED, no));
+    await act(async () => {
+      await door.current.choose("a", ON);
+    });
+    expect(loadDrawingOutbox()).toEqual([]);
+  });
+
+  /** A fetch whose answers wait: `calls[i].answer(...)` gives the i-th. */
+  function slow() {
+    const calls: { body: string; answer: (response: Response | Error) => void }[] = [];
+    const fetchFn = jest.fn(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((resolve, reject) => {
+          calls.push({
+            body: String(init?.body),
+            answer: (response) =>
+              response instanceof Error ? reject(response) : resolve(response),
+          });
+        }),
+    );
+    return { calls, fetchFn };
+  }
+  const taken = (reply: { body: unknown }) => Response.json(reply.body);
+  const busy = () => Response.json(apiError("accounts_unavailable"), { status: 503 });
+  const RUN = { owner: OWNER, key: "a" };
+
+  test("what waits leaves its place before «Only me» goes, not after", async () => {
+    keepForDrawing({ ...RUN, ...ON });
+    const { calls, fetchFn } = slow();
+    const door = await doorTo(fetchFn);
+    await act(async () => {
+      const chosen = door.current.choose("a", OFF);
+      // A round begun meanwhile, or the app opened again, finds the hide.
+      expect(loadDrawingOutbox()).toEqual([{ ...RUN, ...OFF }]);
+      calls[0].answer(taken(HIDDEN));
+      await chosen;
+    });
+    expect(loadDrawingOutbox()).toEqual([]);
+
+    // With nothing waiting it is not written: a full file would let one go.
+    await act(async () => {
+      const chosen = door.current.choose("a", OFF);
+      expect(loadDrawingOutbox()).toEqual([]);
+      calls[1].answer(taken(HIDDEN));
+      await chosen;
+    });
+  });
+
+  test("an older choice answered late neither comes back nor undoes the last", async () => {
+    // The hide taken by the API; the older one ends without an answer.
+    const first = slow();
+    const door = await doorTo(first.fetchFn);
+    await act(async () => {
+      const old = door.current.choose("a", ON);
+      const hide = door.current.choose("a", OFF);
+      first.calls[1].answer(taken(HIDDEN));
+      await hide;
+      first.calls[0].answer(new Error("timeout"));
+      await old;
+    });
+    expect(loadDrawingOutbox()).toEqual([]);
+
+    // The hide waits; the older one is taken, or refused.
+    for (const late of [
+      () => taken(SAVED),
+      () => Response.json(apiError("invalid_request"), { status: 422 }),
+    ]) {
+      const { calls, fetchFn } = slow();
+      const other = await doorTo(fetchFn);
+      await act(async () => {
+        const old = other.current.choose("a", ON);
+        const hide = other.current.choose("a", OFF);
+        calls[1].answer(busy());
+        expect(await hide).toEqual({ kind: "waiting" });
+        calls[0].answer(late());
+        await old;
+      });
+      expect(loadDrawingOutbox()).toEqual([{ ...RUN, ...OFF }]);
+    }
+  });
+
+  test("with the session over the file keeps the one that fewer see", async () => {
+    const ended = () => Response.json(apiError("session_expired"), { status: 401 });
+    for (const [waits, chosen] of [
+      [OFF, ON],
+      [ON, OFF],
+    ]) {
+      keepForDrawing({ ...RUN, ...waits });
+      const door = await doorTo(jest.fn(async () => ended()));
+      await act(async () => {
+        expect(await door.current.choose("a", chosen)).toMatchObject({
+          kind: "failed",
+        });
+      });
+      expect(loadDrawingOutbox()).toEqual([{ ...RUN, ...OFF }]);
+    }
+  });
+
+  test("a title the API refuses does not take away the hide that waits", async () => {
+    keepForDrawing({ ...RUN, ...OFF });
+    const no = { status: 422, body: apiError("invalid_request", "Too long.") };
+    const door = await doorTo(answers(no));
+    await act(async () => {
+      const chosen = await door.current.choose("a", { ...OFF, title: "x".repeat(99) });
+      expect(chosen).toMatchObject({ kind: "failed" });
+    });
+    expect(loadDrawingOutbox()).toEqual([{ ...RUN, ...OFF }]);
+  });
 });

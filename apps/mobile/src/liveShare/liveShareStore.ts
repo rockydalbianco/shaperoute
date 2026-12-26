@@ -7,7 +7,15 @@ import type {
 } from "@shaperoute/shared-types";
 import { useSyncExternalStore } from "react";
 
+import { currentOwner } from "../account/currentOwner";
 import { emptyTrack, MAX_ACCURACY_M, type Track } from "../navigation/trackRecorder";
+import {
+  activityOver,
+  liveEndAsked,
+  liveEndHeard,
+  liveEndNotHeard,
+  liveMade,
+} from "./liveEnds";
 import {
   createLiveShare,
   createLiveShareMade,
@@ -32,7 +40,8 @@ import { rememberPlannedLive } from "./plannedPost";
  * calls `liveShareFix`): no task of its own. The recording screen tells it
  * the numbers (`observeLiveShare`) and the end (`finishLiveShare`); the
  * button starts and stops it. It starts only from the button, never by
- * itself.
+ * itself. Its end is kept on the phone until the server has it
+ * (`liveEnds.ts`).
  */
 
 export type LiveShareStatus =
@@ -69,8 +78,9 @@ let snapshot: LiveSnapshot = {
   bpm: null,
   paused: false,
 };
-/** When the activity ended: the time stops there. */
-let endedAtMs: number | null = null;
+/** When the activity ended, and its numbers then: what comes on screen after
+ * it is another one's. */
+let ended: { atMs: number; stats: LiveStats } | null = null;
 /** The fixes of `snapshot.track` already handed to the link. */
 let fedFixes = 0;
 /** The activity ended while the link was being made. */
@@ -161,6 +171,7 @@ export async function startLiveShare(
     return { kind: "busy" };
   }
   cancelled = false;
+  const owner = currentOwner();
   put({ kind: "starting" });
   const request = {
     activity,
@@ -179,7 +190,7 @@ export async function startLiveShare(
     put(OFF);
     return notStarted(answer);
   }
-  return adopt(api, answer.value.id, answer.value.url);
+  return adopt(api, owner, answer.value.id, answer.value.url);
 }
 
 /** A planned live started now (TASK-468 part B2b1, the user's choice 3):
@@ -196,13 +207,14 @@ export async function startPlannedLive(
     return { kind: "busy" };
   }
   cancelled = false;
+  const owner = currentOwner();
   put({ kind: "starting" });
   const answer = await startPlannedLiveRequest(api, plannedLiveId, poolLengthM);
   if (answer.kind !== "ok") {
     put(OFF);
     return notStarted(answer);
   }
-  const outcome = adopt(api, answer.value.id, answer.value.url);
+  const outcome = adopt(api, owner, answer.value.id, answer.value.url);
   if (outcome.kind !== "failed" && planned !== undefined) {
     // At the end, «Post it in the Feed?» (part B2b2).
     rememberPlannedLive({ plannedLiveId, ...planned });
@@ -210,27 +222,38 @@ export async function startPlannedLive(
   return outcome;
 }
 
-/** The share made, sent from now on; the activity ended meanwhile: it
- * stops before anyone has it. */
-function adopt(api: LiveApiOptions, id: string, url: string | null): StartOutcome {
+/** The numbers at `atMs`, or when the activity ended. */
+function statsAt(atMs: number): LiveStats {
+  return snapshot.numbers !== undefined
+    ? snapshot.numbers(atMs)
+    : liveStats(snapshot.track, atMs, snapshot.kcal, snapshot.bpm);
+}
+
+/** The share made for `owner`, the account signed in when it was asked for,
+ * sent from now on; the activity ended meanwhile: it stops before anyone has
+ * it. */
+function adopt(
+  api: LiveApiOptions,
+  owner: number | null,
+  id: string,
+  url: string | null,
+): StartOutcome {
+  const onTold = (heard: boolean) => (heard ? liveEndHeard(id) : liveEndNotHeard(id));
+  liveMade(owner, id);
   if (cancelled) {
     // The activity ended meanwhile: the link goes before anyone has it.
     put(OFF);
-    void stopLiveShareRequest(api, id);
+    liveEndAsked(id, { kind: "stopped" });
+    void stopLiveShareRequest(api, id).then((answer) => onTold(answer.kind === "ok"));
     return { kind: "failed" };
   }
-  endedAtMs = null;
+  ended = null;
   // The route from here on: the server takes no point much older.
   fedFixes = snapshot.track.fixes.length;
   const mine: LiveSharer = new LiveSharer({
     update: (update) => sendLiveUpdate(api, id, update),
     stop: () => stopLiveShareRequest(api, id),
-    stats: () => {
-      const atMs = endedAtMs ?? Date.now();
-      return snapshot.numbers !== undefined
-        ? snapshot.numbers(atMs)
-        : liveStats(snapshot.track, atMs, snapshot.kcal, snapshot.bpm);
-    },
+    stats: () => ended?.stats ?? statsAt(Date.now()),
     state: () => (snapshot.paused ? "paused" : "live"),
     now: () => Date.now(),
     onEnd: (why: LiveEnd) => {
@@ -244,6 +267,7 @@ function adopt(api: LiveApiOptions, id: string, url: string | null): StartOutcom
         told(id, why);
       }
     },
+    onTold,
   });
   sharer = mine;
   sharing = api;
@@ -309,6 +333,9 @@ export async function sendLiveTo(publicIds: string[]): Promise<LiveShareSent | n
 /** «Stop sharing»: the link stops now, its points go on the server. */
 export async function stopLiveShare(): Promise<void> {
   cancelled = true;
+  if (status.kind === "sharing") {
+    liveEndAsked(status.id, { kind: "stopped" });
+  }
   await sharer?.stop();
 }
 
@@ -369,9 +396,17 @@ export function finishLiveShare(): void {
   }
   const mine = sharer;
   if (mine === null) {
+    // After this turn, in which the recording says that it is over too.
+    void Promise.resolve().then(activityOver);
     return;
   }
-  endedAtMs ??= Date.now();
+  if (ended === null) {
+    const atMs = Date.now();
+    ended = { atMs, stats: statsAt(atMs) };
+  }
+  if (status.kind === "sharing") {
+    liveEndAsked(status.id, { kind: "finished", ...ended });
+  }
   void mine.finish();
 }
 
@@ -382,7 +417,7 @@ export function resetLiveShare(): void {
   sharing = null;
   status = OFF;
   snapshot = { track: emptyTrack(), kcal: null, bpm: null, paused: false };
-  endedAtMs = null;
+  ended = null;
   fedFixes = 0;
   cancelled = false;
   listeners.clear();

@@ -4,9 +4,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { StyleSheet } from "react-native";
 import { WebView } from "react-native-webview";
 
+import { keepFoldersOutOfBackup } from "../storage/outOfBackup";
 import { ENGINE_PAGE } from "./page";
 import { phoneEngine, type PhoneEngine } from "./phoneEngine";
-import { zonesDirectory } from "./zones";
+import { makeZonesDirectory } from "./zones";
 
 /** The page and what it reads, on the phone's disk. */
 type Files = { page: string; readAccess: string; pyodide: string; engine: string };
@@ -43,8 +44,7 @@ async function prepare(): Promise<Files> {
   const page = new File(folder, "index.html");
   page.create({ overwrite: true });
   page.write(ENGINE_PAGE);
-  const zones = zonesDirectory();
-  zones.create({ idempotent: true, intermediates: true });
+  const zones = makeZonesDirectory();
   return {
     page: page.uri,
     readAccess: commonDirectory([
@@ -69,6 +69,11 @@ export function PhoneEngineView({ engine = phoneEngine }: { engine?: PhoneEngine
   );
   const [files, setFiles] = useState<Files | null>(null);
   const webView = useRef<WebView>(null);
+
+  // Once at each start of the app, also with the engine never wanted: the
+  // folders made before the build that keeps them out of the phone's backup
+  // (TASK-714). App mounts this view under no condition; a test keeps it so.
+  useEffect(() => keepFoldersOutOfBackup(), []);
 
   useEffect(() => {
     if (mount < 0 || files !== null) {

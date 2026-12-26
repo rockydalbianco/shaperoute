@@ -1,8 +1,10 @@
 /**
- * The black-and-yellow look sits behind a switch (TASK-666, ADR-0485). Off,
- * every value `tokens.ts` gives is the one it gave before the look was
- * written, entry by entry; on, the sections are the yellow and the titles
- * are bold, and nothing else moves.
+ * The black-and-yellow look sits behind a switch (TASK-666, ADR-0485): on in
+ * the testers' preview only, off on the stores' build and where no update
+ * comes at all (`../updates/previewOnly.test.ts`). Off, every value
+ * `tokens.ts` gives is the one it gave before the look was written, entry by
+ * entry; on, the sections are the yellow and the titles are bold, and
+ * nothing else moves.
  *
  * `blackYellowBefore.json` is what `tokens.ts` gave on `main` at fb6b331f,
  * written by the same walk as below before the file was touched: every
@@ -75,8 +77,31 @@ const CHOICES: (readonly [string, ToneChoice, Tone, number])[] = TONES.flatMap((
   }),
 );
 
-test("the look is off: the app shows what it showed before", () => {
+test("the look is off here: the tests see the app as it showed before", () => {
+  // jest-expo's expo-updates reports the channel "mock": not the preview.
   expect(BLACK_YELLOW_ON).toBe(false);
+});
+
+describe.each<[string | null, boolean]>([
+  ["preview", true],
+  ["production", false],
+  [null, false],
+])("on the channel %s", (channel, on) => {
+  afterEach(() => {
+    jest.dontMock("expo-updates");
+  });
+
+  test(`the app's colours and text styles have the look ${on ? "on" : "off"}`, () => {
+    jest.isolateModules(() => {
+      jest.doMock("expo-updates", () => ({ channel }));
+      const loaded = jest.requireActual<typeof import("./tokens")>("./tokens");
+      expect(loaded.color).toEqual(loaded.paletteIn(loaded.tone, on));
+      expect(loaded.font).toBe(loaded.fontOf(on));
+      // What the eye sees first: a section in the yellow, a title in bold.
+      expect(loaded.color.section.feed === loaded.color.accent).toBe(on);
+      expect(loaded.font.title.fontWeight === loaded.fontWeight.bold).toBe(on);
+    });
+  });
 });
 
 test("tokens.ts gives what it gave, plus the look's own names", () => {

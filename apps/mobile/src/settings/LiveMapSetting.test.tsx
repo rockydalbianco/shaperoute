@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import { Alert, StyleSheet } from "react-native";
 
 import { answers, apiError } from "../account/testing";
+import * as atStart from "../liveMap/useLiveMapAtStart";
 import { onLiveToEnd } from "../liveShare/liveEnds";
 import {
   liveShareStatus,
@@ -243,6 +244,27 @@ test("«Nobody» during an activity stops the live the app made for the map, fro
       on === "off" ? [`${URL}/me/live-shares/s1`] : [],
     );
     resetLiveShare();
+    await screen.unmount();
+  }
+});
+
+test("another choice in the place of «Nobody», saved: the activity under way goes on the map", async () => {
+  for (const [was, saved, joins] of [
+    ["nobody", true, 1],
+    // Not saved; or already on it, seen by others from now on.
+    ["nobody", false, 0],
+    ["everyone", true, 0],
+  ] as const) {
+    const joined = jest.spyOn(atStart, "joinMapNow").mockImplementation(() => {});
+    const fetchFn: jest.Mock = answers(
+      pref({ audience: was, adult_confirmed: true }),
+      saved ? pref({ audience: "followers", adult_confirmed: true }) : { status: 503 },
+    );
+    await show(fetchFn, true, true);
+    await fireEvent.press(await screen.findByTestId("live-map-audience-followers"));
+    await act(async () => {});
+    expect(joined).toHaveBeenCalledTimes(joins);
+    joined.mockRestore();
     await screen.unmount();
   }
 });

@@ -1,5 +1,5 @@
 import type { ApiErrorCode, RunActivity } from "@shaperoute/shared-types";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 
 import { serverReached } from "../liveShare/liveEnds";
 import {
@@ -34,8 +34,9 @@ import { LIVE_MAP_ON } from "./liveMapOn";
  * - the choice is read from the API at each start, never remembered on the
  *   phone and never guessed: unknown (no network), «Nobody», or «Everyone»
  *   without «I am 18 or older» start nothing;
- * - only at the end of a countdown: an activity taken up again keeps the
- *   live it had, or none;
+ * - only at the end of a countdown, or when the person makes that choice in
+ *   the middle of an activity, in the place of «Nobody» (`joinMapNow`): one
+ *   taken up again keeps the live it had, or none;
  * - a live already on, or on its way (a flight's «Share live at start»),
  *   goes on the map too, as it is: its link and who sees it in the Feed do
  *   not change (the user's choice 14, 2026-12-10). It is the person's own:
@@ -252,6 +253,18 @@ export async function leaveMapNow(deps: TakeBackDeps = REAL): Promise<void> {
   }
 }
 
+/** Who puts the activity under way on the map: the app, while it is open. */
+const joins = new Set<() => void>();
+
+/** «Followers» or «Everyone» just saved in the place of «Nobody»: they are
+ * seen from now on, as the words of the choice say, not from the next
+ * activity. */
+export function joinMapNow(): void {
+  for (const join of [...joins]) {
+    join();
+  }
+}
+
 /** What happens when the countdown of a new activity ends; `going` says
  * whether that activity is still under way. */
 export async function goOnMapAtStart(
@@ -301,7 +314,8 @@ export async function goOnMapAtStart(
 }
 
 /** Mounted once, where it lives as long as the app: it listens to the
- * countdown of every activity recorded with a track. */
+ * countdown of every activity recorded with a track, and to a choice made in
+ * the middle of one. */
 export function useLiveMapAtStart(given: Partial<AtStartDeps> = {}): void {
   const { apiUrl, account } = useFollowsDoor();
   const token =
@@ -315,12 +329,7 @@ export function useLiveMapAtStart(given: Partial<AtStartDeps> = {}): void {
     deps.current = given;
   });
 
-  useEffect(() => {
-    const was = before.current;
-    before.current = phase;
-    if (was !== "countdown" || phase !== "running") {
-      return;
-    }
+  const goOn = useCallback(() => {
     const all: AtStartDeps = { ...REAL, ...deps.current };
     if (!all.on || apiUrl === null || token === null) {
       return;
@@ -331,5 +340,27 @@ export function useLiveMapAtStart(given: Partial<AtStartDeps> = {}): void {
       () => runControl().phase !== "idle",
       all,
     );
-  }, [phase, apiUrl, token, activity]);
+  }, [apiUrl, token, activity]);
+
+  useEffect(() => {
+    const was = before.current;
+    before.current = phase;
+    if (was === "countdown" && phase === "running") {
+      goOn();
+    }
+  }, [phase, goOn]);
+
+  useEffect(() => {
+    const join = () => {
+      const { phase: now } = runControl();
+      // The end of a countdown sees to it by itself.
+      if (now === "running" || now === "paused") {
+        goOn();
+      }
+    };
+    joins.add(join);
+    return () => {
+      joins.delete(join);
+    };
+  }, [goOn]);
 }

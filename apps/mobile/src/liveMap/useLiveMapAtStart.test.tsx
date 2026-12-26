@@ -31,6 +31,7 @@ import {
   type AtStartDeps,
   FEED_TRIES,
   goOnMapAtStart,
+  joinMapNow,
   leaveMapNow,
   useLiveMapAtStart,
   WORDS_MOST,
@@ -188,7 +189,7 @@ async function appWith(given?: Partial<AtStartDeps>, signedIn = true) {
     useLiveMapAtStart(given);
     return null;
   }
-  await render(
+  return render(
     <FollowsContext.Provider value={follows(signedIn)}>
       <App />
     </FollowsContext.Provider>,
@@ -270,6 +271,46 @@ test("only at the end of a countdown: a pause, a resume or an activity taken up 
   await moveTo("idle");
   expect(on.readPref).not.toHaveBeenCalled();
   expect(on.start).not.toHaveBeenCalled();
+});
+
+test("the choice made halfway: on the map now, in motion or in a pause, and only then", async () => {
+  for (const [phase, starts] of [
+    ["running", 1],
+    ["paused", 1],
+    // Its end sees to it; and with no activity there is nothing to show.
+    ["countdown", 0],
+    ["idle", 0],
+  ] as const) {
+    const given = deps();
+    const app = await appWith(given);
+    await act(async () => {
+      mockPhase = phase;
+    });
+    await act(async () => joinMapNow());
+    expect(given.start).toHaveBeenCalledTimes(starts);
+    expect(given.putOnMap).toHaveBeenCalledTimes(starts);
+    await app.unmount();
+    // The app closed, or another account: nobody is left to do it.
+    await act(async () => joinMapNow());
+    expect(given.start).toHaveBeenCalledTimes(starts);
+    mockPhase = "idle";
+  }
+});
+
+test("the choice made halfway goes by the same rules: read again, and with an account", async () => {
+  mockPhase = "running";
+  for (const [given, signedIn] of [
+    [deps({ on: false }), true],
+    [deps({ pref: pref("nobody") }), true],
+    [deps({ pref: pref("everyone", false) }), true],
+    [deps(), false],
+  ] as const) {
+    const app = await appWith(given, signedIn);
+    await act(async () => joinMapNow());
+    expect(given.start).not.toHaveBeenCalled();
+    await app.unmount();
+  }
+  mockPhase = "idle";
 });
 
 test("nothing without an account", async () => {

@@ -31,7 +31,7 @@ import { useLiveEnds } from "../liveShare/useLiveEnds";
 import { usePlannedStart } from "../liveShare/usePlannedStart";
 import type { RunPhase } from "../navigation/runControl";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
-import { leaveMapNow, useLiveMapAtStart } from "./useLiveMapAtStart";
+import { joinMapNow, leaveMapNow, useLiveMapAtStart } from "./useLiveMapAtStart";
 
 jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
 const { files } = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
@@ -75,6 +75,8 @@ function server() {
   const api = {
     on: null as Live | null,
     asked: [] as string[],
+    /** «Who can see me on the Live map». */
+    audience: "followers",
     /** The lives that had an update. */
     sent: new Set<string>(),
     meets: async (_request: string, _signal: AbortSignal): Promise<Response | null> =>
@@ -85,7 +87,7 @@ function server() {
         return Response.json({ id, url, expires_at: LATER }, { status: 201 });
       };
       if (request === "GET /me/live-map") {
-        return Response.json({ audience: "followers", adult_confirmed: false });
+        return Response.json({ audience: api.audience, adult_confirmed: false });
       }
       if (request === "GET /me/planned-lives") {
         return Response.json([PLANNED]);
@@ -179,6 +181,13 @@ function loses(api: ReturnType<typeof server>, request: string, signal: AbortSig
 /** The PUT that puts a live on the map. */
 function isMap(request: string): boolean {
   return request.endsWith("/map");
+}
+
+/** The choice made in «Who can see me», saved, and what the app does then. */
+async function choose(api: ReturnType<typeof server>, audience: string) {
+  api.audience = audience;
+  await act(async () => void (audience === "nobody" ? leaveMapNow() : joinMapNow()));
+  await wait();
 }
 
 /** What is held until `go`. */
@@ -383,6 +392,44 @@ test("the planned one made and its answer lost: the phone goes on with that one,
   await finish();
   expect(api.on).toBeNull();
   expect(takePlannedRun()?.plannedLiveId).toBe(PLANNED.planned_live_id);
+});
+
+test("«Nobody» by mistake and back, or chosen halfway for the first time: on the map from then on", async () => {
+  for (const first of ["followers", "nobody"]) {
+    const api = server();
+    api.audience = first;
+    const app = await setOut();
+    if (first === "followers") {
+      expect(api.on).toEqual({ id: APPS, feed: "followers", map: "the app's" });
+      await choose(api, "nobody");
+    }
+    expect(api.on).toBeNull();
+    expect(liveShareStatus()).toEqual({ kind: "off" });
+
+    await choose(api, "followers");
+    const id = first === "followers" ? `${APPS}-2` : APPS;
+    expect(api.on).toEqual({ id, feed: "followers", map: "the app's" });
+    expect(liveShareStatus()).toEqual({ kind: "sharing", id, url: null });
+    // One live, that ends with the activity.
+    await finish();
+    expect(api.on).toBeNull();
+    await act(async () => void (await app.unmount()));
+    await moveTo("idle");
+    resetLiveShare();
+    reopenLiveEnds();
+    files.clear();
+  }
+});
+
+test("a live of the person's own is on: «Followers» halfway puts that one on the map, as it is", async () => {
+  const api = server();
+  api.audience = "nobody";
+  await setOut();
+  const mine = { baseUrl: API, token: (session as Session).token };
+  await act(async () => void (await startLiveShare(mine, "running")));
+  await choose(api, "followers");
+  expect(api.on).toEqual({ id: BY_HAND, feed: "none", map: "theirs" });
+  expect(liveShareStatus()).toEqual({ kind: "sharing", id: BY_HAND, url: LINK });
 });
 
 test("the app's own over while the planned one is asked for, and that one refused: nothing is on", async () => {

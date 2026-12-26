@@ -4435,7 +4435,9 @@ cui tiene i numeri.
   nel Feed resta com'è. Una live programmata avviata dopo prende il suo
   posto, anche sulla mappa; una avviata dopo «Stop sharing» no. «Nobody»
   scelto durante l'attività fa le stesse cose subito, anche dal telefono,
-  senza aspettare che il server lo dica. Una live già aperta (il volo con «Share live at
+  senza aspettare che il server lo dica. «Followers» o «Everyone» scelti
+  al posto di «Nobody» a metà attività mettono subito sulla mappa, da lì in
+  poi (scelta 31). Una live già aperta (il volo con «Share live at
   start») va sulla mappa così com'è, col suo link, e non viene mai chiusa
   da qui (scelta 14). Il tifo, la campanella e «Invite» arrivano con la
   parte E.

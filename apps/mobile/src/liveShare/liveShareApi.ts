@@ -45,7 +45,9 @@ export const UPDATE_TIMEOUT_MS = 10_000;
 /** Making the link: the runner waits for it with the sheet open. */
 export const CREATE_TIMEOUT_MS = 20_000;
 
-async function send<T>(
+/** One request with the session token; the video's requests use it too
+ * (liveVideo/liveVideoApi.ts). */
+export async function send<T>(
   { baseUrl, token, fetchFn = fetch, key = apiKey() }: LiveApiOptions,
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,

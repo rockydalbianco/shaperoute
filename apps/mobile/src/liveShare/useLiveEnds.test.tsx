@@ -32,6 +32,7 @@ import {
   startLiveShare,
   stopLiveShare,
 } from "./liveShareStore";
+import { videoMayBeOn, videoToRemove } from "../liveVideo/liveVideoEnds";
 import { MOST_TRIES, useLiveEnds } from "./useLiveEnds";
 
 jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
@@ -764,4 +765,46 @@ test("over while it was being made, without network: it does not stay open", asy
   api.up = true;
   await wait(MINUTE);
   expect(api.lives["live-1"].is).toBe("stopped");
+});
+
+// --- The video of a live that ends (TASK-667 part B) ---
+
+test("a live with a video: the video goes before «finished», also when the network was missing", async () => {
+  const api = server();
+  const video = "DELETE /me/live-shares/live-1/video";
+  api.says = (request) =>
+    request === video ? new Response(null, { status: 204 }) : null;
+  await appOf(ADA);
+  await share(ADA);
+  videoMayBeOn("live-1");
+  api.up = false;
+  await end(finishLiveShare);
+  await wait(5 * MINUTE);
+  expect(api.lives["live-1"].is).toBe("on");
+  expect(videoToRemove("live-1")).toBe(true);
+  api.up = true;
+  await wait(8 * MINUTE);
+  const told = api.asked.filter((request) => request.includes("live-1"));
+  expect(told.at(-2)).toBe(`ada's ${video}`);
+  expect(told.at(-1)).toBe("ada's POST /me/live-shares/live-1/updates");
+  expect(api.lives["live-1"].is).toBe("finished");
+  expect(videoToRemove("live-1")).toBe(false);
+});
+
+test("with the network there the video goes with the end, and a live without one asks nothing more", async () => {
+  const api = server();
+  const video = "DELETE /me/live-shares/live-1/video";
+  api.says = (request) =>
+    request === video ? new Response(null, { status: 204 }) : null;
+  await appOf(ADA);
+  await share(ADA);
+  videoMayBeOn("live-1");
+  const asked = api.asked.length;
+  await end(finishLiveShare);
+  await wait(2 * HOUR);
+  expect(api.asked.slice(asked)).toEqual([
+    `ada's ${video}`,
+    "ada's POST /me/live-shares/live-1/updates",
+  ]);
+  expect(api.lives["live-1"].is).toBe("finished");
 });

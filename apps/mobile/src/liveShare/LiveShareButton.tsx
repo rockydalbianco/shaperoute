@@ -1,9 +1,11 @@
 import type { LiveAudience, RunActivity } from "@shaperoute/shared-types";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import { Alert, Platform, Share, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { t } from "../i18n";
+import { ADD_VIDEO, AddVideoSheet } from "../liveVideo/AddVideoSheet";
+import { liveVideoOn } from "../liveVideo/liveVideoOn";
 import { runActivityOf } from "../settings/sport";
 import { useSport } from "../settings/useSport";
 import { useFollowsDoor } from "../social/followsDoor";
@@ -47,6 +49,10 @@ import { useGlassMode } from "../ui/useGlassMode";
  * share in a message to people chosen in the app (made without its link),
  * and «Show my heart rate» for them, off unless turned on. While it
  * shares, a touch offers «Send in MuW», «Share link» and «Stop sharing».
+ *
+ * TASK-667 part B (ADR-0486): with the live video on in the app
+ * (`liveVideoOn`), that touch also offers «Add a video», the sheet for the
+ * link of a live on YouTube or Twitch (`AddVideoSheet`).
  */
 
 /** A recording with no map (part B2): its activity, and for a swim in a
@@ -62,6 +68,8 @@ type Props = {
   /** For the tests: the fetch and the API key. */
   fetchFn?: typeof fetch;
   apiKey?: string | null;
+  /** «Add a video» while sharing: `liveVideoOn()`; the tests turn it on. */
+  videoOn?: boolean;
 };
 
 /** The line the share sheet carries. */
@@ -88,11 +96,13 @@ export function askWhoFollows(onChoose: (audience: LiveAudience) => void): void 
   ]);
 }
 
-/** What a touch on «Sharing live» offers (TASK-468 parts B1 and B2a). More
- * than Android's alert shows: asked with `askChoices` (TASK-720). */
-export function sharingMenu(onSend: () => void): void {
+/** What a touch on «Sharing live» offers (TASK-468 parts B1 and B2a);
+ * «Add a video» when `onVideo` is given (TASK-667 part B). More than
+ * Android's alert shows: asked with `askChoices` (TASK-720). */
+export function sharingMenu(onSend: () => void, onVideo?: () => void): void {
   askChoices(t("Sharing live"), undefined, [
     { text: t("Send in MuW"), onPress: onSend },
+    ...(onVideo === undefined ? [] : [{ text: t(ADD_VIDEO), onPress: onVideo }]),
     {
       text: t("Live in the Feed"),
       onPress: () => askWhoFollows((audience) => void liveInFeed(audience)),
@@ -121,7 +131,13 @@ export function confirmStopSharing(): void {
   ]);
 }
 
-export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props) {
+export function LiveShareButton({
+  canStart,
+  trackless,
+  fetchFn,
+  apiKey,
+  videoOn = liveVideoOn(),
+}: Props) {
   // The chip stands out of the glass (TASK-469 A7c).
   const chipRaise = glassRaise(useGlassMode());
   const { apiUrl, account } = useFollowsDoor();
@@ -141,6 +157,23 @@ export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props)
   const toShare = useRef<string | null>(null);
   const session = account.state.status === "signedIn" ? account.state.session : null;
   const starting = status.kind === "starting";
+  // TASK-667 part B: the sheet of the live video, and its API: the same
+  // object while nothing changes, as the sheet asks it once.
+  // Which share the sheet was opened for: a sheet left open when its share
+  // ended does not come back by itself at the next one.
+  const [addingVideoTo, setAddingVideoTo] = useState<string | null>(null);
+  const sharingId = status.kind === "sharing" ? status.id : null;
+  if (addingVideoTo !== null && addingVideoTo !== sharingId) {
+    setAddingVideoTo(null);
+  }
+  const sessionToken = session?.token ?? null;
+  const videoApi = useMemo(
+    () =>
+      sessionToken === null || apiUrl === null
+        ? null
+        : { baseUrl: apiUrl, token: sessionToken, fetchFn, key: apiKey },
+    [apiKey, apiUrl, fetchFn, sessionToken],
+  );
 
   const openShareSheet = () => {
     if (toChoose.current) {
@@ -188,7 +221,14 @@ export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props)
     control = (
       <Tap
         style={[styles.chip, chipRaise, styles.live]}
-        onPress={() => sharingMenu(() => setChoosing(true))}
+        onPress={() =>
+          sharingMenu(
+            () => setChoosing(true),
+            videoOn && videoApi !== null
+              ? () => setAddingVideoTo(sharingId)
+              : undefined,
+          )
+        }
         accessibilityRole="button"
         accessibilityLabel={t("Sharing live")}
         testID="live-share-on"
@@ -250,6 +290,13 @@ export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props)
           onClose={() => setChoosing(false)}
           fetchFn={fetchFn}
           apiKey={apiKey}
+        />
+      )}
+      {addingVideoTo !== null && addingVideoTo === sharingId && videoApi !== null && (
+        <AddVideoSheet
+          api={videoApi}
+          shareId={addingVideoTo}
+          onClose={() => setAddingVideoTo(null)}
         />
       )}
     </View>

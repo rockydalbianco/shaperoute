@@ -10,6 +10,7 @@ import { sessionEnded } from "../account/messages";
 import type { AccountOutcome } from "../api/accounts";
 import { blockMember, report } from "../api/moderation";
 import { t } from "../i18n";
+import { askChoices } from "../ui/askChoices";
 import { sayInIsland } from "../ui/IslandLayer";
 import { markBlocked } from "./blockedNow";
 import { useFollowsDoor } from "./followsDoor";
@@ -70,7 +71,8 @@ export function useCommentChoices(): CommentChoices | null {
             answered(outcome, () => sayInIsland(t(REPORTED))),
           );
         };
-        Alert.alert(t("Why are you reporting this?"), undefined, [
+        // More reasons than Android's alert shows (TASK-720).
+        askChoices(t("Why are you reporting this?"), undefined, [
           ...REPORT_REASONS.map((reason) => ({
             text: t(REASON_TEXTS[reason]),
             onPress: () => send(reason),

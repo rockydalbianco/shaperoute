@@ -34,6 +34,7 @@ import { HistoryChart, shortDay } from "./HistoryChart";
 import { RepTableCard } from "./RepTableCard";
 import { REP_TABLE_ON } from "./repTableOn";
 import type { ExerciseHistoryState } from "./useExerciseHistory";
+import { WEIGHT_HELPS } from "./weightHelps";
 
 /** What the chart follows, over it. */
 export function measureTitle(measure: GymHistoryMeasure): string {
@@ -180,42 +181,49 @@ function Shown({
       </Text>
     );
   }
+  // A max, a record and a rise of a weight that helps say the contrary of
+  // what they mean: there, the workouts alone.
+  const helps = history.exercise !== undefined && WEIGHT_HELPS.has(history.exercise);
   const shown = pointsIn(history.points, range, nowMs);
   const latest = history.points.at(-1);
   return (
     <ScrollView contentContainerStyle={styles.body}>
-      <View style={styles.card}>
-        <Text style={gymStyles.muted}>{measureTitle(measure)}</Text>
-        {latest !== undefined && (
-          <Text style={styles.big} testID="history-latest">
-            {measureLabel(measure, latest.value, units)}
-          </Text>
-        )}
-        <View style={styles.ranges}>
-          {HISTORY_RANGES.map((one) => (
-            <Pressable
-              key={one}
-              style={[gymStyles.chip, chipRaise, one === range && gymStyles.chipOn]}
-              onPress={() => onRange(one)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: one === range }}
-              testID={`history-range-${one}`}
-            >
-              <Text style={[gymStyles.chipText, one === range && gymStyles.chipTextOn]}>
-                {rangeName(one)}
-              </Text>
-            </Pressable>
-          ))}
+      {!helps && (
+        <View style={styles.card}>
+          <Text style={gymStyles.muted}>{measureTitle(measure)}</Text>
+          {latest !== undefined && (
+            <Text style={styles.big} testID="history-latest">
+              {measureLabel(measure, latest.value, units)}
+            </Text>
+          )}
+          <View style={styles.ranges}>
+            {HISTORY_RANGES.map((one) => (
+              <Pressable
+                key={one}
+                style={[gymStyles.chip, chipRaise, one === range && gymStyles.chipOn]}
+                onPress={() => onRange(one)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: one === range }}
+                testID={`history-range-${one}`}
+              >
+                <Text
+                  style={[gymStyles.chipText, one === range && gymStyles.chipTextOn]}
+                >
+                  {rangeName(one)}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <HistoryChart points={shown} measure={measure} units={units} />
+          {measure === "estimated_1rm_kg" && (
+            <Text style={styles.note}>
+              {t("Estimated from your sets of up to 12 reps.")}
+            </Text>
+          )}
         </View>
-        <HistoryChart points={shown} measure={measure} units={units} />
-        {measure === "estimated_1rm_kg" && (
-          <Text style={styles.note}>
-            {t("Estimated from your sets of up to 12 reps.")}
-          </Text>
-        )}
-      </View>
+      )}
       {REP_TABLE_ON && <RepTableCard history={history} units={units} />}
-      {history.records.length > 0 && (
+      {!helps && history.records.length > 0 && (
         <>
           <Text style={styles.heading} accessibilityRole="header">
             {t("Records")}
@@ -244,8 +252,8 @@ function Shown({
         {tPlural(history.workouts_count, "{count} workout", "{count} workouts")}
       </Text>
       {history.workouts.map((workout) => {
-        const change = changeOf(history.points, workout.id);
-        const record = isRecordWorkout(history.points, workout.id);
+        const change = helps ? null : changeOf(history.points, workout.id);
+        const record = !helps && isRecordWorkout(history.points, workout.id);
         return (
           <View
             key={workout.id}

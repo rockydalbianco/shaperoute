@@ -6,7 +6,6 @@ import type { Units } from "../units/units";
 import { changeLabel, historyKey, type WaitingWorkout } from "./exerciseHistory";
 import { liftedKg } from "./GymEndSummary";
 import { entryOf } from "./setKinds";
-import { WEIGHT_HELPS } from "./weightHelps";
 import { activeMs, type Workout } from "./workout";
 
 /**
@@ -47,13 +46,6 @@ function counted(sets: readonly GymSet[]): GymSet[] {
   return sets.filter((set) => set.warmup !== true);
 }
 
-/** The kilograms lifted: the help of a machine is not among them. */
-function lifted(sets: readonly GymSet[]): number {
-  return liftedKg(
-    sets.filter((set) => set.exercise === undefined || !WEIGHT_HELPS.has(set.exercise)),
-  );
-}
-
 function sameDay(a: readonly GymSet[], b: readonly GymSet[]): boolean {
   const first = new Set(a.map((set) => historyKey(entryOf(set))));
   const second = new Set(b.map((set) => historyKey(entryOf(set))));
@@ -91,7 +83,7 @@ export function versusLast(
   if (last === undefined) {
     return null;
   }
-  const kg = lifted(now) - lifted(counted(last.sets));
+  const kg = liftedKg(now) - liftedKg(counted(last.sets));
   const ms = activeMs(workout, workout.endedMs ?? workout.startedMs);
   const minutes = Math.round((last.duration_s * 1000 - ms) / 60_000);
   const changes = [

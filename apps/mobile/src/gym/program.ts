@@ -8,6 +8,7 @@ import type {
 } from "@shaperoute/shared-types";
 
 import { isTargetDay, targetDayInWeek } from "./targetWeeks";
+import { WEIGHT_HELPS } from "./weightHelps";
 
 /**
  * The weeks of a plan made with the guide (docs/sports/gym.md «Le schede
@@ -23,6 +24,9 @@ import { isTargetDay, targetDayInWeek } from "./targetWeeks";
  *   back to the first reps (10, 11, 12, then heavier and 10).
  * - «alternate»: two weeks in turn, the second written by hand.
  * - «same»: the same week again and again.
+ *
+ * On a machine whose weight helps (weightHelps.ts) a step heavier is
+ * `step_kg` less of it, down to the last step of help.
  *
  * A run day (TASK-433 C, the user's choice of 2026-11-10) grows by about a
  * tenth a week (a long run made for its runner a kilometre a week,
@@ -85,6 +89,24 @@ function round(kg: number): number {
   return Math.round(kg * 100) / 100;
 }
 
+/** The kilograms of `item`, `steps` steps of `stepKg` harder: more weight, or
+ * less help on a machine whose weight helps. Never under 0, nor the help
+ * under one step: without it the exercise is another one. */
+function harder(item: GymPlanItem, steps: number, stepKg: number): GymPlanItem {
+  if (item.load_kg === undefined) {
+    return item;
+  }
+  const helps = item.exercise !== undefined && WEIGHT_HELPS.has(item.exercise);
+  return {
+    ...item,
+    load_kg: round(
+      helps
+        ? Math.max(Math.min(item.load_kg, stepKg), item.load_kg - steps * stepKg)
+        : Math.max(0, item.load_kg + steps * stepKg),
+    ),
+  };
+}
+
 /** A held exercise grows this many seconds a week. */
 export const HOLD_STEP_S = 5;
 
@@ -122,7 +144,7 @@ function withoutLoadInWeek(
  */
 function shifted(item: GymPlanItem, shift: number, stepKg: number): GymPlanItem {
   if (item.load_kg !== undefined && stepKg > 0) {
-    return { ...item, load_kg: round(Math.max(0, item.load_kg + shift * stepKg)) };
+    return harder(item, shift, stepKg);
   }
   return {
     ...item,
@@ -156,14 +178,12 @@ export function itemInWeek(
     );
   }
   const w = week - 1;
-  const heavier = (steps: number): Partial<GymPlanItem> =>
-    item.load_kg === undefined ? {} : { load_kg: round(item.load_kg + steps * stepKg) };
   switch (mode) {
     case "load":
       if (weeks >= 3 && week === weeks) {
-        return { ...item, sets: Math.max(1, item.sets - 1), ...heavier(cycle) };
+        return { ...harder(item, cycle, stepKg), sets: Math.max(1, item.sets - 1) };
       }
-      return { ...item, ...heavier(cycle + w) };
+      return harder(item, cycle + w, stepKg);
     case "reps": {
       if (item.load_kg === undefined) {
         return withoutLoadInWeek(item, weeks, week, cycle);
@@ -172,13 +192,12 @@ export function itemInWeek(
       // the first week.
       const step = Math.max(0, cycle * weeks + w + shift);
       return {
-        ...item,
+        ...harder(item, Math.floor(step / 3), stepKg),
         ...(item.reps === undefined ? {} : { reps: item.reps + (step % 3) }),
-        ...heavier(Math.floor(step / 3)),
       };
     }
     case "alternate":
-      return { ...item, ...heavier(cycle) };
+      return harder(item, cycle, stepKg);
     case "same":
       return item;
   }
@@ -278,10 +297,7 @@ export function sessionsOfWeek(
       return {
         ...session,
         items: session.items.map((item) => {
-          const grown =
-            item.load_kg === undefined
-              ? item
-              : { ...item, load_kg: round(item.load_kg + steps * program.step_kg) };
+          const grown = harder(item, steps, program.step_kg);
           return shift === 0 ? grown : shifted(grown, shift, program.step_kg);
         }),
       };

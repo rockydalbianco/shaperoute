@@ -1,5 +1,5 @@
 import { SAFETY_CONTACTS_MAX, type SafetyContact } from "@shaperoute/shared-types";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
 
 import { t } from "../i18n";
@@ -188,26 +188,23 @@ function Choices({
     };
   }, [onChange, wanted]);
 
-  const read = useCallback(
-    async (alive: () => boolean = () => true) => {
-      if (apiUrl === null || token === null) {
-        return;
-      }
-      setProblem(null);
-      const outcome = await fetchSafetyContacts({
-        baseUrl: apiUrl,
-        token,
-        fetchFn,
-        key: apiKey,
-      });
-      if (!alive()) {
-        return;
-      }
+  const api = useMemo<SafetyApi | null>(
+    () =>
+      apiUrl === null || token === null
+        ? null
+        : { baseUrl: apiUrl, token, fetchFn, key: apiKey },
+    [apiKey, apiUrl, fetchFn, token],
+  );
+
+  /** What the API answered, in the list and in what is chosen. */
+  const take = useCallback(
+    (outcome: Awaited<ReturnType<typeof fetchSafetyContacts>>) => {
       if (outcome.kind !== "ok") {
         setProblem(safetyProblem(outcome));
         return;
       }
       const list = outcome.value.contacts;
+      setProblem(null);
       setContacts(list);
       const ready = list.filter((one) => stateOf(one) === "ok").map(({ id }) => id);
       const first = sameContacts(list, before.current ?? []);
@@ -218,19 +215,24 @@ function Choices({
         return { ...was, contacts: ready.length === 1 ? ready : kept };
       });
     },
-    [apiKey, apiUrl, fetchFn, onChange, token],
+    [onChange],
   );
 
   useEffect(() => {
-    let live = true;
     // Read again once «Safety contacts» is closed.
-    if (!managing) {
-      void read(() => live);
+    if (managing || api === null) {
+      return;
     }
+    let live = true;
+    void fetchSafetyContacts(api).then((outcome) => {
+      if (live) {
+        take(outcome);
+      }
+    });
     return () => {
       live = false;
     };
-  }, [managing, read]);
+  }, [api, managing, take]);
 
   async function turnOn() {
     if (turning || changeNotifications === undefined) {
@@ -249,10 +251,9 @@ function Choices({
     setTurning(false);
   }
 
-  if (apiUrl === null || token === null) {
+  if (api === null) {
     return null;
   }
-  const api: SafetyApi = { baseUrl: apiUrl, token, fetchFn, key: apiKey };
   const step = (steps: number) =>
     onChange((was) => ({ ...was, backByMs: movedBackBy(was.backByMs, steps, now()) }));
   const choose = (id: string) =>
@@ -309,7 +310,10 @@ function Choices({
           </Text>
           <Tap
             style={contactStyles.quiet}
-            onPress={() => void read()}
+            onPress={() => {
+              setProblem(null);
+              void fetchSafetyContacts(api).then(take);
+            }}
             accessibilityRole="button"
           >
             <Text style={contactStyles.buttonText}>{t("Try again")}</Text>

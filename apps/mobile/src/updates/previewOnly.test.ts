@@ -173,6 +173,13 @@ const SWITCHES: readonly [string, () => boolean][] = [
       jest.requireActual<typeof import("../theme/blackYellow")>("../theme/blackYellow")
         .BLACK_YELLOW_ON,
   ],
+  [
+    "«Prevention» (TASK-634)",
+    () =>
+      jest.requireActual<typeof import("../prevention/preventionOn")>(
+        "../prevention/preventionOn",
+      ).PREVENTION_ON,
+  ],
 ];
 
 describe.each<[string | null, boolean]>([

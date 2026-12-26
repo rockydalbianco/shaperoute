@@ -23,6 +23,7 @@ import { forgetWorkoutOf } from "../gym/workoutStore";
 import { forgetGolfRoundsOf } from "../golf/golfOut";
 import { forgetGolfRoundOf } from "../golf/golfStore";
 import { forgetParsOf } from "../golf/parMemory";
+import { forgetLiveEndsOf } from "../liveShare/liveEnds";
 import { forgetCourtMatchesOf } from "../match/courtOut";
 import { forgetCourtMatchOf } from "../match/courtStore";
 import { INDOOR_MATCH_FILE } from "../match/indoorMatchStore";
@@ -122,6 +123,8 @@ export function forgetPhoneDataOf(owner: number): void {
   forgetHistoriesOf(owner);
   forgetPlansOf(owner);
   forgetPoolOf(owner);
+  // The end of its live that the server did not hear (TASK-592 G1-8).
+  forgetLiveEndsOf(owner);
   forgetStretchOf(owner);
   forgetRoutinesOf(owner);
   // Its matches not sent, and the teams it wrote (TASK-552 part B3).

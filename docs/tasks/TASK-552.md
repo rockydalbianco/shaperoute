@@ -2574,16 +2574,45 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
 - **F6g** #2586, **chiusa senza unire** (2026-12-27): il telefono avrebbe mandato
   i percorsi con testi vuoti, mai `null`. L'app pubblica non ne ha bisogno, vedi
   sotto.
-- **F6h** #2603: aprendo un allenamento
-  fatto solo con l'orologio, `seedWatchMatch` scriveva la sua partita sopra una
-  più vecchia del telefono non ancora salvata, in silenzio, in tutti e sei gli
-  sport. Ora quella giocata resta nel suo file per la fine della sua corsa, e
-  quella dell'orologio le sta davanti in memoria (`matchInFront.ts`) finché si
-  salva o si elimina. Nessuna domanda e nessun testo nuovo. Una mai toccata si
-  sovrascrive come prima. Meglio dopo la TASK-702, che dice quando l'allenamento
-  è finito. (Deciso dall'agente su delega dell'utente.)
+- **F6h** #2603: la partita del telefono non ancora salvata non si perde quando
+  si apre un allenamento dell'orologio, qualunque cosa se ne faccia. La prima
+  versione (partita dell'orologio in memoria, davanti) è stata scartata il
+  2026-12-27: lasciata quella fine e toccato «Record», la fine del telefono non
+  trovava più il suo punteggio, e un accesso fatto in mezzo le perdeva entrambe. Com'è adesso:
+  - l'archivio di calcio, basket e tennis non scrive mai sopra la partita della
+    corsa che aspetta nel telefono: la mette in fila, nello stesso file
+    (`match/matchWaiting.ts`), finché la sua fine la richiede o la corsa va via;
+  - ogni schermata cerca la **sua** partita, prima dall'ora del primo punto GPS;
+    una fine la mostra com'era, senza riaprirla;
+  - dall'orologio: uno 0–0 mai toccato non nasconde più i tocchi, più vecchio o
+    più nuovo; senza GPS si parte da una partita vuota propria; una falsa
+    partenza di pochi minuti prima non si scambia per questa.
+  L'orologio manda il suo allenamento **anche quando registra il telefono**
+  (`WorkoutManager.deliver`): la stessa partita da tutti e due è un caso normale.
+  Se cominciano insieme resta una sola, quella del telefono, e la prende il primo
+  «Save». Nessuna domanda, nessun testo nuovo. Il golf resta fuori, spento: solo
+  l'apertura dall'orologio non scrive più sopra il giro non salvato. Risolve anche
+  il caso noto della TASK-702 («una partita del telefono … più recente»).
+  (Deciso dall'agente su delega dell'utente.)
 
-**Da fare per la 1.3.0, sull'orologio**: la F6h, poi la prova al polso.
+**Dove si riparte (2026-12-27)**
+- *F6h*: #2603 è in **bozza**, da non unire finché non ha la versione nuova
+  (ramo `feat/TASK-552-f6h-keep-phone-match`, commit 5c075c0f, spinto). Chiude
+  i cinque punti della rilettura di a90daba4 (`out/coordinatore/review-2603.md`)
+  e quello «mancava»; `App.tsx` non si tocca. Provata col corridore leggero: 90
+  casi con le schede vere, 2 sull'app intera, 35 sbagli messi apposta e tutti
+  presi, 600 giri a caso senza errori. **Mancano**: `tsc` e il jest vero (solo in
+  CI), e un lettore sul delta da a90daba4. Un punteggio corretto a mano sulla fine
+  dell'orologio si perde se, prima di salvarlo, si mostra la fine del telefono:
+  accettato, i tocchi tornano. Strumenti in `out/TASK-552-f6h/`.
+- *Poi*: la prova al polso su TestFlight.
+- *Attenzione alla 1.2.3*: `WATCH_MATCH_ON` si accende da sola dalla build 20 del
+  telefono (`watch/watchMatchOn.ts`). Se la build 20 è una 1.2.3 e non la 1.3.0,
+  prima si alza la soglia.
+- *Da decidere*: una partita al chiuso fatta solo con l'orologio, senza GPS, non
+  si salva (`recordedRun` vuole due punti) e la sua fine mostra 0–0. Per padel e
+  calcetto è un caso normale. La TASK-702 parte B copre solo palestra, yoga e
+  stretching.
 
 *Fermo col golf* (rilettura della #2599): senza una traccia del GPS, «Fine»
 dall'orologio e poi «Riprendi» sul telefono lasciano l'orologio sul riepilogo.

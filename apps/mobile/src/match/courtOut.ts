@@ -6,6 +6,7 @@ import type { AccountOutcome } from "../api/accounts";
 import { saveCourtMatchOnApi } from "../api/courtMatches";
 import { worthAgain } from "../api/drawings";
 import { keptList } from "../storage/keptList";
+import { bareCourt, timesRefused } from "./bareRequest";
 import { basketBelongsToRun, basketRequest } from "./basketState";
 import { COURT_MATCHES_ON } from "./courtOn";
 import { loadCourtMatch, saveCourtMatch } from "./courtStore";
@@ -49,6 +50,9 @@ export type CourtWaiting = {
   keptMs: number;
   /** When the API last said «not there» to it; absent before. */
   triedMs?: number;
+  /** Sent again without its periods and times, after a «no» to them
+   * (bareRequest.ts): a second «no» drops it. Absent before. */
+  bare?: true;
 };
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
@@ -168,6 +172,18 @@ function markTried(owner: number, key: string, nowMs: number): void {
   );
 }
 
+/** The match of the run `key` of `owner`, without its periods and times,
+ * for the next round. */
+function bareAgain(owner: number, key: string): void {
+  kept.save(
+    loadCourtOutbox().map((item) =>
+      sameRun(item, owner, key)
+        ? { ...item, request: bareCourt(item.request), bare: true }
+        : item,
+    ),
+  );
+}
+
 /** The API took it, or will never take this body: it leaves the file. */
 function settled(outcome: AccountOutcome<unknown>): boolean {
   return (
@@ -231,7 +247,10 @@ export async function sendWaitingCourtMatches(
       // No network, or the API is away: this match and the rest wait.
       return "done";
     }
-    if (settled(outcome)) {
+    if (item.bare !== true && timesRefused(outcome)) {
+      // A «no» to its periods or times: once more without them (TASK-700).
+      bareAgain(owner, item.key);
+    } else if (settled(outcome)) {
       forgetCourtMatchFor(owner, item.key);
     } else {
       markTried(owner, item.key, nowMs);

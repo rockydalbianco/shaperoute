@@ -10,6 +10,10 @@ import {
 } from "../../theme/tokens";
 import { formatName, type ShareFormat } from "./shareEditor";
 
+/** How far the names grow with the phone's text size: side by side, larger
+ * ones were cut to a letter. */
+const WORDS_GROW = 1.3;
+
 type Props = {
   formats: readonly ShareFormat[];
   format: ShareFormat;
@@ -34,7 +38,11 @@ export function FormatTabs({ formats, format, onChange }: Props) {
             accessibilityState={{ selected: on }}
             testID={`share-format-${one}`}
           >
-            <Text style={[styles.text, on && styles.textOn]} numberOfLines={1}>
+            <Text
+              style={[styles.text, on && styles.textOn]}
+              numberOfLines={1}
+              maxFontSizeMultiplier={WORDS_GROW}
+            >
               {formatName(one)}
             </Text>
           </Pressable>

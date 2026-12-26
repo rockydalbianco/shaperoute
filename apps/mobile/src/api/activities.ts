@@ -1,11 +1,12 @@
-import type {
-  ActivityFlight,
-  RunActivity,
-  LatLon,
-  PostFlightNumbers,
-  RunSource,
-  TrackFix,
-  Walk,
+import {
+  type ActivityFlight,
+  type LatLon,
+  type PostFlightNumbers,
+  type RunActivity,
+  type RunSource,
+  TRACKLESS_ACTIVITIES,
+  type TrackFix,
+  type Walk,
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
@@ -220,6 +221,13 @@ export type ActivityRequest = {
    * part C refuses the field.
    */
   utc_offset_min?: number;
+  /**
+   * What it was (TASK-707): the API counts it as that sport as it saves it,
+   * with the names of a day of skiing and what «Play» makes of it. Before,
+   * only its drawing said it, a moment later. Added as the run is sent
+   * (`SaveOptions.sport`); without it the API takes a run.
+   */
+  activity?: RunActivity;
 };
 
 /** The most a clock is from UTC, as the API takes it: UTC−14 to UTC+14. */
@@ -256,6 +264,21 @@ export function withOffset(
     return request;
   }
   return { ...request, utc_offset_min: offset };
+}
+
+/**
+ * `request` saying that it was `sport` (TASK-707). The same object when it
+ * says its own already (`flightQueue.ts`), or for a sport saved without a
+ * track, which the API refuses with one.
+ */
+export function withSport(
+  request: ActivityRequest,
+  sport: RunActivity,
+): ActivityRequest {
+  return request.activity !== undefined ||
+    (TRACKLESS_ACTIVITIES as readonly RunActivity[]).includes(sport)
+    ? request
+    : { ...request, activity: sport };
 }
 
 /**
@@ -324,6 +347,12 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
 type SaveOptions = Options & {
   /** The phone's offset from UTC at a moment; the tests give theirs. */
   offsetAt?: (ms: number) => number;
+  /** What it was, when its drawing says it too, a moment later (TASK-707):
+   * the API may not know it yet, and then the activity goes without it. */
+  sport?: RunActivity;
+  /** The sports the API did not know, in one round of activities sent: the
+   * next ones of the same sport go without it at once. Written here. */
+  unknownSports?: Set<RunActivity>;
 };
 
 /** The most activities a page of the list holds (`MAX_PAGE_SIZE` of the
@@ -383,13 +412,18 @@ export function fetchActivity(
  * goes once more as an older app sends it (TASK-199, ADR-0158): an API
  * older than TASK-199 keeps it, scored on the whole route, rather than the
  * run being lost.
+ *
+ * Before all that, once more without its `sport` (TASK-707), under the same
+ * key: an API that does not know the sport yet keeps the activity as a run,
+ * and its drawing says the sport, as before. One refused without it as well is
+ * refused for something else: its sport stays, and so does the reason to tell.
  */
 export async function saveActivity(
   baseUrl: string,
   token: string,
   id: string,
   request: ActivityRequest,
-  { offsetAt, ...options }: SaveOptions = {},
+  { offsetAt, sport, unknownSports, ...options }: SaveOptions = {},
 ): Promise<AccountOutcome<Activity>> {
   const put = (body: ActivityRequest) =>
     ask(
@@ -401,8 +435,30 @@ export async function saveActivity(
     );
   const refused = (outcome: AccountOutcome<Activity>) =>
     outcome.kind === "api_error" && outcome.code === "invalid_request";
-  let sent = withOffset(request, offsetAt);
+  const unsaid = withOffset(request, offsetAt);
+  let sent =
+    sport === undefined || unknownSports?.has(sport) === true
+      ? unsaid
+      : withSport(unsaid, sport);
   let outcome = await put(sent);
+  // Said or not, a run is a run: for that alone it is not sent again, unless
+  // the API is one that knows no sport at all.
+  if (
+    sport !== undefined &&
+    sent !== unsaid &&
+    refused(outcome) &&
+    (sport !== "running" || refusesSport(outcome))
+  ) {
+    const without = await put(unsaid);
+    const unknown = refusesSport(outcome);
+    if (unknown || without.kind === "ok") {
+      unknownSports?.add(sport);
+    }
+    if (unknown || !refused(without)) {
+      sent = unsaid;
+      outcome = without;
+    }
+  }
   for (const older of [withoutOffset, withoutHeights, withoutTurn, withoutPenUp]) {
     const next = older(sent);
     if (refused(outcome) && next !== sent) {
@@ -411,6 +467,13 @@ export async function saveActivity(
     }
   }
   return outcome;
+}
+
+/** Whether an answer says that the API does not know the sport: it names each
+ * field it refuses, «activity: Input should be …; …» (`validation_message` in
+ * services/api/shaperoute_api/app.py). */
+function refusesSport(outcome: AccountOutcome<Activity>): boolean {
+  return outcome.kind === "api_error" && /(^|; )activity: /.test(outcome.message);
 }
 
 /** PUT /me/activities/{key}/post: the post as shared now, over the one

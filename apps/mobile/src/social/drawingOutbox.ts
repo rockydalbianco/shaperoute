@@ -363,16 +363,20 @@ type ChoiceSent =
   | { kind: NotNow | "session_ended" };
 
 /** What to send, in turn, for a choice the API will not take as it is
- * (422). One others were to see, a run too short to publish, keeps the rest
- * for its owner only. One to hide its run goes all the same: without the
- * tags, as one may be of an account since deleted, then without its texts. */
+ * (422). First the same without the tags, as one may be of an account since
+ * deleted: a run narrowed to the followers would stay open to everyone. Then
+ * one others were to see, a run too short to publish, keeps the rest for its
+ * owner only; and one to hide its run goes all the same, without its texts. */
 function insteadOf(choice: DrawingWaiting): DrawingWaiting[] {
+  const tagged = choice.tags.length > 0;
+  const untagged = tagged ? [{ ...choice, tags: [] }] : [];
   if (isSeen(choice.visibility)) {
     const own = { ...choice, visibility: "only_me" as const };
-    return isChosen(own) ? [own] : [];
+    const rest = tagged ? [own, { ...own, tags: [] }] : [own];
+    return [...untagged, ...rest.filter(isChosen)];
   }
   return [
-    ...(choice.tags.length > 0 ? [{ ...choice, tags: [] }] : []),
+    ...untagged,
     ...(choice.title !== null || choice.description !== null
       ? [{ ...choice, tags: [], title: null, description: null }]
       : []),

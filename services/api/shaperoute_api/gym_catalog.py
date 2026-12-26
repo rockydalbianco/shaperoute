@@ -147,6 +147,8 @@ EXERCISES: tuple[Exercise, ...] = (
     Exercise("rear_delt_fly", "shoulders", "load", "L-XS"),
     Exercise("reverse_pec_deck", "shoulders", "load", "L-S"),
     Exercise("face_pull", "shoulders", "load", "L-S"),
+    Exercise("shoulder_internal_rotation", "shoulders", "load", "L-XS"),
+    Exercise("shoulder_external_rotation", "shoulders", "load", "L-XS"),
     Exercise("upright_row", "shoulders", "load", "L-S"),
     Exercise("shrug", "shoulders", "load", "L-M"),
     Exercise("barbell_curl", "arms", "load", "L-S"),

@@ -47,6 +47,7 @@ from shaperoute_api.resend_email import Resend
 from shaperoute_api.safety_checkins import (
     ALERT_PURPOSE,
     MAX_OK_TRIES,
+    NEW_ADDRESSES_PER_DAY,
     OK_RETRY_AFTER,
     SafetyLetter,
     alert_token,
@@ -715,15 +716,20 @@ def test_an_invite_that_did_not_leave_says_so(
     ada = person(app, "ada")
     contact = added(app, ada, email=ANNA).json()
     again = f"/me/safety-contacts/{contact['id']}/invite"
-    app.app.state.safety_mailer = SafetyEmails(  # type: ignore[attr-defined]
-        database,
-        Resend("key", SENDER, send=lambda call: Reply(500, {}, b"")),
-        SafetyStopLinks(SECRET, BASE),
-        SafetyAcceptLinks(SECRET, BASE),
-        now=wall,
-        run=lambda task: task(),
-    )
-    assert app.post(again, headers=ada).status_code == 502
+    outbox = Outbox()
+    app.app.state.safety_mailer = emails_of(database, wall, outbox)  # type: ignore[attr-defined]
+    # What did not leave costs neither a letter of the address's day nor a
+    # slot of ada's: as many tries as it takes.
+    outbox.refuse = tries = NEW_ADDRESSES_PER_DAY + 1
+    for _ in range(tries):
+        assert app.post(again, headers=ada).status_code == 502
+        wall.t += MINUTE
+    assert outbox.to(ANNA) == []
+    for _ in range(NOTICES_PER_ADDRESS):
+        assert app.post(again, headers=ada).status_code == 204
+        wall.t += MINUTE
+    assert app.post(again, headers=ada).status_code == 429
+    assert len(outbox.to(ANNA)) == NOTICES_PER_ADDRESS
     # An address that stopped these emails is not written to.
     with database.connect() as conn:
         conn.execute(

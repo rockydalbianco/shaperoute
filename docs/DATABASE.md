@@ -1112,7 +1112,7 @@ mappa Live»; il numero è del Coordinatore):
   si ripristinerebbe. `live_map_prefs` resta nelle copie.
 
 Migrazione `0140_safety_contact_removed.sql` (TASK-597 parte A5, ADR-0463):
-una colonna, `safety_contacts.removed_at`. Chi ha detto no compare a chi
+solo colonne nuove. `safety_contacts.removed_at`: chi ha detto no compare a chi
 l'ha chiesto come «in attesa», così il rifiuto non si deduce; se il
 proprietario lo toglie, la riga resta ma non si vede più (né nella lista,
 né nella copia dei dati, `data_copy.UNSEEN`), e riaggiungerlo non chiede
@@ -1120,6 +1120,12 @@ di nuovo: torna con un `id` nuovo, come chiunque altro. Un `CHECK` la
 ammette solo con `declined_at`: il codice di prima nasconde già chi ha
 rifiutato, quindi tornando indietro nessun tolto ricompare. Ogni altro contatto tolto si cancella. `accepted_at` e
 `declined_at` insieme: ha accettato e poi ha smesso (`state: "left"`).
+`safety_checkin_contacts.bell_at`: l'avviso è cominciato per questa
+persona, con la sua riga nel campanello (una sola, qualunque sia il
+numero dei tentativi); `ok_told_at`: «… sta bene» è partito per questo
+contatto (push o lettera), e il giro riprova solo per gli altri. Nessuna
+delle due va nella copia dei dati (`data_copy.SECRET_COLUMNS`): restano
+vuote per chi ha bloccato, e a chi è uscito non lo si dice.
 
 Migrazione `0123_safety_consents.sql` (TASK-597 parte A4, ADR-0463; il
 numero è del Coordinatore): solo aggiunte. `safety_contacts.accepted_at`
@@ -1173,7 +1179,8 @@ Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
   `email`): un contatto tolto dopo è avvisato lo stesso per l'attività in
   corso. `recipient_added`: l'avviso gli ha dato la live
   (`live_share_recipients`), e chiudere il link gliela toglie; `told_at`:
-  la push dell'avviso è partita per lui. Va via col
+  la push dell'avviso è partita per lui (torna vuota se la ricevuta di
+  Expo dice che i suoi telefoni non ci sono più). Va via col
   controllo.
 - **`email_stops`**: gli indirizzi che non vogliono più queste email,
   come SHA-256 dell'indirizzo in minuscolo (`email_hash`, chiave;
@@ -2196,6 +2203,26 @@ ADR-0456, `API.md` «Invite to an outing»; numero del Coordinatore):
 - `SET LOCAL lock_timeout = '5s'`: se la tabella è occupata la migrazione
   si ferma invece di aspettare, e l'API non parte; si riavvia e riprova.
 - L'API di prima ignora la colonna: tornare indietro non chiede pulizia.
+
+Migrazione `0137_pilates.sql` (TASK-676 parte A, ADR-0492; numero del
+Coordinatore). **Una sessione di pilates**:
+
+- `runs_activity_check` e `runs_track_check` prendono anche `'pilates'`,
+  letti e allargati come nella `0110`: gli sport di prima restano tutti,
+  nel loro ordine. La sessione fatta sta in `stretch_sessions` (`0079`),
+  come per yoga.
+- `group_runs_activity_check`, `favorites` e `run_bests` restano come sono:
+  nessuna uscita di gruppo, nessun percorso da rifare, nessun record.
+- Nessuna riga cambia. I due vincoli entrano `NOT VALID` in un solo `ALTER
+  TABLE`: PostgreSQL non rilegge `runs`, quindi il blocco non dura di più
+  con più corse. Le righe di prima li rispettano già (i vincoli si allargano
+  soltanto) e ogni riga nuova è controllata. Niente `VALIDATE` nello stesso
+  file: una migrazione è una transazione sola e il blocco durerebbe quanto
+  la lettura.
+- `SET LOCAL lock_timeout = '5s'`: se `runs` è occupata la migrazione si
+  ferma invece di aspettare, e l'API non parte; si riavvia e riprova.
+- L'API di prima non conosce `pilates`: tornando indietro, prima si
+  guarda se ne sono state salvate. Test in `test_pilates_api.py`.
 
 ## Come si memorizza una traccia
 

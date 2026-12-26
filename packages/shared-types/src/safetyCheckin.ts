@@ -90,7 +90,8 @@ export interface SafetyCheckinRequest {
 }
 
 /** POST /me/live-shares/{id}/checkin/ok: «I'm OK»; `extend_min` is
- * «+30 min» while nothing was asked yet. */
+ * «+30 min», asked already or not. A back-by time that has passed all the
+ * same becomes thirty minutes from now. */
 export interface SafetyOkRequest {
   extend_min?: number;
 }

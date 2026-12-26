@@ -13,7 +13,12 @@ import WatchCore
 final class TrackRecorder: NSObject {
     /// A position as it comes, for the guidance.
     var onFix: ((CLLocation) -> Void)?
+    /// Called every `tickS` while recording, whatever the sport and also
+    /// without positions: the clock of the journal (TASK-586 part D).
+    var onTick: (() -> Void)?
 
+    private static let tickS: UInt64 = 5
+    private var ticks: Task<Void, Never>?
     private let location = CLLocationManager()
     private var routeBuilder: HKWorkoutRouteBuilder?
     private(set) var log = TrackLog()
@@ -54,6 +59,15 @@ final class TrackRecorder: NSObject {
     func start() {
         recording = true
         location.startUpdatingLocation()
+        ticks = Task { [weak self] in
+            while true {
+                try? await Task.sleep(nanoseconds: Self.tickS * 1_000_000_000)
+                guard let self, !Task.isCancelled else {
+                    return
+                }
+                self.onTick?()
+            }
+        }
     }
 
     func pause(at ms: Int64) {
@@ -68,6 +82,8 @@ final class TrackRecorder: NSObject {
     /// No more positions: the workout ended, or never started.
     func stop() {
         recording = false
+        ticks?.cancel()
+        ticks = nil
         location.stopUpdatingLocation()
     }
 

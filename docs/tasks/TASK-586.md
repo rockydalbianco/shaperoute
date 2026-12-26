@@ -226,18 +226,42 @@ Righe dello scan (lette su dab1ea56) ancora giuste; nessun cambio sotto
 12. Prima del codice, l'elenco al polso (sotto) dice per quali sport il
     ripiego scatta davvero.
 
-### Parte D — A3: recupero dopo un crash (ultima, la più grande)
+### Parte D — A3: il diario dell'allenamento (forma piccola)
 
-13. **WatchCore, file nuovo `WorkoutJournal.swift`** (puro, `Codable`):
-    stato minimo (sport, `startedAtMs`, chiave della rotta, fase, pause) e
-    le fix a blocchi; scrive al cambio di fase e ogni 30 s / 100 fix;
-    rilegge e ricostruisce `Workout` e `TrackLog`.
-14. **AppDelegate**: `handleActiveWorkoutRecovery()` →
-    `HKHealthStore.recoverActiveWorkoutSession`; **WorkoutManager** riprende
-    sessione e costruttore, ricostruisce dal diario, torna alla schermata
-    della corsa. Senza sessione da recuperare ma col diario: traccia
-    mandata come «stopped» all'ultima fix. Diario cancellato quando la
-    traccia è nell'outbox (parte B).
+Forma scelta dal Coordinatore (fork 7) il 2026-12-26: un allenamento
+interrotto non va perso; **riprenderlo resta fuori**, viene dopo. Entra nella
+1.3.0 solo se è compilata, riletta e provata al polso quando il Coordinatore
+arriva a #2434; se no esce con la build dopo. Codice su
+`fix/TASK-586-d-workout-journal`, da `main` b48eb473.
+
+13. **WatchCore, file nuovo `WorkoutJournal.swift`** (puro, `Codable`): una
+    riga di JSON per blocco. La prima dice sport, `startedAtMs` e rotta; le
+    altre portano le fix e i tocchi della partita dal blocco prima, più le
+    pause, il tempo, la distanza, le calorie e il battito medio fin lì. Un
+    blocco a ogni cambio di fase, ogni 30 s o 100 fix (l'app lo chiede ogni
+    5 s), mai a ogni fix; in pausa solo se c'è un tocco nuovo; niente nel
+    conto alla rovescia. Una riga tagliata si salta: si legge fino all'ultimo
+    blocco intero.
+14. **PhoneLink**: il diario sta in `Application Support/outbox/journal/`,
+    con lo stesso nome della traccia (`workout-<startedAtMs>.json`). Se ne va
+    quando la traccia normale è in `pending`. All'apertura, prima di ogni
+    invio, un diario rimasto diventa una traccia in `pending`: `stopped`, con
+    la fine all'ultimo blocco (col GPS, un secondo dopo l'ultima fix; senza,
+    il tempo non va perso). Se quel nome è già in `pending` o in `sent`, si
+    cancella il diario senza leggerlo: mai due volte. Un diario che non si
+    legge ora (orologio ancora bloccato) o non si riesce a passare resta per
+    l'apertura dopo.
+15. **WorkoutManager**: all'apertura chiede ad Apple Salute la sessione
+    rimasta (`recoverActiveWorkoutSession`; senza, rende `nil`) e la chiude
+    salvando l'allenamento, con la stessa fine della traccia: il telefono non
+    scrive mai in Salute un allenamento dell'orologio (TASK-321). Una sessione
+    ferma al conto alla rovescia si scarta. watchOS la tiene per pochi minuti
+    (cinque, letto nel demone di Salute di watchOS 27: Apple non lo scrive),
+    poi la chiude e salva l'allenamento da solo. La linea in Salute non c'è
+    mai: il suo costruttore muore con l'app.
+16. **Dopo, non ora**: riprendere l'allenamento
+    (`handleActiveWorkoutRecovery`, la schermata della corsa che torna, la
+    linea in Salute); Wear.
 
 ## Test da aggiungere (deterministici)
 
@@ -258,9 +282,11 @@ Mac carico), file nuovi:
   `− 5000` accettato; senza allenamento in corso nessun comando passa.
 - `TrackDistanceTests.swift`: metri di `north(n)`; le fix dentro una pausa
   non contano; ripiego attivo solo dopo 60 s senza distanza Salute.
-- `WorkoutJournalTests.swift`: andata e ritorno in JSON; diario troncato a
-  metà blocco → si legge fino all'ultimo blocco intero; ricostruzione =
-  stesso `Workout` e stesso `TrackLog`.
+- `WorkoutJournalTests.swift`: il diario dà la stessa traccia che avrebbe
+  dato «Finish» all'ultimo blocco; un blocco ogni 30 s o 100 fix; file
+  tagliato a **ogni** byte → l'ultimo blocco intero; un blocco rotto in mezzo
+  costa solo le sue fix; pause; senza GPS; conto alla rovescia annullato;
+  traccia già in `pending` o in `sent` → niente; tocchi con «Undo».
 
 Jest (parte B, telefono), solo i file toccati + `tsc`:
 `useWatch.test.tsx`: `send` di `end` che fallisce → `transfer` dello
@@ -310,9 +336,19 @@ successive.
   parapendio (anche solo a terra), vela, windsurf/kite/surf, pattini in
   linea → distanza e velocità sul polso non a zero; allenamento in Salute
   con distanza.
-- **D**: durante un allenamento, stop dell'app da Xcode → riaprendo
-  l'orologio l'allenamento continua; senza sessione da recuperare la
-  traccia arriva lo stesso.
+- **D** (forma piccola), con l'utente:
+  1. Corsa all'aperto di due minuti, poi l'app chiusa a forza: tasto
+     laterale tenuto finché compaiono i cursori, poi la corona tenuta finché
+     torna il quadrante. watchOS può riaprirla da solo; se no, riaprirla. MuW
+     torna all'elenco degli sport e il simbolo dell'allenamento sparisce dal
+     quadrante. Sul telefono arriva **una** corsa, con la sua linea fino a
+     mezzo minuto dalla chiusura; in Salute un allenamento, senza linea.
+     Riaprire ancora MuW sull'orologio: non ne arriva un'altra. Poi lo
+     stesso riaprendo MuW **dopo tre minuti**: in Salute l'allenamento dura
+     due minuti, non cinque.
+  2. Corsa di due minuti finita con «Finish» e «Done»: arriva una volta sola.
+  3. Allenamento avviato e fermato nel conto alla rovescia: non arriva niente,
+     nemmeno riaprendo l'app.
 
 ## Criteri di accettazione
 
@@ -323,8 +359,8 @@ successive.
 - [ ] `TrackOutboxTests`, `CommandAgeTests` verdi; nessun file traccia in
       Caches dopo la parte B.
 - [ ] `TrackDistanceTests` verdi; carrozzina nei `distanceTypes`.
-- [ ] `WorkoutJournalTests` verdi; `handleActiveWorkoutRecovery`
-      implementato.
+- [ ] `WorkoutJournalTests` verdi; una corsa chiusa a forza arriva al
+      telefono una volta sola, e nessuna sessione resta aperta.
 - [ ] `watch.yml` e `ci.yml` verdi; le prove al polso dell'elenco sopra
       fatte o scritte come residuo nell'«Esito».
 
@@ -350,8 +386,8 @@ apps/mobile/src/watch/watchLink.test.ts
 apps/mobile/targets/watch/App/WorkoutManager.swift
 apps/mobile/targets/watch/Core/Sources/WatchCore/TrackDistance.swift        (nuovo)
 apps/mobile/targets/watch/Core/Tests/WatchCoreTests/TrackDistanceTests.swift (nuovo)
-# Parte D
-apps/mobile/targets/watch/App/AppDelegate.swift
+# Parte D (forma piccola)
+apps/mobile/targets/watch/App/PhoneLink.swift
 apps/mobile/targets/watch/App/WorkoutManager.swift
 apps/mobile/targets/watch/App/TrackRecorder.swift
 apps/mobile/targets/watch/Core/Sources/WatchCore/WorkoutJournal.swift       (nuovo)

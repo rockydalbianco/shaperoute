@@ -56,6 +56,9 @@ final class WorkoutManager: NSObject, ObservableObject {
     /// What the track of the workout going on needs (TASK-586, ADR-0457):
     /// a new one at each start, taken out at the end.
     private var record: WorkoutRecord?
+    /// The file of the workout going on, for an app that does not live to
+    /// its end (TASK-586 part D): what is due to it, and when.
+    private var journal = WorkoutJournal()
     /// When the workout on the summary ended (TASK-713): a start the phone
     /// sent before it is an old one, and the summary stays.
     private var finishedAtMs: Int64?
@@ -106,6 +109,10 @@ final class WorkoutManager: NSObject, ObservableObject {
                 self.live.follow(fix)
             }
         }
+        recorder.onTick = { [weak self] in
+            self?.keepJournal()
+        }
+        closeLeftSession()
     }
 
     /// The average heart rate of the workout so far.
@@ -185,6 +192,7 @@ final class WorkoutManager: NSObject, ObservableObject {
         }
         // A record of its own for every sport (TASK-586 A1).
         record = WorkoutRecord(activity: sport.activity, startedAtMs: Self.now(), route: route)
+        journal = WorkoutJournal()
         heartAverage = nil
         live.begin()
         recorder.prepare(
@@ -495,6 +503,7 @@ final class WorkoutManager: NSObject, ObservableObject {
         } else if event == .resume {
             recorder.resume(at: at)
         }
+        keepJournal()
         changed()
         return true
     }
@@ -619,6 +628,83 @@ final class WorkoutManager: NSObject, ObservableObject {
             session.end()
         } else {
             deliver(ending, endedAt: date)
+        }
+    }
+
+    // MARK: An app that does not live to the end (TASK-586 part D)
+
+    /// The workout as it is now to its journal, when a block is due.
+    private func keepJournal() {
+        guard var record, let workout else {
+            return
+        }
+        record.log = recorder.log
+        record.distanceM = distanceM
+        record.kcal = kcal
+        record.heartAvgBpm = heartAvgBpm
+        if let entry = journal.entry(
+            of: record, workout: workout, taps: matchPad?.taps ?? [], at: Self.now())
+        {
+            phone.keep(entry)
+        }
+    }
+
+    /// The session of a workout the app did not live to end: watchOS keeps
+    /// it open for some minutes, for the app to take up again. Ended here at
+    /// once, or it would go on under the next workout. None left, nothing.
+    private func closeLeftSession() {
+        let openedAt = Date()
+        store.recoverActiveWorkoutSession { [weak self] left, error in
+            let failure = error?.localizedDescription
+            Task { @MainActor [weak self] in
+                if let failure {
+                    Self.logger.error("Session not recovered: \(failure)")
+                }
+                guard let self, let left else {
+                    return
+                }
+                let cutAt = await withCheckedContinuation { answer in
+                    self.phone.askCutAt { answer.resume(returning: $0) }
+                }
+                // Never the session of a workout started since the opening.
+                guard left.startDate.map({ $0 < openedAt }) ?? (self.session == nil) else {
+                    return
+                }
+                self.close(left, cutAt: cutAt)
+            }
+        }
+    }
+
+    /// Apple Health saves the workout of `left`, since the phone never
+    /// writes a workout of the watch (TASK-321): up to `cutAt`, where the
+    /// track the phone gets ends, or up to now without one. A session left
+    /// in its countdown has nothing to save.
+    private func close(_ left: HKWorkoutSession, cutAt: Date?) {
+        Self.logger.notice("A session left open ends")
+        let builder = left.associatedWorkoutBuilder()
+        guard left.startDate != nil || builder.startDate != nil else {
+            builder.discardWorkout()
+            left.end()
+            return
+        }
+        // The session last: it keeps the app running while Apple Health
+        // saves, but no longer than `saveWaitS`.
+        builder.endCollection(withEnd: cutAt ?? Date()) { _, _ in
+            builder.finishWorkout { _, error in
+                let failure = error?.localizedDescription
+                Task { @MainActor in
+                    if let failure {
+                        Self.logger.error("Workout not saved: \(failure)")
+                    }
+                    left.end()
+                }
+            }
+        }
+        Task {
+            try? await Task.sleep(nanoseconds: Self.saveWaitS * 1_000_000_000)
+            if left.state != .ended {
+                left.end()
+            }
         }
     }
 

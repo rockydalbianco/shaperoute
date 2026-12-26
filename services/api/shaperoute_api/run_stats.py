@@ -73,7 +73,14 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, HTTPException
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    FastAPI,
+    HTTPException,
+    Request,
+)
 from psycopg import Connection
 from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
@@ -99,8 +106,19 @@ from shaperoute_api.db import Database
 from shaperoute_api.flight_takeoffs import refresh_takeoff
 from shaperoute_api.personal_bests_backfill import KeptPause, kept_track
 from shaperoute_api.resort_weather import ResortWeather
-from shaperoute_api.run_weather import WeatherBody, add_weather, weather_of_app
+from shaperoute_api.run_weather import (
+    SportUnknown,
+    WeatherBody,
+    add_weather,
+    weather_of_app,
+)
 from shaperoute_api.schemas import ErrorBody
+from shaperoute_api.sport_said import (
+    LookAgain,
+    SportSaid,
+    look_again_of,
+    sport_said_of,
+)
 
 log = logging.getLogger(__name__)
 
@@ -724,12 +742,22 @@ def _add_weather(
     database: Database,
     now: Callable[[], datetime],
     met: ResortWeather,
+    sports: SportSaid,
+    later: LookAgain | None,
     user_id: int,
     key: str,
 ) -> None:
-    """In the background: a failure leaves the run without weather."""
+    """In the background: a failure leaves the run without weather. A run whose
+    sport is not known yet is looked at once more, `later`."""
+    run = (user_id, key)
     try:
-        add_weather(database, now, met, user_id, key)
+        add_weather(database, now, met, user_id, key, sports.said(run))
+    except SportUnknown:
+        if later is not None:
+            later.add(
+                run,
+                lambda: _add_weather(database, now, met, sports, None, user_id, key),
+            )
     except Exception:  # noqa: BLE001 - the run is saved; the weather is extra.
         log.exception("the weather of a run")
 
@@ -744,6 +772,7 @@ def run_stats_routes() -> APIRouter:
         stats: Stats,
         user: Me,
         met: Met,
+        request: Request,
         background: BackgroundTasks,
     ) -> RunStatsBody:
         saved = stats.save(user.id, key, body)
@@ -752,7 +781,14 @@ def run_stats_routes() -> APIRouter:
         # After the answer, out of its transaction (TASK-410 part E).
         if met is not None and saved.weather is None:
             background.add_task(
-                _add_weather, stats.database, stats.now, met, user.id, key
+                _add_weather,
+                stats.database,
+                stats.now,
+                met,
+                sport_said_of(request),
+                look_again_of(request),
+                user.id,
+                key,
             )
         return saved
 

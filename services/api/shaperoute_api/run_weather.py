@@ -12,8 +12,12 @@ none, and none is asked again later (the user's choice E3 of TASK-410).
 What goes to MET Norway, as the «Privacy» says (choice E5): the run's first
 point rounded to DECIMALS (about 1 km), without its altitude, never a name.
 A day on the snow is left out (ON_SNOW): for the snow the «Privacy» promises
-that MET Norway gets the resort's position, never the user's. A run without
-a track (the gym, a pool) has no point to ask with.
+that MET Norway gets the resort's position, never the user's. So nothing is
+asked before the sport is known (TASK-707): an app older than that sends its
+figures first and the sport after them, with the drawing, and until then a day
+of skiing is a run in the database. The question then waits for the drawing,
+once (sport_said.py); a run nobody calls a run has no weather. A run without a
+track (the gym, a pool) has no point to ask with.
 
 The same transport and cache as the ski resorts' weather (resort_weather.py:
 the User-Agent, the contact, the short timeout). It is asked after the
@@ -55,6 +59,8 @@ log = logging.getLogger(__name__)
 WITHIN = timedelta(hours=3)
 # The first point, rounded to about 1 km.
 DECIMALS = 2
+# What an activity is until its phone, or its drawing, says a sport.
+UNSAID = "running"
 # A day on the snow asks MET Norway with the resort, never with the user.
 ON_SNOW = frozenset({"skiing", "xc_skiing", "ski_touring", "snowshoeing"})
 # Bounds of a reading kept: beyond them MET Norway's answer is not read.
@@ -120,6 +126,10 @@ def weather_of(hour: Hour) -> WeatherBody | None:
     )
 
 
+class SportUnknown(LookupError):
+    """Nobody said yet what the run was: it may be a day on the snow."""
+
+
 def asks(activity: str, source: str, has_track: bool) -> bool:
     """Whether a run of this kind ever has weather."""
     return source == MUW and has_track and activity not in ON_SNOW
@@ -131,13 +141,17 @@ def add_weather(
     weather: ResortWeather,
     user_id: int,
     key: str,
+    said: bool = False,
 ) -> WeatherBody | None:
     """Asks MET Norway for the weather of the run `key` of `user_id` and
     keeps it in its stats, when the run may have it and has none yet. The
-    weather kept, or none."""
+    weather kept, or none. `said`: its phone said the sport as it saved it, read
+    before the call. SportUnknown when neither the phone nor its drawing did:
+    every app that knows the snow says the sport in each drawing it sends."""
     with database.connect() as conn:
         run = conn.execute(
             "SELECT r.id, r.activity, r.source, r.pauses, r.started_at,"
+            " EXISTS (SELECT 1 FROM drawings d WHERE d.run_id = r.id) AS drawn,"
             " ST_AsText(r.track) AS track, s.stats ? 'weather' AS has_weather"
             " FROM runs r JOIN run_stats s ON s.run_id = r.id"
             " WHERE r.user_id = %s AND r.key = %s",
@@ -151,6 +165,8 @@ def add_weather(
     end = end_of(track, run["started_at"]) if track else None
     if end is None or not end - WITHIN <= now() <= end + WITHIN:
         return None
+    if run["activity"] == UNSAID and not (said or run["drawn"]):
+        raise SportUnknown
     lat, lon = place_of(track)
     kept: WeatherBody | None = None
     try:

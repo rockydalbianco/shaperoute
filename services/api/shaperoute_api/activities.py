@@ -102,6 +102,7 @@ from shaperoute_api.schemas import (
     Walk,
 )
 from shaperoute_api.ski_names import names_json, ski_names_from
+from shaperoute_api.sport_said import install_sport_said, sport_said_of
 from shaperoute_api.sports import API_SPORTS
 
 # Years of a run a day, and one account cannot fill the database.
@@ -1148,6 +1149,11 @@ def activity_routes() -> APIRouter:
         user: Annotated[UserBody, Depends(current_user)],
     ) -> ActivityBody:
         activity, created = activities.save(user.id, key, body)
+        # Said, and not taken for a run until its drawing (sport_said.py). One
+        # already saved stays as it was, whatever is said of it now.
+        said = "activity" in body.model_fields_set
+        if said and activity.activity == body.activity:
+            sport_said_of(request).say((user.id, key))
         if created:
             response.status_code = 201
             if activity.score is not None:
@@ -1178,10 +1184,12 @@ def activity_routes() -> APIRouter:
     @router.delete("/me/activities/{key}", status_code=204)
     def remove_activity(
         key: Key,
+        request: Request,
         activities: Annotated[Activities, Depends(activities_of)],
         user: Annotated[UserBody, Depends(current_user)],
     ) -> Response:
         activities.remove(user.id, key)
+        sport_said_of(request).forget((user.id, key))
         return Response(status_code=204)
 
     return router
@@ -1197,4 +1205,5 @@ def install_activities(
     `insights` hears of each new run saved with a score; None: nobody."""
     app.state.run_places = places if places is not None else PlaceNames.from_env()
     app.state.run_insights = insights if insights is not None else Insights(None)
+    install_sport_said(app)
     app.include_router(activity_routes())

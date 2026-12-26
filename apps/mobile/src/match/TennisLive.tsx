@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import type { Track } from "../navigation/trackRecorder";
+import { matchOfRecording } from "./matchWaiting";
 import { freshStart, runSpan, useFirstFixKept } from "./runSpan";
 import {
   color,
@@ -60,23 +61,25 @@ import { startCourtIndoor } from "./useCourtIndoor";
 type Update = (change: (match: TennisUnderWay) => TennisUnderWay) => void;
 
 /** The match of this recording, kept at each change: the one in the file
- * when it is this recording's and of this sport, else a new one. */
+ * that is this recording's and of this sport, else a new one. `atEnd` (the
+ * end card) shows it as it was left: only the live screen opens it again. */
 export function useTennisUnderWay(
   sport: TennisSport,
   track: Track,
   now: () => number = Date.now,
+  atEnd = false,
 ): [TennisUnderWay, Update] {
   const [match, setMatch] = useState<TennisUnderWay>(() => {
-    const kept = loadTennisMatch();
     const [first, last] = runSpan(track, now());
-    if (
-      kept !== null &&
-      kept.sport === sport &&
-      tennisBelongsToRun(kept, first, last, now())
-    ) {
+    const kept = matchOfRecording(
+      loadTennisMatch,
+      track,
+      (one) => one.sport === sport && tennisBelongsToRun(one, first, last, now()),
+    );
+    if (kept !== null) {
       // Back from the end with «Keep running»: the set the end closed
       // goes on.
-      const resumed = resumeTennis(kept);
+      const resumed = atEnd ? kept : resumeTennis(kept);
       saveTennisMatch(resumed);
       return resumed;
     }

@@ -57,15 +57,24 @@ const OWNER = 11;
 
 type Game = {
   sport: "football" | "futsal" | "basketball" | "tennis" | "padel";
-  /** Keeps the match of the phone begun at `atMs`: 3 for «Us». */
+  /** Keeps the match of the phone, its sheet opened at `atMs`, over the run
+   * that begins at T0: 3 for «Us». */
   play: (atMs: number) => void;
   /** The taps of the wrist, and what they make for «Us». */
   taps: string[];
   wrist: number;
   /** The end card shows `us` for «Us». */
   shows: (us: number) => void;
+  /** «Us» changed by hand on the end card, to 4. */
+  changes: () => Promise<void>;
   /** What «Save» sent for «Us», the last time. */
   sent: () => number | undefined;
+};
+
+const press = async (name: string, times: number) => {
+  for (let i = 0; i < times; i += 1) {
+    await fireEvent.press(screen.getByRole("button", { name }));
+  }
 };
 
 const football = (sport: "football" | "futsal"): Game => ({
@@ -76,11 +85,12 @@ const football = (sport: "football" | "futsal"): Game => ({
     for (const minute of [5, 6, 7]) {
       match = tap(match, "goal", atMs + minute * MIN);
     }
-    saveMatch(endMatch(match, atMs + 40 * MIN));
+    saveMatch({ ...endMatch(match, T0 + 40 * MIN), firstFixMs: T0 });
   },
   taps: ["goal"],
   wrist: 1,
   shows: (us) => expect(screen.getByLabelText(`Us: ${us}`)).toBeOnTheScreen(),
+  changes: () => press("Us +", 3),
   sent: () => loadMatchOutbox().at(-1)?.request.score_us,
 });
 
@@ -92,12 +102,13 @@ const tennis = (sport: "tennis" | "padel"): Game => ({
     for (let games = 0; games < 3; games += 1) {
       match = tennisChangeGames(match, 0, "us", 1);
     }
-    saveTennisMatch(endTennis(match, atMs + 40 * MIN));
+    saveTennisMatch({ ...endTennis(match, T0 + 40 * MIN), firstFixMs: T0 });
   },
-  taps: ["point_us", "point_us", "point_us", "point_us"],
+  taps: ["us", "us", "us", "us"],
   wrist: 1,
   shows: (us) => expect(screen.getByLabelText(`Set 1 Us: ${us}`)).toBeOnTheScreen(),
-  sent: () => loadCourtOutbox().at(-1)?.request.periods?.[0]?.us,
+  changes: () => press("Set 1 Us +", 3),
+  sent: () => loadCourtOutbox().at(-1)?.request.sets?.[0]?.us,
 });
 
 const GAMES: Game[] = [
@@ -108,14 +119,16 @@ const GAMES: Game[] = [
     play(atMs) {
       const setup = { team: "Levico", opponent: null, position: null };
       const match = basketWhistle(withBasketSetup(newBasket(atMs), setup), atMs + MIN);
-      saveCourtMatch(
-        endBasket(basketTap(match, "three", atMs + 5 * MIN), atMs + 40 * MIN),
-      );
+      const played = basketTap(match, "three", atMs + 5 * MIN);
+      saveCourtMatch({ ...endBasket(played, T0 + 40 * MIN), firstFixMs: T0 });
     },
     taps: ["two"],
     wrist: 2,
     shows: (us) =>
       expect(screen.getByTestId("basket-score-Us").props.value).toBe(String(us)),
+    changes: async () => {
+      await fireEvent.changeText(screen.getByTestId("basket-score-Us"), "4");
+    },
     sent: () => loadCourtOutbox().at(-1)?.request.score_us ?? undefined,
   },
   tennis("tennis"),
@@ -125,7 +138,7 @@ const GAMES: Game[] = [
 let clock = T0;
 
 /** The phone records the match of `game`, and its end is left unsaved. */
-function phonePlays(game: Game): void {
+function phonePlays(game: Game, sheetMs = T0): void {
   saveSport(game.sport);
   const run = startRun(FREE_ROUTE, T0);
   for (let minute = 0; minute <= 40; minute += 10) {
@@ -133,7 +146,7 @@ function phonePlays(game: Game): void {
     run.onFix({ point, timeMs: T0 + minute * MIN, accuracyM: 5 }, false);
   }
   run.stop();
-  game.play(T0);
+  game.play(sheetMs);
 }
 
 /** A workout of the watch begun at `atMs`, half an hour long, comes. */
@@ -186,6 +199,13 @@ async function comes(
     },
   );
 }
+
+/** When the matches in the files begin, end, and have their first fix. */
+const matchFiles = () =>
+  [...disk]
+    .filter(([name]) => /match\.json$/.test(name))
+    .flatMap(([, text]) => JSON.parse(text) as Record<string, unknown>[])
+    .map(({ startedMs, endedMs, firstFixMs }) => [startedMs, endedMs, firstFixMs]);
 
 type End = { run: FreeRun; sport?: RunActivity; letGo?: () => void };
 let end: End | null = null;
@@ -273,13 +293,14 @@ describe.each(GAMES)("$sport", (game) => {
       ["left", leave],
       ["saved", () => save(game)],
       ["discarded", discard],
-    ])("%s: both ends show their own score", async (_done, finish) => {
+    ])("%s: both ends show their own score", async (done, finish) => {
       phonePlays(game);
       await comes("w", game, atMs);
       await render(<Phone />);
       await open();
       game.shows(game.wrist);
       await finish();
+      expect(game.sent()).toBe(done === "saved" ? game.wrist : undefined);
       await record();
       game.shows(3);
       await save(game);
@@ -325,6 +346,79 @@ describe.each(GAMES)("$sport", (game) => {
     await leave();
     await record();
     game.shows(3);
+  });
+
+  test("its end left and shown again, the phone signed in meanwhile", async () => {
+    setCurrentOwner(null);
+    phonePlays(game);
+    await comes("w", game, T0 - 5 * HOUR);
+    await render(<Phone />);
+    await open();
+    await game.changes();
+    game.shows(4);
+    // «Sign up or log in», then back to the same end (App.tsx).
+    const same = end;
+    await leave();
+    setCurrentOwner(OWNER);
+    await act(async () => show(same));
+    game.shows(4);
+    await leave();
+    await record();
+    game.shows(3);
+  });
+
+  test("the same match recorded with both, begun together: one, the phone's", async () => {
+    phonePlays(game);
+    await comes("w", game, T0 - MIN);
+    await render(<Phone />);
+    await open();
+    game.shows(3);
+    await discard();
+    await record();
+    game.shows(3);
+  });
+
+  test("in a hall, the first fix late: the workout's end leaves the phone's as it was", async () => {
+    // The watch began with the sheet; the phone's first fix came at T0.
+    phonePlays(game, T0 - 12 * MIN);
+    const before = matchFiles();
+    await comes("w", game, T0 - 13 * MIN);
+    await render(<Phone />);
+    await open();
+    game.shows(3);
+    expect(matchFiles()).toEqual(before);
+    await discard();
+    await record();
+    game.shows(3);
+    await save(game);
+    expect(game.sent()).toBe(3);
+  });
+
+  test("the phone's sheet opened well before the watch: each end its own", async () => {
+    phonePlays(game, T0 - 15 * MIN);
+    await comes("w", game, T0 + 2 * MIN);
+    await render(<Phone />);
+    await open();
+    game.shows(game.wrist);
+    await discard();
+    await record();
+    game.shows(3);
+    await save(game);
+    expect(game.sent()).toBe(3);
+  });
+
+  test("a workout stopped at once, then the right one: each has its own taps", async () => {
+    await comes("wrong", game, T0 - 5 * HOUR, { taps: [...game.taps, ...game.taps] });
+    await comes("right", game, T0 - 5 * HOUR + 3 * MIN);
+    await render(<Phone />);
+    await open(1);
+    game.shows(2 * game.wrist);
+    await leave();
+    await open(0);
+    game.shows(game.wrist);
+    await leave();
+    await open(1);
+    game.shows(2 * game.wrist);
   });
 
   test.each([

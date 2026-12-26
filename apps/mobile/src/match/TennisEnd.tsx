@@ -80,7 +80,7 @@ export function TennisEnd({
 }: Props) {
   const { track } = run;
   const numbers = useRunNumbers(track, false, undefined, undefined, sport);
-  const [match, update] = useTennisUnderWay(sport, track, now);
+  const [match, update] = useTennisUnderWay(sport, track, now, true);
   // The recording stopped at its last fix: a set still on ends there.
   const lastMs = track.fixes[track.fixes.length - 1]?.timeMs;
   useEffect(() => {

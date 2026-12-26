@@ -77,7 +77,7 @@ export function MatchEnd({
 }: Props) {
   const { track } = run;
   const numbers = useRunNumbers(track, false, undefined, undefined, activity);
-  const [match, update] = useMatchUnderWay(activity, track, now);
+  const [match, update] = useMatchUnderWay(activity, track, now, true);
   // The recording stopped at its last fix: a half still on ends there.
   const lastMs = track.fixes[track.fixes.length - 1]?.timeMs;
   useEffect(() => {

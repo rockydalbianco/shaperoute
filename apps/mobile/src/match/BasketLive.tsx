@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import type { Track } from "../navigation/trackRecorder";
+import { matchOfRecording } from "./matchWaiting";
 import { freshStart, runSpan, useFirstFixKept } from "./runSpan";
 import {
   color,
@@ -48,18 +49,22 @@ import { startCourtIndoor } from "./useCourtIndoor";
 type Update = (change: (match: BasketUnderWay) => BasketUnderWay) => void;
 
 /** The match of this recording, kept at each change: the one in the file
- * when it is this recording's, else a new one. */
+ * that is this recording's, else a new one. `atEnd` (the end card) shows it
+ * as it was left: only the live screen opens it again. */
 export function useBasketUnderWay(
   track: Track,
   now: () => number = Date.now,
+  atEnd = false,
 ): [BasketUnderWay, Update] {
   const [match, setMatch] = useState<BasketUnderWay>(() => {
-    const kept = loadCourtMatch();
     const [first, last] = runSpan(track, now());
-    if (kept !== null && basketBelongsToRun(kept, first, last, now())) {
+    const kept = matchOfRecording(loadCourtMatch, track, (one) =>
+      basketBelongsToRun(one, first, last, now()),
+    );
+    if (kept !== null) {
       // Back from the end with «Keep running»: it goes on, the quarter the
       // end closed with it.
-      const resumed = resumeBasket(kept);
+      const resumed = atEnd ? kept : resumeBasket(kept);
       saveCourtMatch(resumed);
       return resumed;
     }

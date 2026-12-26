@@ -1,15 +1,12 @@
 import { golfBelongsToRun } from "../golf/golfState";
 import { loadGolfRound, saveGolfRound } from "../golf/golfStore";
-import { loadRun } from "../navigation/trackStore";
 import { basketBelongsToRun } from "./basketState";
 import { loadCourtMatch, saveCourtMatch } from "./courtStore";
 import { belongsToRun } from "./matchState";
 import { loadMatch, saveMatch } from "./matchStore";
+import { type Span, spanInFile } from "./matchWaiting";
 import { tennisBelongsToRun } from "./tennisState";
 import { loadTennisMatch, saveTennisMatch } from "./tennisStore";
-
-/** The first and the last moment of a recording. */
-type Span = readonly [firstMs: number, lastMs: number];
 
 type Belongs<M> = (match: M, firstMs: number, lastMs: number, nowMs: number) => boolean;
 
@@ -40,12 +37,6 @@ function forgetMatchOfSpan(gone: Span, stay: readonly Span[], nowMs: number): vo
   if (goes(loadGolfRound(), golfBelongsToRun, gone, stay, nowMs)) {
     saveGolfRound(null);
   }
-}
-
-/** The span of the run of the phone in the file; null when it has no line. */
-function spanInFile(): Span | null {
-  const fixes = loadRun()?.track.fixes ?? [];
-  return fixes.length === 0 ? null : [fixes[0].timeMs, fixes[fixes.length - 1].timeMs];
 }
 
 /**

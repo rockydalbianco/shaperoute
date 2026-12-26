@@ -145,10 +145,13 @@ export function showWhileOpen(): void {
 
 /**
  * Calls `listener` with the data of each notification touched from now on,
- * and of the one that opened the app, if any; each one once. The returned
- * function stops it.
+ * and of the one that opened the app, if any; each one once; and with the
+ * button touched on it (TASK-597), null for the notification itself. The
+ * returned function stops it.
  */
-export function onNotificationTapped(listener: (data: unknown) => void): () => void {
+export function onNotificationTapped(
+  listener: (data: unknown, button: string | null) => void,
+): () => void {
   const seen = new Set<string>();
   const touched = (response: Notifications.NotificationResponse | null) => {
     if (response === null) {
@@ -159,7 +162,13 @@ export function onNotificationTapped(listener: (data: unknown) => void): () => v
       return;
     }
     seen.add(identifier);
-    listener(content.data);
+    const { actionIdentifier } = response;
+    listener(
+      content.data,
+      actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER
+        ? null
+        : actionIdentifier,
+    );
   };
   const subscription = Notifications.addNotificationResponseReceivedListener(touched);
   try {

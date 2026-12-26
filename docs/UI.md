@@ -4277,6 +4277,45 @@ cui tiene i numeri.
   Prima il telefono chiede se ha un controllo di sicurezza ancora aperto,
   che finirebbe con lei: allora non la tocca. La live non riparte da sola
   con l'attività ripresa.
+- **Il controllo di sicurezza** (TASK-597 parte C2, ADR-0463; testi
+  approvati dall'utente il 2026-12-25; spento, `SAFETY_CHECKIN_ON`; codice
+  in `src/safetyCheckin/`). Solo dove la live ha una mappa. Nel foglio di
+  «Share live» una sezione **«Safety check-in»**, spenta a ogni live:
+  accesa, mostra «Back by» (fra due ore, a passi di 15 minuti, dentro le
+  24 ore della live), i contatti salvati con la spunta (fino a 3, solo chi
+  ha detto sì; se è uno solo è già scelto), «Add a contact», che apre
+  «Safety contacts», e «MuW is not an emergency service…». Senza notifiche
+  dice perché servono, col tasto «Turn on notifications». Finché manca un
+  contatto o le notifiche, i tasti che avviano la live sono spenti. Se la
+  live parte e il controllo no, lo dice prima del foglio di condivisione,
+  con «Try again».
+  **Sotto «Sharing live»** una riga: «Safety check-in», per accenderlo su
+  una live già partita (anche quella della mappa o programmata); acceso,
+  «Check-in on · back by 18:30», che apre i contatti, «I've arrived», «+30
+  min» e «Add a contact» (altri contatti o un'altra ora, con quelli di ora
+  già scelti; la riga è arancio se non ne resta nessuno); dopo «Tutto ok?» ha accanto «I'm OK»; dopo l'avviso, in arancio,
+  «Your contacts have been warned…», e per ogni contatto «Warning sent» o
+  «Warning not sent yet: we keep trying». Lo stato si rilegge ogni 30 s e
+  al ritorno in primo piano. Una risposta che non parte non sembra mai
+  data: l'app lo dice e offre «Try again».
+  **La notifica «Tutto ok?»** ha due pulsanti, «I'm OK» e «I've arrived»,
+  che aprono l'app; toccata, l'app fa la domanda sopra qualsiasi pagina.
+  **Quando la live finisce**: con l'attività il controllo si chiude da
+  solo; se i contatti erano già avvisati, «Tell your contacts you're OK?».
+  Fermata a mano, tolta perché la mappa Live non l'ha presa, o finita sul
+  server: «Your live link has ended, so the check-in is closed too…»,
+  detto solo quando il server non può più avvisare nessuno.
+  **L'app chiusa a metà** (con TASK-592 parte G1-8): la live non riparte,
+  ma il controllo resta acceso e la sua riga torna quando si riprende la
+  registrazione. Finita quella, si chiude prima il controllo e poi la
+  live. Lo stesso se il server ha respinto la live a metà. Se la fine
+  arriva al server solo alla riapertura dell'app, l'app dice allora quello
+  che c'era da dire: «Tell your contacts you're OK?» o il controllo chiuso.
+  **Una nuova live con un controllo ancora aperto** (scelta dell'utente del
+  2026-12-23), da qualsiasi parte parta («Share live», live programmata,
+  «Share live at start» del volo, mappa Live): «A safety check-in is still
+  open…», con «Not now», che lascia tutto com'è e non condivide, e «I'm
+  OK», che chiude il vecchio controllo e poi avvia la nuova live.
 - **«Share live» in piscina e in palestra** (TASK-424 parte B2): lo
   stesso pulsante, lo stesso foglio e la stessa etichetta, sotto
   l'orologio (piscina: sotto la vasca e il tempo; palestra: sotto tempo,
@@ -4293,11 +4332,11 @@ cui tiene i numeri.
   va (fine, «Still training?» senza risposta).
   **Due registrazioni insieme** (TASK-592): un allenamento rimpicciolito
   (TASK-633) va avanti sotto una corsa. La live è della registrazione in cui
-  è stata accesa (`liveRecording.ts`: con un percorso, palestra o piscina):
-  solo quella le dà numeri e punti, e solo la sua fine la chiude. Il
-  pulsante di una schermata parla della sua: con accesa la live
-  dell'altra resta «Share live», e accenderla qui chiude quella, perché ne
-  va avanti una sola.
+  è stata accesa (`liveRecording.ts`: con un percorso, palestra o piscina;
+  quella programmata, del volo o della mappa Live è sempre di una con un
+  percorso): solo quella le dà numeri e punti, e solo la sua fine la chiude.
+  Le schermate parlano della loro: con accesa la live dell'altra il pulsante
+  non c'è, perché questa non è condivisa e ne va avanti una sola.
 - **La live in chat** (TASK-468 parte B1, ADR-0381; testi approvati il
   2026-11-12). Il foglio di «Share live» ha in più «Show my heart rate»
   (un interruttore, **spento di partenza**, con «Off: nobody sees your heart

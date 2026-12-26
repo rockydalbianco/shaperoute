@@ -127,19 +127,23 @@ function sourceFiles(directory: string): string[] {
   });
 }
 
-test("every screen that feeds a live is thought of", () => {
-  const feeds = sourceFiles(SRC)
-    .filter((path) =>
-      /(?<!function )useLiveShare(Feed|Numbers)\(/.test(readFileSync(path, "utf-8")),
-    )
-    .map((path) => relative(SRC, path).split(sep).join("/"))
-    .sort();
+test("every screen that feeds a live is thought of, and says which recording it is", () => {
+  const feeds: Record<string, string> = {};
+  for (const path of sourceFiles(SRC)) {
+    const call = /(?<!function )useLiveShare(?:(Feed)|Numbers)\(\s*(?:"(\w+)")?/.exec(
+      readFileSync(path, "utf-8"),
+    );
+    if (call !== null) {
+      const name = relative(SRC, path).split(sep).join("/");
+      feeds[name] = call[1] === "Feed" ? "track" : call[2];
+    }
+  }
   // A new one here: what keeps its activity goes in `activityGoesOn`.
-  expect(feeds).toEqual([
-    "gym/WorkoutBar.tsx",
-    "gym/WorkoutScreen.tsx",
-    "match/play/PlayRun.tsx",
-    "pool/PoolSwimScreen.tsx",
-    "screens/RunDashboard.tsx",
-  ]);
+  expect(feeds).toEqual({
+    "gym/WorkoutBar.tsx": "gym",
+    "gym/WorkoutScreen.tsx": "gym",
+    "match/play/PlayRun.tsx": "track",
+    "pool/PoolSwimScreen.tsx": "pool",
+    "screens/RunDashboard.tsx": "track",
+  });
 });

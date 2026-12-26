@@ -11,7 +11,9 @@ import type { Account } from "../account/useAccount";
 export type FollowsDoor = {
   /** The API the account talks to (ADR-0031); null if unknown. */
   apiUrl: string | null;
-  account: Pick<Account, "state" | "sessionEnded">;
+  account: Pick<Account, "state" | "sessionEnded"> &
+    // «Turn on notifications» of the safety check-in (TASK-597 part C2).
+    Partial<Pick<Account, "changeNotifications">>;
   /** Opens a member's profile over the app; back comes to «Profile». */
   openProfile: (person: Person) => void;
   /**

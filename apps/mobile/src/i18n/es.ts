@@ -5890,6 +5890,10 @@ export const ES: Table = {
   "Publish a full round of 18 holes in fewer than 90 strokes.":
     "Publica una vuelta completa de 18 hoyos en menos de 90 golpes.",
   // end of TASK-552 G5
+  // TASK-552 C10: «Stop» on a round of golf without GPS (approved 2026-12-26)
+  "Without GPS this round can't be saved. Resume and wait for the signal, or discard it.":
+    "Sin GPS no se puede guardar este recorrido. Reanúdalo y espera la señal, o descártalo.",
+  // end of TASK-552 C10
   // TASK-638 A: «Save as plan» at the end of a free workout (approved 2026-12-22)
   "Save as plan": "Guardar como plan",
   "Workout {date}": "Entrenamiento del {date}",

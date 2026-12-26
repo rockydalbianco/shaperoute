@@ -50,7 +50,7 @@ import { useRecordAsked } from "./src/groupRuns/recordDoor";
 import { GymWorkoutHost } from "./src/gym/GymWorkoutHost";
 import { WorkoutBar } from "./src/gym/WorkoutBar";
 import type { DayShape } from "./src/gym/shapePlan";
-import { stopFreeRun } from "./src/match/endWithoutGps";
+import { type FreeStop, stopFreeRun } from "./src/match/endWithoutGps";
 import { forgetMatchOfRunInFile } from "./src/match/forgetMatchOfRun";
 import { IndoorMatchHost } from "./src/match/IndoorMatchHost";
 import { useIndoorHandover } from "./src/match/useIndoorHandover";
@@ -277,6 +277,7 @@ import { GolfPage } from "./src/golf/GolfPage";
 import { GolfTabIcon } from "./src/golf/GolfTabIcon";
 import { GolfToday } from "./src/golf/GolfToday";
 import { isGolfRound } from "./src/golf/golfMode";
+import { askGolfWithoutGps } from "./src/golf/golfWithoutGps";
 import { BasketPage } from "./src/match/BasketPage";
 import { BasketToday } from "./src/match/BasketToday";
 import { TennisPage } from "./src/match/TennisPage";
@@ -1311,17 +1312,25 @@ function MuW() {
     // A match with no line from the GPS goes to its end indoors (TASK-700),
     // never lost in silence. With one indoors there already, nothing moves
     // and the recording goes on: that one is over the app, to finish first.
-    const stop = stopFreeRun(endFreeRun, clearRun);
-    if (stop.kind === "stay") {
-      return;
-    }
-    if (stop.kind === "choose") {
-      setScreen("choose");
-      return;
-    }
-    setFreeFinished(freeFinishedRun(stop.run, true));
-    setStretchAsked(true);
-    setScreen("runFinish");
+    const show = (stop: FreeStop<FreeRun>) => {
+      if (stop.kind === "stay") {
+        return;
+      }
+      if (stop.kind === "ask") {
+        // Golf without a line (TASK-552 part C10): the player chooses.
+        const { discard } = stop;
+        askGolfWithoutGps(() => show(discard()));
+        return;
+      }
+      if (stop.kind === "choose") {
+        setScreen("choose");
+        return;
+      }
+      setFreeFinished(freeFinishedRun(stop.run, true));
+      setStretchAsked(true);
+      setScreen("runFinish");
+    };
+    show(stopFreeRun(endFreeRun, clearRun));
   }
 
   /** What the route of a run draws, while the app still has that route: a

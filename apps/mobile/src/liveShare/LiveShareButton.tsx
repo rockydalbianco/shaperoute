@@ -1,9 +1,29 @@
 import type { LiveAudience, RunActivity } from "@shaperoute/shared-types";
-import { type ReactNode, useRef, useState } from "react";
-import { Alert, Platform, Share, StyleSheet, Switch, Text, View } from "react-native";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import {
+  Alert,
+  Platform,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { t } from "../i18n";
+import { armProblem, askAgain, NOT_ARMED } from "../safetyCheckin/checkinAlerts";
+import { CheckinLine } from "../safetyCheckin/CheckinLine";
+import {
+  type CheckinDraft,
+  CheckinSection,
+  firstDraft,
+  isIncomplete,
+} from "../safetyCheckin/CheckinSection";
+import { armCheckin } from "../safetyCheckin/checkinStore";
+import { startLiveAsking } from "../safetyCheckin/openCheckinAsk";
+import { SAFETY_CHECKIN_ON } from "../safetyCheckin/safetyCheckinOn";
 import { runActivityOf } from "../settings/sport";
 import { useSport } from "../settings/useSport";
 import { useFollowsDoor } from "../social/followsDoor";
@@ -23,7 +43,6 @@ import {
   liveInFeed,
   liveShareLink,
   liveShareStatus,
-  startLiveShare,
   stopLiveShare,
   useLiveShare,
 } from "./liveShareStore";
@@ -46,6 +65,10 @@ import { useGlassMode } from "../ui/useGlassMode";
  * share in a message to people chosen in the app (made without its link),
  * and «Show my heart rate» for them, off unless turned on. While it
  * shares, a touch offers «Send in MuW», «Share link» and «Stop sharing».
+ *
+ * TASK-597 part C2 (ADR-0463), off with SAFETY_CHECKIN_ON: with a map, the
+ * sheet also offers the safety check-in, and its line is under the button
+ * while the live is on.
  */
 
 /** A recording with no map (part B2): its activity, and for a swim in a
@@ -61,6 +84,8 @@ type Props = {
   /** For the tests: the fetch and the API key. */
   fetchFn?: typeof fetch;
   apiKey?: string | null;
+  /** SAFETY_CHECKIN_ON; the tests turn it on. */
+  safetyOn?: boolean;
 };
 
 /** The line the share sheet carries. */
@@ -119,7 +144,13 @@ export function confirmStopSharing(): void {
   ]);
 }
 
-export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props) {
+export function LiveShareButton({
+  canStart,
+  trackless,
+  fetchFn,
+  apiKey,
+  safetyOn = SAFETY_CHECKIN_ON,
+}: Props) {
   // The chip stands out of the glass (TASK-469 A7c).
   const chipRaise = glassRaise(useGlassMode());
   const { apiUrl, account } = useFollowsDoor();
@@ -138,7 +169,56 @@ export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props)
   // (TASK-358).
   const toShare = useRef<string | null>(null);
   const session = account.state.status === "signedIn" ? account.state.session : null;
-  const starting = status.kind === "starting";
+  const api =
+    session === null || apiUrl === null
+      ? null
+      : { baseUrl: apiUrl, token: session.token, fetchFn, key: apiKey };
+  // TASK-597 part C2: only for an activity with a map, as the API.
+  const withCheckin = safetyOn && trackless === undefined;
+  const [draft, setDraft] = useState<CheckinDraft>(() => firstDraft(false));
+  const changeDraft = useCallback(
+    (next: (was: CheckinDraft) => CheckinDraft) => setDraft(next),
+    [],
+  );
+  const [arming, setArming] = useState(false);
+  const starting = status.kind === "starting" || arming;
+  // The question about an old check-in can stay up longer than this screen.
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
+  // A check-in that did not turn on, to say once the sheet is down.
+  const notArmed = useRef<string | null>(null);
+
+  /** The check-in chosen, on the live just made; why not, else null. */
+  const arm = async (): Promise<string | null> => {
+    if (!withCheckin || !draft.on || api === null) {
+      return null;
+    }
+    const live = liveShareStatus();
+    if (live.kind !== "sharing") {
+      // Over meanwhile: there is no live to put it on.
+      return t(NOT_ARMED);
+    }
+    setArming(true);
+    const outcome = await armCheckin(api, live.id, draft);
+    setArming(false);
+    return outcome.kind === "ok" ? null : armProblem(outcome);
+  };
+
+  const sheetDown = async () => {
+    // First: a person who chose a check-in must not leave without knowing
+    // there is none.
+    let problem = notArmed.current;
+    notArmed.current = null;
+    while (problem !== null && (await askAgain(problem))) {
+      problem = await arm();
+    }
+    openShareSheet();
+  };
 
   const openShareSheet = () => {
     if (toChoose.current) {
@@ -155,16 +235,20 @@ export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props)
   };
 
   const share = async (link: boolean, audience?: LiveAudience) => {
-    if (session === null || apiUrl === null) {
+    if (api === null) {
       return;
     }
     setProblem(null);
-    const outcome = await startLiveShare(
-      { baseUrl: apiUrl, token: session.token, fetchFn, key: apiKey },
+    const outcome = await startLiveAsking(
+      api,
       activity,
       trackless?.poolLengthM ?? null,
       { link, heartVisible: heart, audience },
+      () => here.current,
     );
+    if (outcome.kind === "started" || outcome.kind === "started_without_link") {
+      notArmed.current = await arm();
+    }
     if (outcome.kind === "started") {
       toShare.current = outcome.url;
       setOpen(false);
@@ -179,8 +263,12 @@ export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props)
   };
 
   let control: ReactNode;
+  // Also of a live that is over: contacts warned can still be told.
+  const line = withCheckin && api !== null && (
+    <CheckinLine api={api} shareId={status.kind === "sharing" ? status.id : null} />
+  );
   if (status.kind !== "sharing" && !canStart && !open) {
-    return null;
+    return line === false ? null : line;
   }
   if (status.kind === "sharing") {
     control = (
@@ -207,6 +295,7 @@ export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props)
         style={[styles.chip, chipRaise]}
         onPress={() => {
           setProblem(null);
+          setDraft(firstDraft(false));
           setOpen(true);
         }}
         disabled={starting}
@@ -219,7 +308,7 @@ export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props)
     );
   }
 
-  return (
+  const button = (
     <View style={styles.row}>
       {control}
       {/* Kept whatever the state: the link on, the sheet still goes down. */}
@@ -227,14 +316,26 @@ export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props)
         visible={open}
         dim
         onRequestClose={() => !starting && setOpen(false)}
-        onHidden={Platform.OS === "ios" ? undefined : openShareSheet}
-        onDismiss={Platform.OS === "ios" ? openShareSheet : undefined}
+        onHidden={Platform.OS === "ios" ? undefined : () => void sheetDown()}
+        onDismiss={Platform.OS === "ios" ? () => void sheetDown() : undefined}
         testID="live-share-sheet"
       >
         <ConsentSheet
           withMap={trackless === undefined}
           starting={starting}
           problem={problem}
+          checkin={
+            withCheckin ? (
+              <CheckinSection
+                draft={draft}
+                onChange={changeDraft}
+                disabled={starting}
+                fetchFn={fetchFn}
+                apiKey={apiKey}
+              />
+            ) : null
+          }
+          incomplete={withCheckin && isIncomplete(draft)}
           heart={heart}
           onHeart={setHeart}
           onShare={() => void share(true)}
@@ -252,12 +353,22 @@ export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props)
       )}
     </View>
   );
+  return line === false ? (
+    button
+  ) : (
+    <View style={styles.column}>
+      {button}
+      {line}
+    </View>
+  );
 }
 
 function ConsentSheet({
   withMap,
   starting,
   problem,
+  checkin,
+  incomplete,
   heart,
   onHeart,
   onShare,
@@ -268,6 +379,10 @@ function ConsentSheet({
   withMap: boolean;
   starting: boolean;
   problem: string | null;
+  /** The safety check-in (TASK-597 part C2); null while it is off. */
+  checkin: ReactNode;
+  /** A check-in turned on that is not ready: nothing starts without it. */
+  incomplete: boolean;
   heart: boolean;
   onHeart: (on: boolean) => void;
   onShare: () => void;
@@ -278,6 +393,45 @@ function ConsentSheet({
   const insets = useSafeAreaInsets();
   // The sheet in the glass look (TASK-469 A7a).
   const [glassSheet, glassBack] = useGlassSheet();
+  const off = starting || incomplete;
+  const words = (
+    <>
+      <Text style={styles.title} accessibilityRole="header">
+        {t("Share this activity live")}
+      </Text>
+      <Text style={styles.body}>
+        {withMap
+          ? t(
+              "Anyone with the link can follow you on a web page, without the app: your exact position on the map, the route so far, distance, time, pace or speed, elevation gain, calories and your heart rate when a watch sends it.",
+            )
+          : t(
+              "Anyone with the link can follow you on a web page, without the app: time, lengths or exercise, calories and your heart rate when a watch sends it.",
+            )}
+      </Text>
+      <Text style={styles.body}>
+        {t(
+          "The link stops working one hour after you finish, or as soon as you stop sharing. Then your positions are deleted.",
+        )}
+      </Text>
+      <View style={styles.heartRow}>
+        <View style={styles.heartWords}>
+          <Text style={styles.heartTitle}>{t("Show my heart rate")}</Text>
+          <Text style={styles.body}>
+            {t(
+              "Off: nobody sees your heart rate. On: they see it when a watch sends it.",
+            )}
+          </Text>
+        </View>
+        <Switch
+          value={heart}
+          onValueChange={onHeart}
+          disabled={starting}
+          accessibilityLabel={t("Show my heart rate")}
+          testID="live-share-heart"
+        />
+      </View>
+    </>
+  );
   return (
     <View style={styles.fill}>
       <Tap
@@ -291,40 +445,20 @@ function ConsentSheet({
         style={[styles.sheet, glassSheet, { paddingBottom: insets.bottom + space.md }]}
       >
         {glassBack}
-        <Text style={styles.title} accessibilityRole="header">
-          {t("Share this activity live")}
-        </Text>
-        <Text style={styles.body}>
-          {withMap
-            ? t(
-                "Anyone with the link can follow you on a web page, without the app: your exact position on the map, the route so far, distance, time, pace or speed, elevation gain, calories and your heart rate when a watch sends it.",
-              )
-            : t(
-                "Anyone with the link can follow you on a web page, without the app: time, lengths or exercise, calories and your heart rate when a watch sends it.",
-              )}
-        </Text>
-        <Text style={styles.body}>
-          {t(
-            "The link stops working one hour after you finish, or as soon as you stop sharing. Then your positions are deleted.",
-          )}
-        </Text>
-        <View style={styles.heartRow}>
-          <View style={styles.heartWords}>
-            <Text style={styles.heartTitle}>{t("Show my heart rate")}</Text>
-            <Text style={styles.body}>
-              {t(
-                "Off: nobody sees your heart rate. On: they see it when a watch sends it.",
-              )}
-            </Text>
-          </View>
-          <Switch
-            value={heart}
-            onValueChange={onHeart}
-            disabled={starting}
-            accessibilityLabel={t("Show my heart rate")}
-            testID="live-share-heart"
-          />
-        </View>
+        {checkin === null ? (
+          words
+        ) : (
+          // Longer than a small phone with the check-in open: it scrolls, the
+          // buttons stay.
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.scrolled}
+            testID="live-share-scroll"
+          >
+            {words}
+            {checkin}
+          </ScrollView>
+        )}
         {problem !== null && (
           <Text style={styles.problem} accessibilityLiveRegion="polite">
             {problem}
@@ -341,11 +475,11 @@ function ConsentSheet({
             <Text style={styles.buttonText}>{t("Not now")}</Text>
           </Tap>
           <Tap
-            style={[styles.button, styles.primary, starting && styles.off]}
+            style={[styles.button, styles.primary, off && styles.off]}
             onPress={onShare}
-            disabled={starting}
+            disabled={off}
             accessibilityRole="button"
-            accessibilityState={{ disabled: starting, busy: starting }}
+            accessibilityState={{ disabled: off, busy: starting }}
             testID="live-share-confirm"
           >
             <Text style={[styles.buttonText, styles.primaryText]}>
@@ -354,21 +488,21 @@ function ConsentSheet({
           </Tap>
         </View>
         <Tap
-          style={[styles.button, styles.wide, starting && styles.off]}
+          style={[styles.button, styles.wide, off && styles.off]}
           onPress={onSend}
-          disabled={starting}
+          disabled={off}
           accessibilityRole="button"
-          accessibilityState={{ disabled: starting, busy: starting }}
+          accessibilityState={{ disabled: off, busy: starting }}
           testID="live-share-send-in-muw"
         >
           <Text style={styles.buttonText}>{t("Send in MuW")}</Text>
         </Tap>
         <Tap
-          style={[styles.button, styles.wide, starting && styles.off]}
+          style={[styles.button, styles.wide, off && styles.off]}
           onPress={onFeed}
-          disabled={starting}
+          disabled={off}
           accessibilityRole="button"
-          accessibilityState={{ disabled: starting, busy: starting }}
+          accessibilityState={{ disabled: off, busy: starting }}
           testID="live-share-in-feed"
         >
           <Text style={styles.buttonText}>{t("Live in the Feed")}</Text>
@@ -384,6 +518,10 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     justifyContent: "center",
+  },
+  column: {
+    alignItems: "center",
+    gap: space.xs,
   },
   chip: {
     minHeight: MIN_TAP_SIZE,
@@ -432,6 +570,13 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: color.hairline,
     backgroundColor: color.surface,
+  },
+  scroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  scrolled: {
+    gap: space.md,
   },
   title: {
     ...font.heading,

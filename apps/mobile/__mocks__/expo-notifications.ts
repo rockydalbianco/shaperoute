@@ -36,6 +36,8 @@ function permissions() {
   };
 }
 
+export const DEFAULT_ACTION_IDENTIFIER = "expo.modules.notifications.actions.DEFAULT";
+
 export const AndroidImportance = { DEFAULT: 3, HIGH: 4, MAX: 5 };
 
 export const getPermissionsAsync = jest.fn(async () => permissions());
@@ -58,6 +60,10 @@ export const setNotificationChannelAsync = jest.fn(async () => null);
 
 export const setNotificationHandler = jest.fn();
 
+export const setNotificationCategoryAsync = jest.fn(
+  async (_identifier: string, _actions: unknown[]) => null,
+);
+
 export const addNotificationResponseReceivedListener = jest.fn(
   (listener: (response: Response) => void) => {
     listeners.add(listener);
@@ -71,18 +77,22 @@ export const clearLastNotificationResponse = jest.fn(() => {
   phone.last = null;
 });
 
-/** A notification with `data`, as the phone hands it when touched. */
-export function response(data: Record<string, unknown>): Response {
+/** A notification with `data`, as the phone hands it when touched, or when
+ * its button `button` is. */
+export function response(
+  data: Record<string, unknown>,
+  button: string = DEFAULT_ACTION_IDENTIFIER,
+): Response {
   tapped += 1;
   return {
-    actionIdentifier: "expo.modules.notifications.actions.DEFAULT",
+    actionIdentifier: button,
     notification: { request: { identifier: `n${tapped}`, content: { data } } },
   };
 }
 
-/** Touches a notification while the app is open. */
-export function tap(data: Record<string, unknown>): void {
-  const touched = response(data);
+/** Touches a notification, or its button, while the app is open. */
+export function tap(data: Record<string, unknown>, button?: string): void {
+  const touched = response(data, button);
   for (const listener of [...listeners]) {
     listener(touched);
   }
@@ -101,6 +111,7 @@ export function resetPhone(): void {
     getExpoPushTokenAsync,
     setNotificationChannelAsync,
     setNotificationHandler,
+    setNotificationCategoryAsync,
     addNotificationResponseReceivedListener,
     getLastNotificationResponse,
     clearLastNotificationResponse,

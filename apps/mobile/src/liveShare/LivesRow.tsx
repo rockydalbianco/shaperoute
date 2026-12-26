@@ -28,7 +28,7 @@ import { SportIcon } from "../sportSigns/SportIcon";
 import { ICON_SQUARE } from "../ui/IconSquare";
 import { distanceLabel } from "../units/format";
 import { timeOfDay } from "../units/timeOfDay";
-import { startPlannedLive } from "./liveShareStore";
+import { startPlannedAsking } from "../safetyCheckin/openCheckinAsk";
 import { LiveViewScreen } from "./LiveViewScreen";
 import { PlanLiveSheet } from "./PlanLiveSheet";
 import { useLives } from "./useLives";
@@ -115,7 +115,7 @@ export function LivesRow({
   }
   const start = (live: LiveItem) => {
     if (live.planned_live_id !== null) {
-      void startPlannedLive(api, live.planned_live_id, null, {
+      void startPlannedAsking(api, live.planned_live_id, null, {
         title: live.title ?? "",
         audience: live.audience_feed,
       }).then(refresh);

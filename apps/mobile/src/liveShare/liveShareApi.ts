@@ -1,15 +1,16 @@
-import type {
-  LiveShare,
-  LiveShareCreated,
-  LiveShareMade,
-  LiveShareRequest,
-  LiveShareSent,
-  LiveUpdate,
-  LiveAudience,
-  LiveItem,
-  LivesPage,
-  LiveView,
-  PlannedLiveRequest,
+import {
+  type LiveShare,
+  type LiveShareCreated,
+  type LiveShareMade,
+  type LiveShareRequest,
+  type LiveShareSent,
+  type LiveUpdate,
+  type LiveAudience,
+  type LiveItem,
+  type LivesPage,
+  type LiveView,
+  type PlannedLiveRequest,
+  SAFETY_CHECKIN_OPEN,
 } from "@shaperoute/shared-types";
 
 import { authHeaders } from "../api/accounts";
@@ -28,8 +29,9 @@ export type LiveAnswer<T> =
   /** 410, 404 or 401: the link is over, or no longer this account's. */
   | { kind: "ended" }
   /** Another 4xx (a 422 for points out of time): sending it again changes
-   * nothing. */
-  | { kind: "rejected"; status: number }
+   * nothing. With `openCheckin`, a new live refused (409) because a safety
+   * check-in is still open on that share (TASK-597 part C2). */
+  | { kind: "rejected"; status: number; openCheckin?: string }
   /** No network, a 5xx or a 429: the same can go again later. */
   | { kind: "retry"; status: number | null };
 
@@ -69,7 +71,7 @@ async function send<T>(
       signal: controller.signal,
     });
     status = response.status;
-    if (response.ok && status !== 204) {
+    if ((response.ok && status !== 204) || status === 409) {
       answer = await response.json().catch(() => undefined);
     }
   } catch {
@@ -86,7 +88,21 @@ async function send<T>(
   if (status === 429 || status >= 500) {
     return { kind: "retry", status };
   }
-  return { kind: "rejected", status };
+  const openCheckin = status === 409 ? openCheckinOf(answer) : null;
+  return openCheckin === null
+    ? { kind: "rejected", status }
+    : { kind: "rejected", status, openCheckin };
+}
+
+/** The share whose safety check-in is still open, when a 409 says so
+ * (fixtures/safety-checkin-open.json); null for any other. */
+function openCheckinOf(answer: unknown): string | null {
+  const error = isRecord(answer) ? answer.error : null;
+  return isRecord(error) &&
+    error.code === SAFETY_CHECKIN_OPEN &&
+    typeof error.share_id === "string"
+    ? error.share_id
+    : null;
 }
 
 function isCreated(value: unknown): value is LiveShareCreated {

@@ -76,6 +76,44 @@ la fine di un'altra corsa prendeva il suo posto.
   punteggio) si perdono se la si lascia e se ne apre un'altra dell'orologio:
   la partita riparte dai tocchi del polso.
 
+## Parte B — gli allenamenti dell'orologio senza GPS (da fare)
+
+**Quando**: dopo che TASK-672 A2 è in `main` (Coordinatore, 2026-12-27), da
+una sessione pulita. Misura M.
+
+**Il difetto**, già nella versione pubblica: palestra, yoga e stretching
+registrati al polso si aprono ma non si salvano («This activity could not be
+kept on the phone. Try again.»). «Save» passa da `PUT /me/activities/{key}`,
+che vuole la traccia e fa la chiave dal primo punto; con meno di due punti
+`recordedRun` dà null. Il pilates resta fuori: non si accende (deciso il
+2026-12-27).
+
+**La strada**
+- «Open» porta questi sport a un modulo senza mappa, non alla fine corsa: si
+  riusa quello di TASK-672 A2 (`imports/TracklessImport.tsx`,
+  `TracklessPostForm.tsx`).
+- Palestra: `PUT /me/gym-sessions/{key}` con `source: muw`, senza serie; il
+  server lo accetta già. Dall'app passa per `gym/gymOutbox.ts`.
+- Yoga e stretching: `PUT /me/stretch-sessions/{key}`. Oggi passano solo come
+  `source: file` e `routine: appleHealth`, cioè «Imported».
+- Battito: il server vuole media e massimo insieme, l'orologio manda solo la
+  media. Il massimo da Apple Salute se si legge; altrimenti si salva senza.
+- L'allenamento lascia la scheda solo con `letGo`, dopo «Save» o «Discard»,
+  come nella parte A. Serve una chiave sempre uguale per lo stesso
+  allenamento (sport e inizio), e `watchRunSaved.ts` deve guardare anche le
+  code di palestra e stretching.
+
+**Da decidere con Luca** (lo chiede il Coordinatore): conta come registrata
+con MuW? Proposta: sì, l'ha registrata MuW.
+
+**Il cambio sul server** (passo 56), solo se la risposta è sì: in
+`stretch_sessions.py` una sessione `muw` registrata dall'orologio, senza
+routine di MuW: una chiave sua in `routine` (per esempio `watch`), con
+`exercises` 0 e il battito ammesso, che oggi `as_added_from_health` accetta
+solo con `file`. Per la palestra non serve niente. Da controllare lì: chi
+legge `routine` (livelli, calendario, post) con una chiave nuova, anche
+nelle app già installate.
+
 ## Criteri di accettazione
 
 - [ ] Aperto, app chiusa, riaperta: l'allenamento è ancora offerto.

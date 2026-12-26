@@ -29,6 +29,28 @@ final class WatchSportsTests: XCTestCase {
         XCTAssertFalse(ski.guided)
     }
 
+    /// Without the GPS the watch takes no positions (TrackRecorder). The
+    /// matches have it: their field, and the distance run on it.
+    func testTheSportsWithTheGPSAndWithout() throws {
+        let sports = try WatchSports.all()
+        XCTAssertEqual(
+            Set(sports.filter { !$0.gps }.map(\.activity)),
+            ["gym", "stretching", "yoga", "pilates"])
+        let outdoors: Set = [
+            "running", "cycling", "paddling", "swimming", "hiking", "mountain_biking",
+            "inline_skating", "snowshoeing", "wheelchair", "walking", "gravel_biking", "e_biking",
+            "skiing", "xc_skiing", "ski_touring", "paragliding", "alpinism", "sailing",
+            "windsurfing", "kitesurfing", "surfing", "football", "futsal", "basketball", "golf",
+            "tennis", "padel",
+        ]
+        XCTAssertEqual(
+            outdoors.subtracting(sports.filter(\.gps).map(\.activity)), [],
+            "a sport that lost its GPS")
+        for sport in WatchMatchSport.allCases {
+            XCTAssertTrue(outdoors.contains(sport.rawValue), sport.rawValue)
+        }
+    }
+
     func testTheSwimIsNotOfferedYet() throws {
         let swim = try XCTUnwrap(try WatchSports.all().first { $0.activity == "swimming" })
         XCTAssertEqual(swim.pace, .swim)

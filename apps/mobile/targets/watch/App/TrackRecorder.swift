@@ -25,6 +25,9 @@ final class TrackRecorder: NSObject {
     /// The top speed and the waves so far, on the water (TASK-533 part F).
     private(set) var water = WaterLive()
     private var recording = false
+    /// Whether the sport takes positions: in the gym, yoga, stretching and
+    /// pilates the GPS stays off, also when the location is allowed.
+    private var gps = false
 
     override init() {
         super.init()
@@ -44,6 +47,7 @@ final class TrackRecorder: NSObject {
         store: HKHealthStore, gps: Bool, ride: Bool, air: Bool = false, waves: Bool = false
     ) {
         stop()
+        self.gps = gps
         log = TrackLog()
         water = WaterLive(waves: waves)
         routeBuilder = gps && HKHealthStore.isHealthDataAvailable()
@@ -55,10 +59,12 @@ final class TrackRecorder: NSObject {
         location.requestWhenInUseAuthorization()
     }
 
-    /// The countdown ended: the positions start.
+    /// The countdown ended: the positions start, for a sport with the GPS.
     func start() {
         recording = true
-        location.startUpdatingLocation()
+        if gps {
+            location.startUpdatingLocation()
+        }
         ticks = Task { [weak self] in
             while true {
                 try? await Task.sleep(nanoseconds: Self.tickS * 1_000_000_000)

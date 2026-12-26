@@ -259,7 +259,12 @@ arriva a #2434; se no esce con la build dopo. Codice su
     (cinque, letto nel demone di Salute di watchOS 27: Apple non lo scrive),
     poi la chiude e salva l'allenamento da solo. La linea in Salute non c'è
     mai: il suo costruttore muore con l'app.
-16. **Dopo, non ora**: riprendere l'allenamento
+16. **GPS spento al chiuso** (sì del Coordinatore, 2026-12-27): il
+    registratore accendeva il GPS per ogni sport; in palestra, yoga,
+    stretching e pilates, col permesso già dato, consumava batteria e dava
+    una linea finta. Ora `TrackRecorder` lo accende solo per gli sport che ce
+    l'hanno in `sports.json`, partite comprese.
+17. **Dopo, non ora**: riprendere l'allenamento
     (`handleActiveWorkoutRecovery`, la schermata della corsa che torna, la
     linea in Salute); Wear.
 
@@ -349,6 +354,7 @@ successive.
   2. Corsa di due minuti finita con «Finish» e «Done»: arriva una volta sola.
   3. Allenamento avviato e fermato nel conto alla rovescia: non arriva niente,
      nemmeno riaprendo l'app.
+  4. Palestra di due minuti, dopo una corsa: arriva senza linea.
 
 ## Criteri di accettazione
 
@@ -392,6 +398,7 @@ apps/mobile/targets/watch/App/WorkoutManager.swift
 apps/mobile/targets/watch/App/TrackRecorder.swift
 apps/mobile/targets/watch/Core/Sources/WatchCore/WorkoutJournal.swift       (nuovo)
 apps/mobile/targets/watch/Core/Tests/WatchCoreTests/WorkoutJournalTests.swift (nuovo)
+apps/mobile/targets/watch/Core/Tests/WatchCoreTests/WatchSportsTests.swift
 ```
 
 Nessuna dipendenza nuova. Nessun file di #1798 (Live Activity:

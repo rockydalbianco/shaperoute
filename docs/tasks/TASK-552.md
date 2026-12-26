@@ -2563,7 +2563,10 @@ N sul telefono si va a punti. Le due scelte dell'utente del 2026-12-25:
 - **F6c** #2548: i cinque sport nell'elenco dell'orologio e l'interruttore dalla
   build 20. In `main` c4d637cf (2026-12-25).
 - **F6d** #2557: anche il golf nell'elenco. CI verde, in bozza: entra solo dopo la
-  C8 (#2510) e prima della build 1.3.0.
+  C8 (#2510) e prima della build 1.3.0. L'utente ha detto sì alla C8 il
+  2026-12-27, in questa sessione: «accendi il golf per tutti». Ordine del
+  Coordinatore: C10 (lo stop senza GPS), #2510, #2557. L'uscita pubblica vuole il
+  suo sì; la prova del golf sul telefono (C7) non risulta fatta.
 - **F6e** #2577 (solo `App/MatchView.swift`): le parole lunghe dei tasti intere.
   In `main` 18391bd6.
 - **F6f** #2585: l'orologio legge i messaggi del telefono anche senza i campi

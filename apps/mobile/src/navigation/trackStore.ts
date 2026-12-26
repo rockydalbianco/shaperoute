@@ -391,6 +391,53 @@ function withJournal(run: SavedRun): SavedRun {
   }
 }
 
+/** The run «Keep running» was tapped on (TASK-700), by its first and last
+ * fix: the next start goes on with it, however long it was stopped. Once:
+ * the next start takes it away, and so do the end of a recording and a
+ * file cleared («Discard»), so a start that never came (the position
+ * refused) leaves nothing for a later recording to go on with. */
+let goOnWith: { firstMs: number; lastMs: number } | null = null;
+
+/** «Keep running» on the end of a run (TASK-700): `run`, the one on the
+ * card, goes on at the next start, the time stopped a pause, even past
+ * RESUME_WITHIN_MS. Not the one in the file any more (another recording
+ * took its place), it is written back first. A new «Start» does not call
+ * it, and starts anew after that long. */
+export function goOnNextStart(run?: SavedRun): void {
+  const saved = loadRun();
+  if (run !== undefined && !sameEnds(saved, run)) {
+    saveRun(run);
+  }
+  const fixes = (run ?? saved)?.track.fixes ?? [];
+  goOnWith =
+    fixes.length < 2
+      ? null
+      : { firstMs: fixes[0].timeMs, lastMs: fixes[fixes.length - 1].timeMs };
+}
+
+/** Whether `a` and `b` are the same recording, by their first and last fix. */
+function sameEnds(a: SavedRun | null, b: SavedRun): boolean {
+  const one = a?.track.fixes ?? [];
+  const two = b.track.fixes;
+  return (
+    one.length > 0 &&
+    one.length === two.length &&
+    one[0].timeMs === two[0].timeMs &&
+    one[one.length - 1].timeMs === two[two.length - 1].timeMs
+  );
+}
+
+/** Whether «Keep running» was tapped on `saved`. */
+function goesOn(saved: SavedRun): boolean {
+  const { fixes } = saved.track;
+  return (
+    goOnWith !== null &&
+    fixes.length > 1 &&
+    fixes[0].timeMs === goOnWith.firstMs &&
+    fixes[fixes.length - 1].timeMs === goOnWith.lastMs
+  );
+}
+
 /** The run in the file, with the journal's lines after it, or null when
  * there is none or it cannot be read. */
 export function loadRun(): SavedRun | null {
@@ -408,6 +455,7 @@ export function loadRun(): SavedRun | null {
 }
 
 export function clearRun(): void {
+  goOnWith = null;
   try {
     for (const file of [newRunFile(), runFile()]) {
       if (file.exists) {
@@ -524,8 +572,9 @@ function sameRoute(a: LatLon[], b: LatLon[]): boolean {
   );
 }
 
-/** The saved track when it is an unfinished run of `route`, stopped lately:
- * it goes on from `nowMs`, and the time in between is a pause (TASK-169). */
+/** The saved track when it is an unfinished run of `route`, stopped lately
+ * or with «Keep running» tapped on it (TASK-700): it goes on from `nowMs`,
+ * and the time in between is a pause (TASK-169). */
 function resumable(
   saved: SavedRun | null,
   route: LatLon[],
@@ -540,7 +589,8 @@ function resumable(
     return null;
   }
   const last = saved.track.fixes[saved.track.fixes.length - 1];
-  if (nowMs - last.timeMs > RESUME_WITHIN_MS) {
+  // «Keep running» goes on whatever the time stopped (TASK-700).
+  if (nowMs - last.timeMs > RESUME_WITHIN_MS && !goesOn(saved)) {
     return null;
   }
   return continueTrack(saved.track, nowMs);
@@ -692,6 +742,8 @@ export function startRun(
   const mine = mineOf(loadRun());
   const taken = reopened(mine, route, nowMs);
   let track = taken?.track ?? wouldResume(mine, route, nowMs) ?? emptyTrack();
+  // «Keep running» counts for this start only (TASK-700).
+  goOnWith = null;
   let status: RunStatus = "running";
   let savedMs: number | null = null;
   let unsaved = false;
@@ -922,6 +974,7 @@ export function pendingRun(): ScorableRun | null {
  * write (full, no access), so a run is not lost at «Stop» (TASK-252).
  */
 export function endRecording(): SavedRun | null {
+  goOnWith = null;
   const recording = active !== null;
   active?.stop();
   const notWritten = recording ? activeNotWritten() : null;

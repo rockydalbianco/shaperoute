@@ -15,7 +15,9 @@ kept apart, somebody not out and an unknown id are the same 404.
 One cheer for each sender every CHEER_EVERY on the same activity (choice
 6). The owner's phone is told at most once every ALERT_EVERY for an
 activity (choice 7): the first cheer at once, those of the next
-ALERT_EVERY summed in one notification at its end. Push only: no line in
+ALERT_EVERY summed in one notification at its end. A cheer that finds others
+still waiting (the summed alert is late) joins them, and a summed alert that
+finds another one too near waits again: never two in a row. Push only: no line in
 the bell and none in the daily email, which would outlive the cheer.
 
 Muted, for one activity (PUT /me/live-shares/{id}/cheers/mute) or for all
@@ -65,6 +67,8 @@ log = logging.getLogger(__name__)
 # The user's choices of 2026-12-08 (tasks/TASK-592.md, choices 6 and 7).
 CHEER_EVERY = timedelta(minutes=5)
 ALERT_EVERY = timedelta(seconds=30)
+# How old a cheer a summed alert still tells of.
+SUMMED_WITHIN = 2 * ALERT_EVERY
 # The privacy page: «MuW keeps who cheered you for 7 days».
 KEPT = timedelta(days=7)
 CLEAN_EVERY = timedelta(minutes=10)
@@ -201,6 +205,14 @@ _MINE_SQL = (
     " FROM live_cheers c WHERE c.share_id = %(share)s AND c.to_user_id = %(me)s"
     " AND c.created_at > %(kept)s AND NOT " + apart_sql("%(me)s", "c.from_user_id")
 )
+# The cheers of a share its owner was not told of yet, that a summed alert
+# would take.
+_WAITING_SQL = (
+    " FROM live_cheers WHERE share_id = %(share)s AND alerted_at IS NULL"
+    " AND created_at > %(since)s"
+)
+# When the owner's phone was last told of a cheer on a share.
+_ALERTED_SQL = "SELECT max(alerted_at) AS at FROM live_cheers WHERE share_id = %s"
 COUNT_SQL = (
     "SELECT count(DISTINCT c.from_user_id) AS people,"
     " count(*) FILTER (WHERE c.thanked_at IS NULL) AS unthanked" + _MINE_SQL
@@ -290,9 +302,13 @@ class LiveCheers:
             if owner_id == sender_id:
                 raise AccountError(422, "invalid_request", OWN_CHEER)
             # One sender's cheers one at a time, and one owner's alerts:
-            # both accounts, in the order of their ids.
+            # both accounts, in the order of their ids. Not their keys: a
+            # message that carries a live (messages.py) writes who receives
+            # it and then who sends it, and where a cheer takes the two the
+            # other way round neither would let the other end.
             conn.execute(
-                "SELECT 1 FROM users WHERE id = ANY(%s) ORDER BY id FOR UPDATE",
+                "SELECT 1 FROM users WHERE id = ANY(%s) ORDER BY id"
+                " FOR NO KEY UPDATE",
                 ([sender_id, owner_id],),
             )
             share_id = self._seen(conn, sender_id, owner_id, now)
@@ -306,11 +322,14 @@ class LiveCheers:
             if last is not None and now - last < CHEER_EVERY:
                 raise TooSoon((last + CHEER_EVERY - now).total_seconds())
             silent = _muted(conn, owner_id, share_id)
-            alerted = conn.execute(
-                "SELECT max(alerted_at) AS at FROM live_cheers WHERE share_id = %s",
-                (share_id,),
-            ).fetchone()["at"]
-            alone = not silent and (alerted is None or now - alerted >= ALERT_EVERY)
+            alerted = conn.execute(_ALERTED_SQL, (share_id,)).fetchone()["at"]
+            others = conn.execute(
+                "SELECT EXISTS (SELECT 1" + _WAITING_SQL + ") AS wait",
+                {"share": share_id, "since": now - SUMMED_WITHIN},
+            ).fetchone()["wait"]
+            alone = not silent and (
+                alerted is None or (now - alerted >= ALERT_EVERY and not others)
+            )
             conn.execute(
                 "INSERT INTO live_cheers (id, share_id, to_user_id, from_user_id,"
                 " cheer, created_at, alerted_at) VALUES (%s, %s, %s, %s, %s, %s, %s)",
@@ -357,23 +376,39 @@ class LiveCheers:
 
     def sum_up(self, share_id: UUID) -> None:
         """The cheers of a share its owner was not told of yet, in one
-        notification: the last sender's name, and how many others."""
-        now = self.now()
+        notification: the last sender's name, and how many others. The
+        owner's row is locked, as `send` locks it: a cheer is either in this
+        sum or comes after it. Within ALERT_EVERY of the last alert it waits
+        again."""
         with self.database.connect() as conn:
+            owner = conn.execute(
+                "SELECT id FROM users WHERE id = (SELECT to_user_id FROM live_cheers"
+                " WHERE share_id = %s LIMIT 1) FOR UPDATE",
+                (share_id,),
+            ).fetchone()
+            if owner is None:
+                return
+            owner_id: int = owner["id"]
+            now = self.now()
             rows = conn.execute(
-                "SELECT id, to_user_id, from_user_id, cheer FROM live_cheers"
-                " WHERE share_id = %s AND alerted_at IS NULL AND created_at > %s"
-                " ORDER BY created_at, id FOR UPDATE",
-                (share_id, now - 2 * ALERT_EVERY),
+                "SELECT id, from_user_id, cheer"
+                + _WAITING_SQL
+                + " ORDER BY created_at, id FOR UPDATE",
+                {"share": share_id, "since": now - SUMMED_WITHIN},
             ).fetchall()
             if not rows:
                 return
-            conn.execute(
-                "UPDATE live_cheers SET alerted_at = %s WHERE id = ANY(%s)",
-                (now, [row["id"] for row in rows]),
-            )
-            owner_id: int = rows[0]["to_user_id"]
+            last = conn.execute(_ALERTED_SQL, (share_id,)).fetchone()["at"]
+            wait_s = 0.0 if last is None else (last + ALERT_EVERY - now).total_seconds()
             silent = _muted(conn, owner_id, share_id)
+            if wait_s <= 0:
+                conn.execute(
+                    "UPDATE live_cheers SET alerted_at = %s WHERE id = ANY(%s)",
+                    (now, [row["id"] for row in rows]),
+                )
+        if wait_s > 0:
+            self.alerts.wait(share_id, wait_s, lambda: self.sum_up(share_id))
+            return
         if silent:
             return
         newest = rows[-1]

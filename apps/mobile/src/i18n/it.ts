@@ -5732,6 +5732,19 @@ export const IT: Table = {
   "Written by you. Kept on this phone only.":
     "Scritto da te. Tenuto solo su questo telefono.",
   // end of TASK-645
+  // TASK-693 A2: src/fishing/, approved by the user on 2026-12-25: «Sì, approvo»
+  Catch: "Cattura",
+  "Before your first catch": "Prima della prima cattura",
+  "MuW is your fishing diary. It does not replace your official catch record or the rules of the lake: check those yourself.":
+    "MuW è il tuo diario di pesca. Non sostituisce il libretto né le regole del lago: quelle controllale tu.",
+  "Your spots, catches and photos stay on this phone. If you delete the app or change phone without a backup, you lose them.":
+    "Posti, catture e foto restano su questo telefono. Se elimini l'app o cambi telefono senza una copia, li perdi.",
+  "Catch saved": "Cattura segnata",
+  "No position yet: the catch is saved without a spot.":
+    "Posizione non ancora trovata: la cattura è salvata senza il posto.",
+  "You already have 1000 catches: delete one to add this.":
+    "Hai già 1000 catture: eliminane una per aggiungere questa.",
+  // end of TASK-693 A2
   // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
   // (texts to be confirmed by the user, 2026-12-25)
   "Your highest flight": "Il tuo volo più alto",
@@ -5888,6 +5901,25 @@ export const IT: Table = {
   "up to {altitude}": "fino a {altitude}",
   "last {date}": "ultima {date}",
   // end of TASK-625 B
+  // TASK-597 C1: «Safety contacts», src/safetyCheckin/ (texts approved
+  // 2026-12-25)
+  "Safety contacts": "Contatti di sicurezza",
+  "Add a contact": "Aggiungi un contatto",
+  "From MuW": "Da MuW",
+  "Email address": "Indirizzo email",
+  "Waiting for a yes": "In attesa di un sì",
+  "No longer gets MuW emails": "Non riceve più le email di MuW",
+  "No longer your contact": "Non è più un tuo contatto",
+  "Send the invite again": "Rimanda l'invito",
+  "Invite sent": "Invito mandato",
+  "Remove this contact?": "Togliere questo contatto?",
+  "If {name} isn't back in time, MuW notifies you and shows you their last position.":
+    "Se {name} non torna in tempo, MuW ti avvisa e ti mostra la sua ultima posizione.",
+  "You're a safety contact for": "Fai da contatto di sicurezza a",
+  "Stop being a contact": "Smetti di fare da contatto",
+  "You won't be warned if {name} isn't back in time. {name} will see you're no longer a contact.":
+    "Non riceverai avvisi se {name} non torna in tempo. {name} vedrà che non sei più un suo contatto.",
+  // end of TASK-597 C1
   // TASK-642 A: «Import several flights»
   "Import several flights": "Importa più voli",
   "Up to 100 IGC files at once. They are added as Only me and stay out of the Feed.":
@@ -6127,6 +6159,10 @@ export const IT: Table = {
   "Post@@format": "Post",
   Story: "Storia",
   // end of TASK-669 A1
+  // TASK-699 A2: the ready looks of «Share» (texts approved 2026-12-25)
+  "Night map": "Mappa di notte",
+  Print: "Stampa",
+  // end of TASK-699 A2
   // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
   "Quick add": "Aggiunta rapida",
   "Just the calories, no food or grams": "Solo le calorie, senza cibo né grammi",

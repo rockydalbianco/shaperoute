@@ -25,11 +25,15 @@ import { TRACKLESS_SPORTS, YOGA } from "../src/sports/index.ts";
 // another activity. The API had it first (part B1, migration 0096); it reads
 // the same names and the same fixture (services/api/tests/test_yoga_api.py).
 
-test("yoga is saved without a track, after stretching, the last of all", () => {
+test("yoga is saved without a track, after stretching", () => {
   assert.deepEqual(YOGA, { activity: "yoga", trackless: true });
-  assert.equal(TRACKLESS_SPORTS.at(-1), YOGA);
-  assert.deepEqual([...TRACKLESS_ACTIVITIES], ["gym", "stretching", "yoga"]);
-  assert.equal(RUN_ACTIVITIES.at(-1), "yoga");
+  // Then a pilates session (TASK-676 part B): test/pilates.test.ts.
+  assert.equal(TRACKLESS_SPORTS[2], YOGA);
+  assert.deepEqual([...TRACKLESS_ACTIVITIES].slice(0, 3), [
+    "gym",
+    "stretching",
+    "yoga",
+  ]);
   assert.equal(
     RUN_ACTIVITIES.indexOf("yoga"),
     RUN_ACTIVITIES.indexOf("stretching") + 1,
@@ -47,14 +51,13 @@ test("it is never planned nor recorded with a track", () => {
 
 test("an app of today reads it with what has no track, one of before does not", () => {
   assert.equal(reads.kinds.indexOf("yoga"), reads.kinds.indexOf("stretching") + 1);
-  assert.equal(reads.kinds.indexOf("trackless"), reads.kinds.indexOf("yoga") + 1);
   const said = reads.this_app.split(",");
   assert.ok(said.includes("yoga") && said.includes("trackless"));
   assert.ok(!reads.old_app_activities.includes("yoga"));
 });
 
 test("a session says what it is saved as, stretching when it says nothing", () => {
-  assert.deepEqual([...STRETCH_SESSION_ACTIVITIES], ["stretching", "yoga"]);
+  assert.deepEqual([...STRETCH_SESSION_ACTIVITIES].slice(0, 2), ["stretching", "yoga"]);
   for (const activity of STRETCH_SESSION_ACTIVITIES) {
     assert.ok((TRACKLESS_ACTIVITIES as readonly string[]).includes(activity));
   }

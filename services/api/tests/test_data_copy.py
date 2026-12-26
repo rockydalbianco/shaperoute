@@ -19,13 +19,18 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from psycopg import ServerCursor
+from test_drawing_photos import PHOTO, SMALL, put_photo
+from test_drawing_photos import sent as image_of
 from test_drawings import (
     OTHER_EMAIL,
     WallClock,
+    _load,
     api,
     database,  # noqa: F401  (the fixtures of the drawings' tests)
     drawn,
     other,
+    public_id,
     run,
     saved,
     signed_up,
@@ -36,10 +41,12 @@ from test_push import put_token
 from shaperoute_api import __main__ as entry
 from shaperoute_api import data_copy
 from shaperoute_api.data_copy import (
+    SECRET_COLUMNS,
     USER_COLUMNS,
     Archive,
     DataCopies,
     DataCopyRound,
+    conditions,
     install_data_copy,
     read_catalog,
     unclassified,
@@ -131,6 +138,47 @@ def test_every_column_on_users_is_classified(database: Database) -> None:  # noq
     assert unclassified(catalog) == []
     on_users = {(k.table, k.column) for k in catalog.keys if k.parent == "users"}
     assert set(USER_COLUMNS) <= on_users, "a column named that is not there"
+
+
+# A value of each type a copy writes as it is; a photo (bytea) and a track
+# (geometry, geography) are written in their own way.
+SAMPLES = {
+    "_int4": "'{1,2}'",
+    "_text": "'{a,b}'",
+    "bool": "true",
+    "date": "'2026-12-26'",
+    "float4": "1.5",
+    "float8": "1.5",
+    "int2": "1",
+    "int4": "1",
+    "int8": "1",
+    "jsonb": "'{}'",
+    "numeric": "1.5",
+    "text": "'a'",
+    "time": "'18:30'",
+    "timestamptz": "now()",
+    "uuid": "gen_random_uuid()",
+}
+
+
+def test_every_type_a_copy_meets_can_be_written(
+    database: Database,  # noqa: F811
+) -> None:
+    """A type the JSON does not know stops the copy of whoever has a row
+    with it, and nothing arrives: until TASK-706 the `time` of a group's
+    repeated outing did. A new type needs its sample here."""
+    with database.connect() as conn:
+        catalog = read_catalog(conn)
+        kinds = {
+            column.kind
+            for name in conditions(catalog)
+            for column in catalog.columns[name]
+            if column.name not in SECRET_COLUMNS.get(name, frozenset())
+        } - {"bytea", "geometry", "geography"}
+        assert kinds <= SAMPLES.keys()
+        for kind in sorted(kinds):
+            row = conn.execute(f"SELECT {SAMPLES[kind]}::{kind} AS value").fetchone()
+            assert json.dumps(row, default=data_copy._plain), kind
 
 
 # --- Asking, waiting, downloading ---
@@ -483,6 +531,232 @@ def test_photos_past_the_cap_are_left_out(tmp_path: Path) -> None:
         assert "photos/large.jpg" not in written.namelist()
         manifest = json.loads(written.read("manifest.json"))
     assert manifest["left_out"] == ["photos/large.jpg"]
+
+
+# --- The photos, beside the JSON that names them (TASK-706) ---
+
+
+def photos_named(archive: zipfile.ZipFile) -> list[str]:
+    """Every photo the JSON of a table names."""
+    return [
+        value
+        for name in archive.namelist()
+        if name.startswith("data/")
+        for row in json.loads(archive.read(name))
+        for value in row.values()
+        if isinstance(value, str) and value.startswith("photos/")
+    ]
+
+
+def group_of(client: TestClient, admin: Headers) -> str:
+    body = {**_load("group-request.json"), "access": "public"}
+    answer = client.post("/groups", json=body, headers=admin)
+    assert answer.status_code == 201, answer.text
+    return str(answer.json()["id"])
+
+
+def test_photos_go_in_while_the_json_that_names_them_is_written(
+    tmp_path: Path,
+) -> None:
+    archive = Archive(tmp_path / "copy.zip", most_bytes=10_000)
+    with archive.beside("data/photos.json") as out:
+        out.write(b"[")
+        assert archive.add_file("photos/1.jpg", b"x" * 1_000)
+        out.write(b"]")
+    archive.finish()
+    with zipfile.ZipFile(tmp_path / "copy.zip") as written:
+        assert written.testzip() is None
+        assert written.read("data/photos.json") == b"[]"
+        assert written.read("photos/1.jpg") == b"x" * 1_000
+    assert [p.name for p in tmp_path.iterdir()] == ["copy.zip"]
+
+
+def test_an_account_with_photos_gets_its_copy(
+    client: TestClient,
+    copies: DataCopies,
+    told: Told,
+    database: Database,  # noqa: F811
+) -> None:
+    """A photo of the profile, six of a post (two reads of the database),
+    one of gear, one of a group one is only a member of. Until TASK-706 the
+    first of them stopped the copy, and nothing arrived."""
+    me, ada = signed_up(client), other(client)
+    assert client.put("/me/photo", json=image_of(PHOTO), headers=me).is_success
+    saved(client, me)
+    drawn(client, me)
+    for n in range(1, 7):
+        put_photo(client, me, n, PHOTO if n == 6 else SMALL)
+    gear = client.post("/me/gear", json=_load("gear-request.json"), headers=me)
+    group = group_of(client, ada)
+    assert client.put(f"/groups/{group}/membership", headers=me).is_success
+    for path, who in (
+        (f"/me/gear/{gear.json()['id']}/photo", me),
+        (f"/groups/{group}/photo", ada),
+    ):
+        answer = client.put(path, json=image_of(PHOTO), headers=who)
+        assert answer.is_success, answer.text
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    made(copies)
+    assert client.get("/me/data-copy", headers=me).json()["state"] == "ready"
+    assert len(told.copies) == 1
+    archive = zipped(client, me)
+    assert archive.testzip() is None
+    # Each photo named is there, once, and no other.
+    named = photos_named(archive)
+    assert sorted(named) == sorted(
+        name for name in archive.namelist() if name.startswith("photos/")
+    )
+    tables = [name.split("/")[1] for name in named]
+    assert {one: tables.count(one) for one in tables} == {
+        "drawing_photos": 12,  # the photo and its thumbnail
+        "gear_photos": 1,
+        "group_photos": 1,
+        "profile_photos": 1,
+    }
+    manifest = json.loads(archive.read("manifest.json"))
+    assert manifest["files"] == len(named) and manifest["left_out"] == []
+    # And it is the photo of its row.
+    with database.connect() as conn:
+        kept = conn.execute("SELECT n, jpeg, thumb FROM drawing_photos").fetchall()
+        (face,) = conn.execute("SELECT jpeg FROM profile_photos").fetchall()
+    in_copy = {row["n"]: row for row in table(archive, "drawing_photos")}
+    assert sorted(in_copy) == [1, 2, 3, 4, 5, 6]
+    assert len(in_copy) > data_copy.HEAVY_ROWS
+    for row in kept:
+        for column in ("jpeg", "thumb"):
+            assert archive.read(in_copy[row["n"]][column]) == row[column]
+    (mine,) = table(archive, "profile_photos")
+    assert archive.read(mine["jpeg"]) == face["jpeg"]
+
+
+def test_a_photo_past_the_cap_is_null_and_the_copy_arrives(
+    client: TestClient,
+    copies: DataCopies,
+    database: Database,  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    saved(client, me)
+    drawn(client, me)
+    for n in (1, 2):
+        put_photo(client, me, n, SMALL)
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE drawing_photos SET jpeg = %s WHERE n = 2", (bytes(1_000_000),)
+        )
+    copies.most_bytes = 500_000
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    made(copies)
+    assert client.get("/me/data-copy", headers=me).json()["state"] == "ready"
+    archive = zipped(client, me)
+    small, large = sorted(table(archive, "drawing_photos"), key=lambda row: row["n"])
+    assert small["jpeg"] in archive.namelist()
+    assert large["thumb"] in archive.namelist()
+    assert large["jpeg"] is None
+    (left_out,) = json.loads(archive.read("manifest.json"))["left_out"]
+    assert left_out.startswith("photos/drawing_photos/")
+    assert left_out not in archive.namelist()
+
+
+def test_rows_with_a_photo_or_a_route_are_read_a_few_at_a_time(
+    client: TestClient, copies: DataCopies, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A batch is in memory whole: 500 photos, long rides or routes sent in
+    the messages would take hundreds of MB from a server without swap."""
+    reads: dict[str, set[int]] = {}
+    fetchmany = ServerCursor.fetchmany
+
+    def counted(cursor: Any, size: int = 0) -> list[Any]:
+        reads.setdefault(cursor.name, set()).add(size)
+        return fetchmany(cursor, size)
+
+    monkeypatch.setattr(ServerCursor, "fetchmany", counted)
+    me = signed_up(client)
+    saved(client, me)
+    drawn(client, me)
+    put_photo(client, me, 1, SMALL)
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    made(copies)
+    assert client.get("/me/data-copy", headers=me).json()["state"] == "ready"
+    for one in ("drawing_photos", "drawings", "messages", "runs"):
+        assert reads[f"copy_{one}"] == {data_copy.HEAVY_ROWS}, one
+    assert reads["copy_comments"] == {data_copy.BATCH_ROWS}
+
+
+# --- The chats of the groups (TASK-706) ---
+
+
+def test_of_a_group_s_chat_only_what_one_reads_there(
+    client: TestClient,
+    copies: DataCopies,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """The copy has the messages of others that the chat shows the account
+    (docs/GRUPPI.md §15): since it joined, none hidden from a report, none
+    of somebody it blocked or who blocked it, none of a group whose admin is
+    one of them, nor of a group it left. Its own are there, always."""
+    me = signed_up(client)
+    ada, cleo, dan, eve = (
+        signed_up(client, email=f"{name}@example.com", username=name)
+        for name in ("ada", "cleo", "dan", "eve")
+    )
+
+    def joins(who: Headers, group: str) -> None:
+        wall.t += timedelta(minutes=1)
+        answer = client.put(f"/groups/{group}/membership", headers=who)
+        assert answer.is_success, answer.text
+
+    def says(who: Headers, group: str, text: str) -> None:
+        wall.t += timedelta(minutes=1)
+        answer = client.post(
+            f"/groups/{group}/messages", json={"text": text}, headers=who
+        )
+        assert answer.status_code == 201, answer.text
+
+    hikers, runners, climbers = (group_of(client, one) for one in (ada, ada, eve))
+    says(ada, hikers, "before you joined")
+    for who in (me, cleo, dan):
+        joins(who, hikers)
+    says(ada, hikers, "welcome")
+    says(ada, hikers, "Ada, hidden")
+    says(cleo, hikers, "Cleo, blocked")
+    says(dan, hikers, "Dan, who blocked me")
+    says(me, hikers, "mine")
+    says(me, hikers, "mine, hidden")
+    joins(me, runners)
+    says(ada, runners, "Ada, in a group I left")
+    says(me, runners, "mine, in a group I left")
+    assert client.delete(f"/groups/{runners}/membership", headers=me).is_success
+    for who in (me, ada):
+        joins(who, climbers)
+    says(ada, climbers, "Ada, in a blocked admin's group")
+    says(me, climbers, "mine, in a blocked admin's group")
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE group_messages SET hidden_at = %s WHERE text LIKE %s",
+            (wall.t, "%, hidden"),
+        )
+    for who, whom in ((me, cleo), (dan, me), (me, eve)):
+        blocked = client.put(f"/users/{public_id(client, whom)}/block", headers=who)
+        assert blocked.is_success, blocked.text
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    made(copies)
+    rows = table(zipped(client, me), "group_messages")
+    assert sorted((row["sender_id"], row["text"]) for row in rows) == [
+        ("Runner_42", "mine"),
+        ("Runner_42", "mine, hidden"),
+        ("Runner_42", "mine, in a blocked admin's group"),
+        ("Runner_42", "mine, in a group I left"),
+        ("ada", "welcome"),
+    ]
+    # What the chat itself answers, in the group one is still in.
+    page = client.get(f"/groups/{hikers}/messages", headers=me).json()["messages"]
+    assert {m["text"] for m in page} == {
+        row["text"] for row in rows if row["group_id"] == hikers
+    }
+    for group in (runners, climbers):
+        answer = client.get(f"/groups/{group}/messages", headers=me)
+        assert answer.status_code in (403, 404)
 
 
 # --- The round and the app's life (TASK-606 part C) ---

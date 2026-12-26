@@ -1508,8 +1508,17 @@ vale per uno sport di cui il server non ha il nome.
     riceve e poi chi manda, il tifo prende i due account nell'ordine dei
     numeri; con `FOR UPDATE` si aspettavano a vicenda. Ora la prova è questa.
     Nessuna riga che gira è cambiata. Le altre prove del file erano verdi.
+  - **Unita con main il 2026-12-26** (f5bc6029, dopo #2539 di 597 e #2532 di
+    667): la parte A5 di 597 aveva fatto lo stesso cambio di lucchetto in
+    `insert_share`, quindi `live_shares.py` è quello di main e **non è più
+    nel diff** di #2517. In `DATABASE.md` restano la 0137 e la 0138.
+    L'ordine dei lucchetti, riletto sul codice unito, è uno solo: account,
+    live, controllo di sicurezza, contatti. La regola di «Nobody» non cambia.
+    Per la parte B2 di 667: una live nata per la mappa a cui la persona
+    aggiunge un video si ferma con «Nobody», se nient'altro la tiene (nessuno
+    la potrebbe più aprire).
   - **File in più, chiesti dal Coordinatore**: `live_shares.py` (del 597: una
-    riga e il suo commento); `packages/shared-types` (`liveMap.ts`, la sua
+    riga e il suo commento; dal 26-12 non più); `packages/shared-types` (`liveMap.ts`, la sua
     prova, `fixtures/live-map-share-request.json`); in #2501 `liveMapApi.ts`
     e `useLiveMapAtStart.ts` con le loro prove.
   - **Un caso rarissimo, chiuso in #2501** (d7a30577, ok del Coordinatore): la

@@ -28,7 +28,7 @@ test("each case says every workout of its week once, and only those missed", () 
   for (const one of weeks.cases) {
     const found = one.days.flatMap((day) => day.workouts.map((workout) => workout.day));
     assert.deepEqual(
-      found.toSorted(),
+      found.sort((a, b) => a - b),
       one.planned.map((workout) => workout.day),
       one.name,
     );

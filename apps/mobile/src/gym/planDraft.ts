@@ -369,21 +369,16 @@ function fittingWeeks(
  * said in minutes never grows to it. */
 function inMetres(program: GymProgram): GymProgram {
   const long = longDayOf(program);
-  const { duration_s, ...run } = long?.run ?? {};
-  if (
-    long === null ||
-    run.kind === undefined ||
-    duration_s === undefined ||
-    program.target?.distance_m === undefined
-  ) {
+  if (long?.run?.duration_s === undefined || program.target?.distance_m === undefined) {
     return program;
   }
+  const { duration_s, ...run } = long.run;
   const paceS = (program.runner ?? DEFAULT_RUNNER).pace_10k_s + 75;
   const distance_m = Math.max(1000, Math.round(duration_s / paceS / 0.5) * 500);
   return {
     ...program,
     sessions: program.sessions.map((one) =>
-      one === long ? { ...one, run: { ...run, kind: "long", distance_m } } : one,
+      one === long ? { ...one, run: { ...run, distance_m } } : one,
     ),
   };
 }

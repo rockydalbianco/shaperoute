@@ -499,7 +499,7 @@ test("a gym workout remade with no weights stays, back to the days and on", asyn
   const pushUps: GymPlanSession = {
     ...GYM,
     name: "Mine",
-    items: [{ exercise: "push_up", kind: "reps", sets: 3, reps: 12 }],
+    items: [{ exercise: "push_up", kind: "bodyweight", sets: 3, reps: 12 }],
   };
   const bodyweight: GymPlanSession = { ...pushUps, day: 3, name: "Body" };
   const squats: GymPlanSession = { ...GYM, day: 5, name: "Legs" };

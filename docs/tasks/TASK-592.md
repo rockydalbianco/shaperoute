@@ -1662,9 +1662,10 @@ vale per uno sport di cui il server non ha il nome.
   codice di prima fallisce. Scelte tecniche decise dall'agente su delega
   dell'utente.
   - **Posizioni vecchie sotto «dal vivo ora»** con la rete muta: conta l'età
-    dell'ultima risposta buona. Oltre 60 secondi le persone vanno via, al
-    giro dopo (quindi al più 90 secondi) e subito quando si torna all'app;
-    `GET /live-map` si taglia a 10 secondi invece di 30.
+    dell'ultima risposta buona. Oltre 75 secondi (60 fino alla seconda
+    rilettura) le persone vanno via, al giro dopo (quindi al più 90 secondi)
+    e subito quando si torna all'app; `GET /live-map` si taglia a 20 secondi
+    invece di 30.
   - **«Avvia la live» di una programmata** non faceva niente con la live
     della mappa già accesa. Ora la live che l'app ha fatto da sola è un
     segnaposto: cede il posto alla prima che la persona chiede, senza
@@ -1710,6 +1711,59 @@ vale per uno sport di cui il server non ha il nome.
     una live propria resta muto (`LiveShareButton.tsx`, ora di 597). Chi ha
     sia la campanella sia «Avvisami» su una programmata può ricevere due
     notifiche in quel primo mezzo minuto.
+
+- 2026-12-26: **seconda rilettura di #2501** (sul delta fino a 414f4232):
+  nessun blocco, nessuno vede più di quanto la persona permette. Quattro
+  ritocchi, scritti **in locale** in 32be5f8e insieme all'unione con main
+  (c1cfc6cd): si carica una volta sola, quando ci sono le due frasi.
+  - **Dopo «Stop sharing» la catena finisce**: una live fatta poi a mano per
+    un amico poteva finire sulla mappa, se la richiesta di quella fermata era
+    ancora aperta. Lo store conta quante volte non c'era più nessuna live
+    (`liveShareOffs`), e la catena va avanti solo se il conto è lo stesso.
+  - **Una programmata che non parte si dice**, se quella di prima va avanti:
+    prima «Condivisione attiva» restava uguale. Vale per tutti, non solo
+    nell'app di prova.
+  - **«Nessuno» anche dal telefono** (`leaveMapNow`, da
+    `LiveMapSetting.tsx`): quella fatta dall'app si ferma subito, senza
+    aspettare il prossimo aggiornamento (un minuto in pausa) né che la mappa
+    venga richiesta. Se la persona l'ha usata esce dal Feed di chi segue.
+  - **Piccole**: l'età si conta da quando la richiesta è partita, anche con
+    l'orologio del telefono spostato indietro; il giro non scavalca una
+    richiesta ancora in viaggio; il gesto di uscita di VoiceOver chiude
+    elenco o scheda, poi la mappa.
+  - **Due frasi da approvare**, e valgono per l'app di tutti dal prossimo
+    aggiornamento: «Così si ferma la live che stai condividendo adesso.» e
+    «La live programmata non è partita. Quella che stai condividendo adesso
+    va avanti.»
+  - 52 errori messi apposta, tutti presi.
+
+- 2026-12-26: **G1-8, proposta: una live finisce anche se manca la rete**
+  (chiesta dal Coordinatore; PR a parte, dopo #2501). Oggi, per ogni live e
+  per tutti: se la rete manca alla fine o su «Smetti», il telefono ci prova
+  per meno di un minuto e poi rinuncia. La live resta «LIVE» nel Feed e nel
+  link fino a 24 ore, ferma all'ultimo punto arrivato.
+  - **Come**: quando una live nasce il telefono ne scrive l'id in un file
+    suo, con l'account; lo toglie quando il server ha sentito la fine. Se
+    non l'ha sentita la rimanda quando l'app si apre, quando torna davanti, e
+    ogni 30 secondi finché è davanti: la fine coi suoi numeri se l'attività è
+    finita, lo stop se era «Smetti» o se l'app si era chiusa a metà. Solo con
+    lo stesso account dentro. Dopo 24 ore la riga va via: la live è scaduta
+    da sola. Sul telefono niente posizioni.
+  - **File nuovi**: `liveShare/liveEnds.ts` (la lista) e
+    `liveShare/useLiveEnds.ts` (quando rimandare), con le loro prove;
+    `account/phoneOwnersLiveEnds.test.ts`.
+  - **File cambiati**: `liveShare/liveSharer.ts` (dice se la fine è stata
+    sentita) e `liveShare/liveShareStore.ts`, con le loro prove;
+    `account/phoneOwners.ts` (un account cancellato porta via la sua riga);
+    `App.tsx` (una riga, il gancio); `docs/UI.md`.
+  - Circa 150 righe più le prove. Solo app: niente server, niente build,
+    nessuna frase nuova. `liveShareStore.ts` lo tocca anche la C2 di 597.
+  - **Non copre** un telefono spento per sempre, né una live nata mentre la
+    risposta del server si perdeva (il telefono non ne sa l'id). Per quelle
+    serve una regola del server, a parte: una live muta da N minuti non si
+    dice più «LIVE» (`planned_lives.SHARE_ON`). N è una scelta di prodotto.
+  - **Una frase che oggi non è vera**: senza rete «Smetti» dice «Nessuno
+    potrà più seguirti». Con la G1-8 lo diventa quando torna la rete.
 
 ## Esito
 

@@ -1,4 +1,8 @@
-import type { Comment, CommentReactionKind } from "@shaperoute/shared-types";
+import type {
+  Comment,
+  CommentReactionKind,
+  CommentsPage,
+} from "@shaperoute/shared-types";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { commentProblem } from "../api/comments";
@@ -11,6 +15,7 @@ import {
   withReactions,
   withReply,
 } from "./commentThreads";
+import { commentsMoved, commentsRead, nextTurn, useCommentsNow } from "./drawingCounts";
 
 /** The comments of one drawing as its card and its sheet show them. */
 export type DrawingComments = {
@@ -69,7 +74,16 @@ const LOADING: Shown = {
   problem: null,
 };
 
-/** The comments of `drawingId`, the oldest first, a page at a time. */
+/** The first page, as the list shows it. */
+function firstPage({ comments, next, total }: CommentsPage): Shown {
+  return { status: "ready", comments, next, total, problem: null };
+}
+
+/**
+ * The comments of `drawingId`, the oldest first, a page at a time. How many
+ * there are is the same in every copy of the drawing on the screen (TASK-679,
+ * `drawingCounts`): one written on its page counts on its card too.
+ */
 export function useDrawingComments(
   drawingId: string,
   /** Asks nothing yet (TASK-355 part B): a card of the Feed knows how many
@@ -77,6 +91,8 @@ export function useDrawingComments(
   wait = false,
 ): DrawingComments {
   const door = useCommentsDoor();
+  // How many there are for every copy; null until one of them asked.
+  const now = useCommentsNow(door, drawingId);
   // The answer for one drawing: another's is not this one's.
   const [answer, setAnswer] = useState<{ asked: string; shown: Shown } | null>(null);
   // «Try again», or a comment gone from another phone, asks once more.
@@ -94,6 +110,7 @@ export function useDrawingComments(
       return;
     }
     let live = true;
+    const at = nextTurn();
     repliesNext.current = new Map();
     void door.pageOf(drawingId, null).then((outcome) => {
       if (!live) {
@@ -103,8 +120,8 @@ export function useDrawingComments(
       if (outcome === null) {
         shown = { ...LOADING, status: "off" };
       } else if (outcome.kind === "ok") {
-        const { comments, next, total } = outcome.value;
-        shown = { status: "ready", comments, next, total, problem: null };
+        shown = firstPage(outcome.value);
+        commentsRead(door, drawingId, shown.total, at);
       } else if (outcome.kind === "api_error" && outcome.code === "http_error") {
         // An API from before comments, or a drawing gone private: nothing to show.
         shown = { ...LOADING, status: "off" };
@@ -119,6 +136,37 @@ export function useDrawingComments(
   }, [door, drawingId, tries, wait]);
 
   const shown = answer !== null && answer.asked === drawingId ? answer.shown : LOADING;
+  // A card that has not read its list yet says how many there are, if known.
+  const status =
+    wait && shown.status === "loading" && now !== null ? "ready" : shown.status;
+
+  // Written or deleted elsewhere, on another copy or before a page of «Feed»
+  // that counts it: the number is right at once, and the list is read again
+  // behind the one that shows, which stays when it does not come.
+  const behind = shown.status === "ready" && now !== null && now !== shown.total;
+  useEffect(() => {
+    if (!behind) {
+      return;
+    }
+    let live = true;
+    const at = nextTurn();
+    void door.pageOf(drawingId, null).then((outcome) => {
+      if (live && outcome !== null && outcome.kind === "ok") {
+        repliesNext.current = new Map();
+        commentsRead(door, drawingId, outcome.value.total, at);
+        setAnswer({ asked: drawingId, shown: firstPage(outcome.value) });
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [behind, door, drawingId, now]);
+
+  // The list that shows, for what a delete takes with it.
+  const list = useRef(shown.comments);
+  useEffect(() => {
+    list.current = shown.comments;
+  }, [shown.comments]);
 
   /** `change` on what is shown, if it is still this drawing's list. */
   const update = useCallback(
@@ -142,6 +190,7 @@ export function useDrawingComments(
       return;
     }
     const asked = drawingId;
+    const at = nextTurn();
     void door.pageOf(asked, next).then((outcome) => {
       if (outcome === null) {
         return;
@@ -151,6 +200,7 @@ export function useDrawingComments(
         return;
       }
       const page = outcome.value;
+      const total = commentsRead(door, asked, page.total, at);
       update(asked, (was) => {
         // One written here meanwhile may come again in the page: once.
         const seen = new Set(was.comments.map((c) => c.id));
@@ -158,7 +208,7 @@ export function useDrawingComments(
           ...was,
           comments: [...was.comments, ...page.comments.filter((c) => !seen.has(c.id))],
           next: page.next,
-          total: page.total,
+          total,
         };
       });
     });
@@ -185,6 +235,7 @@ export function useDrawingComments(
         return "failed";
       }
       const added = outcome.value;
+      commentsMoved(door, asked, 1);
       update(asked, (was) => {
         // A reply goes under its comment, wherever that is in the list.
         const under = withReply(was.comments, added);
@@ -214,15 +265,14 @@ export function useDrawingComments(
           return;
         }
         if (outcome.kind === "ok") {
-          update(asked, (was) => {
-            const { comments, gone } = withoutComment(was.comments, commentId);
-            // Its replies went with it, shown or not.
-            return {
-              ...was,
-              comments,
-              total: Math.max(0, was.total - Math.max(1, gone)),
-            };
-          });
+          // Its replies went with it, shown or not.
+          const gone = Math.max(1, withoutComment(list.current, commentId).gone);
+          commentsMoved(door, asked, -gone);
+          update(asked, (was) => ({
+            ...was,
+            comments: withoutComment(was.comments, commentId).comments,
+            total: Math.max(0, was.total - gone),
+          }));
         } else if (outcome.kind === "api_error" && outcome.code === "http_error") {
           // Already gone, or no longer ours to delete: the list as it is now.
           reload();
@@ -300,9 +350,9 @@ export function useDrawingComments(
   );
 
   return {
-    status: shown.status,
+    status,
     comments: shown.comments,
-    total: shown.total,
+    total: status === "ready" ? (now ?? shown.total) : shown.total,
     more: shown.status === "ready" && shown.next !== null,
     problem: shown.problem,
     sending,

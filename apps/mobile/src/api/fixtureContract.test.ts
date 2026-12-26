@@ -132,6 +132,7 @@ const NOT_READ_BY_THE_APP = new Set([
   "sign-in-providers",
   // The safety check-in has no app screen yet (TASK-597 part C reads them).
   "safety-checkin",
+  "safety-checkin-open",
   "safety-contacts",
   "safety-live-view",
   "safety-requests",

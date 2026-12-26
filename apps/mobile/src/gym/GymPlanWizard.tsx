@@ -4,6 +4,7 @@ import {
   type GymPlanMode,
   type GymPlanRunner,
   type GymPlanSession,
+  type GymPlanTarget,
   type GymProgram,
   MAX_GYM_PROGRAM_ITEMS as MAX_PROGRAM_ITEMS,
 } from "@shaperoute/shared-types";
@@ -97,6 +98,7 @@ import {
 import {
   MAX_TARGET_DAYS,
   sportDays,
+  startingOn,
   targetPlan,
   type TargetPlan,
   type TargetPlanAnswers,
@@ -512,6 +514,12 @@ export function GymPlanWizard({
     }
   }
 
+  /** `made` from the first day chosen; from its own when it cannot start on
+   * that one (any more): the day shown is always the day saved. */
+  function startedOf(made: GymProgram): GymProgram {
+    return startingOn(made, startsOn, todayIso) ?? made;
+  }
+
   /** The Sunday of the `weeks`-th week from the start. */
   function dateIn(weeks: number): string {
     const start = dayOf(startsOn);
@@ -630,15 +638,16 @@ export function GymPlanWizard({
         return;
       case "ready":
         if (program !== null) {
+          // Toward a date, the weeks up to it from the first day chosen.
+          const started = startedOf(program);
           const named = name.trim().slice(0, MAX_NAME);
           setPlanReminder(remind);
           onSave({
             name: named,
-            days: programDays(program),
+            days: programDays(started),
             items: [],
             program: {
-              ...withAdaptOf(withoutRunnerIfNoRuns(program), plan?.program),
-              starts_on: startsOn,
+              ...withAdaptOf(withoutRunnerIfNoRuns(started), plan?.program),
               // A workout always has a name (gym_plans.py).
               sessions: program.sessions.map((session) =>
                 session.name.trim() === ""
@@ -778,7 +787,7 @@ export function GymPlanWizard({
   } else if (step === "weeks" && program !== null) {
     body = weeksPage(program);
   } else if (step === "ready" && program !== null) {
-    body = readyPage(program);
+    body = readyPage(program, startedOf(program));
   }
 
   return (
@@ -1289,7 +1298,9 @@ export function GymPlanWizard({
                 })
               : t("Ready to use. Touch an exercise to change it."),
         )}
-        {aim !== null && hasTarget && <TargetLadder program={current} aim={aim} />}
+        {aim !== null && hasTarget && (
+          <TargetLadder program={startedOf(current)} aim={aim} />
+        )}
         {tabs(current.sessions, shown, setTab)}
         {session.outing !== undefined ? (
           <OutingDayEditor
@@ -1381,9 +1392,36 @@ export function GymPlanWizard({
     );
   }
 
+  /** The heading of the weeks of a plan toward a target: where they lead. */
+  function targetHeading(target: GymPlanTarget, weeks: number) {
+    const climb = target.climb_m !== undefined;
+    const n = String(weeks);
+    return heading(
+      t("Toward {target}", {
+        target: aimText({
+          kind: climb ? "climb" : "distance",
+          metres: target.climb_m ?? target.distance_m ?? 0,
+        }),
+      }),
+      climb
+        ? t(
+            "{n} weeks. The climb grows by a tenth, every 4th lighter, the last day is the trip.",
+            { n },
+          )
+        : t(
+            "{n} weeks. The long one grows by a tenth, every 4th lighter, the last day is the race.",
+            { n },
+          ),
+    );
+  }
+
   function weeksPage(current: GymProgram) {
     const length = current.weeks;
-    const counted = current.mode === "load" || current.mode === "reps";
+    // Toward a target the weeks climb to it: neither how they change nor how
+    // many is a choice (the user's «sì, nascondili» of 2026-12-25, TASK-704).
+    const target = current.target;
+    const counted =
+      target === undefined && (current.mode === "load" || current.mode === "reps");
     // Without the gym: no kg, the reps and seconds grow (TASK-461 A2).
     const gym = hasGym(current);
     const lighterLast =
@@ -1403,7 +1441,9 @@ export function GymPlanWizard({
               });
     return (
       <>
-        {heading(t("How do the weeks change?"), lead)}
+        {target === undefined
+          ? heading(t("How do the weeks change?"), lead)
+          : targetHeading(target, length)}
         <View style={styles.card}>
           <View style={styles.bars}>
             {Array.from({ length }, (_, i) => i + 1).map((number) => (
@@ -1448,7 +1488,7 @@ export function GymPlanWizard({
               : t("Touch a week to change it.")}
           </Text>
         </View>
-        {(gym ? MODES : BODY_MODES).map((one) => {
+        {(target !== undefined ? [] : gym ? MODES : BODY_MODES).map((one) => {
           const on = one.mode === current.mode;
           return (
             <Pressable
@@ -1569,20 +1609,28 @@ export function GymPlanWizard({
     );
   }
 
-  function readyPage(current: GymProgram) {
+  /** `current` as it starts on the day chosen; `made`, on its own: the
+   * days it can start on are worked out from there. */
+  function readyPage(made: GymProgram, current: GymProgram) {
     const mondayLabel = t("Monday {day}", { day: String(monday.getDate()) });
     const startToday = today.getDay() === 1;
-    const choices = startToday
-      ? [{ iso: todayIso, label: t("Today") }]
-      : [
-          {
-            iso: todayIso,
-            label: t("Today, {day}", { day: t(WEEK_DAYS[(today.getDay() + 6) % 7]) }),
-          },
-          { iso: isoDate(monday), label: mondayLabel },
-        ];
-    if (!choices.some((one) => one.iso === startsOn)) {
-      choices.unshift({ iso: startsOn, label: startsOn });
+    const choices = (
+      startToday
+        ? [{ iso: todayIso, label: t("Today") }]
+        : [
+            {
+              iso: todayIso,
+              label: t("Today, {day}", { day: t(WEEK_DAYS[(today.getDay() + 6) % 7]) }),
+            },
+            { iso: isoDate(monday), label: mondayLabel },
+          ]
+    ).filter(
+      // Never a first day the plan cannot get to its date from (TASK-704).
+      (one) => startingOn(made, one.iso, todayIso) !== null,
+    );
+    const starts = current.starts_on;
+    if (!choices.some((one) => one.iso === starts)) {
+      choices.unshift({ iso: starts, label: starts });
     }
     const modeLine =
       current.mode === "load"
@@ -1611,7 +1659,7 @@ export function GymPlanWizard({
         <SectionHeader title={t("It starts").toUpperCase()} />
         <View style={styles.counts}>
           {choices.map((one) => {
-            const on = one.iso === startsOn;
+            const on = one.iso === starts;
             return (
               <Pressable
                 key={one.iso}

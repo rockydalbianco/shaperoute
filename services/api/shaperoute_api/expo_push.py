@@ -26,7 +26,7 @@ import json
 import logging
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
 from shaperoute_api.strava_client import Call, Reply, Send, send_over_network
 
@@ -57,6 +57,11 @@ class Message:
     body: str
     # What the app opens when the notification is touched (push.py).
     data: Mapping[str, str] = field(default_factory=dict)
+    # The buttons under it: a category the app declared to the phone.
+    category: str | None = None
+    # How soon Apple and Google hand it over; None, as Expo does by
+    # itself: at once on iOS, on Android when the phone next wakes.
+    priority: Literal["high"] | None = None
 
 
 @dataclass(frozen=True)
@@ -102,12 +107,17 @@ def _ticket(to: str, item: Any) -> Ticket:
 
 
 def _wire(message: Message) -> dict[str, Any]:
-    return {
+    wire: dict[str, Any] = {
         "to": message.to,
         "body": message.body,
         "data": dict(message.data),
         "sound": "default",
     }
+    if message.category is not None:
+        wire["categoryId"] = message.category
+    if message.priority is not None:
+        wire["priority"] = message.priority
+    return wire
 
 
 @dataclass(frozen=True)

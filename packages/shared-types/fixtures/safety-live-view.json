@@ -34,6 +34,7 @@
     "back_by": "2026-11-09T08:30:00Z",
     "still_since": null,
     "alerted_at": "2026-11-09T08:35:00Z",
-    "ok_at": null
+    "ok_at": null,
+    "ok_by": null
   }
 }

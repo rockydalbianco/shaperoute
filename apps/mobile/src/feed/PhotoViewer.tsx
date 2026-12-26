@@ -21,6 +21,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { useOpenOver } from "../ui/openOver";
 
 /** How far a finger may zoom into the photo (iOS). */
 const MAX_ZOOM = 4;
@@ -80,6 +81,7 @@ export function PhotoViewer({
   share = shareFile,
 }: Props) {
   const insets = useSafeAreaInsets();
+  useOpenOver();
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 

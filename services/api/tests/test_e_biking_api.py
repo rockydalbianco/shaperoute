@@ -37,7 +37,7 @@ from test_drawings import (
 from test_favorites import request as favorite_request
 from test_game_rules import Runner
 from test_gravel_mtb_api import _ride, four_networks
-from test_sport_registry_api import APP_ACTIVITIES
+from test_sport_registry_api import APP_ACTIVITIES, in_the_contract
 
 from shaperoute_api.activities import RunActivity
 from shaperoute_api.activity_graphs import (
@@ -96,7 +96,7 @@ def test_the_e_bike_is_an_activity_of_the_api_10_to_30_km() -> None:
     assert contract["activities"][-1] == E_BIKE
     assert contract["distance_limits_m"][E_BIKE] == [10_000, 30_000]
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
-    assert run_activities["run_activities"] == list(get_args(RunActivity))
+    assert run_activities["run_activities"] == in_the_contract(get_args(RunActivity))
 
 
 def test_the_request_of_shared_types_is_one() -> None:

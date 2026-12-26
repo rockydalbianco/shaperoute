@@ -11,9 +11,9 @@ import {
 
 import { keptList } from "../storage/keptList";
 import { type AccountOutcome, ask } from "./accounts";
-import { worthAgain } from "./drawings";
 import { isGymPlanItem, isGymPlanRun } from "./gymPlans";
 import { isRecord } from "./guards";
+import { notNow } from "./notNow";
 
 /**
  * A gym plan as a post (TASK-485 part B, ADR-0394, docs/API.md «Plan
@@ -111,8 +111,10 @@ export function isMyPlanPost(body: unknown): body is MyPlanPost {
   );
 }
 
-function isNothing(body: unknown): body is null {
-  return body === null || body === undefined || body === "";
+/** The API's 204, and no other: a page of a public Wi-Fi answers 200, and the
+ * post would stay on the API with its deletion forgotten (TASK-705). */
+function isNothing(body: unknown, status: number): body is null {
+  return status === 204 && body === null;
 }
 
 /** PUT /me/plan-posts/{key}: made and published the first time; sent
@@ -297,8 +299,9 @@ export type PlanPostsSent = { sent: boolean; stopped: boolean };
 
 /**
  * Sends the posts of `owner` still waiting, the oldest first, and tells the
- * API of those deleted here. A round stops at the first call that may work
- * later (no network, the API busy): the rest waits for the next.
+ * API of those deleted here. An answer that is not a «no» (notNow.ts) leaves
+ * the post, or its deletion, in the file: the round goes on to the next, or
+ * stops where none would go (no network, the API busy, the session ended).
  */
 export async function sendWaitingPlanPosts(
   url: string,
@@ -314,8 +317,12 @@ export async function sendWaitingPlanPosts(
   for (const one of waiting) {
     if (one.state === "deleted") {
       const gone = await removePlanPost(url, token, one.key, options);
-      if (gone.kind !== "ok" && worthAgain(gone)) {
+      const waits = notNow(gone);
+      if (waits === "all_wait") {
         return { sent, stopped: true };
+      }
+      if (waits === "this_waits") {
+        continue;
       }
       update(owner, one.key, () => null);
       sent = true;
@@ -332,13 +339,12 @@ export async function sendWaitingPlanPosts(
       sent = true;
       continue;
     }
-    // No network, the API busy, or a session ended: it waits.
-    if (
-      worthAgain(post) ||
-      (post.kind === "api_error" &&
-        (post.code === "session_expired" || post.code === "not_signed_in"))
-    ) {
+    const waits = notNow(post);
+    if (waits === "all_wait") {
       return { sent, stopped: true };
+    }
+    if (waits === "this_waits") {
+      continue;
     }
     if (post.kind === "api_error") {
       // Refused (a plan the API will not take, a key of another post): it

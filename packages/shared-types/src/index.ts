@@ -2191,7 +2191,8 @@ export interface DrawingSearchPage extends FeedPage {
  * private message (TASK-319: only the one it was sent to reports it), an
  * item tagged on a photo (TASK-394), an item of gear (TASK-486), or a
  * group (TASK-495: reported of its admin), or a message of a group's chat
- * (TASK-495 part E: only a member who sees it reports it).
+ * (TASK-495 part E: only a member who sees it reports it), or the video of
+ * a live share (TASK-667: by the share's id, only by who may open it).
  */
 export const REPORT_KINDS = [
   "drawing",
@@ -2203,6 +2204,7 @@ export const REPORT_KINDS = [
   "gear",
   "group",
   "group_message",
+  "live_video",
 ] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 

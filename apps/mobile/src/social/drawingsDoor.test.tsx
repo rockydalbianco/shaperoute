@@ -8,7 +8,8 @@ import { answers, apiError } from "../account/testing";
 import type { Account } from "../account/useAccount";
 import { type DrawingChoice, NOT_CHOSEN } from "../api/drawings";
 import { loadDrawingOutbox, sendWaitingDrawings } from "./drawingOutbox";
-import { holdDrawing, useDrawingsOf } from "./drawingsDoor";
+import { keepPhoto } from "./drawingPhotos";
+import { holdDrawing, onDrawingsPublished, useDrawingsOf } from "./drawingsDoor";
 
 // The phone's documents folder, in memory.
 jest.mock("expo-file-system", () => {
@@ -154,6 +155,67 @@ test("a session that ended leaves what waits for the account's next sign-in", as
   });
   expect(sessionEnded).toHaveBeenCalledWith(signedIn.token);
   expect(loadDrawingOutbox()).toEqual([{ owner: OWNER, key: "a", ...ON }]);
+});
+
+describe("«Feed» is told of what others see now (TASK-679)", () => {
+  const SEEN = { status: 200, body: { ...myDrawing, key: "a", public: true } };
+  const HIDDEN = { status: 200, body: { ...myDrawing, key: "a", public: false } };
+  const told = jest.fn();
+  let stop = () => {};
+
+  beforeEach(() => {
+    told.mockReset();
+    stop = onDrawingsPublished(told);
+  });
+  afterEach(() => stop());
+
+  test("a run chosen for others to see, once its photos have gone too", async () => {
+    keepPhoto(OWNER, "a", 1, "AAAA");
+    const fetchFn = answers(SEEN, SEEN);
+    const sent: number[] = [];
+    told.mockImplementation(() => sent.push(fetchFn.mock.calls.length));
+    const { result: door } = await renderHook(() =>
+      useDrawingsOf(URL, account(), doors, options(fetchFn)),
+    );
+    await act(async () => {
+      expect(await door.current.choose("a", ON)).toMatchObject({ kind: "saved" });
+    });
+    expect(sent).toEqual([2]);
+  });
+
+  test("a run hidden from who saw it, and not one its owner always kept", async () => {
+    const fetchFn = answers(HIDDEN, HIDDEN, SEEN, HIDDEN);
+    const { result: door } = await renderHook(() =>
+      useDrawingsOf(URL, account(), doors, options(fetchFn)),
+    );
+    // As its form does: it asks what the choice is, then saves another.
+    await act(async () => {
+      await door.current.choiceOf("a");
+      await door.current.choose("a", OFF);
+    });
+    expect(told).not.toHaveBeenCalled();
+    await act(async () => {
+      await door.current.choiceOf("a");
+      await door.current.choose("a", OFF);
+    });
+    expect(told).toHaveBeenCalledTimes(1);
+  });
+
+  test("not while the choice waits for a network, nor when the API refuses it", async () => {
+    const fetchFn = answers(new Error("offline"), {
+      status: 422,
+      body: apiError("invalid_request"),
+    });
+    const { result: door } = await renderHook(() =>
+      useDrawingsOf(URL, account(), doors, options(fetchFn)),
+    );
+    await act(async () => {
+      await door.current.choose("a", ON);
+      await door.current.choose("a", ON);
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    expect(told).not.toHaveBeenCalled();
+  });
 });
 
 test("the titles of the posts come with the runs others see, and follow what is chosen", async () => {

@@ -131,8 +131,9 @@ data class WatchTrack(
         }
 
         /** At most this many taps: the API's taps in a match
-         * (MATCH_EVENTS_MAX) and the games of a long tennis match. */
-        const val MAX_MATCH_TAPS = 400
+         * (MATCH_EVENTS_MAX) and the points of a long tennis match, each a
+         * tap (part F6). */
+        const val MAX_MATCH_TAPS = 2_000
 
         /** The taps of the file: none when the field is not there. */
         internal fun matchTapsOf(value: Any?): List<MatchTapRecord> {

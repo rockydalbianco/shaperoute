@@ -9,8 +9,6 @@ import {
   View,
 } from "react-native";
 
-import { authHeaders } from "../api/accounts";
-import { keyHeaders } from "../api/apiUrl";
 import { drawingPhotoSource } from "../api/drawings";
 import { t } from "../i18n";
 import { ImportedMark } from "../imports/ImportedMark";
@@ -20,20 +18,13 @@ import { itemsOf } from "../social/composer/postOrder";
 import { useFollowsDoor } from "../social/followsDoor";
 import { OutfitTagLayer } from "../social/outfit/OutfitTagLayer";
 import { ReportMenu } from "../social/ReportMenu";
-import {
-  color,
-  font,
-  fontSize,
-  fontWeight,
-  MIN_TAP_SIZE,
-  radius,
-  space,
-} from "../theme/tokens";
+import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import type { ShownPost } from "./feedPosts";
 import { PhotoViewer } from "./PhotoViewer";
 import { PostActions } from "./PostActions";
+import { AuthorFace } from "./PostAuthor";
 import type { PostReactionsHandle } from "./PostReactions";
 import { drawingHeight } from "./RouteMap";
 import { useDoubleTap } from "./useDoubleTap";
@@ -94,15 +85,6 @@ export function PhotoFeedPost({ post, width, onOpen }: Props) {
         }))
       : [];
   const ago = agoLabel(post.drawing.started_at);
-  // The author's picture, as on a run's card (TASK-355 part B); the initial
-  // without one.
-  const face =
-    author.photo != null && apiUrl !== null && signedIn !== null
-      ? {
-          uri: `${apiUrl}${author.photo}`,
-          headers: { ...keyHeaders(), ...authHeaders(signedIn.token) },
-        }
-      : null;
   function onPaged({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) {
     const shown = Math.round(nativeEvent.contentOffset.x / width);
     setPage(shown);
@@ -124,20 +106,7 @@ export function PhotoFeedPost({ post, width, onOpen }: Props) {
         accessibilityLabel={t("{name}'s profile", { name: author.username })}
         testID="feed-author"
       >
-        <View style={styles.avatar}>
-          {face === null ? (
-            <Text style={styles.initial}>
-              {author.username.charAt(0).toUpperCase()}
-            </Text>
-          ) : (
-            <Image
-              source={face}
-              style={styles.face}
-              accessibilityIgnoresInvertColors
-              testID="feed-author-photo"
-            />
-          )}
-        </View>
+        <AuthorFace author={author} />
         <View style={styles.names}>
           <Text style={styles.user}>{author.username}</Text>
           <Text style={styles.when}>{ago}</Text>
@@ -274,24 +243,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: space.sm,
     right: space.sm,
-  },
-  avatar: {
-    width: MIN_TAP_SIZE - space.sm,
-    height: MIN_TAP_SIZE - space.sm,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
-  },
-  face: {
-    width: MIN_TAP_SIZE - space.sm,
-    height: MIN_TAP_SIZE - space.sm,
-    borderRadius: radius.pill,
-  },
-  initial: {
-    color: color.text,
-    fontSize: fontSize.body,
-    fontWeight: fontWeight.medium,
   },
   names: {
     flex: 1,

@@ -4828,10 +4828,11 @@ la pagina dei contatti.
 |---|---|---|
 | `GET /me/safety-contacts` | i contatti salvati, senza chi ha un blocco di mezzo o è nascosto | `200` `SafetyContacts` |
 | `POST /me/safety-contacts` | `public_id` di una persona **o** `email` | `201` `SafetyContact` nuovo, `200` se c'era già; `404` per chi non si segue e con cui non si scrive, o con un blocco di mezzo; `422` oltre 10, o per un indirizzo che ha chiesto di non ricevere queste email |
-| `DELETE /me/safety-contacts/{id}` | toglie un contatto; un controllo in corso tiene la sua copia | `204`; `404` |
-| `PUT /me/live-shares/{id}/checkin` | `back_by`, `utc_offset_min`, `language`, `contacts` (1–3 id) | `200` `SafetyCheckin` armato (o riarmato); `404` live non sua o contatto ignoto; `429` oltre 10 al minuto per account; `409` dopo un avviso; `410` live finita; `422` per una live senza mappa (piscina, palestra, stretching, yoga) o un'ora non dopo adesso e non entro la fine della live |
+| `DELETE /me/safety-contacts/{id}` | toglie un contatto; un controllo in corso tiene la sua copia, ma chi era già stato avvisato perde subito la live | `204`; `404` |
+| `POST /me/safety-contacts/{id}/invite` | rimanda l'email «ti ha aggiunto», con un link nuovo, a un indirizzo ancora in attesa | `204` partita; `404`; `422` per una persona, chi ha già accettato o un indirizzo fermato; `429` oltre 5 email al giorno per account o 2 per indirizzo; `502` se non è partita: allora non conta né per l'account né per l'indirizzo |
+| `PUT /me/live-shares/{id}/checkin` | `back_by`, `utc_offset_min`, `language`, `contacts` (1–3 id) | `200` `SafetyCheckin` armato (o riarmato); `404` live non sua o contatto ignoto; `429` oltre 10 al minuto per account; `409` dopo un avviso; `410` live finita; `422` per una live senza mappa (piscina, palestra, stretching, yoga) un'ora non dopo adesso e non entro la fine della live, o un indirizzo scelto mentre le email di sicurezza sono spente |
 | `GET /me/live-shares/{id}/checkin` | il controllo | `200` `SafetyCheckin`; `404` |
-| `POST /me/live-shares/{id}/checkin/ok` | «Sto bene»; `extend_min` è «+30 min» | `200` `SafetyCheckin` |
+| `POST /me/live-shares/{id}/checkin/ok` | «Sto bene»; `extend_min` è «+30 min», anche con la domanda già arrivata | `200` `SafetyCheckin` |
 | `DELETE /me/live-shares/{id}/checkin` | «Sono arrivato» | `204` |
 | `GET /live/checkin?t=&after=` | la pagina dei contatti, **senza chiave** (`access.OPEN_PATHS`) | `200` `SafetyLiveView` (`live` come `GET /live`, `alert`); dopo «Sto bene» `live.status: stopped` senza punti e `alert` con `ok_at`; a live finita `live.status: finished` senza punti; token ignoto o scaduto, live fermata o scaduta: `live.status: expired`, `alert: null`; `429` oltre 120 richieste al minuto per token |
 
@@ -4849,11 +4850,19 @@ la pagina dei contatti.
   e hanno la push `safety_alert`; agli indirizzi email scrive la
   parte A2. Ogni pezzo dell'avviso si segna quando è partito davvero: la
   chat (`alert_chat_at`, solo se scritta), la push di ciascuno
-  (`told_at`, solo se Expo ha risposto: `Pusher.deliver`), la lettera
+  (`told_at`, solo se Expo l'ha presa: `Pusher.deliver`), la lettera
   (`alert_mailed_at`); l'avviso intero alla fine (`alert_sent_at`). Un
   giro fermato a metà, o un pezzo non partito, si rimanda 2 minuti dopo
   con un token nuovo, solo per quello che manca, al più 10 volte
-  (`alert_tries`; al decimo fallito, una riga d'errore nel log). Dopo la
+  (`alert_tries`; al decimo fallito, una riga d'errore nel log). Se non
+  resta nessuno da avvisare (l'unico contatto ha smesso, ha bloccato o ha
+  fermato le email, o le email di sicurezza sono state spente) l'avviso
+  non è partito: i tentativi vanno avanti allo stesso modo. Chi torna
+  contatto fra due tentativi riceve la live insieme alla push. La riga
+  nel campanello è una sola (`bell_at`), non una per tentativo: si scrive
+  prima della chat e delle push, con la live bloccata, così «Sto bene» o
+  arriva prima e ferma tutto, o trova a chi dirlo. Una riga non scritta
+  si riprova al giro dopo e non ferma l'avviso. Dopo la
   chat, e di nuovo prima della push di ciascuno e prima della lettera, il
   check-in si rilegge con la live bloccata: se nel frattempo è arrivato
   «Sto bene» o «Sono arrivato», la live si toglie di nuovo a chi l'aveva
@@ -4870,9 +4879,10 @@ la pagina dei contatti.
   2026-12-12): l'avviso non sposta la fine della live (`expires_at`). Per
   il link pubblico, i follower, la mappa Live e chi l'ha avuta in chat la
   live finisce quando sarebbe finita. Il link dei contatti e i contatti
-  MuW avvisati (`told_at`, ancora contatti che hanno accettato) la vedono
+  MuW del controllo (ancora contatti che hanno accettato) la vedono
   fino a 24 ore dall'avviso, anche oltre `expires_at`, finché il link è
-  aperto. Il telefono continua a mandare punti fino ad allora (scelta
+  aperto; anche chi non ha un telefono con le push, che lo sa dalla chat
+  o dal campanello. Il telefono continua a mandare punti fino ad allora (scelta
   dell'utente del 2026-12-22): `POST …/updates` risponde `live` invece di
   `410` e i punti nuovi li vedono solo loro; oltre il massimo dei punti
   vanno via i più vecchi (prima della fine, come sempre, quelli nuovi: il
@@ -4881,9 +4891,23 @@ la pagina dei contatti.
   fino ad allora e li toglie alla fine della finestra o alla chiusura del
   link. A live finita o fermata la finestra non vale più, anche prima del
   giro. Il giro chiude un controllo avvisato quando la live è fermata o
-  finita dal proprietario o dopo le 24 ore, non alla sola scadenza. Una
-  nuova live dello stesso account ferma anche quella tenuta per i
-  contatti.
+  finita dal proprietario o dopo le 24 ore, non alla sola scadenza.
+- **Una nuova live non chiude mai un controllo aperto** (parte A5, scelta
+  dell'utente del 2026-12-23): `POST /me/live-shares` e `POST
+  /me/planned-lives/{id}/start` rispondono `409` con
+  `fixtures/safety-checkin-open.json` (`error.code: "checkin_open"`,
+  `error.share_id`: la live del controllo, anche di un altro telefono
+  dello stesso account) finché ce n'è uno `armed`, `asking` o `alerted`.
+  L'app chiede «Stai bene?»; con il sì manda `DELETE
+  /me/live-shares/{share_id}/checkin` (chi era stato avvisato lo sa) e
+  chiede di nuovo la live. Senza risposta il controllo resta e l'avviso
+  parte come sempre. Il codice è solo di questa risposta, non sta in
+  `ErrorCode`. Una live già scaduta resta «scaduta», mai «fermata»: da
+  fuori non si capisce che c'era un controllo.
+- **Server giù a cavallo della fine della live** (parte A5, accettato): i
+  15 minuti qui sotto contano dalla fine, non dal ritorno del server. Se
+  torna dopo, l'avviso parte lo stesso ma senza posizione: serve un
+  server fermo oltre 15 minuti proprio alla fine delle 24 ore.
 - **15 minuti per l'avviso** (seconda rilettura di #2398, scelta
   dell'utente del 2026-12-23): con il controllo ancora in attesa
   (`armed`, `asking`) la live resta viva 15 minuti dopo `expires_at` solo
@@ -4895,21 +4919,46 @@ la pagina dei contatti.
   scaduta chiude il controllo (`ended`): niente nuova domanda né avviso, e
   i punti tenuti si cancellano subito. Un'attività finita nei 15 minuti
   chiude il controllo senza domanda. «… sta bene» va solo a chi l'avviso
-  ha raggiunto (la push o la chat).
+  ha raggiunto (la push o la riga nel campanello).
 - **Il link dei contatti si chiude** con «Sto bene», con «Sono arrivato»
   dopo un avviso, con la live fermata o finita, o 24 ore dopo l'avviso: la
   finestra dei contatti finisce, e chi aveva avuto la live solo per
-  l'avviso (`recipient_added`) la perde.
-- **«Sto bene»**: dopo la domanda, `late` dà 30 minuti da adesso e `still`
-  riparte a contare da adesso; prima, `extend_min` sposta l'ora; dopo
-  l'avviso, `ok` e ai contatti la push `safety_ok`. «Sono arrivato» dopo
-  un avviso dice prima ai contatti che va tutto bene.
+  l'avviso (`recipient_added`) la perde. Una persona tolta dai contatti, o
+  che smette di esserlo, la perde subito (non se gliel'aveva mandata chi è
+  uscito). Il link nell'email è uno per tutti gli indirizzi: per un
+  indirizzo tolto vale fino alla chiusura qui sopra, al più 24 ore.
+- **«Sto bene»**: prima dell'avviso, con la domanda arrivata o no,
+  `extend_min` sposta l'ora e la quiete riparte a contare da adesso; se
+  l'ora così ottenuta è già passata diventa 30 minuti da adesso (mai
+  oltre la fine della live): chi ha appena risposto non riceve subito
+  un'altra domanda. Dopo l'avviso, `ok` e ai contatti la push
+  `safety_ok`. «Sono arrivato» dopo un avviso dice prima ai contatti che
+  va tutto bene. La riga nel campanello si scrive insieme alla risposta,
+  mai in memoria: un riavvio non la perde, e la legge anche chi non ha le
+  push. La push parte subito; se non parte per chi aveva
+  ricevuto quella dell'avviso, la riprova il giro, come la lettera
+  (`ok_told_at` per ciascuno: riparte solo per chi manca).
+- **Partito vuol dire arrivato a un telefono** (parte A5):
+  `Pusher.deliver` risponde sì solo se Expo ha preso la push per almeno un
+  telefono. Un contatto con le notifiche spente o senza telefono resta da
+  avvisare: si riprova come ogni pezzo non partito, e il proprietario lo
+  legge in `contacts[].told` del controllo (`false` finché non è partita
+  la sua push o la sua lettera). Un contatto che non lo è più ha lì
+  `state: "left"`. Se la ricevuta di Expo (dopo 15 minuti) dà un
+  errore, qualunque sia, per tutti i telefoni a cui era partita, `told`
+  torna `false` e i tentativi rimasti vanno avanti (il telefono si
+  cancella solo con `DeviceNotRegistered`). Le ricevute si aspettano in memoria: un riavvio del
+  server in quei minuti le perde.
 - **Le push** (`safety_check`, `safety_alert`, `safety_ok`) aprono la live
-  (`data.share_id`); non stanno nel campanello. Le ore dei testi sono
+  (`data.share_id`). `safety_check` porta anche `categoryId:
+  "safety_check"`: i pulsanti che l'app dichiara al telefono.
+  `safety_check` e `safety_alert`, e solo loro, hanno `priority: "high"`:
+  senza, su Android una push può aspettare che il telefono si svegli da
+  solo. Le ore dei testi sono
   quelle del telefono di chi è uscito (`utc_offset_min`).
 - **La pagina dei contatti** mostra quello che mostra `GET /live` e il
   perché (`username` di chi è uscito, `reason`, `back_by`, `still_since`,
-  `alerted_at`, `ok_at`): mai un contatto, un indirizzo o una posizione
+  `alerted_at`, `ok_at`, `ok_by`: `ok` o `arrived`): mai un contatto, un indirizzo o una posizione
   in più; dopo «Sto bene» o a live finita, nessuna posizione. Stesse intestazioni di `GET /live` (solo `getmuw.app` la legge).
 - **Le email** (parte A2, `safety_email.py`), ai contatti scritti a
   mano, nella lingua dell'app di chi è uscito:
@@ -4989,9 +5038,17 @@ la pagina dei contatti.
     di fare da contatto di sicurezza», anche nel campanello) e risponde
     con `GET /me/safety-requests` (`SafetyRequests`) e `POST
     /me/safety-requests/{id}/accept` o `…/decline` (`204`; la stessa
-    risposta due volte è la stessa, l'altra dopo `404`). Chi rifiuta
-    sparisce dalla lista di chi l'ha chiesto, che non ne riceve notizia;
-    aggiungerla di nuovo non chiede più niente;
+    risposta due volte è la stessa; accettare dopo un no `404`). Chi
+    rifiuta resta «in attesa» per chi l'ha chiesto, che non ne riceve
+    notizia (nemmeno nella copia dei dati, neanche dall'ordine delle
+    righe: `data_copy.ORDERED`); tolta e aggiunta di nuovo,
+    non le si chiede più niente;
+  - chi ha accettato può smettere (parte A5, scelta dell'utente del
+    2026-12-25): `accepted` di `GET /me/safety-requests` dice di chi è
+    contatto, `…/decline` lo toglie. Nessuna push: chi è uscito lo vede
+    nella lista con `state: "left"` e non può sceglierlo (`422`); può
+    chiederglielo di nuovo una volta, aggiungendolo (la richiesta suona
+    anche lo stesso giorno);
   - un indirizzo accetta dal link «Accetto» dell'email «ti ha aggiunto»:
     `GET`/`POST /safety-email/accept?t=&l=`, **senza chiave**
     (`access.OPEN_PATHS`). `t` è l'id del contatto e l'ora del link con un
@@ -5164,6 +5221,70 @@ in `planned_lives.py`, montato da `install_live_shares`; tipi in
   di nuovo; nessun giro periodico, nessuna migrazione. Le regole di
   `push.py` valgono come per le altre (push accese, token). Test in
   `test_planned_lives.py`.
+
+#### Il video di una live (TASK-667 parte B1, ADR-0486)
+
+Chi fa una live può aggiungerle un video dal vivo che sta **su YouTube o
+su Twitch**: MuW non riceve, non distribuisce e non conserva video, tiene
+solo dove si trova. Tipi in `shared-types/src/liveShare.ts`
+(`LiveShareVideo`, `LiveVideoRequest`, `LiveVideoState`, e `video` in
+`LiveView`), esempi in `fixtures/live-video-request.json`,
+`live-video-state.json`, `live-view-video.json` e i casi dei link in
+`live-video-links.json`; il codice in `live_videos.py` e
+`live_video_link.py`; la tabella `live_share_videos` (migrazione 0139).
+Nell'app tutto è dietro `LIVE_VIDEO_ON`, spento.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /me/live-shares/{id}/video` | il video che la propria live porta adesso, e se l'account ha già detto di avere 18 anni | `200` `LiveVideoState` (`video` o `null`, `adult_confirmed`); `404` se non è sua |
+| `PUT /me/live-shares/{id}/video` | `url` (il link incollato) e, facoltativo, `adult` («ho almeno 18 anni», detto adesso); un secondo `PUT` cambia il video | `200` `LiveVideoState`; `404` se non è sua; `410` se è finita, fermata o scaduta; `422` per un link non ammesso o senza la conferma; `429` oltre 20 al minuto per account |
+| `DELETE /me/live-shares/{id}/video` | toglie il video; la live continua | `204`, anche la seconda volta e a live finita; `404` se non è sua |
+
+- **Il link non si tiene.** Il server lo legge con le stesse regole
+  dell'app (`live_video_link.py` come `liveVideoLink.ts`: solo gli host di
+  YouTube e di Twitch, niente porta né credenziali, al più 500 caratteri)
+  e tiene **piattaforma e id**: l'id di 11 caratteri del video di YouTube,
+  il nome del canale di Twitch in minuscolo. L'indirizzo da aprire si
+  ricostruisce sempre dall'id, così nessuno viene mai mandato a un
+  indirizzo scelto da un altro. Tutto il resto è `422` «Use a YouTube or
+  Twitch link.», compresi `/embed/live_stream` (la diretta di un canale) e
+  `/embed/videoseries` (una playlist) di YouTube, che hanno la lunghezza di
+  un id ma non sono un video. I casi di `live-video-links.json` li leggono le prove
+  del server e quelle dell'app: i due lettori danno la stessa risposta su
+  ognuno.
+- **«I am 18 or older»** (scelta 10 dell'utente): senza, `422` «To add a
+  video, confirm that you are 18 or older.». È **la stessa conferma della
+  mappa Live** (`live_map_prefs.adult_confirmed_at`): detta una volta vale
+  per tutte e due, e resta la data della prima volta. Dirla qui **non
+  cambia chi vede l'account sulla mappa**: chi non ha mai scelto resta
+  `nobody` (la riga nuova nasce così), chi ha scelto resta com'è, e
+  nessuna live finisce sulla mappa. Un link rifiutato non registra la
+  conferma.
+- **Chi lo riceve** (scelta 2): chi può già aprire la live nell'app. `GET
+  /live-shares/{id}` porta `video`: `{platform, id, mine}` o `null`;
+  `platform` è `youtube` o `twitch`, `mine` vale per chi ha la live.
+  **`GET /live?t=`** (la pagina del sito) e la vista dei contatti di
+  sicurezza hanno il campo sempre `null`: il video sulla pagina è la parte
+  D. **`GET /live-map` non lo porta mai**: a uno sconosciuto della mappa
+  non arriva nemmeno l'id della live. Da `stopped` o `expired` non c'è
+  più; nell'ora dopo `finished` sì, e non se ne aggiunge uno nuovo.
+- **Segnalato** (`POST /reports` con `kind: "live_video"` e l'id della
+  live, sotto in «Block and report»): solo da chi può aprire la live.
+  «Hide» dell'email lo nasconde a tutti tranne a chi ha la live
+  (`live_share_videos.hidden_at`); la live resta. Quello che è nascosto
+  resta nascosto se chi ha la live cambia il video, e anche se lo toglie e
+  ne aggiunge un altro: togliere il video svuota la riga e la lascia lì,
+  così vale anche un «Hide» premuto dopo che il video è stato tolto. Lo
+  rimostra solo «Undo». Il video cambia sotto lo stesso id: chi aveva
+  segnalato quello di prima e segnala di nuovo fa una segnalazione
+  **nuova**, con la sua email (la riga in `reports` resta una).
+- **Quanto resta**: la riga va via con la live (un giorno dopo la fine) e
+  con l'account. Nella copia dei propri dati c'è il video delle proprie
+  live, non quello delle live degli altri. Il log non scrive il link né
+  l'id del video.
+- **Un'app o una pagina di prima** ignorano il campo `video`; un server di
+  prima non ha i tre endpoint (`404`). Il server esce prima dell'app.
+- Test in `test_live_videos.py` e `test_live_video_link.py`.
 
 ### Run stats (TASK-410 parte C, ADR-0340)
 
@@ -6021,7 +6142,10 @@ Tipi in `shared-types` (`ReportRequest`, `ReportKind`, `REPORT_KINDS`,
   `404` «Nothing to report with this id.»; se stessi, il proprio disegno o
   il proprio commento: `422` «You cannot report yourself or what you
   wrote.»; un `kind` o un `reason` fuori elenco: `422`. Si può segnalare
-  anche chi si è già bloccato.
+  anche chi si è già bloccato. `live_video` (TASK-667 parte B1, «Il video
+  di una live» sopra) è il video che una live porta: `id` è l'id della
+  live, e lo segnala solo chi può aprirla (`404` agli altri, e per una
+  live senza video).
 - **Nessun endpoint legge le segnalazioni**: restano nella tabella
   `reports` per chi gestisce l'app (ADR-0228: niente pannello e niente
   endpoint `/admin` per ora). Una segnalazione **nuova** arriva anche per
@@ -6086,7 +6210,13 @@ foto non sono nell'email: restano sul post.
     TASK-394) sparisce dalla sua foto per gli altri, e `open` e `shop`
     rispondono `404`; il post resta. L'email ha tipo, marca, modello, il
     link intero e il suo dominio, da mettere in `outfit_blocked_domains`
-    se va fermato per tutti.
+    se va fermato per tutti;
+  - un **video di una live** nascosto (`live_share_videos.hidden_at`,
+    TASK-667 parte B1) sparisce dalla live per gli altri: `GET
+    /live-shares/{id}` ha `video: null`; la live resta, e chi l'ha vede
+    ancora il suo video. L'email ha l'indirizzo del video sulla sua
+    piattaforma, ricostruito dall'id, la piattaforma e l'attività della
+    live; il video non è di MuW, quindi «Hide» lo toglie solo dalla live.
   Nessuno viene avvisato.
 
 ### Messages (TASK-319, ADR-0279)

@@ -94,14 +94,17 @@ def test_the_app_of_today_reads_everything() -> None:
     # indoors of basketball, tennis or padel (TASK-552 part D1b) since
     # part K, which switches the court matches on and says `indoor_court`.
     # A pilates session (TASK-676) since part B, with the contract.
-    # A «Prevention» routine posted (TASK-634 part C) only from part D on,
-    # as the recipes.
+    # A run, a walk or a ride indoors (TASK-672 part S2) only from part A2
+    # on: the server goes out first, as for the recipes. A «Prevention»
+    # routine posted (TASK-634 part C) only from part D on, the same way.
     assert reads == replace(
         EVERYTHING,
         recipes=False,
         sail_routes=False,
+        indoor_run=False,
         prevention=False,
     )
+    assert not reads.indoor_run and reads_from(["indoor_run"]).indoor_run
     assert reads.indoor_court
     assert reads.indoor
     assert reads.routines
@@ -153,7 +156,13 @@ def test_shows_asks_the_activity_and_the_track() -> None:
     assert not walks.shows("skiing")
     assert not walks.shows("walking", tracked=False)
     assert not walks.shows(None)
-    assert reads_from(["walking,trackless"]).shows("walking", tracked=False)
+    # A walk without a track is indoors (TASK-672 part S2): `trackless`
+    # alone does not show it, as a swim in a pool needs `pool`.
+    assert not reads_from(["walking,trackless"]).shows("walking", tracked=False)
+    indoors = reads_from(["walking,trackless,indoor_run"])
+    assert indoors.shows("walking", tracked=False)
+    assert indoors.shows("running", tracked=False)
+    assert reads_from(["gym,trackless"]).shows("gym", tracked=False)
     assert not OLD_APP.shows("swimming")
 
 
@@ -167,7 +176,14 @@ def test_the_sql_of_an_app_of_before() -> None:
 
 
 def test_the_sql_of_an_app_that_reads_what_has_no_track() -> None:
+    # A run, a walk or a ride without a track is indoors (TASK-672 part
+    # S2): it needs `indoor_run` too, or the app would show an empty line.
     assert reads_from(["walking,trackless"]).sql("r.activity", TRACKED) == (
+        "(r.activity IN ('running', 'cycling', 'paddling', 'walking')"
+        " AND (r.activity NOT IN ('running', 'walking', 'cycling')"
+        " OR r.track IS NOT NULL))"
+    )
+    assert reads_from(["walking,trackless,indoor_run"]).sql("r.activity", TRACKED) == (
         "(r.activity IN ('running', 'cycling', 'paddling', 'walking'))"
     )
 
@@ -178,12 +194,13 @@ def test_a_swim_in_a_pool_needs_pool_too() -> None:
     gym_app = reads_from(["swimming,gym,trackless"])
     assert gym_app.sql("r.activity", TRACKED) == (
         "(r.activity IN ('running', 'cycling', 'paddling', 'swimming', 'gym')"
-        " AND (r.activity <> 'swimming' OR r.track IS NOT NULL))"
+        " AND (r.activity NOT IN ('swimming', 'running', 'cycling')"
+        " OR r.track IS NOT NULL))"
     )
     assert gym_app.shows("swimming")
     assert gym_app.shows("gym", tracked=False)
     assert not gym_app.shows("swimming", tracked=False)
-    pool_app = reads_from(["swimming,trackless,pool"])
+    pool_app = reads_from(["swimming,trackless,pool,indoor_run"])
     assert pool_app.pool
     assert pool_app.shows("swimming", tracked=False)
     assert pool_app.sql("r.activity", TRACKED) == (

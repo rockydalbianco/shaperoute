@@ -33,6 +33,8 @@ import { FlightNoteRow } from "./FlightNoteRow";
 import { FLIGHT_NOTE_ON } from "./flightNotesSwitch";
 import { FLIGHT_ICONS } from "./flightIcons";
 import { flightParts, flightSplit, type FlightSide } from "./flightParts";
+import { FlightRecordLines } from "./FlightRecordLines";
+import { FLIGHT_RECORDS_ON } from "./flightRecordsOn";
 import { airTopSpeedMps, flightKcal } from "./flightSplit";
 import { LANDING_SPOT_ON } from "./landingSpotSwitch";
 import { phaseMarksOf } from "./phaseMarks";
@@ -47,6 +49,9 @@ import { phaseMarksOf } from "./phaseMarks";
  * time and a line for each kind, «On foot» with its time, distance and
  * metres climbed, «In the air» with its time, distance and highest point;
  * the calories counted part by part. A flight alone shows as before.
+ *
+ * Under the distance, the pilot's own records the flight just beat
+ * (TASK-665, behind FLIGHT_RECORDS_ON): «Your highest flight 2840 m».
  *
  * Over «Export IGC» and «Export GPX», «Flight analysis» (TASK-479 part
  * F3b) opens the page of the flight's charts, score and thermals.
@@ -154,6 +159,15 @@ export function FlightFinishCard({ run, activity, onResume, onDone }: Props) {
           testID="flight-hero"
         />
       </Cascade>
+      {FLIGHT_RECORDS_ON && (
+        <FlightRecordLines
+          track={track}
+          highestM={highest}
+          topMps={flightTop}
+          units={numbers.units}
+          colour={colour}
+        />
+      )}
       {split !== null && (
         <Cascade index={1}>
           <View style={styles.split} testID="flight-split">

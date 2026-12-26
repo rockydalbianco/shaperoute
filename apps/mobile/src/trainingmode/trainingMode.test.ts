@@ -408,14 +408,14 @@ describe("the football and five-a-side mode (TASK-552 part B4b)", () => {
     expect(barPagesOf("futsal")).toBe(MATCHES_PAGES);
   });
 
-  it("on, takes the five field sports, not golf", () => {
+  it("on, takes the field sports, golf too since part C8", () => {
     expect(isMatchesMode("football", true)).toBe(true);
     expect(modeOf("football", true)).toBe("matches");
     expect(modeOf("futsal", true)).toBe("matches");
     expect(modeOf("basketball", true)).toBe("matches");
     expect(modeOf("tennis", true)).toBe("matches");
     expect(modeOf("padel", true)).toBe("matches");
-    expect(modeOf("golf", true)).toBe("app");
+    expect(modeOf("golf", true)).toBe("matches");
     expect(modeOf("paragliding", true)).toBe("flight");
     expect(modeOf("run", true)).toBe("app");
   });

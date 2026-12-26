@@ -25,7 +25,10 @@ const WITHOUT_COURT = reads.this_app.replace(/,indoor_court$/, "");
 
 test("off: the header is the one of before, without `indoor_court`", () => {
   expect(said()).not.toContain("indoor_court");
-  expect(readsHeaders()).toEqual({ "X-MuW-Reads": `${WITHOUT_COURT},photo_urls` });
+  // Golf has its own switch, on since part C8.
+  expect(readsHeaders()).toEqual({
+    "X-MuW-Reads": `${WITHOUT_COURT},photo_urls,golf_badges`,
+  });
 });
 
 test("on: `indoor_court` is said after everything of before, a kind the API knows", () => {
@@ -37,6 +40,6 @@ test("on: `indoor_court` is said after everything of before, a kind the API know
   expect(READS).not.toContain("indoor_court");
   // As the app of reads.json says it, since part K.
   expect(readsHeaders()).toEqual({
-    "X-MuW-Reads": `${reads.this_app},photo_urls,court_badges,court_heat`,
+    "X-MuW-Reads": `${reads.this_app},photo_urls,court_badges,golf_badges,court_heat`,
   });
 });

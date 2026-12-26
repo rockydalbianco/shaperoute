@@ -209,7 +209,7 @@ export const ALL_SPORTS: readonly SportOption[] = [
   // Football, five-a-side, basketball, tennis and padel are on since part
   // K, with MATCHES_ON and COURT_MATCHES_ON: the user's «Accendi senza il
   // golf» (2026-12-17) changed «the six together». Golf goes with
-  // GOLF_ON: on in the testers' preview alone (part C7), «Soon» elsewhere.
+  // GOLF_ON, on for all since part C8.
   fromProfile("football", true),
   fromProfile("futsal", true),
   fromProfile("basketball", true),

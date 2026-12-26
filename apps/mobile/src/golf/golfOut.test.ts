@@ -31,7 +31,8 @@ const answers = (...given: Parameters<typeof answered>): jest.Mock =>
 // The round of a run just saved (TASK-552 part C3): kept on the phone, sent
 // once the API has the run, as a court match (match/courtOut.ts); it waits
 // for an API that has no rounds yet, without asking in a loop and without
-// growing for ever. All of it behind a switch that is off.
+// growing for ever. All of it behind a switch, on since
+// part C8.
 
 jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
 
@@ -68,24 +69,21 @@ function underWay() {
 const track = [{ time_ms: NOW }, { time_ms: NOW + 200 * MIN }];
 const at = NOW + 201 * MIN;
 
-test("the switch is off", () => {
-  expect(GOLF_ON).toBe(false);
+test("the switch is on", () => {
+  expect(GOLF_ON).toBe(true);
   expect(GOLF_OUTBOX_FILE).toBe("golf-round-outbox.json");
 });
 
 test("off, nothing is kept at «Save» and nothing is sent", async () => {
   const round = underWay();
   saveGolfRound(round);
-  // As activitiesDoor.ts calls them: without the last argument.
-  expect(keepGolfRoundOfRun(OWNER, "a", "golf", track, at)).toBe(false);
+  expect(keepGolfRoundOfRun(OWNER, "a", "golf", track, at, false)).toBe(false);
   expect(loadGolfOutbox()).toEqual([]);
   expect(loadGolfRound()).toEqual(round);
   expect(rememberedPars(OWNER, COURSE)).toEqual({});
   keepGolfRoundFor(OWNER, "a", body, NOW);
   const fetchFn = answers();
-  expect(await sendWaitingGolfRounds(API, "token", OWNER, { fetchFn }, NOW)).toBe(
-    "done",
-  );
+  expect(await send(fetchFn, NOW, false)).toBe("done");
   expect(fetchFn).not.toHaveBeenCalled();
   expect(keys()).toEqual(["7:a"]);
 });

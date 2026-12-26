@@ -70,8 +70,13 @@ apps/mobile/src/about/content/*.ts, about/*.test.ts*
 apps/mobile/src/i18n/{it,es,fr,de}.ts
 apps/mobile/app.json, apps/mobile/locales/*.json
 site/privacy/**, site/tests/privacy.test.mjs
+apps/mobile/src/contest/themedContest.test.tsx            (solo la data, sotto)
 docs/{STATUS,DECISIONS,INDEX,IMPORTAZIONI,UI}.md, docs/tasks/TASK-402.md
 ```
+
+`themedContest.test.tsx` era rosso anche su `main`: leggeva l'orologio vero e
+il concorso delle fixture è finito il 15 novembre 2026. Ora la data è fissa;
+senza, nessuna PR può essere verde.
 
 ## Fuori scope
 

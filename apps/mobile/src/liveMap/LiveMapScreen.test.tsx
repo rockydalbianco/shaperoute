@@ -77,7 +77,12 @@ afterEach(() => {
 
 /** The page alone; `whole`, as the app opens it. */
 async function show(fetchFn: jest.Mock, messages = true, whole = false) {
-  const taps = { close: jest.fn(), profile: jest.fn(), message: jest.fn() };
+  const taps = {
+    close: jest.fn(),
+    profile: jest.fn(),
+    message: jest.fn(),
+    ended: jest.fn(),
+  };
   const Shown = whole ? LiveMapScreen : LiveMapPage;
   await render(
     <SafeAreaProvider initialMetrics={initialMetrics}>
@@ -86,7 +91,7 @@ async function show(fetchFn: jest.Mock, messages = true, whole = false) {
         token={SESSION.token}
         account={{
           state: { status: "signedIn", session: SESSION },
-          sessionEnded: () => {},
+          sessionEnded: taps.ended,
         }}
         onClose={taps.close}
         onProfile={taps.profile}
@@ -162,6 +167,16 @@ test("the box the map shows is asked, its people go to the map, the capsule coun
   expect(last).toContain(`"id":"${GRACE.person.public_id}"`);
   // The place of who one does not follow goes as the server sent it.
   expect(last).toContain(`[${GRACE.lon},${GRACE.lat}]`);
+});
+
+test("a session that ended is the account's to know, not «No connection»", async () => {
+  const error = { code: "session_expired", message: "…" };
+  const fetchFn = answers({ status: 401, body: { error } });
+  const taps = await show(fetchFn);
+  await tellMap({ type: "ready" });
+  await tellMap({ type: "box", ...BOX });
+  expect(taps.ended.mock.calls).toEqual([[SESSION.token]]);
+  expect(screen.queryByText(/No connection/)).toBeNull();
 });
 
 test("an empty box says that nobody is out", async () => {

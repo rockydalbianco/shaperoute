@@ -4,14 +4,38 @@ import page from "@shaperoute/shared-types/fixtures/lives-page.json";
 import type { LiveItem, LivesPage } from "@shaperoute/shared-types";
 import { Alert, type AlertButton } from "react-native";
 
+import type { RunPhase } from "../navigation/runControl";
 import type { LiveApiOptions } from "./liveShareApi";
-import { liveShareStatus, resetLiveShare, startLiveShare } from "./liveShareStore";
-import { askToStart, plannedNow, startOwnPlanned } from "./usePlannedStart";
+import {
+  finishLiveShare,
+  liveShareStatus,
+  resetLiveShare,
+  startLiveShare,
+  TICK_MS,
+} from "./liveShareStore";
+import {
+  askToStart,
+  plannedNow,
+  QUESTION_MS,
+  startOwnPlanned,
+} from "./usePlannedStart";
+
+// A run is on, unless the test says that it is over.
+let mockPhase: RunPhase = "running";
+jest.mock("../navigation/runControl", () => ({
+  runControl: () => ({ phase: mockPhase }),
+  subscribeRunControl: () => () => {},
+}));
 
 const [, planned] = (page as LivesPage).lives as LiveItem[];
 
+beforeEach(() => {
+  mockPhase = "running";
+});
+
 afterEach(() => {
   resetLiveShare();
+  jest.useRealTimers();
   jest.restoreAllMocks();
 });
 
@@ -38,14 +62,20 @@ test("«Start live “…”?» says who can follow, and a no starts nothing", (
 });
 
 /** A server that makes every live but the planned ones once `down`, with the
- * id of what made it; and who asks it. */
+ * id of what made it; and who asks it. `silent`: it starts the planned ones,
+ * and the answer is lost; `over`, whether the one before is over then. */
 function server() {
   const started: string[] = [];
-  const net = { down: false };
+  const net = { down: false, silent: false, over: false };
   const fetchFn = jest.fn(async (url: string) => {
     const [, id = "by-hand"] = /planned-lives\/([^/]+)\/start$/.exec(url) ?? [];
     if (url.endsWith("/updates")) {
-      return Response.json({ id: "any", status: "live", expires_at: "" });
+      return net.over
+        ? Response.json(null, { status: 410 })
+        : Response.json({ id: "any", status: "live", expires_at: "" });
+    }
+    if (net.silent && id !== "by-hand") {
+      throw new Error("Network request failed");
     }
     if (net.down && id !== "by-hand") {
       return Response.json(null, { status: 429 });
@@ -61,6 +91,16 @@ function server() {
   };
   return { api, started, net };
 }
+
+type Asked = jest.SpiedFunction<typeof Alert.alert>;
+
+/** The last question answered: «Not this time», or «Start live». */
+function answer(alert: Asked, choice: 0 | 1): void {
+  const asked = alert.mock.calls.filter(([, , buttons]) => buttons !== undefined);
+  (asked.at(-1)?.[2] as AlertButton[])[choice].onPress?.();
+}
+const no = (alert: Asked) => answer(alert, 0);
+const yes = (alert: Asked) => answer(alert, 1);
 
 /** What is under way gets as far as it can without anybody. */
 const turn = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -97,6 +137,8 @@ test("over one's own live it asks: a yes puts the planned one in its place", asy
   void startOwnPlanned(api, other);
   await turn();
   expect(alert).toHaveBeenCalledTimes(2);
+  no(alert);
+  await turn();
   expect(started).toHaveLength(2);
 });
 
@@ -155,4 +197,113 @@ test("a planned live that did not start is said when another goes on, and only t
   expect(said()).toEqual([DID_NOT, 'Start live "Milano Marathon"?', DID_NOT]);
   expect(liveShareStatus()).toMatchObject({ kind: "sharing", id: "share-by-hand" });
   expect(started).toEqual(["by-hand", "by-hand"]);
+});
+
+test("a yes after the end, said on the watch with the question still here: nothing starts", async () => {
+  const { api, started } = server();
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  // The question over a live that is on.
+  await byHand(api);
+  const answered = startOwnPlanned(api, planned);
+  await turn();
+  finishLiveShare();
+  mockPhase = "idle";
+  await turn();
+  yes(alert);
+  expect(await answered).toEqual({ kind: "failed" });
+  // The question of the end of a countdown.
+  let later: Promise<unknown> = Promise.resolve();
+  askToStart(planned, () => {
+    later = startOwnPlanned(api, planned);
+  });
+  yes(alert);
+  expect(await later).toEqual({ kind: "failed" });
+  expect(started).toEqual(["by-hand"]);
+  // And nobody is told that something goes on.
+  expect(alert).toHaveBeenCalledTimes(2);
+});
+
+test("over while it was asked for: nobody is told that the one before goes on", async () => {
+  const { api, net } = server();
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  await byHand(api);
+  const answered = startOwnPlanned(api, planned);
+  await turn();
+  net.down = true;
+  yes(alert);
+  mockPhase = "idle";
+  expect(await answered).toEqual({ kind: "failed" });
+  await turn();
+  expect(alert).toHaveBeenCalledTimes(1);
+});
+
+test("one question at a time", async () => {
+  const { api, started } = server();
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  await byHand(api);
+  // Two quick taps, before the first question is on the screen.
+  const taps = [startOwnPlanned(api, planned), startOwnPlanned(api, planned)];
+  expect(await taps[1]).toEqual({ kind: "busy" });
+  expect(alert).toHaveBeenCalledTimes(1);
+  yes(alert);
+  expect(await taps[0]).toEqual({ kind: "started_without_link" });
+  expect(started).toEqual(["by-hand", planned.planned_live_id]);
+  // Answered, the next one is put at once; and one that went away without an
+  // answer is put again a little later.
+  void startOwnPlanned(api, other);
+  await turn();
+  expect(alert).toHaveBeenCalledTimes(2);
+  const later = Date.now() + QUESTION_MS;
+  jest.spyOn(Date, "now").mockReturnValue(later);
+  const next = startOwnPlanned(api, other);
+  await turn();
+  expect(alert).toHaveBeenCalledTimes(3);
+  no(alert);
+  expect(await next).toEqual({ kind: "busy" });
+});
+
+test("a yes to a planned live that is on by then starts nothing, and says nothing", async () => {
+  const { api, started } = server();
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  await byHand(api);
+  const first = startOwnPlanned(api, planned);
+  await turn();
+  const question = alert.mock.lastCall?.[2] as AlertButton[];
+  // Put again later, and that one had the yes.
+  const later = Date.now() + QUESTION_MS;
+  jest.spyOn(Date, "now").mockReturnValue(later);
+  const second = startOwnPlanned(api, planned);
+  await turn();
+  yes(alert);
+  expect(await second).toEqual({ kind: "started_without_link" });
+  question[1].onPress?.();
+  expect(await first).toEqual({ kind: "busy" });
+  await turn();
+  expect(started).toEqual(["by-hand", planned.planned_live_id]);
+  expect(alert).toHaveBeenCalledTimes(2);
+});
+
+test("the answer lost: that the one before goes on is said once the server has said so", async () => {
+  const DID_NOT = "The planned live didn't start. The one you're sharing now goes on.";
+  for (const over of [false, true]) {
+    jest.useFakeTimers();
+    const { api, net } = server();
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    await byHand(api);
+    await jest.advanceTimersByTimeAsync(0);
+    const answered = startOwnPlanned(api, planned);
+    await jest.advanceTimersByTimeAsync(0);
+    Object.assign(net, { silent: true, over });
+    yes(alert);
+    expect(await answered).toEqual({ kind: "failed", lost: true });
+    await jest.advanceTimersByTimeAsync(TICK_MS);
+    expect(alert).toHaveBeenCalledTimes(1);
+    // Its next update.
+    await jest.advanceTimersByTimeAsync(2 * TICK_MS);
+    expect(alert.mock.calls.slice(1)).toEqual(over ? [] : [[DID_NOT]]);
+    expect(liveShareStatus().kind).toBe(over ? "off" : "sharing");
+    resetLiveShare();
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  }
 });

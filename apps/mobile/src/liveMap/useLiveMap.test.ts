@@ -86,6 +86,42 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+test("a session that ended is said, not «No connection», and nothing more is asked", async () => {
+  let answer = OK;
+  const { fetchFn, options } = api(() => answer);
+  const ended = jest.fn();
+  const map = await renderHook(
+    ({ box }: { box: LiveMapBox }) => useLiveMap(options, box, true, ended),
+    { initialProps: { box: TRENTO } },
+  );
+  await wait(0);
+  const shown = map.result.current;
+  expect(shown.dots).toHaveLength(liveMap.dots.length);
+  answer = {
+    status: 401,
+    body: {
+      error: {
+        code: "session_expired",
+        message: "…",
+        suggested_distance_m: null,
+        reason: null,
+      },
+    },
+  };
+  await wait(VIEW_EVERY_MS);
+  expect(ended).toHaveBeenCalledTimes(1);
+  expect(map.result.current).toEqual(shown);
+  // Neither at the next rounds, nor back in front, nor on another box.
+  await wait(VIEW_EVERY_MS * 4);
+  await goTo("background");
+  await goTo("active");
+  await map.rerender({ box: LEVICO });
+  await wait(MOVE_GAP_MS);
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  expect(ended).toHaveBeenCalledTimes(1);
+  expect(map.result.current.stale).toBe(false);
+});
+
 test("with the Live map off nothing is asked, whatever the map does", async () => {
   const { fetchFn, options } = api();
   // As the app has it: the switch is off.

@@ -8,14 +8,20 @@ import {
   activityOver,
   forgetLiveEndsOf,
   LIVE_ENDS_FILE,
+  liveAsked,
   liveEndAsked,
   liveEndHeard,
   liveEndNotHeard,
+  liveKept,
+  liveLost,
   liveMade,
+  liveNotMade,
   livesToEnd,
+  liveUnheard,
   MAX_LIVE_ENDS,
   onLiveToEnd,
   reopenLiveEnds,
+  serverReached,
 } from "./liveEnds";
 
 jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
@@ -27,7 +33,7 @@ const BOB = 8;
 const T0 = Date.parse("2026-12-26T10:00:00Z");
 const HOUR = 3600 * 1000;
 
-function lines(): { owner: number; id: string }[] {
+function lines(): { owner: number; id: string | null }[] {
   return JSON.parse(files.get(FILE) ?? "[]");
 }
 
@@ -102,6 +108,56 @@ test("the end of an activity is said, for a live that waited for it", () => {
   stop();
   activityOver();
   expect(told).toHaveBeenCalledTimes(1);
+});
+
+test("a live asked for is written before its answer: with none, it may be on the server", () => {
+  liveMade(ADA, "a");
+  liveAsked(ADA);
+  // Its answer may still come. The one before goes on until then.
+  expect(liveLost(ADA)).toBe(false);
+  expect(liveKept("a")).toBe(true);
+  expect(lines().map((line) => line.id)).toEqual(["a", null]);
+  // Not its end to tell: there is no knowing which one it is.
+  liveEndNotHeard("a");
+  expect(livesToEnd(ADA).map((live) => live.id)).toEqual(["a"]);
+  // The app closed in that wait.
+  reopenLiveEnds();
+  expect(liveLost(ADA)).toBe(true);
+  expect(liveLost(BOB)).toBe(false);
+  jest.setSystemTime(T0 + 24 * HOUR);
+  expect(liveLost(ADA)).toBe(false);
+});
+
+test("a live asked for is lost only without an answer, and until it is found", () => {
+  const told = jest.fn();
+  onLiveToEnd(told);
+  liveMade(BOB, "b");
+  for (const answered of [
+    () => liveMade(ADA, "a"),
+    () => liveNotMade(ADA),
+    () => {
+      liveUnheard(ADA);
+      expect(liveLost(ADA)).toBe(true);
+      expect(told).toHaveBeenCalledTimes(1);
+      liveNotMade(ADA);
+    },
+  ]) {
+    liveAsked(ADA);
+    liveAsked(ADA);
+    expect(lines().filter((line) => line.id === null)).toHaveLength(1);
+    answered();
+    expect(liveLost(ADA)).toBe(false);
+    expect(lines().some((line) => line.id === null)).toBe(false);
+    expect(liveKept("b")).toBe(true);
+  }
+  // Without an account nothing is written.
+  liveAsked(null);
+  liveUnheard(null);
+  liveNotMade(null);
+  expect(told).toHaveBeenCalledTimes(1);
+  // Reached by another request: what waits does not wait for its turn.
+  serverReached();
+  expect(told).toHaveBeenCalledTimes(2);
 });
 
 test("the app closed in the middle: its live is to be told of when it opens again", () => {

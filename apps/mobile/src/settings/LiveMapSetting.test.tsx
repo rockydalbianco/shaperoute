@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import { Alert, StyleSheet } from "react-native";
 
 import { answers, apiError } from "../account/testing";
+import { onLiveToEnd } from "../liveShare/liveEnds";
 import {
   liveShareStatus,
   resetLiveShare,
@@ -229,7 +230,12 @@ test("«Nobody» during an activity stops the live the app made for the map, fro
       saved ? pref({ audience: choice, adult_confirmed: true }) : { status: 503 },
     );
     await show(fetchFn, true, true);
+    // And one the phone never heard of is looked for at once.
+    const looked = jest.fn();
+    const stop = onLiveToEnd(looked);
     await fireEvent.press(await screen.findByTestId(`live-map-audience-${choice}`));
+    expect(looked).toHaveBeenCalledTimes(saved && choice === "nobody" ? 1 : 0);
+    stop();
     await act(async () => {});
     expect(liveShareStatus().kind).toBe(on);
     const gone = lives.mock.calls.filter(([, init]) => init?.method === "DELETE");

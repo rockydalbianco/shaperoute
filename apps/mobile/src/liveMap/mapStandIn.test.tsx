@@ -2,9 +2,10 @@
  * One activity with both its starts, the real store and the real requests
  * (TASK-592, review of #2501): the live the app makes by itself for the Live
  * map (`useLiveMapAtStart`), and the person's, who starts a planned one
- * (`usePlannedStart`) or uses the one that is on. What counts is what the
- * server is left with: one live, the right one, on the map; and none open
- * that no phone can end.
+ * (`usePlannedStart`) or uses the one that is on; with what sees to the lives
+ * that nobody sends (`useLiveEnds`). What counts is what the server is left
+ * with: one live, the right one, on the map; and none open that no phone can
+ * end.
  */
 import page from "@shaperoute/shared-types/fixtures/lives-page.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
@@ -12,6 +13,8 @@ import type { LiveItem, LivesPage, Session } from "@shaperoute/shared-types";
 import { act, render } from "@testing-library/react-native";
 import { Alert, type AlertButton } from "react-native";
 
+import { setCurrentOwner } from "../account/currentOwner";
+import { reopenLiveEnds } from "../liveShare/liveEnds";
 import {
   finishLiveShare,
   liveInFeed,
@@ -24,10 +27,14 @@ import {
   stopLiveShare,
 } from "../liveShare/liveShareStore";
 import { resetPlannedPost, takePlannedRun } from "../liveShare/plannedPost";
+import { useLiveEnds } from "../liveShare/useLiveEnds";
 import { usePlannedStart } from "../liveShare/usePlannedStart";
 import type { RunPhase } from "../navigation/runControl";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
-import { useLiveMapAtStart } from "./useLiveMapAtStart";
+import { leaveMapNow, useLiveMapAtStart } from "./useLiveMapAtStart";
+
+jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
+const { files } = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
 
 // The run's phase, moved by the test.
 let mockPhase: RunPhase = "idle";
@@ -68,6 +75,8 @@ function server() {
   const api = {
     on: null as Live | null,
     asked: [] as string[],
+    /** The lives that had an update. */
+    sent: new Set<string>(),
     meets: async (_request: string, _signal: AbortSignal): Promise<Response | null> =>
       null,
     answer: (request: string, body: Record<string, unknown> | null): Response => {
@@ -80,6 +89,24 @@ function server() {
       }
       if (request === "GET /me/planned-lives") {
         return Response.json([PLANNED]);
+      }
+      if (request === "GET /lives") {
+        const { id = "", feed = "none" } = api.on ?? {};
+        const sent = api.sent.has(id);
+        const row: LiveItem = {
+          ...(page as LivesPage).lives[0],
+          owner: {
+            public_id: (session as Session).user.public_id ?? "",
+            username: "me",
+            photo: null,
+          },
+          planned_live_id: id === THEIRS ? PLANNED.planned_live_id : null,
+          share_id: id,
+          state: "live",
+          distance_m: sent ? 900 : null,
+          duration_s: sent ? 300 : null,
+        };
+        return Response.json({ lives: feed === "none" ? [] : [row], next: null });
       }
       if (request === "POST /me/live-shares" && body?.link !== false) {
         return begin(BY_HAND, String(body?.audience_feed ?? "none"), LINK);
@@ -99,6 +126,9 @@ function server() {
       const live = api.on;
       if (live === null || live.id !== id) {
         return refuse(410);
+      }
+      if (what === "updates") {
+        api.sent.add(id);
       }
       if (method === "DELETE") {
         api.on = null;
@@ -137,6 +167,15 @@ function server() {
 }
 
 const NO_NETWORK = new Error("Network request failed");
+
+/** `request` gets there and is done, and its answer never comes back: the
+ * phone gives it up after a while. */
+function loses(api: ReturnType<typeof server>, request: string, signal: AbortSignal) {
+  api.answer(request, { link: false, audience_feed: "followers" });
+  return new Promise<never>((_resolve, reject) => {
+    signal.addEventListener("abort", () => reject(NO_NETWORK));
+  });
+}
 /** The PUT that puts a live on the map. */
 function isMap(request: string): boolean {
   return request.endsWith("/map");
@@ -172,7 +211,7 @@ async function moveTo(next: RunPhase): Promise<void> {
 }
 
 /** The app with both starts, as it has them, to the end of a countdown. */
-async function setOut(): Promise<void> {
+async function setOut() {
   const door = {
     apiUrl: API,
     account: {
@@ -183,15 +222,17 @@ async function setOut(): Promise<void> {
   function App() {
     usePlannedStart();
     useLiveMapAtStart({ on: true });
+    useLiveEnds();
     return null;
   }
-  await render(
+  const app = await render(
     <FollowsContext.Provider value={door}>
       <App />
     </FollowsContext.Provider>,
   );
   await moveTo("countdown");
   await moveTo("running");
+  return app;
 }
 
 /** The end of the activity, as the recording screen tells it. */
@@ -217,13 +258,17 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockPhase = "idle";
   mockListeners.clear();
+  files.clear();
   resetLiveShare();
+  reopenLiveEnds();
   resetPlannedPost();
+  setCurrentOwner((session as Session).user.id);
   alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
 });
 
 afterEach(() => {
   resetLiveShare();
+  setCurrentOwner(null);
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
@@ -302,7 +347,10 @@ test("a planned live that cannot start leaves the app's own as it was", async ()
     return null;
   };
   await press("Start live");
-  // Said, for «Sharing live» would look the same: this one is the app's.
+  // Said, for «Sharing live» would look the same: this one is the app's. Once
+  // the server has said that it goes on, for no answer said nothing.
+  expect(alert).toHaveBeenCalledTimes(1);
+  await wait(WORD_MS);
   expect(alert.mock.lastCall).toEqual([
     "The planned live didn't start. The one you're sharing now goes on.",
   ]);
@@ -316,25 +364,84 @@ test("a planned live that cannot start leaves the app's own as it was", async ()
   expect(api.on).toEqual({ id: THEIRS, feed: "everyone", map: "theirs" });
 });
 
-test("the planned one made and its answer lost: the phone does not go on with one that is over", async () => {
+test("the planned one made and its answer lost: the phone goes on with that one, not with one that is over", async () => {
   const api = server();
   await setOut();
-  api.meets = async (request, signal) => {
-    if (request !== START) {
-      return null;
-    }
-    api.answer(request, null);
-    return new Promise((_resolve, reject) => {
-      signal.addEventListener("abort", () => reject(NO_NETWORK));
-    });
-  };
+  api.meets = async (request, signal) =>
+    request === START ? loses(api, request, signal) : null;
   await press("Start live");
   // The app's own is told that it is over while the answer is waited for:
   // no other start gets in between.
   await wait(WORD_MS);
   expect(liveShareStatus()).toEqual({ kind: "starting" });
   await wait(WORD_MS);
+  expect(liveShareStatus()).toEqual({ kind: "sharing", id: THEIRS, url: null });
+  expect(api.on).toMatchObject({ id: THEIRS, feed: "everyone" });
+  expect(api.sent).toContain(THEIRS);
+  // Nothing was said of one that goes on; and at its end there is its post.
+  expect(alert).toHaveBeenCalledTimes(1);
+  await finish();
+  expect(api.on).toBeNull();
+  expect(takePlannedRun()?.plannedLiveId).toBe(PLANNED.planned_live_id);
+});
+
+test("the app's own over while the planned one is asked for, and that one refused: nothing is on", async () => {
+  const api = server();
+  await setOut();
+  const asked = held();
+  api.meets = async (request) => {
+    if (request === START) {
+      await asked.until;
+      return refuse(422);
+    }
+    return null;
+  };
+  await press("Start live");
+  api.on = null;
+  await wait(WORD_MS);
+  expect(liveShareStatus()).toEqual({ kind: "starting" });
+  asked.go();
+  await wait();
   expect(liveShareStatus()).toEqual({ kind: "off" });
+  // Nor is anybody told that it goes on.
+  expect(alert).toHaveBeenCalledTimes(1);
+});
+
+test("the app's own made and its answer lost: it does not stay in the followers' Feed", async () => {
+  for (const nobody of [false, true]) {
+    const api = server();
+    let away = false;
+    api.meets = async (request, signal) => {
+      if (request === "POST /me/live-shares") {
+        away = nobody;
+        return loses(api, request, signal);
+      }
+      if (away) {
+        throw NO_NETWORK;
+      }
+      return null;
+    };
+    const app = await setOut();
+    expect(api.on).toMatchObject({ id: APPS, feed: "followers" });
+    await wait(20_000);
+    expect(liveShareStatus()).toEqual({ kind: "off" });
+    if (nobody) {
+      // The network is back much later, and «Nobody» is saved: it is looked
+      // for then, not at its turn.
+      await wait(10 * WORD_MS);
+      expect(api.on).not.toBeNull();
+      away = false;
+      await act(async () => void leaveMapNow());
+      await wait();
+    }
+    expect(api.asked).toContain(`DELETE /me/live-shares/${APPS}`);
+    expect(api.on).toBeNull();
+    await act(async () => void (await app.unmount()));
+    await moveTo("idle");
+    resetLiveShare();
+    reopenLiveEnds();
+    files.clear();
+  }
 });
 
 test("no network for a while at the start: the live is kept, gets on the map and ends with the activity", async () => {

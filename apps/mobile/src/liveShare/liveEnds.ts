@@ -20,6 +20,10 @@ import { keptList } from "../storage/keptList";
  * - An account has one line at most: as it makes a live the server ends the
  *   ones before, so a new one lets go of them. That is also why nothing here
  *   can end the live that is on.
+ * - One more, without an id, from when a live is asked for until there is word
+ *   of it. Its answer may never come: the server may have made it all the
+ *   same, and then it is in the Feed with nobody to send it. `useLiveEnds`
+ *   looks for it there.
  * - A line lasts a day, as the live on the server.
  * - An id, two times and the last numbers without the heart rate: never a
  *   position.
@@ -60,26 +64,76 @@ function isEnd(value: unknown): value is LiveEndAsked | null {
   );
 }
 
-function isKeptLive(value: unknown): value is KeptLive {
+/** A live asked for, and no word of it. */
+type AskedLive = { owner: number; id: null; madeMs: number; end: null };
+
+function isLine(value: unknown): value is KeptLive | AskedLive {
   return (
     isRecord(value) &&
     typeof value.owner === "number" &&
-    typeof value.id === "string" &&
+    (typeof value.id === "string" || value.id === null) &&
     typeof value.madeMs === "number" &&
     isEnd(value.end)
   );
 }
 
-const kept = keptList(LIVE_ENDS_FILE, isKeptLive);
+const kept = keptList(LIVE_ENDS_FILE, isLine);
 /** The lives of this opening of the app that `liveSharer.ts` still sends. */
 const inHand = new Set<string>();
+/** The accounts with a live asked for whose answer may still come. */
+const awaited = new Set<number>();
 const listeners = new Set<() => void>();
+
+/** A live is asked for, for `owner`: said before the request leaves. */
+export function liveAsked(owner: number | null): void {
+  if (owner === null) {
+    return;
+  }
+  awaited.add(owner);
+  const line: AskedLive = { owner, id: null, madeMs: Date.now(), end: null };
+  kept.save([...withoutAsked(owner), line].slice(-MAX_LIVE_ENDS));
+}
+
+/** The server said no to it, or has none: nothing is to be looked for. */
+export function liveNotMade(owner: number | null): void {
+  if (owner !== null) {
+    awaited.delete(owner);
+    kept.save(withoutAsked(owner));
+  }
+}
+
+/** No answer came: it is looked for. */
+export function liveUnheard(owner: number | null): void {
+  if (owner !== null) {
+    awaited.delete(owner);
+    sayToTell();
+  }
+}
+
+/** Whether the server may have a live of `owner` that this phone asked for and
+ * does not know. */
+export function liveLost(owner: number): boolean {
+  return (
+    !awaited.has(owner) &&
+    lasting().some((live) => live.owner === owner && live.id === null)
+  );
+}
+
+function withoutAsked(owner: number): (KeptLive | AskedLive)[] {
+  return kept.load().filter((live) => live.owner !== owner || live.id !== null);
+}
+
+/** Whether the live `id` is written here: this phone made it. */
+export function liveKept(id: string): boolean {
+  return kept.load().some((live) => live.id === id);
+}
 
 /** A live just made for `owner`: those before it are over on the server. */
 export function liveMade(owner: number | null, id: string): void {
   if (owner === null) {
     return;
   }
+  awaited.delete(owner);
   inHand.add(id);
   const others = kept.load().filter((live) => live.owner !== owner);
   const line: KeptLive = { owner, id, madeMs: Date.now(), end: null };
@@ -121,6 +175,11 @@ export function activityOver(): void {
   sayToTell();
 }
 
+/** The server was just reached: what waits is seen to now, not at its turn. */
+export function serverReached(): void {
+  sayToTell();
+}
+
 function sayToTell(): void {
   for (const listener of [...listeners]) {
     listener();
@@ -142,12 +201,20 @@ function change(
 /** The lives of `owner` that nobody sends any more and whose end the server
  * may not have. The ones of a day ago are over, and go. */
 export function livesToEnd(owner: number): KeptLive[] {
+  return lasting().filter(
+    (live): live is KeptLive =>
+      live.owner === owner && live.id !== null && !inHand.has(live.id),
+  );
+}
+
+/** The lines of less than a day ago: the others go. */
+function lasting(): (KeptLive | AskedLive)[] {
   const list = kept.load();
-  const lasting = list.filter((live) => Date.now() - live.madeMs < LIFE_MS);
-  if (lasting.length !== list.length) {
-    kept.save(lasting);
+  const last = list.filter((live) => Date.now() - live.madeMs < LIFE_MS);
+  if (last.length !== list.length) {
+    kept.save(last);
   }
-  return lasting.filter((live) => live.owner === owner && !inHand.has(live.id));
+  return last;
 }
 
 /** Calls `listener` each time an end may be left to tell, until the returned
@@ -159,7 +226,7 @@ export function onLiveToEnd(listener: () => void): () => void {
   };
 }
 
-/** Takes the line of `owner` out: its account is deleted, or its number is
+/** Takes the lines of `owner` out: its account is deleted, or its number is
  * somebody else's now (account/phoneOwners.ts). */
 export function forgetLiveEndsOf(owner: number): void {
   const list = kept.load();
@@ -172,5 +239,6 @@ export function forgetLiveEndsOf(owner: number): void {
 /** For the tests: as when the app opens. What is in the file stays. */
 export function reopenLiveEnds(): void {
   inHand.clear();
+  awaited.clear();
   listeners.clear();
 }

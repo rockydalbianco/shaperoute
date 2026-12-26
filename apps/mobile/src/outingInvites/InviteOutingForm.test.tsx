@@ -5,13 +5,13 @@
  */
 import outing from "@shaperoute/shared-types/fixtures/group-outing.json";
 import type { LatLon } from "@shaperoute/shared-types";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { answers, apiError } from "../account/testing";
+import { answers, apiError, held } from "../account/testing";
 import { firstStart, withOffset } from "../groupRuns/dayTime";
 import { SAFETY } from "../groupRuns/GroupRunForm";
-import { InviteOutingPage, inviteSports } from "./InviteOutingForm";
+import { InviteOutingForm, InviteOutingPage, inviteSports } from "./InviteOutingForm";
 
 jest.mock("react-native-webview");
 
@@ -25,9 +25,11 @@ const ADA = {
 
 async function show(
   fetchFn: jest.Mock = answers(),
-  { activity = "hiking", here = HERE as LatLon | null } = {},
+  { activity = "hiking", here = HERE as LatLon | null, whole = false } = {},
 ) {
   const taps = { close: jest.fn(), sent: jest.fn() };
+  // `whole`: over the map, as the app opens it.
+  const Shown = whole ? InviteOutingForm : InviteOutingPage;
   await render(
     <SafeAreaProvider
       initialMetrics={{
@@ -35,7 +37,7 @@ async function show(
         insets: { top: 0, left: 0, right: 0, bottom: 0 },
       }}
     >
-      <InviteOutingPage
+      <Shown
         api={{
           baseUrl: "http://api",
           token: "t",
@@ -142,4 +144,29 @@ test("too many in a day: its own words, never minutes to wait; the form stays", 
   );
   expect(taps.sent).not.toHaveBeenCalled();
   expect(screen.getByTestId("invite-title").props.value).toBe("By the lake");
+});
+
+test("nothing closes the form while it is sent: neither «Not now», nor «back», nor VoiceOver", async () => {
+  const { fetchFn, answer } = held();
+  const taps = await show(fetchFn, { whole: true });
+  await fireEvent.changeText(screen.getByTestId("invite-title"), "By the lake");
+  await pin([11.25, 46.02]);
+  // The ways out, one after the other.
+  const leave = async () => {
+    await fireEvent.press(screen.getByTestId("invite-not-now"));
+    await fireEvent(screen.getByTestId("invite-form"), "accessibilityEscape");
+    await fireEvent(screen.getByTestId("invite-form"), "requestClose");
+  };
+  await fireEvent.press(screen.getByTestId("invite-send"));
+  await leave();
+  expect(taps.close).not.toHaveBeenCalled();
+  expect(screen.getByTestId("invite-not-now").props.accessibilityState.disabled).toBe(
+    true,
+  );
+  // It did not go: said, and each of them closes it again.
+  await act(async () => answer(503));
+  expect(await screen.findByRole("alert")).toBeOnTheScreen();
+  expect(taps.sent).not.toHaveBeenCalled();
+  await leave();
+  expect(taps.close).toHaveBeenCalledTimes(3);
 });

@@ -1,6 +1,7 @@
 import type { LiveMapDot, Person } from "@shaperoute/shared-types";
 import {
   type Ref,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useMemo,
@@ -151,7 +152,9 @@ export function LiveMapPage({
   const [watching, setWatching] = useState<LiveMapDot | null>(null);
   const [inviting, setInviting] = useState<LiveMapDot | null>(null);
   // Always on here: the way in is not drawn while the Live map is off.
-  const { dots, more, stale, answered } = useLiveMap(api, box, true);
+  const { sessionEnded } = account;
+  const signedOut = useCallback(() => sessionEnded(token), [sessionEnded, token]);
+  const { dots, more, stale, answered } = useLiveMap(api, box, true, signedOut);
 
   const call = (script: string) =>
     view.current?.injectJavaScript(`if (window.liveMap) { ${script} } true;`);

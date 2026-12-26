@@ -1,4 +1,4 @@
-import { LIVE_AFTER_FINISH_S } from "@shaperoute/shared-types";
+import { LIVE_AFTER_FINISH_S, type LiveItem } from "@shaperoute/shared-types";
 import { useEffect } from "react";
 import { AppState } from "react-native";
 
@@ -8,7 +8,17 @@ import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { sendWaitingRound } from "../api/sendWaitingRound";
 import { useFollowsDoor } from "../social/followsDoor";
 import { activityGoesOn } from "./activityGoesOn";
-import { type KeptLive, liveEndHeard, livesToEnd, onLiveToEnd } from "./liveEnds";
+import {
+  type KeptLive,
+  liveEndHeard,
+  liveKept,
+  liveLost,
+  liveNotMade,
+  livesToEnd,
+  onLiveToEnd,
+} from "./liveEnds";
+import { isLiveItem } from "./liveShareApi";
+import { takeLostLive } from "./liveShareStore";
 
 /**
  * Tells the server the ends it did not hear (TASK-592 part G1-8): what
@@ -22,6 +32,8 @@ import { type KeptLive, liveEndHeard, livesToEnd, onLiveToEnd } from "./liveEnds
  * (`activityGoesOn.ts`): the app was closed in the middle, and who follows
  * keeps the last place seen. It ends with the activity, or as the app opens
  * when there is nothing to take up again.
+ *
+ * A live whose answer never came is looked for among one's own (`seeToLost`).
  *
  * Mounted once, where it lives as long as the app.
  */
@@ -40,6 +52,10 @@ const WAITS: AccountOutcome<never> = { kind: "bad_answer", status: 409 };
 
 function isCheckin(body: unknown): body is { state: unknown } {
   return isRecord(body) && "state" in body;
+}
+
+function isLives(body: unknown): body is { lives: LiveItem[] } {
+  return isRecord(body) && Array.isArray(body.lives) && body.lives.every(isLiveItem);
 }
 
 /** The server's words for an update, or none for a DELETE. */
@@ -91,6 +107,47 @@ async function endLive(
   return ask(baseUrl, path, { method: "DELETE", token }, isDone, options);
 }
 
+/** A live asked for, and no answer came: made all the same, it is one of
+ * `publicId` that never had an update, for no phone knows it, and that this
+ * phone did not make. Taken up if the person still waits for it, stopped if
+ * not. With another asked for meanwhile, there will be word of that one. */
+async function seeToLost(
+  baseUrl: string,
+  token: string,
+  owner: number,
+  publicId: string,
+  options: Options,
+): Promise<AccountOutcome<unknown>> {
+  const asked = { method: "GET", token } as const;
+  const found = await ask(baseUrl, "/lives", asked, isLives, options);
+  if (found.kind !== "ok") {
+    return found;
+  }
+  for (const live of found.value.lives) {
+    const id = live.share_id;
+    const unknown =
+      live.owner.public_id === publicId &&
+      live.state === "live" &&
+      live.distance_m === null &&
+      live.duration_s === null &&
+      id !== null &&
+      !liveKept(id);
+    if (!unknown || !liveLost(owner)) {
+      continue;
+    }
+    if (takeLostLive(live)) {
+      return found;
+    }
+    const path = `/me/live-shares/${encodeURIComponent(id)}`;
+    const gone = await ask(baseUrl, path, { method: "DELETE", token }, isDone, options);
+    const refused = gone.kind === "api_error" && gone.code === "http_error";
+    if (gone.kind !== "ok" && !refused) {
+      return gone;
+    }
+  }
+  return liveLost(owner) ? found : WAITS;
+}
+
 export function useLiveEnds({ fetchFn, key }: Options = {}): void {
   const { apiUrl, account } = useFollowsDoor();
   // The number and the token of one session: a live is told with the token
@@ -98,6 +155,8 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
   const session = account.state.status === "signedIn" ? account.state.session : null;
   const token = session?.token ?? null;
   const owner = session?.user.id ?? null;
+  // Missing from an old session: then no lost live is looked for.
+  const publicId = session?.user.public_id ?? null;
 
   useEffect(() => {
     if (apiUrl === null || token === null || owner === null) {
@@ -125,22 +184,34 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
       }
     };
 
+    /** What is to be seen to: the lives, and the lost one as null. */
+    const waiting = () => [
+      ...livesToEnd(owner),
+      ...(publicId !== null && liveLost(owner) ? [null] : []),
+    ];
+
     const round = oneRoundAtATime(async () => {
       noTimer();
-      const lives = mounted ? livesToEnd(owner) : [];
+      const lives = mounted ? waiting() : [];
       if (lives.length === 0) {
         return;
       }
       tries += 1;
       // Refused is over too: ended or expired meanwhile, or not there.
-      const over = (live: KeptLive) => liveEndHeard(live.id);
+      const over = (live: KeptLive | null) =>
+        live === null ? liveNotMade(owner) : liveEndHeard(live.id);
+      const options = { fetchFn, key };
       const { end } = await sendWaitingRound(
         lives,
         async (live) =>
-          waits(live) ? WAITS : endLive(apiUrl, token, live, { fetchFn, key }),
+          live === null
+            ? seeToLost(apiUrl, token, owner, publicId ?? "", options)
+            : waits(live)
+              ? WAITS
+              : endLive(apiUrl, token, live, options),
         { sent: over, refused: over },
       );
-      const left = livesToEnd(owner).length > 0;
+      const left = waiting().length > 0;
       if (mounted && left && end !== "session_ended" && tries < MOST_TRIES) {
         const wait = Math.min(FIRST_WAIT_MS * 2 ** (tries - 1), LAST_WAIT_MS);
         timer = setTimeout(() => void round(), wait);
@@ -164,5 +235,5 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
       stopWaiting();
       subscription.remove();
     };
-  }, [apiUrl, fetchFn, key, owner, token]);
+  }, [apiUrl, fetchFn, key, owner, publicId, token]);
 }

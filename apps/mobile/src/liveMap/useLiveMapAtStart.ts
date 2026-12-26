@@ -1,6 +1,7 @@
 import type { ApiErrorCode, RunActivity } from "@shaperoute/shared-types";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
+import { serverReached } from "../liveShare/liveEnds";
 import {
   liveOutOfFeed,
   liveShareAfter,
@@ -241,8 +242,10 @@ async function followOn(
  * it was made for the map, is taken back from here too. The server stops it
  * by itself once it is on the map, but the phone knows at its next update,
  * a minute later in a pause; and one the map does not have yet would stay in
- * the followers' Feed until the map is asked again. */
+ * the followers' Feed until the map is asked again. One made without this
+ * phone hearing of it is looked for at once. */
 export async function leaveMapNow(deps: TakeBackDeps = REAL): Promise<void> {
+  serverReached();
   const now = await deps.settled();
   if (now.kind === "sharing" && deps.madeForMap()) {
     await takeBack(now.id, deps);

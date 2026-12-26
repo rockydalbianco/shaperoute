@@ -6,7 +6,12 @@ import { t } from "../i18n";
 import { runControl, subscribeRunControl } from "../navigation/runControl";
 import { useFollowsDoor } from "../social/followsDoor";
 import { fetchMyPlannedLives, type LiveApiOptions } from "./liveShareApi";
-import { liveShareStatus, type StartOutcome, startPlannedLive } from "./liveShareStore";
+import {
+  liveShareHeard,
+  liveShareStatus,
+  type StartOutcome,
+  startPlannedLive,
+} from "./liveShareStore";
 
 /** The planned live a recording starting now could be: one's own, within
  * its hours (`can_start`), the soonest first. */
@@ -47,12 +52,26 @@ function askInItsPlace(live: LiveItem): Promise<boolean> {
 
 /** The planned live started last, and its share. */
 let startedLast: { plannedLiveId: string; shareId: string } | null = null;
+/** When the question over a live was put, 0 once it has its answer: a second
+ * tap can come before it is on the screen, and is not another question. For
+ * that long only: one that went away without an answer blocks nothing. */
+let askedAtMs = 0;
+export const QUESTION_MS = 2000;
+
+/** Whether an activity is being recorded: a live is of one. */
+function recording(): boolean {
+  return runControl().phase !== "idle";
+}
 
 /** One's own planned live `live` started, from the question or from the Feed.
  * It takes the place of the one the app made for the Live map by itself; over
  * another that is on it asks first, for only one goes on at a time. When it
  * cannot start the one before goes on, and that is said: «Sharing live» would
- * look the same. */
+ * look the same.
+ *
+ * A yes can come after the end, said on the watch with the question still
+ * here. Nothing starts then: nobody would end that live, and the next
+ * activity would go out on it. */
 export async function startOwnPlanned(
   api: LiveApiOptions,
   live: LiveItem,
@@ -61,7 +80,18 @@ export async function startOwnPlanned(
   if (id === null) {
     return { kind: "failed" };
   }
-  const start = async (over: boolean) => {
+  const isOn = () => {
+    const on = liveShareStatus();
+    return (
+      on.kind === "sharing" &&
+      startedLast?.shareId === on.id &&
+      startedLast.plannedLiveId === id
+    );
+  };
+  const start = async (over: boolean): Promise<StartOutcome> => {
+    if (!recording()) {
+      return { kind: "failed" };
+    }
     const planned = { title: live.title ?? "", audience: live.audience_feed };
     const outcome = await startPlannedLive(api, id, null, planned, over);
     const now = liveShareStatus();
@@ -74,21 +104,33 @@ export async function startOwnPlanned(
   };
   let outcome = await start(false);
   if (outcome.kind === "busy") {
-    const on = liveShareStatus();
     // One on its way says so by itself in a moment; this same one, touched
     // twice, is on already.
-    const asks =
-      on.kind === "sharing" &&
-      !(startedLast?.shareId === on.id && startedLast.plannedLiveId === id);
-    if (!asks || !(await askInItsPlace(live))) {
+    const asked = Math.abs(Date.now() - askedAtMs) < QUESTION_MS;
+    if (asked || liveShareStatus().kind !== "sharing" || isOn()) {
+      return outcome;
+    }
+    askedAtMs = Date.now();
+    const yes = await askInItsPlace(live);
+    askedAtMs = 0;
+    if (!yes || isOn()) {
       return outcome;
     }
     outcome = await start(true);
   }
-  if (outcome.kind === "failed" && liveShareStatus().kind === "sharing") {
-    Alert.alert(
-      t("The planned live didn't start. The one you're sharing now goes on."),
-    );
+  const before = liveShareStatus();
+  if (outcome.kind === "failed" && before.kind === "sharing") {
+    // No answer came, and the server may have started it: its next word about
+    // the one before says whether that one goes on. If not, the planned one
+    // is found and taken up (`useLiveEnds`).
+    void (outcome.lost ? liveShareHeard() : Promise.resolve()).then(() => {
+      const now = liveShareStatus();
+      if (now.kind === "sharing" && now.id === before.id && recording()) {
+        Alert.alert(
+          t("The planned live didn't start. The one you're sharing now goes on."),
+        );
+      }
+    });
   }
   return outcome;
 }

@@ -1,5 +1,6 @@
 import type {
   LiveAudience,
+  LiveItem,
   PlannedLiveAudience,
   LiveShareSent,
   LiveStats,
@@ -11,10 +12,13 @@ import { currentOwner } from "../account/currentOwner";
 import { emptyTrack, MAX_ACCURACY_M, type Track } from "../navigation/trackRecorder";
 import {
   activityOver,
+  liveAsked,
   liveEndAsked,
   liveEndHeard,
   liveEndNotHeard,
   liveMade,
+  liveNotMade,
+  liveUnheard,
 } from "./liveEnds";
 import {
   createLiveShare,
@@ -93,6 +97,9 @@ let cancelled = false;
 let forTheMap = false;
 /** What the person did with it. One they asked for is theirs at once. */
 let use: LiveShareUse = "theirs";
+/** A planned live the person said yes to, and no word of it came: theirs, if
+ * the server made it after all (`takeLostLive`). */
+let wanted: (Planned & { api: LiveApiOptions; owner: number | null }) | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 const listeners = new Set<() => void>();
 /** How many times no live was on any more. */
@@ -229,8 +236,9 @@ export type StartOutcome =
   | { kind: "started"; url: string }
   /** Made for the chat only (TASK-468 part B1): no link yet. */
   | { kind: "started_without_link" }
-  /** The link could not be made: say so, and nothing is shared. */
-  | { kind: "failed" }
+  /** The link could not be made: say so, and nothing is shared. `lost`: no
+   * answer came, and the server may have made it. */
+  | { kind: "failed"; lost?: true }
   /** A link is already on, or on its way. */
   | { kind: "busy" };
 
@@ -242,7 +250,11 @@ export type StartOutcome =
 async function begin(
   api: LiveApiOptions,
   make: () => Promise<LiveAnswer<{ id: string; url: string | null }>>,
-  { forMap = false, over = false }: { forMap?: boolean; over?: boolean } = {},
+  {
+    forMap = false,
+    over = false,
+    planned,
+  }: { forMap?: boolean; over?: boolean; planned?: Planned } = {},
 ): Promise<StartOutcome> {
   // Before any wait: the live is of who asks for it, as `api` is.
   const owner = currentOwner();
@@ -260,17 +272,58 @@ async function begin(
   }
   const was = { forTheMap, use };
   cancelled = false;
+  wanted = null;
   forTheMap = forMap;
   use = forMap ? "none" : "theirs";
   put({ kind: "starting" });
+  liveAsked(owner);
   const answer = await make();
   if (answer.kind !== "ok") {
     // The one before, unless it ended meanwhile.
     ({ forTheMap, use } = was);
     put(sharer === null ? OFF : before);
-    return { kind: "failed" };
+    // Too many of them is a no as well; any other silence tells nothing.
+    if (answer.kind !== "retry" || answer.status === 429) {
+      liveNotMade(owner);
+      return { kind: "failed" };
+    }
+    if (planned !== undefined && !cancelled) {
+      wanted = { ...planned, api, owner };
+    }
+    liveUnheard(owner);
+    return { kind: "failed", lost: true };
   }
   return adopt(api, owner, answer.value.id, answer.value.url);
+}
+
+/** What a planned live is started with, for the post at its end too. */
+type Planned = {
+  plannedLiveId: string;
+  /** Its title and audience (part B2b2). */
+  post?: { title: string; audience: PlannedLiveAudience };
+};
+
+/** A live of the person's own that the server made without this phone hearing
+ * of it (`useLiveEnds`): taken up as if its answer came now, if they still
+ * wait for it. False: it is nobody's, and is to be stopped. */
+export function takeLostLive(live: LiveItem): boolean {
+  const mine = wanted;
+  if (
+    mine === null ||
+    live.share_id === null ||
+    live.planned_live_id !== mine.plannedLiveId
+  ) {
+    return false;
+  }
+  wanted = null;
+  cancelled = false;
+  forTheMap = false;
+  use = "theirs";
+  adopt(mine.api, mine.owner, live.share_id, null);
+  if (mine.post !== undefined) {
+    rememberPlannedLive({ plannedLiveId: mine.plannedLiveId, ...mine.post });
+  }
+  return true;
 }
 
 /** Makes the link of the activity under way and starts sending. */
@@ -323,7 +376,7 @@ export async function startPlannedLive(
   const outcome = await begin(
     api,
     () => startPlannedLiveRequest(api, plannedLiveId, poolLengthM),
-    { over },
+    { over, planned: { plannedLiveId, post: planned } },
   );
   const started = outcome.kind === "started" || outcome.kind === "started_without_link";
   if (started && planned !== undefined) {
@@ -457,6 +510,7 @@ export async function sendLiveTo(publicIds: string[]): Promise<LiveShareSent | n
 /** «Stop sharing»: the link stops now, its points go on the server. */
 export async function stopLiveShare(): Promise<void> {
   cancelled = true;
+  wanted = null;
   if (sentId !== null) {
     liveEndAsked(sentId, { kind: "stopped" });
   }
@@ -515,6 +569,7 @@ export function observeLiveNumbers(
 
 /** The activity ended: `finished`, and the link lasts one hour more. */
 export function finishLiveShare(): void {
+  wanted = null;
   if (status.kind === "starting") {
     cancelled = true;
   }
@@ -547,6 +602,7 @@ export function resetLiveShare(): void {
   cancelled = false;
   forTheMap = false;
   use = "theirs";
+  wanted = null;
   offs = 0;
   waiting = [];
   listeners.clear();

@@ -4276,6 +4276,14 @@ cui tiene i numeri.
   Prima il telefono chiede se ha un controllo di sicurezza ancora aperto,
   che finirebbe con lei: allora non la tocca. La live non riparte da sola
   con l'attività ripresa.
+  **Una live chiesta e rimasta senza risposta**: il server può averla fatta
+  lo stesso, e starebbe «LIVE» nel Feed fino a 24 ore con nessuno che la
+  manda. Il telefono scrive che ne chiede una prima di chiederla; se la
+  risposta si perde la cerca fra le proprie nella fila del Feed: è quella
+  che non ha mai avuto un aggiornamento e che lui non conosce. Una
+  programmata che la persona aspetta ancora la riprende, come se la
+  risposta fosse arrivata allora; ogni altra la ferma. Una col solo link
+  nella fila non c'è: resta sul server, ma quel link non ce l'ha nessuno.
 - **«Share live» in piscina e in palestra** (TASK-424 parte B2): lo
   stesso pulsante, lo stesso foglio e la stessa etichetta, sotto
   l'orologio (piscina: sotto la vasca e il tempo; palestra: sotto tempo,
@@ -4350,7 +4358,10 @@ cui tiene i numeri.
   domande; con una propria già accesa lo stesso avviso dice «This stops the
   live you're sharing now.» Se poi quella programmata non parte, quella di
   prima va avanti e un avviso lo dice: «The planned live didn't start. The
-  one you're sharing now goes on.» (TASK-592). La push «… is live» toccata apre
+  one you're sharing now goes on.» (TASK-592); se si è persa la risposta,
+  solo quando il server ha detto che va avanti davvero. Un sì dato ad
+  attività già finita (dall'orologio, con la domanda ancora lì) non fa
+  partire niente. La push «… is live» toccata apre
   la schermata dal vivo, col nome di chi la fa letto dalla programmata.
 - **La mappa Live** (TASK-592 parte D, ADR-0456; scelte 1, 2, 4, 6, 7 e
   14, testi e aspetto approvati l'8-12-2026). Tutto dietro `LIVE_MAP_ON`
@@ -4372,7 +4383,8 @@ cui tiene i numeri.
   «✕» (Close), la capsula «{count} live now» col puntino rosso («{count}+
   live now» se il server ne ha di più; «Nobody is out right now» se non
   c'è nessuno; «No connection. Try again when you are online.» senza
-  rete; niente prima della prima risposta). Se da più di 75 secondi non c'è
+  rete, non con la sessione finita, che esce dall'account come altrove;
+  niente prima della prima risposta). Se da più di 75 secondi non c'è
   una risposta buona le persone vanno via, dalla mappa e dall'elenco (se ne
   accorge al giro, quindi al più dopo 90); tornando all'app dopo tanto si
   riparte da niente, finché il server non risponde. Una richiesta senza
@@ -4486,7 +4498,9 @@ cui tiene i numeri.
   place…» resta fissa sopra i pulsanti. La mappa parte da dove era questo
   telefono l'ultima volta o, se non si sa, da una città cercata: mai da dove
   è l'altra persona. «Send invite» chiude la mappa e apre la chat, dove c'è
-  l'invito.
+  l'invito. Mentre parte il modulo resta aperto («Not now», «indietro» di
+  Android e il gesto di uscita di VoiceOver aspettano): l'invito
+  arriverebbe lo stesso, e la chat si aprirebbe dopo, sopra altro.
   In chat l'invito è una scheda: «📍» e titolo, sport, giorno e ora,
   «You're going» se si va; un tocco apre la pagina dell'uscita. Annullata o
   non più visibile: «This outing is no longer available.», senza tocco.

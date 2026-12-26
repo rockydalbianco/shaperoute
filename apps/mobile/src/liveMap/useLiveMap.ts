@@ -2,6 +2,7 @@ import { LIVE_MAP_VIEW_EVERY_S, type LiveMapDot } from "@shaperoute/shared-types
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 
+import { sessionEnded } from "../account/messages";
 import { fetchLiveMap, type LiveMapApi, type LiveMapBox } from "./liveMapApi";
 import { LIVE_MAP_ON } from "./liveMapOn";
 
@@ -61,17 +62,23 @@ export function useLiveMap(
   api: LiveMapApi | null,
   box: LiveMapBox | null,
   on: boolean = LIVE_MAP_ON,
+  /** The session is over, says the server: nothing more is asked. */
+  onSessionEnded?: () => void,
 ): LiveMapState {
   const [held, setHeld] = useState<Held>(NOTHING);
   const shown = useRef(box);
   /** The box of the last request made. */
   const asked = useRef<LiveMapBox | null>(null);
   const ask = useRef<(() => void) | null>(null);
+  const over = useRef(onSessionEnded);
 
   // First of the effects: the others read the box the map shows now.
   useEffect(() => {
     shown.current = box;
   }, [box]);
+  useEffect(() => {
+    over.current = onSessionEnded;
+  }, [onSessionEnded]);
 
   useEffect(() => {
     if (!on || api === null) {
@@ -132,6 +139,12 @@ export function useLiveMap(
         setHeld({ dots, more, stale: false, of: api });
         return;
       }
+      if (sessionEnded(answer)) {
+        // Not «No connection», and the next round would hear the same.
+        open = false;
+        over.current?.();
+        return;
+      }
       failed += 1;
       const rest =
         answer.kind === "api_error" && answer.retryAfterS !== null
@@ -157,7 +170,7 @@ export function useLiveMap(
       );
     };
     const next = () => {
-      if (!onScreen || resting !== null) {
+      if (!open || !onScreen || resting !== null) {
         return;
       }
       if (cooling !== null) {
@@ -171,7 +184,7 @@ export function useLiveMap(
     next();
     const timer = setInterval(() => {
       // Here, not in `next`: that one may have to wait.
-      if (onScreen && askedAt !== null && tooOld(askedAt)) {
+      if (open && onScreen && askedAt !== null && tooOld(askedAt)) {
         askedAt = null;
         setHeld({ dots: [], more: false, stale: true, of: api });
       }

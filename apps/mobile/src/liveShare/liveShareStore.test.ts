@@ -142,7 +142,7 @@ test("the button makes the link: the status says it, the first update goes at on
 });
 
 test("a link that cannot be made leaves nothing on", async () => {
-  const fetchFn = answers({ status: 503, body: {} });
+  const fetchFn = answers({ status: 422, body: {} });
   expect(await startLiveShare(api(fetchFn), "running")).toEqual({ kind: "failed" });
   expect(liveShareStatus()).toEqual({ kind: "off" });
   await wait(60_000);

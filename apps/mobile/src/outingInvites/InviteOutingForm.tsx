@@ -6,7 +6,7 @@ import {
   type LatLon,
   type Person,
 } from "@shaperoute/shared-types";
-import { useEffect, useState } from "react";
+import { type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -77,14 +77,22 @@ type Props = {
  * phone last was, or from a city looked for: never where the other is.
  */
 export function InviteOutingForm(props: Props) {
+  const form = useRef<Handle>(null);
   return (
-    <Modal visible animationType="slide" onRequestClose={props.onClose}>
+    <Modal visible animationType="slide" onRequestClose={() => form.current?.back()}>
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <InviteOutingPage {...props} />
+        <InviteOutingPage {...props} handle={form} />
       </SafeAreaProvider>
     </Modal>
   );
 }
+
+type Handle = {
+  /** Android's «back», VoiceOver's escape gesture and «Not now»: the form
+   * goes, but not while the invitation is on its way. It would reach them
+   * all the same, and the chat would open later over something else. */
+  back: () => void;
+};
 
 /** A text the API keeps as null when empty. */
 function orNull(text: string): string | null {
@@ -101,7 +109,8 @@ export function InviteOutingPage({
   onSent,
   now = () => new Date(),
   locate = knownPoint,
-}: Props) {
+  handle,
+}: Props & { handle?: Ref<Handle> }) {
   const insets = useSafeAreaInsets();
   const [sports] = useState(inviteSports);
   const [sport, setSport] = useState<string | null>(
@@ -141,6 +150,12 @@ export function InviteOutingPage({
     [t("Meeting point"), point !== null],
   ]);
   const ready = missing === null && !busy;
+  const back = () => {
+    if (!busy) {
+      onClose();
+    }
+  };
+  useImperativeHandle(handle, () => ({ back }));
 
   async function send() {
     if (sport === null || point === null) {
@@ -175,6 +190,7 @@ export function InviteOutingPage({
     <KeyboardAvoidingView
       style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
+      onAccessibilityEscape={back}
       testID="invite-form"
     >
       <ScrollView
@@ -347,7 +363,13 @@ export function InviteOutingPage({
         </Text>
       )}
       <View style={styles.buttons}>
-        <Tap style={styles.button} onPress={onClose} accessibilityRole="button">
+        <Tap
+          style={[styles.button, busy && styles.off]}
+          onPress={back}
+          disabled={busy}
+          accessibilityRole="button"
+          testID="invite-not-now"
+        >
           <Text style={styles.buttonText}>{t("Not now")}</Text>
         </Tap>
         <Tap

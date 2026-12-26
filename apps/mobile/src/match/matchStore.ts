@@ -9,6 +9,7 @@ import {
 import { currentOwner } from "../account/currentOwner";
 import { isFiniteNumber } from "../api/guards";
 import { keptList } from "../storage/keptList";
+import { matchInFront } from "./matchInFront";
 import type { MatchUnderWay } from "./matchState";
 import { isLiveScore, isRaisedOrAbsent } from "./play/liveScore";
 
@@ -111,6 +112,8 @@ function isKept(value: unknown): value is Kept {
 }
 
 const kept = keptList(MATCH_FILE, isKept);
+/** A workout of the watch at its end, in front of the file (matchInFront.ts). */
+const front = matchInFront<MatchUnderWay>();
 
 function isMine(item: Kept): boolean {
   return item.owner === undefined || item.owner === currentOwner();
@@ -124,6 +127,10 @@ function withoutOwner(item: Kept): MatchUnderWay {
 
 /** The match left under way (or ended and not saved yet); null when none. */
 export function loadMatch(): MatchUnderWay | null {
+  const shown = front.load();
+  if (shown !== null) {
+    return shown;
+  }
   // Another account's waits in the file, hidden, until it signs in again.
   const mine = kept.load().find(isMine);
   return mine === undefined ? null : withoutOwner(mine);
@@ -131,6 +138,9 @@ export function loadMatch(): MatchUnderWay | null {
 
 /** Keeps `match`, or with null forgets it; false when the phone refuses. */
 export function saveMatch(match: MatchUnderWay | null): boolean {
+  if (front.takes(match)) {
+    return true;
+  }
   const others = kept.load().filter((one) => !isMine(one));
   if (match === null) {
     return kept.save(others);
@@ -139,9 +149,16 @@ export function saveMatch(match: MatchUnderWay | null): boolean {
   return kept.save([...others, owner === null ? match : { ...match, owner }]);
 }
 
+/** Shows `match`, the match of a workout of the watch, in front of the one kept
+ * here, which stays for the end of its own run. */
+export function putMatchInFront(match: MatchUnderWay): void {
+  front.put(match);
+}
+
 /** Deletes the match of `owner` left on the phone: the account is deleted,
  * or its number is now somebody else's (account/phoneOwners.ts). */
 export function forgetMatchOf(owner: number): void {
+  front.forgetOf(owner);
   const list = kept.load();
   const next = list.filter((one) => one.owner !== owner);
   if (next.length !== list.length) {

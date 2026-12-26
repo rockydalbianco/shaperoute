@@ -1,4 +1,5 @@
 import { setCurrentOwner } from "../account/currentOwner";
+import { newGolfRound } from "../golf/golfState";
 import { loadGolfRound, saveGolfRound } from "../golf/golfStore";
 import { basketPointsOf } from "../match/basketState";
 import { loadCourtMatch, saveCourtMatch } from "../match/courtStore";
@@ -6,7 +7,7 @@ import { countOf, newMatch, tap, whistle } from "../match/matchState";
 import { keepMatchOfRun } from "../match/matchOut";
 import { loadMatch, saveMatch } from "../match/matchStore";
 import { tennisCountOf } from "../match/tennisState";
-import { loadTennisMatch } from "../match/tennisStore";
+import { loadTennisMatch, saveTennisMatch } from "../match/tennisStore";
 import { matchOfWatchTrack, seedWatchMatch } from "./watchMatchSeed";
 import { watchRunOf } from "./watchRun";
 import type { WatchTrack, WatchTrackTap } from "./watchTrack";
@@ -245,5 +246,133 @@ describe("the first fix of the watch late (TASK-700)", () => {
     expect(now?.startedMs).toBe(T0);
     expect(now?.firstFixMs).toBe(LATE);
     expect(now !== null && countOf(now, "goal")).toBe(1);
+  });
+});
+
+describe("a match of the phone played and not saved yet (part F6)", () => {
+  const DAY = 86_400_000;
+  const GOLF_ON = { ...ON, golfOn: true };
+
+  type Any = { startedMs: number; endedMs: number | null };
+  type Sport = {
+    activity: string;
+    key: string;
+    load: () => Any | null;
+    save: (match: never) => boolean;
+  };
+  const SPORTS: Sport[] = [
+    { activity: "football", key: "goal", load: loadMatch, save: saveMatch },
+    { activity: "futsal", key: "goal", load: loadMatch, save: saveMatch },
+    {
+      activity: "basketball",
+      key: "two",
+      load: loadCourtMatch,
+      save: saveCourtMatch,
+    },
+    { activity: "tennis", key: "us", load: loadTennisMatch, save: saveTennisMatch },
+    { activity: "padel", key: "us", load: loadTennisMatch, save: saveTennisMatch },
+    { activity: "golf", key: "stroke", load: loadGolfRound, save: saveGolfRound },
+  ];
+
+  /** One of the day before, with a tap. */
+  function dayBefore({ activity, key }: Sport): Any {
+    const live = matchOfWatchTrack(
+      {
+        ...workout(activity, taps(key)),
+        startedAtMs: T0 - DAY,
+        endedAtMs: T0 - DAY + 3_000_000,
+      },
+      true,
+      true,
+    );
+    if (live === null) {
+      throw new Error(`no match of ${activity}`);
+    }
+    return live.match;
+  }
+
+  const inTheFiles = () => [...written.values()].join("\n");
+
+  afterEach(() => {
+    // What is in front goes, then what is in the file.
+    for (const { save } of [...SPORTS, ...SPORTS]) {
+      save(null as never);
+    }
+  });
+
+  it.each(SPORTS.map((sport) => [sport.activity, sport] as const))(
+    "%s: stays in its file, behind the one of the watch, for its own end",
+    (_name, sport) => {
+      const { activity, key, load, save } = sport;
+      const phone = dayBefore(sport);
+      save(phone as never);
+      const track = workout(activity, taps(key, key));
+      expect(seedWatchMatch(track, GOLF_ON)).toBe(true);
+      // The end of the workout reads its own, and writes its changes there.
+      const watch = load();
+      expect(watch?.startedMs).toBe(T0);
+      save({ ...watch, endedMs: T0 + 3_000_000 } as never);
+      expect(load()?.endedMs).toBe(T0 + 3_000_000);
+      // Opened again, it is as it was left.
+      expect(seedWatchMatch(track, GOLF_ON)).toBe(false);
+      expect(load()?.endedMs).toBe(T0 + 3_000_000);
+      expect(inTheFiles()).toContain(`"startedMs":${T0 - DAY}`);
+      expect(inTheFiles()).not.toContain(`"startedMs":${T0},`);
+      // Saved or discarded: the phone's is there again, whole.
+      save(null as never);
+      expect(load()).toEqual(phone);
+    },
+  );
+
+  it("«Save» sends the match of the workout, then the run of the phone its own", () => {
+    const [football] = SPORTS;
+    const phone = dayBefore(football);
+    saveMatch(phone as never);
+    const track = workout("football", taps("goal", "goal"));
+    seedWatchMatch(track, ON);
+    const span = ({ fixes }: WatchTrack) =>
+      fixes.map((fix) => ({ time_ms: fix.timeMs }));
+    expect(keepMatchOfRun(7, "watch", "football", span(track), ON.nowMs)).toBe(true);
+    expect(loadMatch()).toEqual(phone);
+    const own = [{ time_ms: T0 - DAY + 10_000 }, { time_ms: T0 - DAY + 2_990_000 }];
+    expect(keepMatchOfRun(7, "phone", "football", own, ON.nowMs)).toBe(true);
+    expect(loadMatch()).toBeNull();
+  });
+
+  it("another workout opened takes the place in front, never the file", () => {
+    const [football] = SPORTS;
+    const phone = dayBefore(football);
+    saveMatch(phone as never);
+    seedWatchMatch(workout("football", taps("goal")), ON);
+    const later = {
+      ...workout("football", taps("goal")),
+      startedAtMs: T0 + DAY,
+      endedAtMs: T0 + DAY + 3_000_000,
+    };
+    const fixes = later.fixes.map((fix) => ({ ...fix, timeMs: fix.timeMs + DAY }));
+    const now = { ...ON, nowMs: ON.nowMs + DAY };
+    expect(seedWatchMatch({ ...later, fixes }, now)).toBe(true);
+    expect(loadMatch()?.startedMs).toBe(T0 + DAY);
+    saveMatch(null);
+    expect(loadMatch()).toEqual(phone);
+  });
+
+  it("a new match on the phone leaves nothing in front", () => {
+    const [football] = SPORTS;
+    saveMatch(dayBefore(football) as never);
+    seedWatchMatch(workout("football", taps("goal")), ON);
+    const fresh = newMatch("football", T0 + 4_000_000);
+    saveMatch(fresh);
+    expect(loadMatch()).toEqual(fresh);
+    saveMatch(null);
+    expect(loadMatch()).toBeNull();
+  });
+
+  it("a round with nothing marked is written over, as before", () => {
+    saveGolfRound(newGolfRound(T0 - DAY, 9));
+    expect(seedWatchMatch(workout("golf", taps("stroke")), GOLF_ON)).toBe(true);
+    expect(inTheFiles()).toContain(`"startedMs":${T0},`);
+    saveGolfRound(null);
+    expect(loadGolfRound()).toBeNull();
   });
 });

@@ -1,16 +1,30 @@
 import { newGolfRound } from "../golf/golfState";
 import { isGolfRound } from "../golf/golfMode";
 import { GOLF_ON } from "../golf/golfOn";
-import { loadGolfRound, saveGolfRound } from "../golf/golfStore";
+import { loadGolfRound, putGolfRoundInFront, saveGolfRound } from "../golf/golfStore";
 import { newBasket, withBasketSetup } from "../match/basketState";
 import { COURT_MATCHES_ON } from "../match/courtOn";
 import { isBasketMatch, isTennisMatch } from "../match/courtSport";
-import { loadCourtMatch, saveCourtMatch } from "../match/courtStore";
+import {
+  loadCourtMatch,
+  putCourtMatchInFront,
+  saveCourtMatch,
+} from "../match/courtStore";
 import { belongsToRun, newMatch, withSetup } from "../match/matchState";
 import { isMatchSport } from "../match/matchSport";
-import { loadMatch, saveMatch } from "../match/matchStore";
+import { loadMatch, putMatchInFront, saveMatch } from "../match/matchStore";
 import { newTennis, withTennisSetup } from "../match/tennisState";
-import { loadTennisMatch, saveTennisMatch } from "../match/tennisStore";
+import {
+  loadTennisMatch,
+  putTennisMatchInFront,
+  saveTennisMatch,
+} from "../match/tennisStore";
+import {
+  untouchedBasket,
+  untouchedGolf,
+  untouchedMatch,
+  untouchedTennis,
+} from "../match/untouched";
 import { applyWatchMessage, type LiveMatch, NO_LEDGER } from "./watchMatch";
 import { WATCH_MATCH_ON } from "./watchMatchOn";
 import { trackOf } from "./watchRun";
@@ -27,7 +41,10 @@ import type { WatchTrack } from "./watchTrack";
  * Never a second match: when the phone already keeps one of this
  * recording (it recorded the match too, and the wrist's taps came to it
  * already) or a newer one, nothing changes; so a second call for the same
- * workout changes nothing either. Football and basketball taps come
+ * workout changes nothing either. An older one, played and not saved yet,
+ * is never written over (part F6): it stays in its file for the end of its
+ * own run, and the watch's is shown in front of it (matchInFront.ts).
+ * Football and basketball taps come
  * without a minute (no half was whistled); tennis and padel begin their
  * first set with the workout; a round of golf (part F4) has its strokes on
  * the holes the wrist went to, its pars set at the end.
@@ -138,7 +155,8 @@ function holesReached(taps: readonly { key: string }[]): number {
   return most;
 }
 
-type Kept = { startedMs: number; endedMs: number | null; firstFixMs?: number } | null;
+type KeptMatch = { startedMs: number; endedMs: number | null; firstFixMs?: number };
+type Kept = KeptMatch | null;
 
 /** Whether `kept`, the match the phone keeps, stays: it is this
  * recording's, or newer than it. */
@@ -168,7 +186,7 @@ function keeps(kept: Kept, track: WatchTrack, nowMs: number): boolean {
 /**
  * Before the workout `track` of the watch opens: its taps become the match
  * under way of its sport, unless the phone keeps one of this recording or
- * a newer one. True when a match was written.
+ * a newer one. True when the watch's is there now.
  */
 export function seedWatchMatch(
   track: WatchTrack,
@@ -194,18 +212,49 @@ export function seedWatchMatch(
   const first = trackOf(track).fixes[0]?.timeMs;
   const stamp = <M extends object>(match: M): M =>
     first === undefined ? match : { ...match, firstFixMs: first };
+  /** `match` as the one under way, over `kept` or in front of it. */
+  const seed = <M extends KeptMatch>(
+    match: M,
+    kept: M | null,
+    untouched: (match: M) => boolean,
+    save: (match: M) => boolean,
+    putInFront: (match: M) => void,
+  ): boolean => {
+    if (keeps(kept, track, nowMs)) {
+      return false;
+    }
+    if (kept === null || untouched(kept)) {
+      return save(stamp(match));
+    }
+    putInFront(stamp(match));
+    return true;
+  };
   switch (live.kind) {
     case "football":
-      return !keeps(loadMatch(), track, nowMs) && saveMatch(stamp(live.match));
+      return seed(live.match, loadMatch(), untouchedMatch, saveMatch, putMatchInFront);
     case "basketball":
-      return (
-        !keeps(loadCourtMatch(), track, nowMs) && saveCourtMatch(stamp(live.match))
+      return seed(
+        live.match,
+        loadCourtMatch(),
+        untouchedBasket,
+        saveCourtMatch,
+        putCourtMatchInFront,
       );
     case "tennis":
-      return (
-        !keeps(loadTennisMatch(), track, nowMs) && saveTennisMatch(stamp(live.match))
+      return seed(
+        live.match,
+        loadTennisMatch(),
+        untouchedTennis,
+        saveTennisMatch,
+        putTennisMatchInFront,
       );
     case "golf":
-      return !keeps(loadGolfRound(), track, nowMs) && saveGolfRound(stamp(live.match));
+      return seed(
+        live.match,
+        loadGolfRound(),
+        untouchedGolf,
+        saveGolfRound,
+        putGolfRoundInFront,
+      );
   }
 }

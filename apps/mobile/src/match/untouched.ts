@@ -1,3 +1,4 @@
+import type { GolfUnderWay } from "../golf/golfState";
 import type { BasketUnderWay } from "./basketState";
 import type { MatchUnderWay } from "./matchState";
 import type { TennisUnderWay } from "./tennisState";
@@ -37,5 +38,13 @@ export function untouchedTennis(match: TennisUnderWay): boolean {
     (match.points === undefined ||
       (match.points.us === 0 && match.points.them === 0)) &&
     match.sets.every((one) => one.fromMs === null && one.us === 0 && one.them === 0)
+  );
+}
+
+/** A round of golf with nothing marked: no stroke, no putt, no fairway. The
+ * holes gone by without a tap, and the pars, are not a round. */
+export function untouchedGolf(round: GolfUnderWay): boolean {
+  return round.holes.every(
+    (hole) => hole.strokes === 0 && hole.putts === 0 && hole.fairwayHit === null,
   );
 }

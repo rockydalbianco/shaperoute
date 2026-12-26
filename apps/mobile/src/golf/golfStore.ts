@@ -2,6 +2,7 @@ import { GOLF_HOLE_COUNTS } from "@shaperoute/shared-types/src/golf";
 
 import { currentOwner } from "../account/currentOwner";
 import { isFiniteNumber } from "../api/guards";
+import { matchInFront } from "../match/matchInFront";
 import { keptList } from "../storage/keptList";
 import type { GolfUnderWay } from "./golfState";
 
@@ -70,6 +71,8 @@ function isKept(value: unknown): value is Kept {
 }
 
 const kept = keptList(GOLF_ROUND_FILE, isKept);
+/** A workout of the watch at its end, in front of the file (matchInFront.ts). */
+const front = matchInFront<GolfUnderWay>();
 
 function isMine(item: Kept): boolean {
   return item.owner === undefined || item.owner === currentOwner();
@@ -83,6 +86,10 @@ function withoutOwner(item: Kept): GolfUnderWay {
 
 /** The round left under way (or ended and not saved yet); null when none. */
 export function loadGolfRound(): GolfUnderWay | null {
+  const shown = front.load();
+  if (shown !== null) {
+    return shown;
+  }
   // Another account's waits in the file, hidden, until it signs in again.
   const mine = kept.load().find(isMine);
   return mine === undefined ? null : withoutOwner(mine);
@@ -90,6 +97,9 @@ export function loadGolfRound(): GolfUnderWay | null {
 
 /** Keeps `round`, or with null forgets it; false when the phone refuses. */
 export function saveGolfRound(round: GolfUnderWay | null): boolean {
+  if (front.takes(round)) {
+    return true;
+  }
   const others = kept.load().filter((one) => !isMine(one));
   if (round === null) {
     return kept.save(others);
@@ -98,8 +108,15 @@ export function saveGolfRound(round: GolfUnderWay | null): boolean {
   return kept.save([...others, owner === null ? round : { ...round, owner }]);
 }
 
+/** Shows `round`, the round of a workout of the watch, in front of the one kept
+ * here, which stays for the end of its own run. */
+export function putGolfRoundInFront(round: GolfUnderWay): void {
+  front.put(round);
+}
+
 /** Deletes the round of `owner` left on the phone (account/phoneOwners.ts). */
 export function forgetGolfRoundOf(owner: number): void {
+  front.forgetOf(owner);
   const list = kept.load();
   const next = list.filter((one) => one.owner !== owner);
   if (next.length !== list.length) {

@@ -116,6 +116,9 @@ const NOT_READ_BY_THE_APP = new Set([
   "gym-session-stretch",
   "pool-swim-heart",
   "yoga-session",
+  // The cases of a gym plan's changes of single weeks, no answer (TASK-690
+  // part C3 passes them).
+  "gym-week-changes",
   // A run indoors added from Apple Health (TASK-672 part S2): sent by
   // part A2.
   "indoor-run",

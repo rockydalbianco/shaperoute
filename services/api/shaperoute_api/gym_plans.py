@@ -6,7 +6,9 @@ A plan made with the guide is a program (`program`, migration 0066): its
 workouts of the week, each on its day with its own exercises or a run
 (TASK-433 C), and a cycle of weeks that changes as its owner chose; the
 phone works out each week's values, the API keeps what it was given and
-knows which days are planned.
+knows which days are planned. A single week can change (`week_changes`,
+TASK-690 part C2, migration 0143): a workout moved, two that change places,
+one skipped; the plan stays the same.
 
 GET /me/gym-plans lists the account's plans in their order; PUT
 /me/gym-plans/{key} keeps one, with the key the phone chose, so a plan
@@ -19,14 +21,23 @@ they go with the account. At most MAX_PLANS plans of MAX_ITEMS exercises.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import re
+from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, NamedTuple
 
 from fastapi import APIRouter, Depends, FastAPI, Response
 from psycopg.types.json import Jsonb
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from shaperoute_api.accounts import (
     ACCOUNT_ERRORS,
@@ -58,6 +69,10 @@ MAX_CYCLE_WEEKS = 12
 """The weeks of a program without a target, which repeats."""
 MAX_SESSIONS = 7
 MAX_PROGRAM_ITEMS = 300
+MAX_WEEK_CHANGES = 200
+"""The changes of single weeks a plan keeps: past them the oldest weeks go,
+each whole, so two workouts that changed places are never left half done."""
+MAX_WEEK_CHANGES_SENT = 400
 
 Goal = Literal["muscle", "strength", "tone", "fit"]
 """What the guide asked first: more muscle, more strength, tone, fitness."""
@@ -503,12 +518,158 @@ class GymProgramBody(BaseModel):
         return [one for one in sessions if one.day == day.isoweekday()]
 
 
-def planned_on(days: int, program: GymProgramBody | None, day: date) -> bool:
-    """Whether a plan kept with the days `days` (bit 0 Monday) and its
-    `program` has a workout on `day`."""
+def monday_of(day: date) -> date:
+    return day - timedelta(days=day.weekday())
+
+
+GYM = "gym"
+"""What does a workout with exercises: one of the gym that followed the plan."""
+
+
+def planned_week(
+    days: int, program: GymProgramBody | None, day: date
+) -> dict[int, str]:
+    """The workouts a plan kept with the days `days` (bit 0 Monday) and its
+    `program` has in the week of `day`, before the changes of that week: for
+    each day of the week with one, the activity that does it (`GYM`, or that
+    of its run or of its day out)."""
     if program is None:
-        return bool(days & (1 << day.weekday()))
-    return bool(program.sessions_on(day))
+        return {number: GYM for number in mask_days(days)}
+    monday = monday_of(day)
+    return {
+        session.day: (
+            "running"
+            if session.run is not None
+            else (
+                GYM if session.outing is None else OUTING_ACTIVITY[session.outing.sport]
+            )
+        )
+        for number in range(7)
+        for session in program.sessions_on(monday + timedelta(days=number))
+    }
+
+
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+class GymPlanWeekChangeBody(BaseModel):
+    """A workout moved or skipped in one week only (TASK-690 part C2):
+    packages/shared-types src/gym.ts, `GymPlanWeekChange`. Two workouts that
+    change places are two of these."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    week: date
+    """The Monday of its week, YYYY-MM-DD: a date, never an instant."""
+    day: int = Field(ge=1, le=7)
+    """The day the plan has the workout on, 1 Monday to 7 Sunday: that of
+    the plan, also when it is moved a second time."""
+    to: Annotated[int, Field(ge=1, le=7)] | None
+    """The day it is done on that week; null: skipped. Always said."""
+
+    @field_validator("week", mode="before")
+    @classmethod
+    def a_date_as_written(cls, value: Any) -> Any:
+        if isinstance(value, str) and DATE.fullmatch(value):
+            return value
+        if type(value) is date:
+            return value
+        raise ValueError("a week is its Monday, YYYY-MM-DD")
+
+    @model_validator(mode="after")
+    def from_a_monday_to_another_day(self) -> GymPlanWeekChangeBody:
+        if self.week.weekday() != 0:
+            raise ValueError("a week is given by its Monday")
+        if self.to == self.day:
+            raise ValueError("a workout moves to another day")
+        return self
+
+    @model_serializer
+    def with_its_null(self) -> dict[str, str | int | None]:
+        """`to` is written also when null: the plans leave out what is null,
+        and a workout skipped has to come back as it was sent."""
+        return {"week": self.week.isoformat(), "day": self.day, "to": self.to}
+
+
+def _latest_weeks(changes: list[GymPlanWeekChangeBody]) -> list[GymPlanWeekChangeBody]:
+    """The changes in order, without the oldest weeks past MAX_WEEK_CHANGES."""
+    ordered = sorted(changes, key=lambda one: (one.week, one.day))
+    if len(ordered) <= MAX_WEEK_CHANGES:
+        return ordered
+    # The week the cut falls in goes whole.
+    cut = ordered[-MAX_WEEK_CHANGES - 1].week
+    return [one for one in ordered if one.week > cut]
+
+
+class PlannedWorkout(NamedTuple):
+    """A workout of a day once the changes of its week are applied."""
+
+    day: int
+    """The day of the week the plan has it on."""
+    skipped: bool
+
+
+def workouts_on(
+    planned: Collection[int], changes: Iterable[GymPlanWeekChangeBody], on: date
+) -> list[PlannedWorkout]:
+    """What there is on `on` after the changes of its week: `planned` are the
+    days of the week the plan has a workout on that week. A workout skipped
+    stays on its day; a change of a day the plan no longer has is ignored;
+    two can fall on one day, in the order of their days in the plan.
+
+    The app does the same: packages/shared-types/fixtures/
+    gym-week-changes.json has the cases both pass."""
+    monday = monday_of(on)
+    moved = {one.day: one.to for one in changes if one.week == monday}
+    found = []
+    for day in sorted(planned):
+        to = moved.get(day, day)
+        if (day if to is None else to) == on.isoweekday():
+            found.append(PlannedWorkout(day, skipped=to is None))
+    return found
+
+
+def missed_on(
+    planned: Mapping[int, str],
+    changes: Collection[GymPlanWeekChangeBody],
+    done: Collection[tuple[int, str]],
+    on: date,
+) -> list[int]:
+    """The workouts of `on` (`workouts_on`) not done, by their days in the
+    plan. `planned` says what does each workout of the week, `done` the days
+    of that week with an activity and which.
+
+    A workout moved counts as done also on the day the plan has it on, unless
+    another one done by the same activity took its place there."""
+    monday = monday_of(on)
+    today = on.isoweekday()
+
+    def another_there(workout: PlannedWorkout, day: int) -> bool:
+        return any(
+            other.day != workout.day
+            and not other.skipped
+            and planned[other.day] == planned[workout.day]
+            for other in workouts_on(planned, changes, monday + timedelta(days=day - 1))
+        )
+
+    def is_done(workout: PlannedWorkout) -> bool:
+        by = planned[workout.day]
+        if not workout.skipped and (today, by) in done:
+            return True
+        return (workout.day, by) in done and not another_there(workout, workout.day)
+
+    return [
+        workout.day
+        for workout in workouts_on(planned, changes, on)
+        if not is_done(workout)
+    ]
+
+
+def changes_of(row: dict[str, Any]) -> list[GymPlanWeekChangeBody]:
+    """The changes of single weeks of a row of gym_plans."""
+    return [
+        GymPlanWeekChangeBody.model_validate(one) for one in row["week_changes"] or []
+    ]
 
 
 def program_of(row: dict[str, Any]) -> GymProgramBody | None:
@@ -534,6 +695,25 @@ class GymPlanRequestBody(BaseModel):
     """Its weeks, when made with the guide; null makes it a plan of one
     workout again. Not sent (an app older than the guide) it stays as it
     was."""
+    week_changes: list[GymPlanWeekChangeBody] | None = Field(
+        default=None, max_length=MAX_WEEK_CHANGES_SENT
+    )
+    """The workouts moved or skipped in single weeks (TASK-690 part C2);
+    null or empty takes them all back. Not sent (an app older than them)
+    they stay as they were."""
+
+    @field_validator("week_changes")
+    @classmethod
+    def a_workout_changes_once_a_week(
+        cls, changes: list[GymPlanWeekChangeBody] | None
+    ) -> list[GymPlanWeekChangeBody] | None:
+        if not changes:
+            return None
+        if len({(one.week, one.day) for one in changes}) != len(changes):
+            raise ValueError("a workout changes once a week")
+        # Two can move to the same day: a change left on a day the plan no
+        # longer has must not get the whole plan refused.
+        return _latest_weeks(changes)
 
     @model_validator(mode="after")
     def days_of_the_week(self) -> GymPlanRequestBody:
@@ -564,7 +744,8 @@ class GymPlansBody(BaseModel):
 # What a post shows of a plan, and what «Use this plan» copies: its name,
 # days, exercises with their kg and its weeks. Never what is its owner's
 # own, which the privacy does not name: the first day (`starts_on`), the
-# paces (`runner`), the date of the target. Each is refused if sent.
+# paces (`runner`), the date of the target, the changes of its weeks
+# (`week_changes`). Each is refused if sent.
 
 
 class GymPlanTargetPostedBody(GymPlanTargetBody):
@@ -626,10 +807,11 @@ def _plan(row: dict[str, Any]) -> GymPlanBody:
         position=row["position"],
         updated_at=row["updated_at"],
         program=program_of(row),
+        week_changes=changes_of(row) or None,
     )
 
 
-PLAN_COLUMNS = "key, name, days, items, position, updated_at, program"
+PLAN_COLUMNS = "key, name, days, items, position, updated_at, program, week_changes"
 
 
 @dataclass
@@ -662,6 +844,11 @@ class GymPlans:
         if body.program is not None:
             program = Jsonb(body.program.model_dump(mode="json", exclude_none=True))
             days = body.program.days()
+        # So are the changes of single weeks.
+        changes_sent = "week_changes" in body.model_fields_set
+        changes = None
+        if body.week_changes:
+            changes = Jsonb([one.model_dump() for one in body.week_changes])
         with self.database.connect() as conn:
             # One account's plans change one at a time: the count below is
             # the count when the row goes in.
@@ -684,12 +871,15 @@ class GymPlans:
             row = conn.execute(
                 "INSERT INTO gym_plans"
                 " (user_id, key, name, days, items, position, updated_at,"
-                " created_at, program) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
+                " created_at, program, week_changes)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
                 " ON CONFLICT (user_id, key) DO UPDATE SET name = EXCLUDED.name,"
                 " days = EXCLUDED.days, items = EXCLUDED.items,"
                 " position = EXCLUDED.position, updated_at = EXCLUDED.updated_at,"
                 " program = CASE WHEN %s THEN EXCLUDED.program"
-                " ELSE gym_plans.program END"
+                " ELSE gym_plans.program END,"
+                " week_changes = CASE WHEN %s THEN EXCLUDED.week_changes"
+                " ELSE gym_plans.week_changes END"
                 f" RETURNING {PLAN_COLUMNS}",
                 (
                     owner,
@@ -701,7 +891,9 @@ class GymPlans:
                     body.updated_at,
                     self.now(),
                     program,
+                    changes,
                     sent,
+                    changes_sent,
                 ),
             ).fetchone()
             assert row is not None

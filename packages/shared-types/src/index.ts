@@ -22,6 +22,7 @@ import type { SLEEP_SOURCE, SleepSummary } from "./sleep.ts";
 import type { GymPlanPosted, PLAN_SOURCE } from "./planPosts.ts";
 import type { ROUTINE_SOURCE, StretchRoutinePosted } from "./stretchRoutines.ts";
 import type { RECIPE_SOURCE, RecipePosted } from "./recipePosts.ts";
+import type { PREVENTION_SOURCE, PreventionDone } from "./preventionPosts.ts";
 
 /** A point as [latitude, longitude], WGS84, in that order. */
 export type LatLon = [lat: number, lon: number];
@@ -1676,6 +1677,13 @@ interface DrawingFields {
    */
   recipe?: RecipePosted | null;
   /**
+   * A «Prevention» routine done and posted (TASK-634 part C,
+   * preventionPosts.ts, `source` `prevention`): the zone, the minutes and
+   * the keys of the exercises. Null for any other post; missing from an API
+   * before it, and an app before it never reads it.
+   */
+  prevention?: PreventionDone | null;
+  /**
    * The drawing can be opened by its link on the site, without an account
    * (TASK-455 part C, PostLink): it is for everyone, it has a line, and its
    * owner leaves «Links to my posts» on. The app shows «Share link» only
@@ -2026,7 +2034,8 @@ export type DrawingSource =
   | typeof SLEEP_SOURCE
   | typeof PLAN_SOURCE
   | typeof ROUTINE_SOURCE
-  | typeof RECIPE_SOURCE;
+  | typeof RECIPE_SOURCE
+  | typeof PREVENTION_SOURCE;
 /** Never «Only me»: its photos are on the server only while others see it. */
 export const PHOTO_POST_VISIBILITIES = ["everyone", "followers"] as const;
 export type PhotoPostVisibility = (typeof PHOTO_POST_VISIBILITIES)[number];
@@ -2109,6 +2118,9 @@ interface WithoutRun {
   /** Not a member's recipe posted (TASK-564 part A); missing from an API
    * before it. */
   recipe?: null;
+  /** Not a «Prevention» routine posted (TASK-634 part C); missing from an
+   * API before it. */
+  prevention?: null;
   /** Never: a link shows a line, and it has none. */
   linkable: false;
 }
@@ -2179,7 +2191,8 @@ export interface DrawingSearchPage extends FeedPage {
  * private message (TASK-319: only the one it was sent to reports it), an
  * item tagged on a photo (TASK-394), an item of gear (TASK-486), or a
  * group (TASK-495: reported of its admin), or a message of a group's chat
- * (TASK-495 part E: only a member who sees it reports it).
+ * (TASK-495 part E: only a member who sees it reports it), or the video of
+ * a live share (TASK-667: by the share's id, only by who may open it).
  */
 export const REPORT_KINDS = [
   "drawing",
@@ -2191,6 +2204,7 @@ export const REPORT_KINDS = [
   "gear",
   "group",
   "group_message",
+  "live_video",
 ] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 
@@ -3756,6 +3770,7 @@ export * from "./gym.ts";
 export * from "./poolSwim.ts";
 export * from "./match.ts";
 export * from "./indoorMatch.ts";
+export * from "./indoorRun.ts";
 export * from "./matchPost.ts";
 export * from "./courtMatchPost.ts";
 export * from "./stretchSession.ts";
@@ -3893,6 +3908,7 @@ export * from "./sleep.ts";
 export * from "./planPosts.ts";
 export * from "./stretchRoutines.ts";
 export * from "./recipePosts.ts";
+export * from "./preventionPosts.ts";
 export * from "./together.ts";
 export * from "./gymHistory.ts";
 export * from "./gear.ts";
@@ -3905,3 +3921,4 @@ export * from "./groupRunAttended.ts";
 export * from "./pitchShape.ts";
 export * from "./outingInvite.ts";
 export * from "./groupRunRides.ts";
+export * from "./outingWeather.ts";

@@ -143,3 +143,29 @@ test("without a network everything waits; a session that ended is said", async (
   );
   expect(loadStravaOutbox()).toHaveLength(2);
 });
+
+test("an answer that is not a «no» drops no run, nor holds the next (TASK-705)", async () => {
+  const send = (fetchFn: jest.Mock) =>
+    sendWaitingToStrava(URL, TOKEN, 1, { fetchFn, key: null });
+  for (const later of [
+    { status: 404, body: apiError("http_error", "Not Found") },
+    { status: 500, body: apiError("engine_error") },
+    // The page of a public Wi-Fi.
+    { status: 200, body: "Log in" },
+  ]) {
+    keepForStrava({ owner: 1, key: "a", name: null });
+    keepForStrava({ owner: 1, key: "b", name: null });
+    const older: jest.Mock = answers(later, { status: 200, body: activity });
+    expect(await send(older)).toBe("done");
+    expect(loadStravaOutbox().map((run) => run.key)).toEqual(["a"]);
+    await send(answers({ status: 200, body: activity }));
+    expect(loadStravaOutbox()).toEqual([]);
+  }
+  keepForStrava({ owner: 1, key: "a", name: null });
+  await send(answers({ status: 503, body: apiError("accounts_unavailable") }));
+  expect(loadStravaOutbox()).toHaveLength(1);
+  // The API's own words are a «no».
+  const unknown = "No activity with this key.";
+  await send(answers({ status: 404, body: apiError("http_error", unknown) }));
+  expect(loadStravaOutbox()).toEqual([]);
+});

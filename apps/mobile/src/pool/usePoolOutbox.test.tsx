@@ -201,3 +201,24 @@ test("with no network the round stops at the first swim", async () => {
   expect(poolToSend(OWNER).map((each) => each.key)).toEqual(["a", "b"]);
   expect(refresh).not.toHaveBeenCalled();
 });
+
+test("without the route a swim waits, then goes; the API's words refuse it", async () => {
+  // TASK-705: an API older than the app says 404 «Not Found» of its own.
+  waitingSwims(["a", "b"]);
+  const words: Record<string, string> = {
+    "/me/pool-swims/a": "Not Found",
+    "/me/pool-swims/b": "This key is of a run, not of a swim in a pool.",
+  };
+  const older = jest.fn(async (url: string) =>
+    Response.json(
+      { error: { code: "http_error", message: words[url.slice(API.length)] } },
+      { status: 404 },
+    ),
+  ) as unknown as typeof fetch;
+  const first = await renderHook(() => usePoolOutbox(older), { wrapper });
+  await waitFor(() => expect(poolToSend(OWNER).map(({ key }) => key)).toEqual(["a"]));
+  await first.unmount();
+  const { fetchFn } = scriptedApi({}, TAKEN);
+  await renderHook(() => usePoolOutbox(fetchFn), { wrapper });
+  await waitFor(() => expect(poolToSend(OWNER)).toEqual([]));
+});

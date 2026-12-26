@@ -1244,8 +1244,8 @@ export const IT: Table = {
     "Consentila a MuW nelle Impostazioni per registrare la traccia.",
   // src/activities/RunEnd.tsx, src/social/PublicParts.tsx, PublicRow.tsx,
   // DrawingCard.tsx (TASK-208)
-  "This run could not be kept on the phone. Try again.":
-    "Questa corsa non si è potuta tenere sul telefono. Riprova.",
+  "This activity could not be kept on the phone. Try again.":
+    "Questa attività non si è potuta tenere sul telefono. Riprova.",
   "Save to My activities": "Salva in Le mie attività",
   Tagged: "Taggati",
   "{name}'s profile": "Profilo di {name}",
@@ -5530,6 +5530,67 @@ export const IT: Table = {
   // TASK-622 B: the «To sunset» widget of the flight screen (approved 2026-12-18)
   "To sunset": "Al tramonto",
   // end of TASK-622 B
+  // TASK-673 A2: the page of «My cycle» (rows 1–34 and 50–58, approved 2026-12-23)
+  "My cycle": "Il mio ciclo",
+  "Log your period and see it next to your training.":
+    "Segna le mestruazioni e vedile accanto ai tuoi allenamenti.",
+  "Before you start@@cycle": "Prima di iniziare",
+  "MuW works out its estimates from the dates you log. It measures nothing, so they can be several days off. Do not use them to avoid or to plan a pregnancy.":
+    "MuW ricava le stime dalle date che segni. Non misura nulla, quindi possono sbagliare di parecchi giorni. Non usarle per evitare o cercare una gravidanza.",
+  "Your cycle data stays on this phone: MuW never sends it to its servers and it is not in your phone's backup. Change phone or delete the app and it is gone.":
+    "I dati del tuo ciclo restano su questo telefono: MuW non li manda mai ai suoi server e non sono nel backup del telefono. Se cambi telefono o elimini l'app, li perdi.",
+  "Period started": "Inizio mestruazioni",
+  "Period ended": "Fine mestruazioni",
+  Flow: "Flusso",
+  "Light@@flow": "Leggero",
+  "Medium@@flow": "Medio",
+  "Heavy@@flow": "Abbondante",
+  Symptoms: "Sintomi",
+  Cramps: "Crampi",
+  Headache: "Mal di testa",
+  "Tired@@cycle": "Stanchezza",
+  Bloating: "Gonfiore",
+  "Back pain": "Mal di schiena",
+  "Sore breasts": "Seno dolente",
+  "Low mood": "Umore giù",
+  "Poor sleep": "Sonno disturbato",
+  "Next period": "Prossime mestruazioni",
+  "Estimated@@cycle": "Stima",
+  "Around {date}": "Intorno al {date}",
+  "Between {from} and {to}": "Tra il {from} e il {to}",
+  "Period@@phase": "Mestruazioni",
+  "Follicular phase": "Fase follicolare",
+  Ovulation: "Ovulazione",
+  "Luteal phase": "Fase luteale",
+  "Estimated ovulation": "Ovulazione stimata",
+  "Estimated fertile days": "Giorni fertili stimati",
+  "Estimates from your dates. MuW measures nothing: do not use them to avoid or to plan a pregnancy.":
+    "Stime ricavate dalle tue date. MuW non misura nulla: non usarle per evitare o cercare una gravidanza.",
+  "Log the first day of your period to start.":
+    "Segna il primo giorno delle mestruazioni per iniziare.",
+  "MuW counts 28 days until you have logged two full cycles.":
+    "MuW conta 28 giorni finché non hai segnato due cicli interi.",
+  "Turn off «My cycle»": "Spegni «Il mio ciclo»",
+  "It disappears from «Today» and from your workouts. Your data stays on this phone until you delete it.":
+    "Sparisce da «Oggi» e dai tuoi allenamenti. I dati restano su questo telefono finché non li elimini.",
+  "Delete all my cycle data": "Elimina tutti i dati del mio ciclo",
+  "Delete all your cycle data? Days, symptoms and notes are removed from this phone. It cannot be undone.":
+    "Eliminare tutti i dati del tuo ciclo? Giorni, sintomi e note vengono tolti da questo telefono. Non si può annullare.",
+  "General information, not medical advice. If your period is very painful, very irregular or stops, talk to your doctor.":
+    "Informazioni generali, non un parere medico. Se le mestruazioni sono molto dolorose, molto irregolari o si interrompono, parlane con il tuo medico.",
+  "Not enough data yet": "Non ci sono ancora abbastanza dati",
+  "Estimated ovulation and fertile days appear once you have logged two full cycles.":
+    "L'ovulazione e i giorni fertili stimati compaiono quando hai segnato due cicli interi.",
+  "Your recent cycles are too different in length for MuW to estimate a date.":
+    "I tuoi ultimi cicli hanno durate troppo diverse perché MuW possa stimare una data.",
+  "Log your latest period to see the estimates again.":
+    "Segna le ultime mestruazioni per rivedere le stime.",
+  // the phone refuses a change or the deletion (approved 2026-12-25)
+  "This could not be kept on the phone. Try again.":
+    "Non si è potuto tenere sul telefono. Riprova.",
+  "Your cycle data could not be deleted from this phone. Try again.":
+    "Non si sono potuti eliminare da questo telefono i dati del tuo ciclo. Riprova.",
+  // end of TASK-673 A2
   // TASK-612 B: «Who was there» on a group outing (texts approved 2026-12-16)
   "Who was there": "Chi c'era",
   "{count} were there": "C'erano in {count}",
@@ -5649,6 +5710,16 @@ export const IT: Table = {
   "Add an item": "Aggiungi una voce",
   "New item": "Nuova voce",
   // end of TASK-628
+  // TASK-616 B: src/groupRuns/weather/OutingWeather.tsx (texts approved 2026-12-17)
+  "Weather at the meeting point": "Meteo al punto di ritrovo",
+  "Forecast for {time}": "Previsione per le {time}",
+  "Rain {amount}": "Pioggia {amount}",
+  "No rain": "Niente pioggia",
+  "MET Norway · updated {time}": "MET Norway · aggiornata alle {time}",
+  "The forecast shows from 48 hours before.": "La previsione compare 48 ore prima.",
+  "Weather at the meeting point at {time}: {temperature}, wind {speed}, rain {amount}":
+    "Meteo al punto di ritrovo alle {time}: {temperature}, vento {speed}, pioggia {amount}",
+  // end of TASK-616 B
   // TASK-645: the flights before MuW in the logbook (texts approved 2026-12-22)
   "Before MuW": "Prima di MuW",
   "Add flights before MuW": "Aggiungi i voli prima di MuW",
@@ -5661,6 +5732,13 @@ export const IT: Table = {
   "Written by you. Kept on this phone only.":
     "Scritto da te. Tenuto solo su questo telefono.",
   // end of TASK-645
+  // TASK-665: the records a flight just beat, src/air/FlightRecordLines.tsx
+  // (texts to be confirmed by the user, 2026-12-25)
+  "Your highest flight": "Il tuo volo più alto",
+  "Your longest flight": "Il tuo volo più lungo",
+  "Your farthest flight": "Il tuo volo più lontano",
+  "Your fastest flight": "Il tuo volo più veloce",
+  // end of TASK-665
   // TASK-630: «My setup», a note per gym exercise (texts approved 2026-12-21)
   "My setup": "Le mie regolazioni",
   "Change my setup": "Cambia le mie regolazioni",
@@ -5788,6 +5866,15 @@ export const IT: Table = {
   "Save as plan": "Salva come piano",
   "Workout {date}": "Allenamento del {date}",
   // end of TASK-638 A
+  // TASK-664: what a workout beat, and how it went against the last one of
+  // the same plan (texts to be confirmed by the user, 2026-12-25)
+  "New best": "Nuovo record",
+  "New bests": "Nuovi record",
+  "Most reps at {load}": "Più ripetizioni a {load}",
+  "vs last {plan}: {changes}": "{plan}, rispetto all'ultima volta: {changes}",
+  "{count} min faster": "{count} min in meno",
+  "{count} min slower": "{count} min in più",
+  // end of TASK-664
   // TASK-625 B: «My thermals» on the flight map, src/air/FlightMap.tsx,
   // useMyThermals.ts (texts approved 2026-12-21)
   "Show my thermals": "Mostra le mie termiche",
@@ -5828,6 +5915,10 @@ export const IT: Table = {
   Tips: "Consigli",
   "Make it easier": "Più facile",
   // end of TASK-636 B
+  // TASK-653: the exercises done lately, on top of «+ Exercise» (texts to be
+  // confirmed by the user, 2026-12-25)
+  "Recent@@exercises": "Recenti",
+  // end of TASK-653
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Misure",
   "Waist@@measure": "Vita",
@@ -5856,6 +5947,17 @@ export const IT: Table = {
   "Time for your measurements": "È ora delle misure",
   "Last time: {date}": "L'ultima volta: {date}",
   // end of TASK-674 A
+  // TASK-694 A2: the new «Add food» page (texts approved 2026-12-25)
+  "Added@@food": "Aggiunto",
+  "My foods": "I miei cibi",
+  "1 food": "1 cibo",
+  "{count} foods": "{count} cibi",
+  "Foods you add to your diary show up here.":
+    "Qui trovi i cibi che aggiungi al diario.",
+  "No foods of yours yet. Add the first one.":
+    "Ancora nessun cibo tuo. Aggiungi il primo.",
+  "Remove {name}@@food": "Togli {name}",
+  // end of TASK-694 A2
   // TASK-674 B: weight and height in «Add measurements» (texts approved 2026-12-23)
   "Saved as today's weigh-in.": "Si salva come pesata di oggi.",
   "Your height in Settings changes too.":
@@ -5872,6 +5974,115 @@ export const IT: Table = {
   "Per month": "Al mese",
   "The summary starts with your second month.": "Il riepilogo parte dal secondo mese.",
   // end of TASK-674 C
+  // src/pilates/texts.ts (TASK-676 C1, approved 2026-12-23)
+  Pilates: "Pilates",
+  Mat: "Tappetino",
+  Ring: "Anello",
+  "Small ball": "Palla piccola",
+  Band: "Elastico",
+  Reformer: "Reformer",
+  "You need": "Ti serve",
+  "How many": "Quante",
+  "{count} slow reps": "{count} ripetizioni lente",
+  "Start when ready": "Inizia quando vuoi",
+  "Skip this exercise": "Salta questo esercizio",
+  Previous: "Precedente",
+  "Session done": "Sessione finita",
+  "Reps follow the figure. Pause if you need more time.":
+    "Le ripetizioni seguono la figura. Metti in pausa se ti serve più tempo.",
+  "First steps": "Primi passi",
+  Core: "Core",
+  "Strong core": "Core intenso",
+  "Legs and glutes": "Gambe e glutei",
+  "Reformer basics": "Reformer, le basi",
+  "Full reformer": "Reformer completo",
+  "On your back": "Sulla schiena",
+  "On your side": "Sul fianco",
+  "On your front": "A pancia in giù",
+  Sitting: "Da seduti",
+  Kneeling: "In ginocchio",
+  "In a plank": "In plank",
+  Hundred: "Cento",
+  "Roll-up": "Arrotolamento",
+  "Single leg circles": "Cerchi con una gamba",
+  "Rolling like a ball": "Rotolare come una palla",
+  "Single leg stretch": "Allungamento di una gamba",
+  "Double leg stretch": "Allungamento di due gambe",
+  "Spine stretch forward": "Allungamento della schiena in avanti",
+  "Shoulder bridge": "Ponte sulle spalle",
+  "Side kick": "Calcio laterale",
+  Swimmer: "Nuotatore",
+  Teaser: "Teaser",
+  "Bridge with ring": "Ponte con anello",
+  "Hundred with ring": "Cento con anello",
+  "Side-lying ring press": "Pressa dell'anello sul fianco",
+  "Supported curl": "Mezzo sollevamento sulla palla",
+  "Bridge with ball": "Ponte con palla",
+  "Leg lowers on the ball": "Discesa delle gambe sulla palla",
+  "Roll-down with band": "Discesa con elastico",
+  "Seated row": "Rematore da seduti",
+  "Leg press with band": "Pressa gambe con elastico",
+  Footwork: "Lavoro dei piedi",
+  "Leg circles in straps": "Cerchi delle gambe nelle cinghie",
+  "Knee stretch": "Spinta in ginocchio",
+  "Long stretch": "Plank sul carrello",
+  "Running in place": "Corsa sul posto",
+  "Pump your arms, five small beats": "Muovi le braccia, cinque piccoli colpi",
+  "Five more beats, belly in": "Altri cinque colpi, pancia in dentro",
+  "Reach long through your arms": "Allunga bene le braccia",
+  "Roll slowly, one vertebra at a time": "Arrotola piano, una vertebra alla volta",
+  "Start the circle across your body": "Inizia il cerchio verso l'altra gamba",
+  "Close the circle, hips still": "Chiudi il cerchio, bacino fermo",
+  "Roll back to your shoulders": "Rotola indietro fino alle spalle",
+  "Roll up and balance": "Torna su e resta in equilibrio",
+  "Switch legs": "Cambia gamba",
+  "Switch again, shoulders lifted": "Cambia ancora, spalle sollevate",
+  "Reach arms and legs away": "Allunga braccia e gambe",
+  "Circle your arms, hug your knees":
+    "Apri le braccia in cerchio, abbraccia le ginocchia",
+  "Sit tall": "Siediti con la schiena lunga",
+  "Round forward, one vertebra at a time":
+    "Curva la schiena in avanti, una vertebra alla volta",
+  "Stay where you are": "Resta dove sei",
+  "Lift, then lower, one vertebra at a time":
+    "Sali, poi scendi, una vertebra alla volta",
+  "Swing the leg forward": "Porta la gamba in avanti",
+  "Swing it back, trunk still": "Portala indietro, busto fermo",
+  "Small kicks, arms and legs": "Piccoli colpi, braccia e gambe",
+  "Keep kicking, eyes on the mat": "Continua, sguardo sul tappetino",
+  "Roll up into a V, then down slowly": "Sali fino a formare una V, poi scendi piano",
+  "Breathe wide into your ribs": "Allarga le costole con il respiro",
+  "Press the mat away, hips high": "Spingi il tappetino, bacino alto",
+  "Hips high, let the ring open": "Bacino alto, lascia aprire l'anello",
+  "Squeeze the ring with your knees": "Stringi l'anello con le ginocchia",
+  "Five more beats, squeeze the ring": "Altri cinque colpi, stringi l'anello",
+  "Release the ring slowly": "Lascia andare l'anello piano",
+  "Press down with the top leg": "Spingi giù con la gamba di sopra",
+  "Lean back over the ball": "Appoggiati indietro sulla palla",
+  "Curl up, ribs down": "Sali, costole basse",
+  "Hips high, let the ball open": "Bacino alto, lascia respirare la palla",
+  "Squeeze the ball with your knees": "Stringi la palla con le ginocchia",
+  "Lower your legs, back still": "Abbassa le gambe, schiena ferma",
+  "Bring your legs back up": "Riporta su le gambe",
+  "Sit tall, keep the band firm": "Schiena lunga, elastico teso",
+  "Roll down, then up, with the band's help":
+    "Scendi, poi risali, aiutandoti con l'elastico",
+  "Let your arms go forward": "Lascia andare le braccia in avanti",
+  "Pull your elbows back": "Tira indietro i gomiti",
+  "Bend your knees": "Piega le ginocchia",
+  "Press your feet away": "Spingi lontano i piedi",
+  "Come back with control": "Torna indietro con controllo",
+  "Push the carriage away": "Spingi via il carrello",
+  "Open your legs, start the circle": "Apri le gambe, inizia il cerchio",
+  "Push the carriage back with your legs": "Spingi indietro il carrello con le gambe",
+  "Pull it in, belly working": "Riportalo sotto con la pancia",
+  "Push your knees back": "Spingi indietro le ginocchia",
+  "Pull your knees in, back still": "Riporta sotto le ginocchia, schiena ferma",
+  "Let the carriage slide back": "Lascia scorrere indietro il carrello",
+  "Come forward, body in one line": "Torna avanti, corpo in linea",
+  "Press one heel down": "Abbassa un tallone",
+  "Switch heels, hips still": "Cambia tallone, bacino fermo",
+  // end of TASK-676 C1
   // TASK-652 A: the weight «Trend» (approved 2026-12-22)
   "Trend {weight}": "Tendenza {weight}",
   "The trend smooths out day-to-day changes in water and food.":
@@ -5901,6 +6112,11 @@ export const IT: Table = {
   "Mark as training day": "Segna come giorno di allenamento",
   "Mark as rest day": "Segna come giorno di riposo",
   // end of TASK-647
+  // TASK-640: «For reps» in the history of an exercise, src/gym/RepTableCard.tsx
+  // (texts to be confirmed by the user, 2026-12-25)
+  "For reps": "Per ripetizioni",
+  "Estimated from your sets. Not a test.": "Stimato dalle tue serie. Non è un test.",
+  // end of TASK-640
   // TASK-669 A1: the formats of the gym share card (texts approved 2026-12-22)
   "Post@@format": "Post",
   Story: "Storia",

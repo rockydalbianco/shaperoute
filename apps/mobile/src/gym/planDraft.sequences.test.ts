@@ -101,11 +101,19 @@ function trainingDay(
       day,
       name: long ? "climb" : "walk",
       items: [],
-      outing: { sport, kind: long ? "climb" : "brisk", climb_m: metres },
+      outing: long
+        ? { sport, kind: "climb", climb_m: metres }
+        : { sport, kind: "brisk", duration_s: 2700, climb_m: metres },
     };
   }
   const kind = long ? "long" : "easy";
-  return { day, name: kind, items: [], outing: { sport, kind, distance_m: metres } };
+  const water = sport === "swim" ? { pool: true } : {};
+  return {
+    day,
+    name: kind,
+    items: [],
+    outing: { sport, kind, distance_m: metres, ...water },
+  };
 }
 
 const gymDay = (day: number): GymPlanSession => ({

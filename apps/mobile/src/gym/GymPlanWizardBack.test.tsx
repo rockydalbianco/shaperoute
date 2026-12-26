@@ -4,7 +4,7 @@
  * is not left grey; and in «Weeks» a day out never offers exercises.
  */
 import type { GymPlan, GymPlanSession, GymProgram } from "@shaperoute/shared-types";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, within } from "@testing-library/react-native";
 
 import { GymPlanWizard, type WizardDraft } from "./GymPlanWizard";
 import { sessionOn, sessionsOfWeek } from "./program";
@@ -164,7 +164,7 @@ test("a new plan toward 60 km by bike: back, on, and it goes on; the change stay
   // days: it stays.
   const ride = screen
     .getAllByTestId(/^wizard-tab-/)
-    .findIndex((one) => /Tue/.test(String(one.props.children.props.children)));
+    .findIndex((one) => within(one).queryByText(/Tue/) !== null);
   await press(`wizard-tab-${ride}`);
   expect(screen.getByTestId("outing-value")).toHaveTextContent("15 km");
   await press("outing-more");

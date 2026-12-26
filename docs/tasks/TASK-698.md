@@ -1,7 +1,9 @@
 # TASK-698 — Foto dell'app su un Mac di GitHub
 
-**Stato:** in lavorazione, solo sul ramo `chore/github-mac-simulator-trial`.
-Niente PR: un passaggio in `main` cambia la CI e chiede il sì di Luca.
+**Stato:** Done (2026-12-27) — 65 foto su 65 nei due casi veri (676 C e 699).
+Lo strumento vive sul ramo `chore/github-mac-simulator-trial`, che **non si
+cancella**. Niente PR: un passaggio in `main` cambia la CI e chiede il sì di
+Luca.
 
 ## Perché
 
@@ -41,8 +43,9 @@ workflow dal ramo che riceve il push.
 - I rami `photos/` **non diventano mai una PR**.
 - Le foto le può scaricare chiunque abbia un account GitHub: solo dati
   inventati, nessun segreto, nessun nome vero. Durano un giorno.
-- Un giro alla volta (il workflow mette gli altri in coda) e mai con più di 40
-  run in coda nella CI.
+- Solo per foto di controllo con molte scene (Coordinatore, 2026-12-27).
+- Un giro alla volta (il workflow mette gli altri in coda), mai con più di 40
+  run in coda nella CI e mai mentre la coda serve a un'uscita.
 
 ## Come funziona
 
@@ -77,6 +80,10 @@ workflow dal ramo che riceve il push.
 - Non provati: pagine con API o database, moduli nativi assenti da Expo Go,
   tocchi e animazioni.
 - Il controllo non vede un avviso di iOS sopra l'app: le foto si guardano.
+
+Se si riprende il blocco del primo Mac: provare prima un solo simulatore con un
+modello più piccolo (`DEVICE` in `simulator_photos.sh`) e guardare la memoria in
+`times.txt`.
 
 ## Decisione (ADR-0507, da riportare in `DECISIONS.md`)
 

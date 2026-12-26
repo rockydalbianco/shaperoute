@@ -1256,10 +1256,15 @@ def drawing_routes() -> APIRouter:
                 key,
                 body.activity,
             )
-        # And what its first sport made of it: «Play», its bests.
+        # And what its first sport made of it: «Play», its bests, its weather.
         if other_sport:
             background.add_task(
-                sport_changed, drawings.database, drawings.now, user.id, key
+                sport_changed,
+                drawings.database,
+                drawings.now,
+                getattr(request.app.state, "ski_dir", None),
+                user.id,
+                key,
             )
         return kept
 

@@ -1,8 +1,9 @@
 # TASK-707 — Una parola lunga non blocca il server; i tratti veloci si salvano interi
 
-**Stato**: In lavorazione — PR 1 (API) #2575 e PR 3a (app) #2604 in main; in
-bozza per il passo 56: PR 2 (motore e API) #2600, PR 5 (il meteo della neve)
-#2608, PR 6 (lo sport corretto); poi PR 3b e PR 4
+**Stato**: In pausa dal 2026-12-27 — PR 1 (API) #2575 e PR 3a (app) #2604 in
+main; in bozza per il passo 56: PR 2 (motore e API) #2600, PR 5 (il meteo della
+neve) #2608, PR 6 (lo sport corretto) #2609; poi PR 3b e PR 4. Da dove si
+riparte: in fondo
 **Fase**: manutenzione · **ADR**: ADR-0511 · nessuna migrazione · numero dal
 Coordinatore (fork 7), 2026-12-25
 
@@ -96,8 +97,7 @@ alpinismo e surf, tenendo a tutti le forme già sbloccate?». Vale con la PR 3a,
   `pitches.py` chiedono a Overpass un riquadro fisso, non centrato su chi
   chiede).
 
-- **PR 6 — uno sport corretto dopo «Save»** (`fix/TASK-707-sport-corrected`, sopra
-  la PR 2; solo server, nel passo 56, chiesta dal Coordinatore il 2026-12-27
+- **PR 6 — uno sport corretto dopo «Save»** (#2609, sopra la PR 2; solo server, nel passo 56, chiesta dal Coordinatore il 2026-12-27
   dopo la rilettura della PR 3a).
   - Quando un disegno cambia lo sport, «Play» rigiudica l'attività come se fosse
     stata salvata così: metri, tempi, forme, tappe. Ciò che ha già dato resta, e i
@@ -106,6 +106,9 @@ alpinismo e surf, tenendo a tutti le forme già sbloccate?». Vale con la PR 3a,
     nemmeno ai compagni di squadra (regole approvate dal Coordinatore).
   - Se non ha record personali perché il primo sport non ne tiene (alpinismo), si
     contano.
+  - Corretta in uno sport sulla neve, perde il meteo chiesto per una corsa, che è
+    quello di dov'era l'utente; una giornata di sci senza nomi di impianti e piste
+    li trova adesso, anche se è stata sempre sotto i 43 km/h.
   - Una tile dello sci rovinata non ferma più il salvataggio: la giornata resta
     senza nomi, con una riga nel log che non dice dove.
 
@@ -119,6 +122,22 @@ Fuori dalla PR 2, in una PR piccola sul server (PR 4). **Regola proposta**
 toglie come una pausa fatta a mano. Senza un'altezza sicura il tratto resta:
 meglio un'auto in più che una discesa vera in meno. Un'auto in città o giù da un
 passo non si distingue da una bici.
+
+Numeri raccolti il 2026-12-26, su tracce finte:
+
+- **Perché 60 e non 50**: a 50 km/h in piano bastano 235 W con 20 km/h di vento a
+  favore, o 164 W in gruppo col vento. A 60 servono 921 W da soli, 581 in scia,
+  448 col vento a 20 km/h, 297 in gruppo col vento a 20. Il margine sparisce solo
+  col vento a 30 km/h (282 W).
+- **Auto prese**: provinciale a 70 km/h 92%, statale 100%, valle in salita 96%,
+  statale in discesa del 2% 91–98%. Non prese: città, provinciale a 60, giù da un
+  passo.
+- **Quota rumorosa**: con un errore lento di 15 m nessuna discesa vera è tolta; con
+  uno di 35 m una discesa al 6% perde fino al 29%. Serve che la quota sia coerente
+  in tutta la finestra; ferma o assente (meno di metà valori diversi), si tiene.
+- Un pezzo tolto in mezzo si scrive come una pausa chiesta a mano: distanza,
+  tempo, parziali e record non lo contano (`_stopped_between`).
+- Da provare ancora: buchi del GPS in galleria, tracce vere.
 
 ## Criteri di accettazione
 
@@ -235,6 +254,20 @@ e i suoi test. PR 4: la lista si dà al Coordinatore prima.
 - `POST /track-scores` (`track_scores.py`; l'app di oggi non lo chiama più) e
   i pezzi delle forme di gruppo (`group_shape_rules.py`): il loro punteggio
   resta col limite di oggi. Il primo non sa lo sport.
+
+## Da dove si riparte
+
+1. **#2609**: l'ultimo commit (il meteo e i nomi quando lo sport corretto è sulla
+   neve) è scritto e non provato sul Mac. Da lanciare:
+   `tests/test_sport_corrected.py` e `tests/test_ski_names_api.py`; poi una
+   rilettura del solo `sport_corrected.py`. Il resto della PR ha 119 prove verdi
+   ed è riletto.
+2. **Unioni dopo il passo 55**, nell'ordine del Coordinatore: #2600 (col sì
+   dell'utente, tocca il motore), #2609, #2608. Provate insieme: si uniscono
+   pulite. La PR 3a deve essere uscita per tutti prima del passo 56.
+3. **Documenti**, dopo le unioni: ramo `docs/TASK-707-step-56`, senza PR (ADR-0511,
+   motore, API, «Play», meteo, come aggiungere uno sport).
+4. **PR 3b** e **PR 4**, dopo il passo 56.
 
 ## Esito
 

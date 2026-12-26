@@ -1,17 +1,20 @@
 """A sport corrected after «Save» (TASK-707), in a real PostgreSQL: «Play» judges
 the activity again as the sport it has now, and its personal bests are there if
 its first sport kept none. What it gave stays: the shapes, and once alone the
-metres of its team."""
+metres of its teams. On the snow after all it has no weather, and its lifts and
+pistes have their names."""
 
 from __future__ import annotations
 
 import threading
 import time
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from psycopg.types.json import Jsonb
 from test_drawings import drawn
 from test_game_api import (
     KEY,
@@ -42,9 +45,13 @@ from test_game_challenges import (
 )
 from test_game_teams import team_of
 from test_push import FakeExpo, signed_up
+from test_run_recount import request
+from test_track_speeds import LIFT, ridden, wave
 
 from shaperoute_api import drawings, sport_corrected
 from shaperoute_api.db import Database
+from shaperoute_api.run_weather import ON_SNOW
+from shaperoute_api.ski_extract import SkiLine, write_tiles
 
 # Twenty minutes in a car after the run, not stopped.
 BY_CAR = [(24_000.0, 20.0)]
@@ -170,6 +177,68 @@ def test_corrected_to_a_ride_its_metres_go_and_its_shapes_stay(
     assert unlocked == set(SIX_KM_UNLOCKS)
 
 
+def figures(database: Database) -> dict[str, Any]:  # noqa: F811
+    with database.connect() as conn:
+        row = conn.execute("SELECT stats FROM run_stats").fetchone()
+    assert row is not None
+    return dict(row["stats"])
+
+
+@pytest.mark.parametrize("sport", sorted(ON_SNOW))
+def test_on_the_snow_after_all_it_has_no_weather(
+    client: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    sport: str,
+) -> None:
+    # Asked for a run, it is that of where its owner was.
+    weather = {"temperature_c": 1.5, "symbol": "snow", "wind_ms": 2.0}
+    me = signed_up(client, "ada")
+    save(client, me, run_body(SIX_KM, activity="running"))
+    path = f"/me/activities/{KEY}/stats"
+    assert client.put(path, json={"kcal": 500}, headers=me).status_code == 200
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE run_stats SET stats = stats || %s", (Jsonb({"weather": weather}),)
+        )
+    drawn(client, me, KEY, activity="hiking")
+    assert figures(database)["weather"] == weather
+    # Null, and there: it was asked, and is not asked again.
+    drawn(client, me, KEY, activity=sport)
+    assert figures(database)["weather"] is None and figures(database)["kcal"] == 500
+    drawn(client, me, KEY, activity="running")
+    assert client.put(path, json={"kcal": 500}, headers=me).status_code == 200
+    assert "weather" in figures(database) and figures(database)["weather"] is None
+
+
+@pytest.mark.parametrize("said", [{}, {"activity": "running"}], ids=["old app", "new"])
+def test_a_slow_day_of_skiing_said_late_has_its_lifts_and_pistes(
+    client: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    tmp_path: Path,
+    said: dict[str, str],
+) -> None:
+    # Never over 43 km/h, it is not counted again (run_recount.py).
+    fixes = ridden(LIFT + wave(8, 2, 300, 60, 1))
+    up = tuple(point for point, second in fixes if second <= len(LIFT))
+    down = tuple(point for point, second in fixes if second >= len(LIFT))
+    lift = SkiLine(1, "lift", "chair_lift", "Seggiovia Test", up)
+    piste = SkiLine(2, "piste", "intermediate", "Pista Test", down)
+    write_tiles([lift, piste], tmp_path)
+    app: Any = client.app
+    app.state.ski_dir = tmp_path
+    ada, bob = signed_up(client, "ada"), signed_up(client, "bob")
+    save(client, ada, request(fixes, **said))
+    assert len(app.state.recent_runs) == 0
+    drawn(client, ada, KEY, activity="skiing")
+    save(client, bob, request(fixes, activity="skiing"), OTHER_KEY)
+    with database.connect() as conn:
+        rows = conn.execute("SELECT ski_names AS names FROM runs").fetchall()
+    late, at_once = (row["names"] for row in rows)
+    assert late == at_once
+    assert [one["name"] for one in late["lifts"]] == ["Seggiovia Test"]
+    assert [one["name"] for one in late["pistes"]] == ["Pista Test"]
+
+
 def test_only_a_sport_that_changes_is_judged_again(
     client: TestClient,  # noqa: F811
     monkeypatch: pytest.MonkeyPatch,
@@ -252,7 +321,7 @@ def test_two_corrections_at_once_count_once(
     corrections = [
         threading.Thread(
             target=sport_corrected.sport_changed,
-            args=(database, clock, run["user_id"], KEY),
+            args=(database, clock, None, run["user_id"], KEY),
         )
         for _ in range(2)
     ]

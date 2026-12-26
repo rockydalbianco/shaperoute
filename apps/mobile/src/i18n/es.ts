@@ -6148,6 +6148,10 @@ export const ES: Table = {
   "Post@@format": "Publicación",
   Story: "Historia",
   // end of TASK-669 A1
+  // TASK-699 A2: the ready looks of «Share» (texts approved 2026-12-25)
+  "Night map": "Mapa de noche",
+  Print: "Lámina",
+  // end of TASK-699 A2
   // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
   "Quick add": "Adición rápida",
   "Just the calories, no food or grams": "Solo las calorías, sin alimento ni gramos",

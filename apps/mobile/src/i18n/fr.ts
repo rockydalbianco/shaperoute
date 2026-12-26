@@ -6164,6 +6164,10 @@ export const FR: Table = {
   "Post@@format": "Publication",
   Story: "Story",
   // end of TASK-669 A1
+  // TASK-699 A2: the ready looks of «Share» (texts approved 2026-12-25)
+  "Night map": "Carte de nuit",
+  Print: "Affiche",
+  // end of TASK-699 A2
   // TASK-629: «Quick add», calories without a food in the diary (texts approved 2026-12-21)
   "Quick add": "Ajout rapide",
   "Just the calories, no food or grams": "Juste les calories, sans aliment ni grammes",

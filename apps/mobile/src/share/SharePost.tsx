@@ -74,6 +74,9 @@ import { VideoPanel } from "./editor/VideoPanels";
 import { togetherTracks } from "./togetherClock";
 import { useTogether } from "./useTogether";
 import { MusicRow } from "./MusicRow";
+import { hasLooks } from "./looks/lookModel";
+import { LooksPage } from "./looks/LooksPage";
+import { SHARE_LOOKS_ON } from "./looks/shareLooksOn";
 import { PostButton } from "./PostButton";
 import { POST_RATIO, PostImage } from "./PostImage";
 import {
@@ -174,9 +177,14 @@ function useOwnName(): string | null {
  * «Share» waits there until the API has said what that is (`useGymVideo`).
  * «Photo with track» in the Feed opens it too since part B4: on «Photo»,
  * and on another member's post with only the photo and the sticker.
+ * With `SHARE_LOOKS_ON`, one's own activity with a line opens on the ready
+ * looks (TASK-699, ADR-0508, `LooksPage`), and this editor is their «Edit».
  */
 export function SharePost(props: Props) {
   const { onClose } = props;
+  // The ready looks first (TASK-699), until «Edit».
+  const [editing, setEditing] = useState(false);
+  const looks = !editing && opensOnLooks(props);
   return (
     <Modal
       visible
@@ -187,9 +195,32 @@ export function SharePost(props: Props) {
       {/* Its own edges: from the Feed it opens inside the Pager, whose pages
           have no top edge, and «Close» went under the status bar. */}
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <SharePage {...props} />
+        {looks ? (
+          <LooksPage
+            run={props.run}
+            onClose={onClose}
+            onEdit={() => setEditing(true)}
+          />
+        ) : (
+          <SharePage {...props} />
+        )}
       </SafeAreaProvider>
     </Modal>
+  );
+}
+
+/** Whether «Share» opens on the ready looks: one's own activity, with a line
+ * to draw. Not a pool nor a football match, which share their own card, and
+ * not a page asked to open on one format («Photo with track» in the Feed). */
+function opensOnLooks({ run, owner, first }: Props): boolean {
+  return (
+    SHARE_LOOKS_ON &&
+    owner === undefined &&
+    first === undefined &&
+    run.match === undefined &&
+    !(run.activity !== undefined && isMatchSport(run.activity)) &&
+    !isPoolLine(run.activity, run.track) &&
+    hasLooks(run)
   );
 }
 

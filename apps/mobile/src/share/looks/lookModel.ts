@@ -18,11 +18,12 @@ import { DAY, NIGHT } from "../videoStyle";
  * ADR-0508): «Night map», the line on the dark map; «Photo», the runner's
  * photo whole, the line on it and the distance large; «Print», the line in
  * black on a quiet light map, as a print to hang. Each in the 9:16 of a
- * Story and in the 4:5 of a post. The yellow poster stays `PostImage`.
+ * Story and in the 4:5 of a post; and «Yellow», the ground of the poster the
+ * page always had (`PostImage`), laid out as the others (part A2).
  */
-export type ShareLook = "night" | "photo" | "print";
+export type ShareLook = "night" | "photo" | "print" | "yellow";
 
-export const SHARE_LOOKS: readonly ShareLook[] = ["night", "photo", "print"];
+export const SHARE_LOOKS: readonly ShareLook[] = ["night", "photo", "print", "yellow"];
 
 export type LookFormat = "story" | "post";
 
@@ -123,6 +124,14 @@ const TOPS: Readonly<Record<LookFormat, Readonly<Record<ShareLook, Tops>>>> = {
       numbers: 1.235,
       credit: 1.395,
     },
+    yellow: {
+      head: 0.245,
+      title: 0.335,
+      drawing: 0.53,
+      drawingEnd: 1.18,
+      numbers: 1.235,
+      credit: 1.395,
+    },
   },
   post: {
     night: {
@@ -149,6 +158,14 @@ const TOPS: Readonly<Record<LookFormat, Readonly<Record<ShareLook, Tops>>>> = {
       numbers: 1.005,
       credit: 1.165,
     },
+    yellow: {
+      head: 0.06,
+      title: 0.145,
+      drawing: 0.335,
+      drawingEnd: 0.965,
+      numbers: 1.005,
+      credit: 1.165,
+    },
   },
 };
 
@@ -157,6 +174,7 @@ const LINE: Readonly<Record<ShareLook, number>> = {
   night: 0.016,
   photo: 0.018,
   print: 0.01,
+  yellow: 0.02,
 };
 
 /** How far a veil fades into the drawing, as a share of the width. */
@@ -244,6 +262,15 @@ export const LOOK_COLOURS: Readonly<Record<ShareLook, LookColours>> = {
     edge: DAY.background,
     veil: 0.85,
     wash: 0.4,
+  },
+  yellow: {
+    ground: shareColour.yellow.vivid,
+    ink: shareInk.dark,
+    muted: shareInk.dark,
+    line: shareInk.dark,
+    edge: shareColour.yellow.vivid,
+    veil: 0,
+    wash: 0,
   },
 };
 

@@ -298,6 +298,12 @@ def test_the_run_and_its_match_are_saved_together(
     assert again.json()["duration_s"] == 7800
     assert (again.json()["team"], again.json()["periods"]) == ("Levico", [])
     assert again.json()["heart_avg_bpm"] == 142
+    assert again.json()["heart_shown"] is True
+    # It may hide its heart rate, and a later one does not show it again.
+    for shown in (False, True):
+        hidden = client.put(URL, json=plain(heart_shown=shown), headers=me)
+        assert hidden.status_code == 200, hidden.text
+        assert hidden.json()["heart_shown"] is False
     # Nobody else's, and gone with its run.
     assert client.get(URL, headers=other(client)).status_code == 404
     assert client.delete(f"/me/activities/{KEY}", headers=me).status_code == 204

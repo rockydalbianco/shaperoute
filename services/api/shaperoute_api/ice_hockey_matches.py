@@ -26,10 +26,11 @@ Only the times and the final score must be there: the effective clock, the
 penalties and the shifts are for who follows them from the bench. No field
 takes a name but the teams': a shirt has a number, a line its own.
 
-Sent again, the run stays as it was and the match is replaced (201 the first
-time, then 200). GET /me/ice-hockey-matches/{key} gives it back to its owner,
-GET /me/ice-hockey-matches?from=&to= the matches of the days with their
-totals. Deleting the run, or the account, deletes both.
+Sent again, the run stays as it was, but that its heart rate may be hidden,
+and the match is replaced (201 the first time, then 200).
+GET /me/ice-hockey-matches/{key} gives it back to its owner, GET
+/me/ice-hockey-matches?from=&to= the matches of the days with their totals.
+Deleting the run, or the account, deletes both.
 """
 
 from __future__ import annotations
@@ -598,6 +599,12 @@ class IceHockeyMatches:
                 run = self._new_run(conn, user_id, key, body, now)
             elif run["activity"] != ICE_HOCKEY:
                 raise AccountError(409, "http_error", NOT_ICE_HOCKEY)
+            elif not body.heart_shown:
+                # A second save hides the heart rate, and never shows it: the
+                # rest of the run stays as it was (indoor_runs.py).
+                conn.execute(
+                    "UPDATE runs SET heart_shown = false WHERE id = %s", (run["id"],)
+                )
             check_inside(body, run["duration_s"])
             conn.execute(
                 SAVE_SQL,

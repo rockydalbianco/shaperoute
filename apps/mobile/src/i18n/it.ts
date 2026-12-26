@@ -5912,6 +5912,11 @@ export const IT: Table = {
   // TASK-704: a plan the API refused
   "Only on this phone: your account couldn't save this plan. Touch «Edit», check its days and save it again.":
     "Solo su questo telefono: il tuo account non ha potuto salvare questo piano. Tocca «Modifica», controlla i giorni e salvalo di nuovo.",
+  // The weeks by hand a shorter plan has no room for (approved 2026-12-26)
+  "{count} week you wrote by hand no longer fits in the plan and will not be saved.":
+    "{count} settimana scritta a mano non entra più nel piano e non verrà salvata.",
+  "{count} weeks you wrote by hand no longer fit in the plan and will not be saved.":
+    "{count} settimane scritte a mano non entrano più nel piano e non verranno salvate.",
   // end of TASK-704
   // TASK-624 B: the body measurements on the weight page (approved 2026-12-18)
   Measurements: "Misure",

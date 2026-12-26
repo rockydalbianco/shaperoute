@@ -35,8 +35,11 @@ giro di foto si fa subito prima. **Z1** (l'accensione nella sola app di
 prova) = **PR #2543**, non più bozza dal 2026-12-26: via del Coordinatore,
 **il secondo giro di foto al simulatore è saltato** (l'utente giudica sul
 telefono, acceso solo nell'app di prova; tono chiaro e testo grande sui
-Mac di GitHub con TASK-698). `main` unito una volta, testa 6f975087,
-«pronta» a CI verde. La riga del Cibo è già in
+Mac di GitHub con TASK-698). **In `main` il 2026-12-26 (c5f595fe)**:
+l'aspetto arriva sull'app di prova col prossimo aggiornamento, che
+chiede il Coordinatore; poi la prova dell'utente sul telefono, le sue
+osservazioni, le correzioni, e solo allora l'unica domanda
+sull'accensione per tutti. La riga del Cibo è già in
 `main` (694 A1). Dal giro sono
 uscite cose che stonano (vedi G): per questo **la domanda
 sull'accensione non è stata fatta**; prima G2 intera e il secondo turno

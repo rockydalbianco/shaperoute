@@ -44,7 +44,7 @@ type Taken = { id: string | null };
 /** A choice in the file. With `taken` the API has it, and only its photos,
  * their order or its entry are left: it is not sent again, or it would undo
  * a change made since on another phone (TASK-705). */
-type DrawingKept = DrawingWaiting & { taken?: Taken };
+export type DrawingKept = DrawingWaiting & { taken?: Taken };
 
 function isTaken(value: unknown): value is Taken {
   return isRecord(value) && (value.id === null || typeof value.id === "string");
@@ -145,12 +145,10 @@ export function waitingDrawing(owner: number, key: string): DrawingWaiting | nul
   return loadDrawingOutbox().find((item) => sameRun(item, owner, key)) ?? null;
 }
 
-/** Whether the API has the choice still in the file for the run `key`, and
- * only what goes after it is left: another phone may have changed it since. */
-export function isTakenDrawing(owner: number, key: string): boolean {
-  return loadKept().some(
-    (item) => sameRun(item, owner, key) && item.taken !== undefined,
-  );
+/** The same with its mark: with `taken` the API has it, and only what goes
+ * after it is left; another phone may have changed it since. */
+export function keptDrawing(owner: number, key: string): DrawingKept | null {
+  return loadKept().find((item) => sameRun(item, owner, key)) ?? null;
 }
 
 /** Takes `choice` out of the file, unless a newer one took its place. */
@@ -330,8 +328,10 @@ async function sendRound(
       if (before === undefined && isSeen(choice.visibility)) {
         onSeen();
       }
-      if (!isStillKept(choice)) {
-        // Chosen anew while it went: its photos follow the new one.
+      if (isSeen(choice.visibility) && !isStillKept(choice)) {
+        // Chosen anew while it went: its photos follow the new one. One that
+        // hides the run goes on: it sends nothing more, and marks the photos
+        // the API dropped as to be sent again.
         continue;
       }
       const rest = await sendRest(baseUrl, token, sent.taken, choice, options);
@@ -431,7 +431,16 @@ async function sendRest(
   options: Options,
 ): Promise<Synced> {
   const { owner, key, visibility } = choice;
-  const photos = await syncPhotos(baseUrl, token, owner, key, visibility, options);
+  const isCurrent = () => isStillKept(choice);
+  const photos = await syncPhotos(
+    baseUrl,
+    token,
+    owner,
+    key,
+    visibility,
+    options,
+    isCurrent,
+  );
   if (photos !== "done") {
     return photos;
   }

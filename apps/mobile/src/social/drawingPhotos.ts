@@ -162,25 +162,15 @@ export function photosOnPhone(owner: number, key: string): PhonePhoto[] {
 }
 
 /**
- * Takes the photo `n` off the phone. With `onServer`, or sent from here,
- * the API still has it: it is emptied there with the next sync.
+ * Takes the photo `n` off the phone, and leaves its place to be emptied on
+ * the API with the next sync, always: the API may have a photo there that
+ * this phone does not know of, one replaced since or one whose answer was
+ * lost (TASK-705). Emptying an empty place changes nothing.
  */
-export function removePhoto(
-  owner: number,
-  key: string,
-  n: number,
-  onServer: boolean,
-): void {
+export function removePhoto(owner: number, key: string, n: number): void {
   deleteFile(photoFile(owner, key, n));
   forgetOutfit(owner, key, n);
-  const list = loadDrawingPhotos();
-  const was = list.find((item) => same(item, owner, key, n));
-  const stillThere = onServer || was?.sent === true;
-  save(
-    stillThere
-      ? withEntry(list, { owner, key, n, sent: true, removed: true })
-      : list.filter((item) => !same(item, owner, key, n)),
-  );
+  save(withEntry(loadDrawingPhotos(), { owner, key, n, sent: true, removed: true }));
 }
 
 /** The run is gone: its photos go with it, here and (with it) on the API,
@@ -230,7 +220,9 @@ export type Synced = "done" | "waits" | "this_waits" | "not_seen" | "session_end
  * 422) is let go. One the API fails on waits alone, the photos after it go;
  * after two in a row they wait too (TASK-705). A photo taken off or changed
  * while it goes is as it is after the answer. Once the photos are there, the
- * items tagged on them (TASK-394, outfit/outfitKept.ts).
+ * items tagged on them (TASK-394, outfit/outfitKept.ts). `isCurrent` says
+ * whether the choice they follow is still the run's: with another made since,
+ * no more go, and one on its way is not taken for sent.
  */
 export async function syncPhotos(
   baseUrl: string,
@@ -239,8 +231,17 @@ export async function syncPhotos(
   key: string,
   visibility: Visibility,
   options: Options = {},
+  isCurrent: () => boolean = () => true,
 ): Promise<Synced> {
-  const photos = await syncPhotosOnly(baseUrl, token, owner, key, visibility, options);
+  const photos = await syncPhotosOnly(
+    baseUrl,
+    token,
+    owner,
+    key,
+    visibility,
+    options,
+    isCurrent,
+  );
   return photos === "done"
     ? syncOutfits(baseUrl, token, owner, key, visibility, options)
     : photos;
@@ -288,6 +289,7 @@ async function syncPhotosOnly(
   key: string,
   visibility: Visibility,
   options: Options,
+  isCurrent: () => boolean,
 ): Promise<Synced> {
   // The places to empty first: the others still see those photos, and no
   // upload is to hold them (TASK-705).
@@ -326,6 +328,10 @@ async function syncPhotosOnly(
       }
       continue;
     }
+    if (!isCurrent()) {
+      // Hidden, perhaps: no more photos of it are to be seen meanwhile.
+      return "this_waits";
+    }
     const base64 = readFile(photoFile(owner, key, n));
     if (base64 === null || base64 === "") {
       save(loadDrawingPhotos().filter((other) => !same(other, owner, key, n)));
@@ -339,17 +345,14 @@ async function syncPhotosOnly(
       readFile(photoFile(owner, key, n)) === base64;
     if (outcome.kind === "ok") {
       failed = 0;
-      if (unchanged) {
-        save(withEntry(loadDrawingPhotos(), { owner, key, n, sent: true }));
-      } else if (now === undefined || now.removed === true) {
+      if (now?.removed === true) {
         // Taken off while it went: the API has it now, and is to let it go.
-        save(
-          withEntry(loadDrawingPhotos(), { owner, key, n, sent: true, removed: true }),
-        );
         const left = await emptyPlace(baseUrl, token, owner, key, n, options);
         if (left === "waits" || left === "session_ended") {
           return left;
         }
+      } else if (unchanged && isCurrent()) {
+        save(withEntry(loadDrawingPhotos(), { owner, key, n, sent: true }));
       }
       continue;
     }

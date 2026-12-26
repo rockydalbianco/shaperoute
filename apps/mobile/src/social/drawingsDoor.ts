@@ -16,6 +16,7 @@ import type {
   SkiResortMine,
   SkiSeason,
   SkiSeasonDays,
+  Visibility,
 } from "@shaperoute/shared-types";
 import { DRAWING_PHOTO_PLACES } from "@shaperoute/shared-types";
 import {
@@ -80,7 +81,7 @@ import { keepOrder, orderOnPhone, syncOrder } from "./drawingOrder";
 import {
   type DrawingWaiting,
   forgetForDrawing,
-  isTakenDrawing,
+  keptDrawing,
   keepForDrawing,
   tellDrawingsPublished,
   waitingDrawing,
@@ -96,6 +97,23 @@ import {
 
 /** For «Feed» (TASK-679): a drawing chosen here, or left on the phone, is out. */
 export { onDrawingsPublished } from "./drawingOutbox";
+
+/** How many see a run: a choice with less than another hides or narrows it. */
+function seenBy(visibility: Visibility): number {
+  return { only_me: 0, followers: 1, everyone: 2 }[visibility];
+}
+
+/** The last choice made here for each run, whichever form made it: a form
+ * closed while its choice goes and opened again makes another beside it. */
+const turns = new Map<string, number>();
+
+/** Makes the choice of now the latest of the run; says later if it still is. */
+function takeTurn(owner: number, runKey: string): () => boolean {
+  const run = `${owner}/${runKey}`;
+  const turn = (turns.get(run) ?? 0) + 1;
+  turns.set(run, turn);
+  return () => turns.get(run) === turn;
+}
 
 /** What the owner chose for a run, as a run of «My activities» shows it. */
 export type ChoiceShown =
@@ -156,8 +174,8 @@ export type DrawingsDoor = {
   /** Keeps `base64` as the photo `n` of the run `key` on this phone; false
    * when the phone refused. `choose` then sends it, while others see the run. */
   keepPhotoOf: (key: string, n: number, base64: string) => boolean;
-  /** Takes the photo `n` of the run `key` off this phone; `onApi` when the
-   * API has it: `choose` then empties the place there. */
+  /** Takes the photo `n` of the run `key` off this phone; `onApi` when it is
+   * one of the API's. `choose` then empties the place there. */
   removePhotoOf: (key: string, n: number, onApi: boolean) => void;
   /** The order of the post of the run `key`: this phone's, or `fromApi`
    * (TASK-348); null when none was chosen. */
@@ -499,6 +517,7 @@ export function useDrawingsOf(
       }
       // What this phone chose and could not send yet is the choice.
       const waiting = waitingDrawing(owner, runKey);
+      const taken = keptDrawing(owner, runKey)?.taken;
       const shownHere = (one: DrawingWaiting): ChoiceShown => {
         // The API may still show them the one before.
         saw.current.set(runKey, true);
@@ -507,7 +526,7 @@ export function useDrawingsOf(
       };
       // One the API has, with a photo left to send, is asked: hidden since from
       // another phone, the form would show it to the others again (TASK-705).
-      if (waiting !== null && !isTakenDrawing(owner, runKey)) {
+      if (waiting !== null && taken === undefined) {
         return shownHere(waiting);
       }
       const outcome = await fetchMyDrawing(baseUrl, token, runKey, { fetchFn, key });
@@ -553,16 +572,25 @@ export function useDrawingsOf(
       if (token === null || owner === null || baseUrl === null) {
         return null;
       }
+      const isLatest = takeTurn(owner, runKey);
+      const mine = { owner, key: runKey, ...choice };
+      // What waits for the run leaves its place before this one goes: a round,
+      // or the app opened again, would send it after this one, and show again
+      // a run hidden (TASK-705). Not with nothing there: the file may be full.
+      const before = keptDrawing(owner, runKey);
+      const inPlace = before !== null && keepForDrawing(mine);
       const outcome = await saveDrawing(baseUrl, token, runKey, choice, {
         fetchFn,
         key,
       });
       if (outcome.kind === "ok") {
-        // The API has this choice: an older one still waiting on the phone
-        // would undo it when it is sent (TASK-252).
-        forgetForDrawing(owner, runKey);
         const kept = choiceOfDrawing(outcome.value);
-        mark(token, runKey, isSeen(kept.visibility), kept.title);
+        if (isLatest()) {
+          // The API has this choice: an older one still waiting on the phone
+          // would undo it when it is sent (TASK-252).
+          forgetForDrawing(owner, runKey);
+          mark(token, runKey, isSeen(kept.visibility), kept.title);
+        }
         // Then the photos (TASK-208): those the phone has and the API has
         // not, while others see the run, and the places emptied here. A
         // photo that cannot go now goes with the next round of what waits.
@@ -583,12 +611,13 @@ export function useDrawingsOf(
             fetchFn,
             key,
           },
+          isLatest,
         );
         // What of it cannot go now waits with the choice, which the API has.
         // Anything the file has for the run by then was chosen after: a run
         // hidden meanwhile is not to be shown again by this one.
         const keepLeft = () => {
-          if (waitingDrawing(owner, runKey) === null) {
+          if (isLatest() && waitingDrawing(owner, runKey) === null) {
             keepForDrawing(
               {
                 owner,
@@ -621,7 +650,9 @@ export function useDrawingsOf(
         if (order !== "session_ended" && (seen || saw.current.get(runKey) === true)) {
           tellDrawingsPublished();
         }
-        saw.current.set(runKey, seen);
+        if (isLatest()) {
+          saw.current.set(runKey, seen);
+        }
         // The answer came before the photos went: without the places
         // emptied since, which the API has let go or will.
         const drawing: MyDrawing = {
@@ -644,20 +675,37 @@ export function useDrawingsOf(
         }
         return { kind: "saved", drawing };
       }
-      if (ended(token, outcome)) {
-        return { kind: "failed", problem: drawingProblem(outcome) ?? "" };
+      const failed: Chosen = {
+        kind: "failed",
+        problem: drawingProblem(outcome) ?? "",
+      };
+      const sessionOver = ended(token, outcome);
+      if (!isLatest()) {
+        // Another was chosen since: the file is that one's.
+        return failed;
+      }
+      if (sessionOver) {
+        // Told that it failed, the form goes back to the one before: so does
+        // the file, but for one that fewer see, which goes at the next sign-in.
+        if (before !== null && seenBy(choice.visibility) >= seenBy(before.visibility)) {
+          keepForDrawing(before, before.taken);
+        }
+        return failed;
       }
       if (notNow(outcome) !== null) {
         // Not a «no»: one to hide the run is not to be lost for it.
-        if (keepForDrawing({ owner, key: runKey, ...choice })) {
+        if (inPlace || keepForDrawing(mine)) {
           mark(token, runKey, isSeen(choice.visibility), choice.title);
           return { kind: "waiting" };
         }
+      } else if (before?.visibility === "only_me") {
+        // Refused, for its title or a tag: the run is still to be hidden.
+        keepForDrawing(before, before.taken);
       } else {
         // Refused, and told so: the older choice does not go behind it.
         forgetForDrawing(owner, runKey);
       }
-      return { kind: "failed", problem: drawingProblem(outcome) ?? "" };
+      return failed;
     },
     [baseUrl, endSession, ended, fetchFn, key, mark, owner, token],
   );
@@ -717,9 +765,9 @@ export function useDrawingsOf(
   );
 
   const removePhotoOf = useCallback(
-    (runKey: string, n: number, onApi: boolean) => {
+    (runKey: string, n: number) => {
       if (owner !== null) {
-        removePhoto(owner, runKey, n, onApi);
+        removePhoto(owner, runKey, n);
       }
     },
     [owner],

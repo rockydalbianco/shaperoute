@@ -63,6 +63,18 @@ Perciò sempre prima il server, poi l'app.
      foto da togliere, poi il resto;
    - dopo due errori di fila le foto di quella corsa aspettano il giro dopo.
 
+   Dalla seconda rilettura (ec83cc04, 2026-12-26):
+   - se per la corsa aspetta già qualcosa, la scelta nuova ne prende il posto
+     nel file prima di partire (non sempre: con 20 in attesa ne cadrebbe una);
+   - solo l'ultima scelta fatta su una corsa scrive o svuota il file;
+   - a sessione finita resta nel file quella che vedono in meno, e un «Solo io»
+     che aspetta non cade per un titolo rifiutato;
+   - una foto tolta lascia sempre il segno da svuotare sul server;
+   - se una corsa ha una scelta nuova, le sue foto non partono più.
+
+   `social/drawingsHidden.test.tsx` gioca 100 partite a caso con un seme fisso:
+   nessuna corsa finisce vista da più persone di quelle scelte per ultime.
+
 ## Criteri di accettazione
 
 - [ ] Per ogni coda, con la rotta mancante l'elemento resta, il successivo
@@ -145,8 +157,21 @@ e numeri li decide il Coordinatore.
 4. **Il ritorno in primo piano** per palestra, piscina, stretching e partite
    al chiuso: oggi partono solo all'apertura, all'accesso o a un nuovo «Salva».
 
-Dalla rilettura della #2581 (2026-12-26), anche questi non sono nella PR 2:
+Dalle due riletture della #2581 (2026-12-26), anche questi non sono nella PR 2.
+Il primo prima degli altri:
 
+- **Restringere ai follower con il tag di un conto cancellato**: il server dice
+  di no, la scelta viene lasciata andare e la corsa resta visibile a tutti.
+  Deve ripartire senza quel tag, poi «Solo io» senza tag.
+- Una foto cambiata o tolta durante l'ultima richiesta di un giro esce dalla
+  coda con la scelta: prima di togliere la scelta va riguardato se restano foto
+  o un ordine da mandare.
+- Una corsa ristretta, o una foto da togliere, aspetta dietro le foto dei post
+  per i follower: il turno va dato solo a ciò che il server non ha ancora.
+- Un «Solo io» scelto di nuovo nello stesso giro aspetta il giro dopo.
+- Due foto che il server rifiuta sempre fermano le altre della stessa corsa.
+- Il tetto di 20 può ancora buttare una corsa ristretta ai follower o una foto
+  da togliere.
 - **«Elimina» senza rete** cancella le foto dal telefono anche se la corsa
   torna (`activities/activitiesDoor.ts`): perdita vera, PR sua subito dopo.
 - Una corsa nascosta da un altro telefono lascia segnate «inviate» le foto che
@@ -154,8 +179,6 @@ Dalla rilettura della #2581 (2026-12-26), anche questi non sono nella PR 2:
   aspettavano si perdono.
 - L'iscrizione alla sfida aspetta le foto della sua corsa: può arrivare a
   sfida chiusa.
-- Una scelta per tutti, o per i follower, con il tag di un conto cancellato
-  viene rifiutata e lasciata andare: potrebbe ripartire senza quel tag.
 - Cambiando conto durante un giro, ciò che aspetta per il conto nuovo parte
   solo al ritorno in primo piano.
 - Una corsa nascosta nell'istante in cui la sua scelta di prima è già in

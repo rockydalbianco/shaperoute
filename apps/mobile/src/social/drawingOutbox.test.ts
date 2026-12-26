@@ -657,6 +657,45 @@ describe("a choice made while others go (TASK-705)", () => {
     expect(loadDrawingOutbox()).toEqual([]);
   });
 
+  test("one opened again while it is hidden has its photos sent again", async () => {
+    keepForDrawing({ ...HEART, visibility: "only_me" });
+    keepPhoto(1, "a", 1, "AAAA");
+    files.set(
+      "file:///documents/drawing-photos.json",
+      JSON.stringify([{ owner: 1, key: "a", n: 1, sent: true }]),
+    );
+    const calls = await sendWhile(({ body }) => {
+      if (body.visibility === "only_me") {
+        keepForDrawing(HEART);
+      }
+    });
+    // «Only me» made the API drop it.
+    expect(calls.map(({ path }) => path)).toEqual([
+      "PUT a/drawing",
+      "PUT a/drawing",
+      "PUT a/drawing/photos/1",
+    ]);
+  });
+
+  test("no more photos of a run go once another choice for it waits", async () => {
+    keepForDrawing(HEART);
+    for (const n of [1, 2, 3]) {
+      keepPhoto(1, "a", n, "AAAA");
+    }
+    const calls = await sendWhile(({ path }) => {
+      if (path === "PUT a/drawing/photos/1") {
+        keepForDrawing({ ...HEART, visibility: "only_me" });
+      }
+    });
+    expect(calls.map(({ path }) => path)).toEqual([
+      "PUT a/drawing",
+      "PUT a/drawing/photos/1",
+      "PUT a/drawing",
+    ]);
+    // None is taken for one the API still has.
+    expect(loadDrawingPhotos().map((item) => item.sent)).toEqual([false, false, false]);
+  });
+
   test("a run to hide with a tag of an account since deleted is hidden without it", async () => {
     const hide = { ...HEART, visibility: "only_me" as const };
     keepForDrawing(hide);
@@ -693,7 +732,7 @@ describe("a choice made while others go (TASK-705)", () => {
     keepPhoto(1, "a", 1, "AAAA");
     keepForDrawing(B);
     keepPhoto(1, "b", 1, "BBBB");
-    removePhoto(1, "b", 2, true);
+    removePhoto(1, "b", 2);
     keepForDrawing({ ...HEART, key: "c", visibility: "followers" });
     keepForDrawing({ ...HEART, key: "d", visibility: "only_me" });
     // The first upload finds the API busy: the round stops there.

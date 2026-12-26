@@ -79,25 +79,29 @@ test("the photos of the end of a run take the places 1, 2, 3 in order", () => {
   expect(photosOnPhone(2, "a")).toEqual([]);
 });
 
-test("a photo taken off is gone from the phone; one the API has is to be emptied there", () => {
-  keepPhoto(1, "a", 1, "AAAA");
-  removePhoto(1, "a", 1, false);
-  expect(files.has(photoFile(1, "a", 1))).toBe(false);
-  expect(loadDrawingPhotos()).toEqual([]);
+test("a photo taken off is gone from the phone; its place is to be emptied on the API", () => {
+  // One this phone never saw go: its answer may have been lost (TASK-705).
+  keepPhoto(1, "z", 1, "AAAA");
+  removePhoto(1, "z", 1);
+  expect(files.has(photoFile(1, "z", 1))).toBe(false);
+  expect(loadDrawingPhotos()).toEqual([
+    { owner: 1, key: "z", n: 1, sent: true, removed: true },
+  ]);
+  forgetPhotosOf(1, "z");
 
   keepPhoto(1, "a", 2, "BBBB");
   files.set(
     `file:///documents/${DRAWING_PHOTOS_FILE}`,
     JSON.stringify([{ owner: 1, key: "a", n: 2, sent: true }]),
   );
-  removePhoto(1, "a", 2, false);
+  removePhoto(1, "a", 2);
   expect(loadDrawingPhotos()).toEqual([
     { owner: 1, key: "a", n: 2, sent: true, removed: true },
   ]);
   expect(photosOnPhone(1, "a")).toEqual([]);
 
   // Never on this phone, only on the API: the same.
-  removePhoto(1, "a", 3, true);
+  removePhoto(1, "a", 3);
   expect(loadDrawingPhotos()).toContainEqual({
     owner: 1,
     key: "a",
@@ -266,7 +270,7 @@ test("a photo taken off is not forgotten before the API has let it go", async ()
     { status: 503, body: apiError("accounts_unavailable") },
   ]) {
     files.clear();
-    removePhoto(1, "a", 2, true);
+    removePhoto(1, "a", 2);
     const fetchFn = answers(later);
     expect(await syncPhotos(URL, TOKEN, 1, "a", "everyone", options(fetchFn))).not.toBe(
       "done",
@@ -308,7 +312,7 @@ describe("photos changed while they go (TASK-705)", () => {
     keepPhotos(1, "a", ["AAAA", "BBBB"]);
     const takeOff = (path: string) => {
       if (path === "PUT 1") {
-        removePhoto(1, "a", 1, false);
+        removePhoto(1, "a", 1);
       }
     };
     const { calls, synced } = await syncWhile(takeOff);
@@ -347,7 +351,7 @@ describe("photos changed while they go (TASK-705)", () => {
   });
 
   test("one put in a place while it is emptied stays, to be sent", async () => {
-    removePhoto(1, "a", 1, true);
+    removePhoto(1, "a", 1);
     const { synced } = await syncWhile(() => {
       keepPhoto(1, "a", 1, "NEW");
     });
@@ -357,7 +361,7 @@ describe("photos changed while they go (TASK-705)", () => {
 
   test("the places to empty go before the photos to send", async () => {
     keepPhotos(1, "a", ["AAAA"]);
-    removePhoto(1, "a", 3, true);
+    removePhoto(1, "a", 3);
     const { calls } = await syncWhile((path) => {
       if (path.startsWith("PUT")) {
         throw new TypeError("Network request failed");
@@ -375,5 +379,23 @@ describe("photos changed while they go (TASK-705)", () => {
     const some = await syncWhile((path) => (path === "PUT 2" ? undefined : failing()));
     expect(some.calls).toEqual(["PUT 1", "PUT 2", "PUT 3", "PUT 4"]);
     expect(photosOnPhone(1, "a")).toHaveLength(4);
+  });
+
+  test("one taken off whose upload had no answer is still taken off", async () => {
+    keepPhotos(1, "a", ["AAAA"]);
+    await syncWhile(() => {
+      removePhoto(1, "a", 1);
+      throw new TypeError("Network request failed");
+    });
+    expect((await syncWhile(() => {})).calls).toEqual(["DELETE 1"]);
+    expect(loadDrawingPhotos()).toEqual([]);
+  });
+
+  test("one replaced, then taken off, takes off the one the API has", async () => {
+    keepPhotos(1, "a", ["OLD"]);
+    await syncWhile(() => {});
+    keepPhoto(1, "a", 1, "NEW");
+    removePhoto(1, "a", 1);
+    expect((await syncWhile(() => {})).calls).toEqual(["DELETE 1"]);
   });
 });

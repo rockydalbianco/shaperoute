@@ -50,6 +50,22 @@ final class GuideDisplayTests: XCTestCase {
         XCTAssertNil(screen.pen)
     }
 
+    func testARoadWithoutANameShowsNone() {
+        for street in ["", nil] {
+            let (navigation, _) = Navigator.start(
+                points: points,
+                directions: [
+                    directions[0],
+                    GuideDirection(
+                        distanceM: 500, turn: "right", angleDeg: 90, joined: false, street: street),
+                ])
+            let (next, _) = Navigator.onFix(navigation, north(10))
+            let screen = GuideDisplay.screen(next, pen: nil, headingDeg: 0)
+            XCTAssertEqual(screen.turn, "right")
+            XCTAssertNil(screen.street)
+        }
+    }
+
     func testATurnToTheRightVibratesAsAppleMapsDoes() {
         // A fix every 25 m up to 475 m: the turn is told 50 m before it.
         let (_, cues) = run((0...19).map { north(Double($0) * 25) })

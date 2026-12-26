@@ -65,7 +65,7 @@
             "turn": "right",
             "angle_deg": 90,
             "joined": false,
-            "street": null,
+            "street": "",
             "branches": 3
           },
           {
@@ -73,7 +73,7 @@
             "turn": "left",
             "angle_deg": -100.3,
             "joined": false,
-            "street": null,
+            "street": "",
             "branches": 3
           },
           {
@@ -97,7 +97,7 @@
             "turn": "left",
             "angle_deg": -111.3,
             "joined": true,
-            "street": null,
+            "street": "",
             "branches": 4
           },
           {
@@ -105,7 +105,7 @@
             "turn": "u-turn",
             "angle_deg": 180,
             "joined": true,
-            "street": null,
+            "street": "",
             "branches": 1
           },
           {
@@ -113,7 +113,7 @@
             "turn": "left",
             "angle_deg": -84.6,
             "joined": true,
-            "street": null,
+            "street": "",
             "branches": 3
           },
           {
@@ -142,7 +142,7 @@
           }
         ],
         "walks": [],
-        "word": null,
+        "word": "",
         "anywhere": false,
         "ride": false,
         "paddle": false,
@@ -580,7 +580,7 @@
         ],
         "directions": [],
         "walks": [],
-        "word": null,
+        "word": "",
         "anywhere": true,
         "ride": false,
         "paddle": false,

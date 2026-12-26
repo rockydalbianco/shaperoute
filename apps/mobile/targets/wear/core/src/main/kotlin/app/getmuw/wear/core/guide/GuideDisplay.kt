@@ -83,7 +83,8 @@ object GuideDisplay {
             arrowDeg = arrow(direction),
             metres = next.inM,
             turn = direction.turn,
-            street = direction.street,
+            // "" from the phone is no name (watchRoute.ts): nothing to show.
+            street = direction.street?.ifEmpty { null },
             pen = note,
         )
     }

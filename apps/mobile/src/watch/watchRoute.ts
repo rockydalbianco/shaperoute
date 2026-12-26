@@ -77,8 +77,15 @@ export type RouteToSend = {
   similarity?: number | null;
 };
 
-/** The route as the watch follows it; null when it cannot be followed
- * there: fewer than two points, or more than MAX_WATCH_POINTS. */
+/**
+ * The route as the watch follows it; null when it cannot be followed
+ * there: fewer than two points, or more than MAX_WATCH_POINTS.
+ *
+ * A word or a street it does not have goes as "", which the watch reads as
+ * none, and never as null: React Native leaves a null out of what it hands
+ * to the iPhone's native code, and the watch app of 1.2.2 refuses a route
+ * without these two fields (TASK-552 part F6).
+ */
 export function watchRouteOf(route: RouteToSend): WatchRoute | null {
   const { points, activity } = route;
   if (points.length < 2 || points.length > MAX_WATCH_POINTS) {
@@ -98,12 +105,12 @@ export function watchRouteOf(route: RouteToSend): WatchRoute | null {
         turn,
         angle_deg,
         joined,
-        street,
+        street: street ?? "",
         branches,
       }),
     ),
     walks,
-    word,
+    word: word ?? "",
     anywhere: startsAnywhere(points, { word, walks }),
     ride: isRide(activity),
     paddle: activity === "paddling",

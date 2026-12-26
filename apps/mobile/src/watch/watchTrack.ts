@@ -142,7 +142,8 @@ function routeOf(value: unknown): WatchTrackRoute | null {
     title,
     points,
     walks: [...fit],
-    word: typeof word === "string" ? word : null,
+    // "" is no word, as watchRouteOf sends it.
+    word: typeof word === "string" && word !== "" ? word : null,
     similarity: optionalReal(value.similarity),
   };
 }

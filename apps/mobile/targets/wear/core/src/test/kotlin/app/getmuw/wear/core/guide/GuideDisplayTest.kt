@@ -52,6 +52,18 @@ class GuideDisplayTest {
     }
 
     @Test
+    fun aRoadWithoutANameShowsNone() {
+        for (street in listOf("", null)) {
+            val unnamed = listOf(directions[0], GuideDirection(500.0, "right", 90.0, false, street))
+            val started = Navigator.start(points, unnamed).first
+            val navigation = Navigator.onFix(started, north(10.0), GuideReading(5.0, 0.0)).first
+            val screen = GuideDisplay.screen(navigation, null, 0.0)
+            assertEquals("right", screen.turn)
+            assertNull(screen.street)
+        }
+    }
+
+    @Test
     fun aTurnToTheRightVibratesAsAppleMapsDoes() {
         val (_, cues) = run((0..19).map { north(it * 25.0) })
         val turned = cues.flatten().filterIsInstance<GuideCue.Turn>()

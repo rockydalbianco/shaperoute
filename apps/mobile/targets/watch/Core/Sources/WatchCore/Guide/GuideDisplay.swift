@@ -129,7 +129,8 @@ public enum GuideDisplay {
             screen.arrowDeg = arrow(direction)
             screen.metres = next.inM
             screen.turn = direction.turn
-            screen.street = direction.street
+            // "" from the phone is no name (watchRoute.ts): nothing to show.
+            screen.street = direction.street.flatMap { $0.isEmpty ? nil : $0 }
         } else {
             screen.arrowDeg = 0
             screen.metres = Navigator.remainingM(navigation)

@@ -169,6 +169,18 @@ describe("a route for the watch", () => {
     ).toBeNull();
   });
 
+  it("has no empty field the watch needs: React Native would leave it out", () => {
+    for (const { send } of routes()) {
+      const route = watchRouteOf(send);
+      const { similarity: _similarity, ...needed } = route ?? {};
+      expect(JSON.stringify(needed)).not.toContain("null");
+    }
+    expect(watchRouteOf(routes()[0].send)).toMatchObject({
+      word: "",
+      directions: expect.arrayContaining([expect.objectContaining({ street: "" })]),
+    });
+  });
+
   it("is the route on the map as the heart keeps it", () => {
     const points = levico.points as LatLon[];
     const send = routeToSendOf(

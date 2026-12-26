@@ -97,6 +97,12 @@ describe("the watch's track", () => {
       },
     });
   });
+
+  it("reads an empty word, sent back by the watch, as no word", () => {
+    const json = TRACKS.valid[0].json as { route: object };
+    const read = decodeWatchTrack({ ...json, route: { ...json.route, word: "" } });
+    expect(read).toMatchObject({ ok: true, track: { route: { word: null } } });
+  });
 });
 
 describe("the match's taps in the file (TASK-552 part F1b)", () => {

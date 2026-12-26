@@ -382,6 +382,17 @@ Ordine: P per prima; A e B possono andare intanto; C dopo P; D dopo B e C.
   «Riduci movimento», con la figura di yoga come confronto. Da guardare per
   prime quelle con più pezzi: Leg circles in straps, Leg press with band,
   Hundred with ring.
+- **Foto su iPhone simulato (2026-12-26)**: 48, le 24 figure in chiaro e in
+  scuro, ferme in quattro momenti, scattate sui Mac di GitHub in Expo Go
+  (TASK-698): `out/gh-mac-sim/run-51882256977/photos-two/`. Guardate una per
+  una: intere, testa, collo e spalla separati, niente davanti al collo,
+  appoggi giusti sul reformer. I bordi inclinati sono un po' scalettati e
+  in scuro resta qualche filo sottile attorno al giallo (Seated row, Side
+  plank, Supported curl): da giudicare a grandezza vera sul telefono. In
+  Hundred, Hundred with ring e Swimming i quattro momenti sono quasi uguali:
+  il battito si vede solo nei video.
+- **Resta da guardare sul telefono** per le 24 figure: fluidità, «Riduci
+  movimento» e i bordi.
 
 Da far guardare all'insegnante di pilates (movimenti, respiro, ritmo e
 ripetizioni sono scelte dell'agente):

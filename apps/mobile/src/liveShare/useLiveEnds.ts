@@ -106,11 +106,11 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
     let mounted = true;
     /** The lives whose activity is over: one begun later is not theirs. */
     const past = new Set<string>();
-    const waits = ({ id, end }: KeptLive) => {
+    const waits = ({ id, end, of }: KeptLive) => {
       if (end !== null || past.has(id)) {
         return false;
       }
-      if (activityGoesOn()) {
+      if (activityGoesOn(of)) {
         return true;
       }
       past.add(id);

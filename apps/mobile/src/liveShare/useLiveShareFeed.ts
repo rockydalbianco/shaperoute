@@ -35,8 +35,9 @@ export function useLiveShareFeed(
             }),
           }
         : { track, kcal, bpm, paused },
+      "track",
     );
   }, [track, kcal, bpm, paused, flight]);
   // The screen of the recording goes when the activity ends.
-  useEffect(() => () => finishLiveShare(), []);
+  useEffect(() => () => finishLiveShare("track"), []);
 }

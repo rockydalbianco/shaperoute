@@ -20,6 +20,7 @@ import { askChoices } from "../ui/askChoices";
 import { SheetModal } from "../ui/SheetModal";
 import { useGlassSheet } from "../ui/SheetGlass";
 import { Tap } from "../ui/Tap";
+import type { LiveRecording } from "./liveRecording";
 import {
   liveInFeed,
   liveShareLink,
@@ -121,11 +122,20 @@ export function confirmStopSharing(): void {
   ]);
 }
 
+function recordingOf(trackless?: Trackless): LiveRecording {
+  if (trackless === undefined) {
+    return "track";
+  }
+  return typeof trackless.poolLengthM === "number" ? "pool" : "gym";
+}
+
 export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props) {
   // The chip stands out of the glass (TASK-469 A7c).
   const chipRaise = glassRaise(useGlassMode());
   const { apiUrl, account } = useFollowsDoor();
-  const status = useLiveShare();
+  // Its own recording's live: a workout made small may have one under a run.
+  const of = recordingOf(trackless);
+  const status = useLiveShare(of);
   const sport = runActivityOf(useSport());
   const activity = trackless?.activity ?? sport;
   const [open, setOpen] = useState(false);
@@ -165,7 +175,7 @@ export function LiveShareButton({ canStart, trackless, fetchFn, apiKey }: Props)
       { baseUrl: apiUrl, token: session.token, fetchFn, key: apiKey },
       activity,
       trackless?.poolLengthM ?? null,
-      { link, heartVisible: heart, audience },
+      { link, heartVisible: heart, audience, of },
     );
     if (outcome.kind === "started") {
       toShare.current = outcome.url;

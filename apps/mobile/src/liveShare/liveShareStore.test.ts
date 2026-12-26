@@ -26,6 +26,7 @@ import {
   observeLiveShare,
   resetLiveShare,
   startLiveShare,
+  startPlannedLive,
   stopLiveShare,
   subscribeLiveShare,
   TICK_MS,
@@ -273,8 +274,8 @@ test("the end sent again carries its own numbers, whatever is on screen since", 
   await wait(0);
   finishLiveShare();
   await wait(0);
-  // Another activity, with its own end, before the end above got through.
-  observeLiveNumbers(() => ({ duration_s: 2, kcal: 1 }), false);
+  // Another run, with its own end, before the end above got through.
+  observeLiveShare({ track: trackTo(2), kcal: 1, bpm: null, paused: false });
   finishLiveShare();
   await wait(20_000);
   const [, first, again] = updates(fetchFn);
@@ -293,8 +294,8 @@ test("the live after one that ended carries its own activity's numbers", async (
   await wait(0);
   finishLiveShare();
   await wait(0);
-  observeLiveNumbers(() => ({ duration_s: 2 }), false);
-  await startLiveShare(api(fetchFn), "gym");
+  observeLiveNumbers(() => ({ duration_s: 2 }), false, "gym");
+  await startLiveShare(api(fetchFn), "gym", null, { of: "gym" });
   await wait(0);
   expect(
     updates(fetchFn).map((update) => [update.state, update.stats.duration_s]),
@@ -353,9 +354,9 @@ test("a swim in a pool: the link names its pool, the updates carry its numbers a
     kcal: null,
     heart_bpm: null,
   });
-  observeLiveNumbers(numbers, false);
+  observeLiveNumbers(numbers, false, "pool");
   jest.setSystemTime(T0 + 90_000);
-  await startLiveShare(api(fetchFn), "swimming", 25);
+  await startLiveShare(api(fetchFn), "swimming", 25, { of: "pool" });
   expect(JSON.parse(String(fetchFn.mock.calls[0][1]?.body))).toEqual({
     activity: "swimming",
     pool_length_m: 25,
@@ -372,7 +373,7 @@ test("a swim in a pool: the link names its pool, the updates carry its numbers a
   await wait(15_000);
   expect(updates(fetchFn)[1].stats.duration_s).toBe(105);
   // A pause goes at once.
-  observeLiveNumbers(numbers, true);
+  observeLiveNumbers(numbers, true, "pool");
   await wait(0);
   expect(updates(fetchFn)[2].state).toBe("paused");
 });
@@ -392,12 +393,12 @@ test("the end of a recording without a track: `finished`, its time where it ende
     false,
   );
   jest.setSystemTime(T0 + 600_000);
-  await startLiveShare(api(fetchFn), "gym");
+  await startLiveShare(api(fetchFn), "gym", null, { of: "gym" });
   expect(JSON.parse(String(fetchFn.mock.calls[0][1]?.body))).toEqual({
     activity: "gym",
   });
   await wait(0);
-  finishLiveShare();
+  finishLiveShare("gym");
   await wait(5000);
   const last = updates(fetchFn)[1];
   expect(last).toEqual({
@@ -423,6 +424,51 @@ test("a run after a workout: its track's numbers again, not the workout's", asyn
     kcal: null,
     heart_bpm: null,
   });
+});
+
+test("the end of another recording does not take away a live on its way", async () => {
+  const waiting = held();
+  const fetchFn = waiting.fetchFn as unknown as Fetch;
+  const run = startLiveShare(api(fetchFn), "running");
+  finishLiveShare("gym");
+  finishLiveShare("pool");
+  waiting.answer(CREATED.status, CREATED.body);
+  expect(await run).toMatchObject({ kind: "started" });
+  expect(liveShareStatus()).toMatchObject({ kind: "sharing" });
+});
+
+test("a planned live is of the run, whatever the one before was of", async () => {
+  const fetchFn = answers(
+    CREATED,
+    LIVE,
+    LIVE,
+    { ...CREATED, body: { ...CREATED.body, url: null } },
+    LIVE,
+  );
+  observeLiveNumbers(() => ({ duration_s: 600 }), false, "gym");
+  await startLiveShare(api(fetchFn), "gym", null, { of: "gym" });
+  await wait(0);
+  finishLiveShare("gym");
+  await wait(0);
+  observeLiveShare({ track: trackTo(20), kcal: 5, bpm: null, paused: false });
+  jest.setSystemTime(T0 + 20_000);
+  await startPlannedLive(api(fetchFn), "p1");
+  await wait(0);
+  expect(updates(fetchFn).at(-1)).toMatchObject({
+    state: "live",
+    stats: { duration_s: 20, kcal: 5 },
+  });
+});
+
+test("a recording that ended leaves nothing to the next one of its kind", async () => {
+  const fetchFn = answers(CREATED, LIVE);
+  observeLiveShare({ track: trackTo(30), kcal: 9, bpm: 150, paused: true });
+  finishLiveShare();
+  await startLiveShare(api(fetchFn), "running");
+  await wait(0);
+  expect(updates(fetchFn)).toMatchObject([
+    { state: "live", stats: { distance_m: 0, kcal: null, heart_bpm: null } },
+  ]);
 });
 
 test("a live is of the account that asked for it, whoever is signed in when it is made", async () => {

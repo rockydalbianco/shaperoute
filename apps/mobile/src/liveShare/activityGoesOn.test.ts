@@ -99,6 +99,22 @@ test("a workout at the gym and a swim in a pool, until they end or are discarded
   }
 });
 
+test("asked of one recording, another one that goes on does not count", () => {
+  const one = {
+    track: () => kept("running"),
+    gym: () => saveWorkout(newWorkout("w", T0)),
+    pool: () => savePoolSwim(newPoolSwim("s", 25, T0)),
+  };
+  const all = Object.keys(one) as (keyof typeof one)[];
+  for (const on of all) {
+    files.clear();
+    one[on]();
+    expect(all.filter((of) => activityGoesOn(of))).toEqual([on]);
+    // A live of before this was written waits for any.
+    expect(activityGoesOn()).toBe(true);
+  }
+});
+
 const SRC = join(__dirname, "..");
 
 function sourceFiles(directory: string): string[] {

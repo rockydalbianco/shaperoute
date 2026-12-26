@@ -2438,6 +2438,19 @@ Watch). Compila `wear.yml`, niente Gradle sul Mac.
 Esito da scrivere qui; poi l'accensione col sì dell'utente via
 Coordinatore.
 
+**2026-12-27, cosa aspetta la prova al polso (build 20, 1.3.0 su
+TestFlight)**: i passi per sport sono quelli della parte F6 (ramo
+`docs/TASK-552-f6-watch-points`, sezione «Prova al polso»: calcio, basket,
+tennis/padel a punti, golf, telefono lontano, solo orologio, avviati dal
+telefono). Prima della build devono entrare: la #2595 (TASK-700, la
+partita dell'orologio trovata anche col primo GPS in ritardo, e i tocchi
+tenuti con «Stop» senza GPS); per il golf, nell'ordine golf C10 → #2510
+(golf acceso per tutti, sì dell'utente del 2026-12-27) → #2557 (F6d,
+golf sull'orologio). Poi il taglio nativo #2434 col sì dell'utente.
+Passo in più per la #2595: «Calcio» solo dall'orologio al chiuso (senza
+GPS), due «Goal», «Stop»: sul telefono la fine partita ha i 2 gol.
+Wear OS (#2505, F6b) resta spento: non è nella prova.
+
 **Le risposte dell'utente** (2026-12-16, una domanda per volta):
 
 1. **I tasti sul polso** («Sì, tutti»): gli stessi del telefono. Calcio e

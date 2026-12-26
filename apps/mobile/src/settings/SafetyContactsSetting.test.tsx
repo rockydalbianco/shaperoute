@@ -14,6 +14,15 @@ import { SafetyContactsSetting } from "./SafetyContactsSetting";
 // «Safety contacts» in «Settings» (TASK-597 part C1): not there while
 // SAFETY_CHECKIN_ON is off, and a request touched opens its page.
 
+// The page's own edges: the window's, which jest does not have.
+jest.mock("react-native-safe-area-context", () => ({
+  ...jest.requireActual("react-native-safe-area-context"),
+  initialWindowMetrics: {
+    frame: { x: 0, y: 0, width: 390, height: 844 },
+    insets: { top: 0, left: 0, right: 0, bottom: 0 },
+  },
+}));
+
 afterEach(async () => {
   await act(async () => closeSafetyContacts());
 });

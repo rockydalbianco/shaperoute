@@ -3752,6 +3752,8 @@ export const DE: Table = {
   // Over a live of one's own that is on (TASK-592)
   "This stops the live you're sharing now.":
     "Damit endet das Live, das du gerade teilst.",
+  "The planned live didn't start. The one you're sharing now goes on.":
+    "Das geplante Live ist nicht gestartet. Das Live, das du gerade teilst, läuft weiter.",
   Plan: "Planen",
   "Couldn't plan the live. Try again.":
     "Das Live konnte nicht geplant werden. Versuch es noch einmal.",

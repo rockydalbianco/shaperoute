@@ -3736,6 +3736,8 @@ export const ES: Table = {
   // Over a live of one's own that is on (TASK-592)
   "This stops the live you're sharing now.":
     "Esto detiene el directo que estás compartiendo ahora.",
+  "The planned live didn't start. The one you're sharing now goes on.":
+    "El directo programado no ha empezado. El que estás compartiendo ahora continúa.",
   Plan: "Programar",
   "Couldn't plan the live. Try again.":
     "No se pudo programar el directo. Inténtalo de nuevo.",

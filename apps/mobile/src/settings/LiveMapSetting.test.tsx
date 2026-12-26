@@ -4,6 +4,11 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import { Alert, StyleSheet } from "react-native";
 
 import { answers, apiError } from "../account/testing";
+import {
+  liveShareStatus,
+  resetLiveShare,
+  startLiveShare,
+} from "../liveShare/liveShareStore";
 import { color } from "../theme/tokens";
 import {
   AUDIENCE_NAMES,
@@ -23,6 +28,7 @@ const TOKEN = (session as Session).token;
 const NOBODY: LiveMapPref = { audience: "nobody", adult_confirmed: false };
 
 afterEach(() => {
+  resetLiveShare();
   jest.restoreAllMocks();
 });
 
@@ -198,6 +204,41 @@ test("a choice the API did not keep stays as it was, and says why", async () => 
     await screen.findByText(/No connection\. Check the network and try again\./),
   ).toBeOnTheScreen();
   expect(screen.getByRole("button", { name: "Live map, Nobody" })).toBeOnTheScreen();
+});
+
+test("«Nobody» during an activity stops the live the app made for the map, from the phone too", async () => {
+  // Saved: the app's own stops, one's own goes on. Not saved, or another
+  // choice: nothing changes.
+  for (const [forMap, choice, saved, on] of [
+    [true, "nobody", true, "off"],
+    [false, "nobody", true, "sharing"],
+    [true, "nobody", false, "sharing"],
+    [true, "followers", true, "sharing"],
+  ] as const) {
+    const lives = jest.fn(async (url: string, init?: RequestInit) =>
+      init?.method === "DELETE"
+        ? new Response(null, { status: 204 })
+        : Response.json({ id: "s1", url: null, status: "live", expires_at: "" }),
+    );
+    const api = { baseUrl: URL, token: TOKEN, fetchFn: lives as never, key: null };
+    await act(async () => {
+      await startLiveShare(api, "running", null, { link: false, forMap });
+    });
+    const fetchFn: jest.Mock = answers(
+      pref({ audience: "everyone", adult_confirmed: true }),
+      saved ? pref({ audience: choice, adult_confirmed: true }) : { status: 503 },
+    );
+    await show(fetchFn, true, true);
+    await fireEvent.press(await screen.findByTestId(`live-map-audience-${choice}`));
+    await act(async () => {});
+    expect(liveShareStatus().kind).toBe(on);
+    const gone = lives.mock.calls.filter(([, init]) => init?.method === "DELETE");
+    expect(gone.map(([url]) => url)).toEqual(
+      on === "off" ? [`${URL}/me/live-shares/s1`] : [],
+    );
+    resetLiveShare();
+    await screen.unmount();
+  }
 });
 
 test("not there while the Live map is off: nothing is asked", async () => {

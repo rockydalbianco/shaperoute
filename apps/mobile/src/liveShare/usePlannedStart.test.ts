@@ -37,14 +37,18 @@ test("«Start live “…”?» says who can follow, and a no starts nothing", (
   expect(alert.mock.calls[1][1]).toBe("Your followers can follow you now.");
 });
 
-/** A server that makes every live, with the id of what made it; and who asks
- * it. */
+/** A server that makes every live but the planned ones once `down`, with the
+ * id of what made it; and who asks it. */
 function server() {
   const started: string[] = [];
+  const net = { down: false };
   const fetchFn = jest.fn(async (url: string) => {
     const [, id = "by-hand"] = /planned-lives\/([^/]+)\/start$/.exec(url) ?? [];
     if (url.endsWith("/updates")) {
       return Response.json({ id: "any", status: "live", expires_at: "" });
+    }
+    if (net.down && id !== "by-hand") {
+      return Response.json(null, { status: 429 });
     }
     started.push(id);
     return Response.json({ id: `share-${id}`, url: null, expires_at: "" });
@@ -55,7 +59,7 @@ function server() {
     fetchFn: fetchFn as unknown as typeof fetch,
     key: null,
   };
-  return { api, started };
+  return { api, started, net };
 }
 
 /** What is under way gets as far as it can without anybody. */
@@ -123,4 +127,32 @@ test("nothing is asked over one the app made for the Live map, nor touched twice
   expect(await startOwnPlanned(api, { ...planned, planned_live_id: null })).toEqual({
     kind: "failed",
   });
+});
+
+test("a planned live that did not start is said when another goes on, and only then", async () => {
+  const { api, started, net } = server();
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  const said = () => alert.mock.calls.map(([title]) => title);
+  const DID_NOT = "The planned live didn't start. The one you're sharing now goes on.";
+  net.down = true;
+  // With none on, «Share live» says it by being there.
+  expect(await startOwnPlanned(api, planned)).toEqual({ kind: "failed" });
+  expect(said()).toEqual([]);
+
+  // Over the app's own, that nobody was asked about.
+  await startLiveShare(api, "running", null, { link: false, forMap: true });
+  expect(await startOwnPlanned(api, planned)).toEqual({ kind: "failed" });
+  expect(said()).toEqual([DID_NOT]);
+  expect(liveShareStatus()).toMatchObject({ kind: "sharing", id: "share-by-hand" });
+  resetLiveShare();
+
+  // Over one's own, after a yes.
+  await byHand(api);
+  const answered = startOwnPlanned(api, planned);
+  await turn();
+  (alert.mock.lastCall?.[2] as AlertButton[])[1].onPress?.();
+  expect(await answered).toEqual({ kind: "failed" });
+  expect(said()).toEqual([DID_NOT, 'Start live "Milano Marathon"?', DID_NOT]);
+  expect(liveShareStatus()).toMatchObject({ kind: "sharing", id: "share-by-hand" });
+  expect(started).toEqual(["by-hand", "by-hand"]);
 });

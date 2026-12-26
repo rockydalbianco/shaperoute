@@ -20,6 +20,8 @@ import {
   liveShareUse,
   resetLiveShare,
   sendLiveTo,
+  startLiveShare,
+  stopLiveShare,
 } from "../liveShare/liveShareStore";
 import { resetPlannedPost, takePlannedRun } from "../liveShare/plannedPost";
 import { usePlannedStart } from "../liveShare/usePlannedStart";
@@ -43,6 +45,8 @@ const API = "http://api";
 const LATER = "2026-12-27T09:00:00Z";
 const APPS = "the-app-s-own";
 const THEIRS = "the-planned-one";
+const BY_HAND = "for-a-friend";
+const LINK = "https://getmuw.app/live/#AbC";
 const PLANNED: LiveItem = { ...(page as LivesPage).lives[1], can_start: true };
 const START = `POST /me/planned-lives/${PLANNED.planned_live_id}/start`;
 /** An update goes this often while moving. */
@@ -67,15 +71,18 @@ function server() {
     meets: async (_request: string, _signal: AbortSignal): Promise<Response | null> =>
       null,
     answer: (request: string, body: Record<string, unknown> | null): Response => {
-      const begin = (id: string, feed: string) => {
+      const begin = (id: string, feed: string, url: string | null = null) => {
         api.on = { id, feed, map: null };
-        return Response.json({ id, url: null, expires_at: LATER }, { status: 201 });
+        return Response.json({ id, url, expires_at: LATER }, { status: 201 });
       };
       if (request === "GET /me/live-map") {
         return Response.json({ audience: "followers", adult_confirmed: false });
       }
       if (request === "GET /me/planned-lives") {
         return Response.json([PLANNED]);
+      }
+      if (request === "POST /me/live-shares" && body?.link !== false) {
+        return begin(BY_HAND, String(body?.audience_feed ?? "none"), LINK);
       }
       if (request === "POST /me/live-shares") {
         made += 1;
@@ -105,8 +112,7 @@ function server() {
         return Response.json({ sent: body?.to, skipped: [] });
       }
       if (what === "link") {
-        const url = "https://getmuw.app/live/#AbC";
-        return Response.json({ id, url, expires_at: LATER });
+        return Response.json({ id, url: LINK, expires_at: LATER });
       }
       if (method === "PATCH") {
         live.feed = String(body?.audience_feed);
@@ -196,10 +202,12 @@ async function finish(): Promise<void> {
 
 let alert: jest.SpiedFunction<typeof Alert.alert>;
 
-/** A button of the question on screen. */
+/** A button of the last question that has it. */
 async function press(text: string): Promise<void> {
-  const buttons = (alert.mock.lastCall?.[2] ?? []) as AlertButton[];
-  const button = buttons.find((one) => one.text === text);
+  const button = alert.mock.calls
+    .flatMap(([, , buttons]) => (buttons ?? []) as AlertButton[])
+    .filter((one) => one.text === text)
+    .at(-1);
   expect(button).toBeDefined();
   await act(async () => button?.onPress?.());
   await wait();
@@ -294,6 +302,10 @@ test("a planned live that cannot start leaves the app's own as it was", async ()
     return null;
   };
   await press("Start live");
+  // Said, for «Sharing live» would look the same: this one is the app's.
+  expect(alert.mock.lastCall).toEqual([
+    "The planned live didn't start. The one you're sharing now goes on.",
+  ]);
   expect(api.on).toEqual({ id: APPS, feed: "followers", map: "the app's" });
   expect(liveShareStatus()).toEqual({ kind: "sharing", id: APPS, url: null });
   // Nothing of theirs to post at the end; and it gives way to the next one.
@@ -379,6 +391,30 @@ test("over while the map was asked in vain: nothing of it is left for the next a
   await moveTo("countdown");
   await moveTo("running");
   expect(api.on).toEqual({ id: `${APPS}-2`, feed: "followers", map: "the app's" });
+  expect(api.asked.filter(isMap)).toHaveLength(1);
+});
+
+test("«Stop sharing», then a link for one friend: the map still being asked does not get it", async () => {
+  const api = server();
+  const lost = held();
+  api.meets = async (request) => {
+    if (isMap(request)) {
+      await lost.until;
+      throw NO_NETWORK;
+    }
+    return null;
+  };
+  await setOut();
+  await act(async () => stopLiveShare());
+  await wait();
+  expect(api.on).toBeNull();
+  const own = { baseUrl: API, token: (session as Session).token };
+  await act(async () => void (await startLiveShare(own, "running")));
+  lost.go();
+  api.meets = async () => null;
+  await wait(10 * WORD_MS);
+  // Whoever follows them does not see it: one friend has the link.
+  expect(api.on).toEqual({ id: BY_HAND, feed: "none", map: null });
   expect(api.asked.filter(isMap)).toHaveLength(1);
 });
 

@@ -3737,6 +3737,8 @@ export const FR: Table = {
   // Over a live of one's own that is on (TASK-592)
   "This stops the live you're sharing now.":
     "Cela arrête le live que tu partages en ce moment.",
+  "The planned live didn't start. The one you're sharing now goes on.":
+    "Le live programmé n'a pas démarré. Celui que tu partages en ce moment continue.",
   Plan: "Programmer",
   "Couldn't plan the live. Try again.": "Impossible de programmer le live. Réessaie.",
   // src/liveShare/plannedPost.ts (TASK-468 part B2b2: the live becomes the

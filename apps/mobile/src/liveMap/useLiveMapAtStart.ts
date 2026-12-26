@@ -6,6 +6,7 @@ import {
   liveShareAfter,
   liveShareHeard,
   liveShareMadeForMap,
+  liveShareOffs,
   liveShareUse,
   settledLiveShare,
   startLiveShare,
@@ -52,7 +53,10 @@ import { LIVE_MAP_ON } from "./liveMapOn";
  *   take it back later, for the map does not know of this live. A choice
  *   made by hand of who sees it in the Feed stays as it is;
  * - a live the person asks for in its place (a planned one) goes on the map
- *   as their own; a live started after «Stop sharing» does not;
+ *   as their own; a live started after «Stop sharing» does not, even when
+ *   the map is still being asked for the one stopped;
+ * - «Nobody» saved in the app takes it back from the phone too
+ *   (`leaveMapNow`);
  * - it ends with the activity, as every live (the recording screen tells
  *   the end, `useLiveShareFeed`).
  */
@@ -77,6 +81,8 @@ export type AtStartDeps = {
   heard: typeof liveShareHeard;
   /** The live's state once this one is on no more. */
   after: typeof liveShareAfter;
+  /** How many times no live was on any more. */
+  offs: typeof liveShareOffs;
   /** What the person did with the live that is on. */
   use: typeof liveShareUse;
   /** The live that is on leaves the Feed, false when it could not: all
@@ -94,6 +100,7 @@ const REAL: AtStartDeps = {
   putOnMap: putLiveOnMap,
   heard: liveShareHeard,
   after: liveShareAfter,
+  offs: liveShareOffs,
   use: liveShareUse,
   outOfFeed: liveOutOfFeed,
   stop: stopLiveShare,
@@ -163,11 +170,16 @@ async function onMap(
   }
 }
 
+type TakeBackDeps = Pick<
+  AtStartDeps,
+  "settled" | "madeForMap" | "use" | "outOfFeed" | "stop"
+>;
+
 /** The live made for the map, that the map refused. It is stopped, unless
  * the person used it meanwhile: then only the followers' Feed loses it, and
  * not if who sees it there is their choice. Its state is read at each try:
  * the activity may be over. */
-async function takeBack(madeId: string, deps: AtStartDeps): Promise<void> {
+async function takeBack(madeId: string, deps: TakeBackDeps): Promise<void> {
   for (let tried = 1; tried <= FEED_TRIES; tried += 1) {
     const now = await deps.settled();
     if (now.kind !== "sharing" || now.id !== madeId) {
@@ -204,20 +216,36 @@ async function place(
 }
 
 /** Every live that takes the place of `shareId` in the same activity, on the
- * map too: the person asked for it. Until none is on. */
+ * map too: the person asked for it. Until none is on: `offs` is the store's
+ * count while `shareId` was. One that is on now with another count was
+ * started after «Stop sharing», or in another activity, and is in nobody's
+ * place: it does not go on the map by itself. */
 async function followOn(
   api: LiveMapApi,
   shareId: string,
+  offs: number,
   deps: AtStartDeps,
 ): Promise<void> {
   let last = shareId;
   for (;;) {
     const next = await deps.after(last);
-    if (next.kind !== "sharing") {
+    if (next.kind !== "sharing" || deps.offs() !== offs) {
       return;
     }
     last = next.id;
     await place(api, last, deps);
+  }
+}
+
+/** «Nobody» just saved in the app, whoever sees it: the live that is on, if
+ * it was made for the map, is taken back from here too. The server stops it
+ * by itself once it is on the map, but the phone knows at its next update,
+ * a minute later in a pause; and one the map does not have yet would stay in
+ * the followers' Feed until the map is asked again. */
+export async function leaveMapNow(deps: TakeBackDeps = REAL): Promise<void> {
+  const now = await deps.settled();
+  if (now.kind === "sharing" && deps.madeForMap()) {
+    await takeBack(now.id, deps);
   }
 }
 
@@ -263,8 +291,9 @@ export async function goOnMapAtStart(
       return "failed";
     }
   }
+  const offs = deps.offs();
   const outcome = await place(api, share.id, deps);
-  void followOn(api, share.id, deps);
+  void followOn(api, share.id, offs, deps);
   return outcome;
 }
 

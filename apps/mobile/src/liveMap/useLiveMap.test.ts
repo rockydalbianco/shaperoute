@@ -355,6 +355,66 @@ test("back after a long time behind another app nobody of then is shown", async 
   expect(result.current).toEqual(GONE);
 });
 
+test("a round does not take the place of a slow answer on its way", async () => {
+  const { fetchFn, options } = api();
+  const quick = fetchFn.getMockImplementation()!;
+  fetchFn.mockImplementation(async (input, init) => {
+    await new Promise((resolve) => setTimeout(resolve, 12_000));
+    return quick(input, init);
+  });
+  const map = await renderHook(
+    ({ box }: { box: LiveMapBox | null }) => useLiveMap(options, box, true),
+    { initialProps: { box: TRENTO as LiveMapBox | null } },
+  );
+  await wait(12_000);
+  expect(map.result.current.dots).toHaveLength(2);
+  // The map moves a few seconds before the round.
+  await wait(VIEW_EVERY_MS - 12_000 - 5000);
+  await map.rerender({ box: LEVICO });
+  await wait(5000);
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  // Answered; and the next round asks again.
+  await wait(7000);
+  await wait(VIEW_EVERY_MS - 7000);
+  expect(fetchFn).toHaveBeenCalledTimes(3);
+});
+
+test("an answer read long after it was asked shows nobody of then", async () => {
+  const { fetchFn, options } = api();
+  const quick = fetchFn.getMockImplementation()!;
+  let read: () => void = () => {};
+  fetchFn.mockImplementationOnce(async (input, init) => {
+    await new Promise<void>((resolve) => {
+      read = resolve;
+    });
+    return quick(input, init);
+  });
+  const { result } = await renderHook(() => useLiveMap(options, TRENTO, true));
+  // The phone puts the app to sleep with the answer on its way, and gives it
+  // back both together: the answer first.
+  await goTo("background");
+  jest.setSystemTime(Date.now() + 3 * 60 * 60 * 1000);
+  await act(async () => read());
+  expect(result.current.dots).toEqual([]);
+  expect(result.current.answered).toBe(false);
+  await goTo("active");
+  await wait(MOVE_GAP_MS);
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  expect(result.current.dots).toHaveLength(2);
+});
+
+test("a phone's clock set back does not keep old dots", async () => {
+  const { line, options } = silentAfterOne();
+  const { result } = await renderHook(() => useLiveMap(options, TRENTO, true));
+  await wait(0);
+  expect(result.current.dots).toHaveLength(2);
+  line.silent = true;
+  jest.setSystemTime(Date.now() - 60 * 60 * 1000);
+  // An hour from now they would still be «new»: gone at the next round.
+  await wait(VIEW_EVERY_MS);
+  expect(result.current).toEqual(GONE);
+});
+
 test("told to wait, the map asks nothing until then, whatever it does", async () => {
   let answer = OK;
   const { fetchFn, options } = api(() => answer);

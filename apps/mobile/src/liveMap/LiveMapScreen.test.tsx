@@ -524,3 +524,16 @@ test("Android's «back» closes what is open over the map, then the map", async 
   await back();
   expect(taps.close).toHaveBeenCalledTimes(1);
 });
+
+test("VoiceOver's escape gesture does the same: the list, then the map", async () => {
+  const taps = await show(answers({ status: 200, body: VIEW }), false);
+  const escape = () => fireEvent(screen.getByTestId("live-map"), "accessibilityEscape");
+  await tellMap({ type: "ready" });
+  await tellMap({ type: "box", ...BOX });
+  await fireEvent.press(capsule());
+  await escape();
+  expect(screen.queryByTestId("live-map-list")).toBeNull();
+  expect(taps.close).not.toHaveBeenCalled();
+  await escape();
+  expect(taps.close).toHaveBeenCalledTimes(1);
+});

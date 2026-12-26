@@ -79,7 +79,8 @@ type Props = {
 };
 
 type Handle = {
-  /** Android's «back»: what is open over the map goes, then the map. */
+  /** Android's «back», and VoiceOver's escape gesture: what is open over the
+   * map goes, then the map. */
   back: () => void;
 };
 
@@ -188,9 +189,8 @@ export function LiveMapPage({
   if ((listed && dots.length === 0) || (card !== null && dot === null)) {
     setOpen(null);
   }
-  useImperativeHandle(handle, () => ({
-    back: () => (open === null ? onClose() : setOpen(null)),
-  }));
+  const back = () => (open === null ? onClose() : setOpen(null));
+  useImperativeHandle(handle, () => ({ back }));
   const marked = dot === null ? null : dot.person.public_id;
   useEffect(() => {
     if (ready) {
@@ -217,7 +217,7 @@ export function LiveMapPage({
   );
   const shareId = dot === null ? null : dot.share_id;
   return (
-    <View style={styles.screen} testID="live-map">
+    <View style={styles.screen} onAccessibilityEscape={back} testID="live-map">
       <View style={styles.map} accessible accessibilityLabel={t("Live map")}>
         <WebView
           ref={view}

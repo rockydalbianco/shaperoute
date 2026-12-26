@@ -82,11 +82,16 @@ let forTheMap = false;
 let use: LiveShareUse = "theirs";
 let timer: ReturnType<typeof setInterval> | null = null;
 const listeners = new Set<() => void>();
+/** How many times no live was on any more. */
+let offs = 0;
 /** Who waits for `liveShareHeard`. */
 let waiting: (() => void)[] = [];
 
 function put(next: LiveShareStatus): void {
   status = next;
+  if (next.kind === "off") {
+    offs += 1;
+  }
   for (const listener of listeners) {
     listener();
   }
@@ -172,6 +177,12 @@ export function liveShareHeard(): Promise<void> {
       waiting.push(resolve);
     }
   });
+}
+
+/** How many times no live was on any more: the same number twice says that
+ * one was on all along, the same or others in its place. */
+export function liveShareOffs(): number {
+  return offs;
 }
 
 /** Whether the app made the live that is on by itself, for the Live map:
@@ -495,6 +506,7 @@ export function resetLiveShare(): void {
   cancelled = false;
   forTheMap = false;
   use = "theirs";
+  offs = 0;
   waiting = [];
   listeners.clear();
 }

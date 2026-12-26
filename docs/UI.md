@@ -4309,7 +4309,9 @@ cui tiene i numeri.
   programmata nella fila ha «Start live». Ne va avanti una sola: quella che
   l'app ha acceso da sola per la mappa Live le lascia il posto senza
   domande; con una propria già accesa lo stesso avviso dice «This stops the
-  live you're sharing now.» (TASK-592). La push «… is live» toccata apre
+  live you're sharing now.» Se poi quella programmata non parte, quella di
+  prima va avanti e un avviso lo dice: «The planned live didn't start. The
+  one you're sharing now goes on.» (TASK-592). La push «… is live» toccata apre
   la schermata dal vivo, col nome di chi la fa letto dalla programmata.
 - **La mappa Live** (TASK-592 parte D, ADR-0456; scelte 1, 2, 4, 6, 7 e
   14, testi e aspetto approvati l'8-12-2026). Tutto dietro `LIVE_MAP_ON`
@@ -4331,9 +4333,11 @@ cui tiene i numeri.
   «✕» (Close), la capsula «{count} live now» col puntino rosso («{count}+
   live now» se il server ne ha di più; «Nobody is out right now» se non
   c'è nessuno; «No connection. Try again when you are online.» senza
-  rete; niente prima della prima risposta). Dopo più di un minuto senza una
-  risposta buona le persone vanno via, dalla mappa e dall'elenco; tornando
-  all'app dopo tanto si riparte da niente, finché il server non risponde.
+  rete; niente prima della prima risposta). Se da più di 75 secondi non c'è
+  una risposta buona le persone vanno via, dalla mappa e dall'elenco (se ne
+  accorge al giro, quindi al più dopo 90); tornando all'app dopo tanto si
+  riparte da niente, finché il server non risponde. Una richiesta senza
+  risposta si taglia dopo 20 secondi.
   Il terzo vetro è il pulsante col segno della mappa, che apre «Who can see
   me on the Live map» in un pannello in basso. Con qualcuno fuori la capsula
   ha una freccetta e si tocca: apre in basso l'**elenco di chi è sulla
@@ -4349,7 +4353,8 @@ cui tiene i numeri.
   persona, e la mappa si sposta, senza cambiare zoom, per farla vedere sopra
   la card; un altro tocco sulla capsula, o uno sulla mappa, chiude l'elenco.
   Elenco, card e «Who can see me on the Live map» stanno aperti uno alla
-  volta; su Android «indietro» chiude quello, poi la mappa. Quando la
+  volta; «indietro» di Android e il gesto di uscita di VoiceOver chiudono
+  quello, poi la mappa. Quando la
   persona della card, o l'ultima dell'elenco, non c'è più si chiudono, e non
   si riaprono da soli se torna.
   Un tocco su una persona apre la sua **card di vetro**: foto, nome, lo
@@ -4377,7 +4382,9 @@ cui tiene i numeri.
   se intanto la persona l'ha usata (link preso, o mandata in chat) resta
   accesa ed esce solo dal Feed di chi segue, e se ha scelto lei chi la vede
   nel Feed resta com'è. Una live programmata avviata dopo prende il suo
-  posto, anche sulla mappa. Una live già aperta (il volo con «Share live at
+  posto, anche sulla mappa; una avviata dopo «Stop sharing» no. «Nobody»
+  scelto durante l'attività fa le stesse cose subito, anche dal telefono,
+  senza aspettare che il server lo dica. Una live già aperta (il volo con «Share live at
   start») va sulla mappa così com'è, col suo link, e non viene mai chiusa
   da qui (scelta 14). Il tifo, la campanella e «Invite» arrivano con la
   parte E.

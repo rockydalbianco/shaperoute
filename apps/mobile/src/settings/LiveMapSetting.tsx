@@ -10,6 +10,7 @@ import { CheersMuteSetting } from "../cheers/CheersMuteSetting";
 import { t, tLater } from "../i18n";
 import { fetchLiveMapPref, saveLiveMapPref } from "../liveMap/liveMapApi";
 import { LIVE_MAP_ON } from "../liveMap/liveMapOn";
+import { leaveMapNow } from "../liveMap/useLiveMapAtStart";
 import {
   color,
   fontSize,
@@ -61,6 +62,8 @@ type Props = {
  * «Nobody» for every account until it chooses; «Followers»; «Everyone»,
  * which asks «I am 18 or older» the first time (the API keeps the answer
  * and refuses «Everyone» without it). Under each choice what it means.
+ * «Nobody» during an activity also takes back, at once, the live the app
+ * made for the map.
  * Only while the Live map is on in the app (LIVE_MAP_ON) and on an API that
  * has it: an older one answers 404 and the row is not there.
  */
@@ -127,6 +130,9 @@ export function LiveMapSetting({
     setBusy(false);
     if (outcome.kind === "ok") {
       setAnswer({ asked, pref: outcome.value });
+      if (outcome.value.audience === "nobody") {
+        void leaveMapNow();
+      }
     } else if (sessionEnded(outcome)) {
       onSessionEnded(token);
     } else {

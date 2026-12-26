@@ -50,7 +50,9 @@ let startedLast: { plannedLiveId: string; shareId: string } | null = null;
 
 /** One's own planned live `live` started, from the question or from the Feed.
  * It takes the place of the one the app made for the Live map by itself; over
- * another that is on it asks first, for only one goes on at a time. */
+ * another that is on it asks first, for only one goes on at a time. When it
+ * cannot start the one before goes on, and that is said: «Sharing live» would
+ * look the same. */
 export async function startOwnPlanned(
   api: LiveApiOptions,
   live: LiveItem,
@@ -70,18 +72,25 @@ export async function startOwnPlanned(
     }
     return outcome;
   };
-  const outcome = await start(false);
-  const on = liveShareStatus();
-  // One on its way says so by itself in a moment; this same one, touched
-  // twice, is on already.
-  if (
-    outcome.kind !== "busy" ||
-    on.kind !== "sharing" ||
-    (startedLast?.shareId === on.id && startedLast.plannedLiveId === id)
-  ) {
-    return outcome;
+  let outcome = await start(false);
+  if (outcome.kind === "busy") {
+    const on = liveShareStatus();
+    // One on its way says so by itself in a moment; this same one, touched
+    // twice, is on already.
+    const asks =
+      on.kind === "sharing" &&
+      !(startedLast?.shareId === on.id && startedLast.plannedLiveId === id);
+    if (!asks || !(await askInItsPlace(live))) {
+      return outcome;
+    }
+    outcome = await start(true);
   }
-  return (await askInItsPlace(live)) ? start(true) : outcome;
+  if (outcome.kind === "failed" && liveShareStatus().kind === "sharing") {
+    Alert.alert(
+      t("The planned live didn't start. The one you're sharing now goes on."),
+    );
+  }
+  return outcome;
 }
 
 /**

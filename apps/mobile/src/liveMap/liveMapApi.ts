@@ -160,10 +160,11 @@ export function takeLiveOffMap(
   );
 }
 
-/** How long GET /live-map may take before it counts as no network: well
- * under the time between two of them (LIVE_MAP_VIEW_EVERY_S), so that one
- * that stays silent is known to have failed before the next one leaves. */
-export const VIEW_TIMEOUT_MS = 10_000;
+/** How long GET /live-map may take before it counts as no network: under
+ * the time between two of them (LIVE_MAP_VIEW_EVERY_S), so that one that
+ * stays silent is known to have failed before the next one leaves, and long
+ * enough for a slow network to answer. */
+export const VIEW_TIMEOUT_MS = 20_000;
 
 /** GET /live-map: who is in `box`, as the one who asks may see them,
  * without who does a sport the app does not know; cut after

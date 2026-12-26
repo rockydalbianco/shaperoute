@@ -199,6 +199,8 @@ const styles = StyleSheet.create({
   },
   watch: {
     minHeight: MIN_TAP_SIZE,
+    // Grows with a large text.
+    paddingVertical: space.xs,
     alignSelf: "flex-start",
     paddingHorizontal: space.lg,
     alignItems: "center",

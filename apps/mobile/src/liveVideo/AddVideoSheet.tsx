@@ -222,6 +222,9 @@ function Sheet({
     setProblem(videoProblem(answer));
     if (answer.kind === "offline" || answer.kind === "failed") {
       // The server may have taken it: what it has is read, not guessed.
+      // Until it is read nobody knows: «Try again» and «Remove video».
+      setKnown(null);
+      setUnread(true);
       await read(false);
       if (!open.current) {
         return;
@@ -288,10 +291,15 @@ function Sheet({
   async function remove() {
     setBusy(true);
     setProblem(null);
+    // Held open as for a link: closed, nobody would say that it failed.
+    sendingRef.current = true;
+    setOnItsWay(true);
     const answer = await removeLiveVideo(api, shareId);
+    sendingRef.current = false;
     if (!open.current) {
       return;
     }
+    setOnItsWay(false);
     setBusy(false);
     if (answer.kind === "ok") {
       videoIsOff(shareId);
@@ -319,7 +327,9 @@ function Sheet({
 
   const on = known?.video ?? null;
   // Also while nobody knows whether one is on: taking off none is harmless.
-  const removable = on !== null || (known === null && unread);
+  /** The reading did not come: nobody knows what the server has. */
+  const unknown = known === null && unread;
+  const removable = on !== null || unknown;
   return (
     <View
       style={[
@@ -376,27 +386,37 @@ function Sheet({
             {problem}
           </Text>
         )}
-        {unread && known === null && (
+        {unknown && (
           <Tap
-            style={[styles.button, busy && styles.off]}
+            style={[styles.button, styles.primary, busy && styles.off]}
             onPress={() => void again()}
             disabled={busy}
             accessibilityRole="button"
             accessibilityState={{ disabled: busy, busy }}
             testID="add-video-again"
           >
-            <Text style={styles.buttonText}>{t("Try again")}</Text>
+            <Text style={[styles.buttonText, styles.primaryText]}>
+              {t("Try again")}
+            </Text>
           </Tap>
         )}
         <Tap
-          style={[styles.button, styles.primary, busy && styles.off]}
+          // Until it is known what the server has, the first thing to do
+          // is to read it: no link is added over a video nobody sees.
+          style={[
+            styles.button,
+            !unknown && styles.primary,
+            (busy || unknown) && styles.off,
+          ]}
           onPress={() => void add()}
-          disabled={busy}
+          disabled={busy || unknown}
           accessibilityRole="button"
-          accessibilityState={{ disabled: busy, busy }}
+          accessibilityState={{ disabled: busy || unknown, busy }}
           testID="add-video-confirm"
         >
-          <Text style={[styles.buttonText, styles.primaryText]}>{t(ADD_VIDEO)}</Text>
+          <Text style={[styles.buttonText, !unknown && styles.primaryText]}>
+            {t(ADD_VIDEO)}
+          </Text>
         </Tap>
         {removable && (
           <View style={styles.onRow} testID="add-video-on">
@@ -444,6 +464,8 @@ const styles = StyleSheet.create({
   },
   close: {
     minHeight: MIN_TAP_SIZE,
+    // Grows with a large text.
+    paddingVertical: space.xs,
     paddingHorizontal: space.lg,
     alignItems: "center",
     justifyContent: "center",
@@ -459,6 +481,8 @@ const styles = StyleSheet.create({
   },
   input: {
     minHeight: MIN_TAP_SIZE,
+    // Grows with a large text.
+    paddingVertical: space.xs,
     paddingHorizontal: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
@@ -477,6 +501,8 @@ const styles = StyleSheet.create({
   },
   button: {
     minHeight: MIN_TAP_SIZE,
+    // Grows with a large text.
+    paddingVertical: space.xs,
     paddingHorizontal: space.lg,
     alignItems: "center",
     justifyContent: "center",

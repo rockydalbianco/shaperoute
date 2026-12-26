@@ -184,6 +184,7 @@ test("the blanks around a pasted link are not sent", async () => {
 test("the age never known is asked of the API again, never guessed", async () => {
   const fetchFn = answers({ status: 503 }, NONE_ADULT, ON);
   await show(fetchFn);
+  await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
   await paste(LINK);
   expect(sent(fetchFn, 1).method).toBe("GET");
   expect(sent(fetchFn, 2).body).toEqual({ url: LINK });
@@ -192,6 +193,9 @@ test("the age never known is asked of the API again, never guessed", async () =>
 test("with no answer about the age nothing is sent", async () => {
   const fetchFn = answers({ status: 503 }, { status: 503 });
   await show(fetchFn);
+  await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
+  // Still unknown: «Add a video» is off, and sends nothing.
+  expect(screen.getByTestId("add-video-confirm")).toBeDisabled();
   await paste(LINK);
   expect(fetchFn).toHaveBeenCalledTimes(2);
   expect(screen.getByTestId("add-video-problem")).toHaveTextContent(
@@ -277,11 +281,12 @@ test("a link whose answer was lost: what the server has is read, and shown", asy
 test("closed before the answer about the age: no link leaves, nothing is asked", async () => {
   const { fetchFn, answer } = held();
   const shown = await showHeld(fetchFn);
-  await answer(503);
+  // The first reading has not answered yet: the link asks again.
   await paste(LINK);
-  // The second reading is on its way; the person gives up.
   expect(fetchFn).toHaveBeenCalledTimes(2);
+  // Both are on their way; the person gives up.
   await shown.unmount();
+  await answer(200, NONE_ADULT.body);
   await answer(200, NONE_ADULT.body);
   expect(fetchFn).toHaveBeenCalledTimes(2);
   expect(alert).not.toHaveBeenCalled();
@@ -290,9 +295,9 @@ test("closed before the answer about the age: no link leaves, nothing is asked",
 test("closed before the answer, an account not yet 18: no question over the screen", async () => {
   const { fetchFn, answer } = held();
   const shown = await showHeld(fetchFn);
-  await answer(503);
   await paste(LINK);
   await shown.unmount();
+  await answer(200, NONE.body);
   await answer(200, NONE.body);
   expect(alert).not.toHaveBeenCalled();
   expect(fetchFn).toHaveBeenCalledTimes(2);
@@ -402,4 +407,48 @@ test("«Close» closes", async () => {
   await show(answers(NONE), memory(true), onClose);
   await fireEvent.press(screen.getByRole("button", { name: "Close" }));
   expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test("the link's answer lost and the reading after it too: «Try again» and «Remove video»", async () => {
+  const fetchFn = answers(NONE_ADULT, new Error("timeout"), new Error("offline"), ON);
+  await show(fetchFn);
+  await paste(LINK);
+  expect(screen.getByTestId("add-video-problem")).toHaveTextContent(
+    "No connection. Try again when you are online.",
+  );
+  // Nobody knows whether the server took it.
+  expect(screen.getByRole("button", { name: "Remove video" })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
+  expect(screen.getByTestId("add-video-on")).toHaveTextContent(/YouTube/);
+});
+
+test("while the video is being taken off the sheet cannot be closed", async () => {
+  const { fetchFn, answer } = held();
+  const onClose = jest.fn();
+  await showHeld(fetchFn, memory(true), onClose);
+  await answer(200, ON.body);
+  await fireEvent.press(screen.getByRole("button", { name: "Remove video" }));
+  const close = screen.getByRole("button", { name: "Close" });
+  expect(close).toBeDisabled();
+  await fireEvent.press(close);
+  let modal = close.parent;
+  while (modal !== null && modal.props.onRequestClose === undefined) {
+    modal = modal.parent;
+  }
+  await act(async () => (modal?.props.onRequestClose as () => void)());
+  expect(onClose).not.toHaveBeenCalled();
+  // It failed: said, with the video still in sight.
+  await answer(503);
+  expect(screen.getByTestId("add-video-problem")).toBeOnTheScreen();
+  expect(screen.getByTestId("add-video-on")).toHaveTextContent(/YouTube/);
+  expect(screen.getByRole("button", { name: "Close" })).not.toBeDisabled();
+});
+
+test("while nobody knows what the server has, «Try again» is the button and «Add a video» is off", async () => {
+  await show(answers(new Error("offline"), NONE_ADULT));
+  expect(screen.getByTestId("add-video-confirm")).toBeDisabled();
+  expect(screen.getByTestId("add-video-again")).not.toBeDisabled();
+  await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
+  expect(screen.queryByTestId("add-video-again")).toBeNull();
+  expect(screen.getByTestId("add-video-confirm")).not.toBeDisabled();
 });

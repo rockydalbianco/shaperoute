@@ -171,7 +171,11 @@ function Live({
   );
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + space.md }]}>
+    <View
+      style={[styles.screen, { paddingTop: insets.top + space.md }]}
+      // VoiceOver's two-finger scrub closes the page, as «Close».
+      onAccessibilityEscape={onClose}
+    >
       <View style={styles.titleRow}>
         {view.status === "live" && <View style={styles.dot} />}
         <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
@@ -186,18 +190,18 @@ function Live({
           <Text style={styles.closeText}>{t("Close")}</Text>
         </Pressable>
       </View>
-      {video === null ? (
-        data
-      ) : (
-        <>
-          <LiveVideoBlock video={video} />
-          {/* Under the player, and scrolled when the text is large or the
-              screen low: the numbers are always within reach. */}
-          <ScrollView
-            style={styles.fill}
-            contentContainerStyle={styles.underVideo}
-            testID="live-view-under-video"
-          >
+      {video !== null && <LiveVideoBlock video={video} />}
+      {videoOn ? (
+        // Under the player, and scrolled when the text is large or the
+        // screen low: the numbers are always within reach. The same place
+        // with a video and without, so the map is not made again when one
+        // comes or goes.
+        <ScrollView
+          style={styles.fill}
+          contentContainerStyle={styles.underVideo}
+          testID="live-view-under-video"
+        >
+          {video !== null && (
             <LiveVideoUnder
               video={video}
               mine={view.videoMine}
@@ -207,9 +211,11 @@ function Live({
               fetchFn={fetchFn}
               apiKey={apiKey}
             />
-            {data}
-          </ScrollView>
-        </>
+          )}
+          {data}
+        </ScrollView>
+      ) : (
+        data
       )}
     </View>
   );

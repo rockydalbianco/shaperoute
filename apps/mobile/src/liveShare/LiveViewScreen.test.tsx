@@ -121,11 +121,27 @@ test("on: what is under the player scrolls, the player does not", async () => {
   expect(screen.getByTestId("live-video-block")).toBeOnTheScreen();
 });
 
-test("on, a live without a video: the page as it was", async () => {
+test("on, a live without a video: no player, nothing of a video", async () => {
   await showVideo(null, true);
   expect(screen.queryByTestId("live-video-block")).toBeNull();
-  expect(screen.queryByTestId("live-view-under-video")).toBeNull();
+  expect(screen.queryByTestId("live-video-under")).toBeNull();
   expect(screen.getByTestId("live-view-numbers")).toBeOnTheScreen();
+  // The data are where they are with a video: the map is not made again
+  // when one comes or goes.
+  expect(
+    within(screen.getByTestId("live-view-under-video")).getByTestId(
+      "live-view-numbers",
+    ),
+  ).toBeOnTheScreen();
+});
+
+test("VoiceOver's scrub closes the page, as «Close»", async () => {
+  await showVideo(null, undefined);
+  let top = screen.getByTestId("live-view-numbers").parent;
+  while (top !== null && top.props.onAccessibilityEscape === undefined) {
+    top = top.parent;
+  }
+  expect(top?.props.onAccessibilityEscape).toEqual(expect.any(Function));
 });
 
 test("on, a video of Twitch: the button, no player and no box", async () => {

@@ -16,7 +16,7 @@ import {
   liveEndNotHeard,
   liveMade,
 } from "./liveEnds";
-import { removeVideoAtEnd } from "../liveVideo/liveVideoEnds";
+import { videoOver } from "../liveVideo/liveVideoEnds";
 import {
   createLiveShare,
   createLiveShareMade,
@@ -224,14 +224,11 @@ function adopt(
   // The route from here on: the server takes no point much older.
   fedFixes = snapshot.track.fixes.length;
   const mine: LiveSharer = new LiveSharer({
-    update: async (update) => {
-      // The video goes before «finished» does (TASK-667 part B): with no
-      // answer the end waits, and both are tried again.
-      if (
-        update.state === "finished" &&
-        (await removeVideoAtEnd(api, id)) === "later"
-      ) {
-        return { kind: "retry", status: null };
+    update: (update) => {
+      // Its video is to take off (TASK-667 part B), on its own: the end
+      // never waits for it. `useLiveEnds` asks, now and again later.
+      if (update.state === "finished" && videoOver(id)) {
+        activityOver();
       }
       return sendLiveUpdate(api, id, update);
     },

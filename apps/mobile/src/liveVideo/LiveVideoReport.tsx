@@ -147,6 +147,8 @@ function Choice({ label, onPress }: { label: string; onPress: () => void }) {
 const styles = StyleSheet.create({
   open: {
     minHeight: MIN_TAP_SIZE,
+    // Grows with a large text.
+    paddingVertical: space.xs,
     alignSelf: "flex-start",
     justifyContent: "center",
   },
@@ -178,6 +180,8 @@ const styles = StyleSheet.create({
   },
   choice: {
     minHeight: MIN_TAP_SIZE,
+    // Grows with a large text.
+    paddingVertical: space.xs,
     justifyContent: "center",
     paddingHorizontal: space.md,
     borderRadius: radius.pill,

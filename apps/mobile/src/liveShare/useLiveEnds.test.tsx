@@ -769,11 +769,51 @@ test("over while it was being made, without network: it does not stay open", asy
 
 // --- The video of a live that ends (TASK-667 part B) ---
 
-test("a live with a video: the video goes before «finished», also when the network was missing", async () => {
+const VIDEO = "DELETE /me/live-shares/live-1/video";
+
+/** The server takes the video off, or says `status`. */
+function videoSays(api: ReturnType<typeof server>, status = 204) {
+  api.says = (request) => (request === VIDEO ? new Response(null, { status }) : null);
+}
+
+test("a live with a video ends: «finished» goes as ever, and the video is taken off", async () => {
   const api = server();
-  const video = "DELETE /me/live-shares/live-1/video";
-  api.says = (request) =>
-    request === video ? new Response(null, { status: 204 }) : null;
+  videoSays(api);
+  await appOf(ADA);
+  await share(ADA);
+  videoMayBeOn("live-1");
+  const asked = api.asked.length;
+  await end(finishLiveShare);
+  await wait(2 * HOUR);
+  expect(api.asked.slice(asked).sort()).toEqual(
+    [`ada's ${VIDEO}`, "ada's POST /me/live-shares/live-1/updates"].sort(),
+  );
+  expect(api.lives["live-1"].is).toBe("finished");
+  expect(videoToRemove("live-1")).toBe(false);
+});
+
+test("the end never waits for the video: a removal that fails is asked again on its own", async () => {
+  const api = server();
+  videoSays(api, 500);
+  await appOf(ADA);
+  await share(ADA);
+  videoMayBeOn("live-1");
+  await end(finishLiveShare);
+  await wait(MINUTE);
+  // Over on the server at once, as without a video.
+  expect(api.lives["live-1"].is).toBe("finished");
+  expect(videoToRemove("live-1")).toBe(true);
+  videoSays(api);
+  await wait(10 * MINUTE);
+  expect(videoToRemove("live-1")).toBe(false);
+  const asked = api.asked.length;
+  await wait(24 * HOUR);
+  expect(api.asked).toHaveLength(asked);
+});
+
+test("no network at the end: the live and its video both go once it is back", async () => {
+  const api = server();
+  videoSays(api);
   await appOf(ADA);
   await share(ADA);
   videoMayBeOn("live-1");
@@ -781,30 +821,38 @@ test("a live with a video: the video goes before «finished», also when the net
   await end(finishLiveShare);
   await wait(5 * MINUTE);
   expect(api.lives["live-1"].is).toBe("on");
-  expect(videoToRemove("live-1")).toBe(true);
   api.up = true;
   await wait(8 * MINUTE);
-  const told = api.asked.filter((request) => request.includes("live-1"));
-  expect(told.at(-2)).toBe(`ada's ${video}`);
-  expect(told.at(-1)).toBe("ada's POST /me/live-shares/live-1/updates");
   expect(api.lives["live-1"].is).toBe("finished");
+  expect(api.asked).toContain(`ada's ${VIDEO}`);
   expect(videoToRemove("live-1")).toBe(false);
 });
 
-test("with the network there the video goes with the end, and a live without one asks nothing more", async () => {
+test("a live without a video asks nothing more at its end", async () => {
   const api = server();
-  const video = "DELETE /me/live-shares/live-1/video";
-  api.says = (request) =>
-    request === video ? new Response(null, { status: 204 }) : null;
   await appOf(ADA);
   await share(ADA);
-  videoMayBeOn("live-1");
   const asked = api.asked.length;
   await end(finishLiveShare);
   await wait(2 * HOUR);
-  expect(api.asked.slice(asked)).toEqual([
-    `ada's ${video}`,
-    "ada's POST /me/live-shares/live-1/updates",
-  ]);
-  expect(api.lives["live-1"].is).toBe("finished");
+  expect(api.asked.slice(asked)).toEqual(["ada's POST /me/live-shares/live-1/updates"]);
+});
+
+test("the app closed in the middle of a run that goes on: the video of its live goes, the live stays", async () => {
+  const api = await closedInARun(9 * MINUTE);
+  videoSays(api);
+  videoMayBeOn("live-1");
+  const app = await appOf(ADA);
+  const run = record();
+  await wait(MINUTE);
+  // Nobody sends this live any more and nothing offers «Remove video».
+  expect(api.asked).toEqual([`ada's ${VIDEO}`]);
+  expect(videoToRemove("live-1")).toBe(false);
+  await asleep(2 * HOUR);
+  expect(api.asked).toHaveLength(1);
+  expect(api.lives["live-1"].is).toBe("on");
+  await end(run.over);
+  expect(api.asked.slice(1)).toEqual(ENDED);
+  await closed(app);
+  files.clear();
 });

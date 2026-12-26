@@ -8,6 +8,8 @@ import {
   removeVideoAtEnd,
   videoIsOff,
   videoMayBeOn,
+  videoOver,
+  videosOver,
   videoToRemove,
 } from "./liveVideoEnds";
 
@@ -107,9 +109,11 @@ test("only ids, and never more than a few", () => {
   for (let n = 0; n < MAX_LIVE_VIDEO_ENDS + 3; n += 1) {
     videoMayBeOn(`s${n}`, store);
   }
-  const written = store.load() as unknown[];
+  const written = store.load() as Record<string, unknown>[];
   expect(written).toHaveLength(MAX_LIVE_VIDEO_ENDS);
-  expect(written.every((id) => typeof id === "string")).toBe(true);
+  expect(written.every((line) => Object.keys(line).sort().join() === "id,over")).toBe(
+    true,
+  );
   expect(videoToRemove("s0", store)).toBe(false);
   expect(videoToRemove(`s${MAX_LIVE_VIDEO_ENDS + 2}`, store)).toBe(true);
 });
@@ -118,4 +122,18 @@ test("a file that holds something else is read as empty", () => {
   const store = memory();
   store.save({ not: "a list" });
   expect(videoToRemove("s1", store)).toBe(false);
+});
+
+test("a live that ended is to take its video off; one without a link is not", () => {
+  const store = memory();
+  expect(videoOver("s1", store)).toBe(false);
+  expect(videosOver(store)).toEqual([]);
+  videoMayBeOn("s1", store);
+  videoMayBeOn("s2", store);
+  // Going on: nothing to take off yet.
+  expect(videosOver(store)).toEqual([]);
+  expect(videoOver("s1", store)).toBe(true);
+  expect(videosOver(store)).toEqual(["s1"]);
+  videoIsOff("s1", store);
+  expect(videosOver(store)).toEqual([]);
 });

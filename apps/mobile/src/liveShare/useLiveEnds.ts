@@ -8,7 +8,7 @@ import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { sendWaitingRound } from "../api/sendWaitingRound";
 import { useFollowsDoor } from "../social/followsDoor";
 import { activityGoesOn } from "./activityGoesOn";
-import { removeVideoAtEnd } from "../liveVideo/liveVideoEnds";
+import { removeVideoAtEnd, videosOver } from "../liveVideo/liveVideoEnds";
 import { type KeptLive, liveEndHeard, livesToEnd, onLiveToEnd } from "./liveEnds";
 
 /**
@@ -76,11 +76,6 @@ async function endLive(
     }
   }
   if (end?.kind === "finished" && Date.now() - end.atMs < LIVE_AFTER_FINISH_S * 1000) {
-    // Its video first (TASK-667 part B): «finished» is seen for an hour.
-    const video = await removeVideoAtEnd({ baseUrl, token, ...options }, id);
-    if (video === "later") {
-      return { kind: "unreachable", url: baseUrl };
-    }
     const body = { points: [], stats: end.stats, state: "finished" };
     const told = await ask(
       baseUrl,
@@ -134,19 +129,33 @@ export function useLiveEnds({ fetchFn, key }: Options = {}): void {
     const round = oneRoundAtATime(async () => {
       noTimer();
       const lives = mounted ? livesToEnd(owner) : [];
-      if (lives.length === 0) {
+      // The videos of the lives that ended (TASK-667 part B), on their
+      // own: no end waits for one.
+      const videos = mounted ? videosOver() : [];
+      if (lives.length === 0 && videos.length === 0) {
         return;
       }
       tries += 1;
+      const api = { baseUrl: apiUrl, token, fetchFn, key };
+      for (const id of videos) {
+        await removeVideoAtEnd(api, id);
+      }
       // Refused is over too: ended or expired meanwhile, or not there.
       const over = (live: KeptLive) => liveEndHeard(live.id);
       const { end } = await sendWaitingRound(
         lives,
-        async (live) =>
-          waits(live) ? WAITS : endLive(apiUrl, token, live, { fetchFn, key }),
+        async (live) => {
+          if (waits(live)) {
+            // Nobody sends it any more and its owner has no «Remove video»
+            // for it: its video goes, the live stays for its activity.
+            await removeVideoAtEnd(api, live.id);
+            return WAITS;
+          }
+          return endLive(apiUrl, token, live, { fetchFn, key });
+        },
         { sent: over, refused: over },
       );
-      const left = livesToEnd(owner).length > 0;
+      const left = livesToEnd(owner).length > 0 || videosOver().length > 0;
       if (mounted && left && end !== "session_ended" && tries < MOST_TRIES) {
         const wait = Math.min(FIRST_WAIT_MS * 2 ** (tries - 1), LAST_WAIT_MS);
         timer = setTimeout(() => void round(), wait);

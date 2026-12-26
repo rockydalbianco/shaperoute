@@ -77,21 +77,23 @@ function api(told: Record<string, unknown>) {
 async function draw(chosen: Sport, label: string) {
   sport.mockReturnValue(chosen);
   await render(
-    <ChooseScreen
-      status="From your position"
-      denied={false}
-      mode="gps"
-      onMode={jest.fn()}
-      searching={false}
-      onPlace={jest.fn()}
-      near={null}
-      mapError={null}
-      footer={<Text>Draw route</Text>}
-      onRun={jest.fn()}
-      runLabel={label}
-    >
-      <Text>Shapes</Text>
-    </ChooseScreen>,
+    <SignedIn>
+      <ChooseScreen
+        status="From your position"
+        denied={false}
+        mode="gps"
+        onMode={jest.fn()}
+        searching={false}
+        onPlace={jest.fn()}
+        near={null}
+        mapError={null}
+        footer={<Text>Draw route</Text>}
+        onRun={jest.fn()}
+        runLabel={label}
+      >
+        <Text>Shapes</Text>
+      </ChooseScreen>
+    </SignedIn>,
   );
 }
 

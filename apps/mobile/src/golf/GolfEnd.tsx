@@ -253,7 +253,11 @@ function HoleLine({
         accessibilityRole="button"
         accessibilityLabel={`${holeText(number)}. ${parText(hole.par)}`}
       >
-        <Text style={styles.par} numberOfLines={1} adjustsFontSizeToFit>
+        <Text
+          style={[styles.par, styles.parBox]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
           {hole.par === null ? "–" : t("Par {number}", { number: hole.par })}
         </Text>
       </Pressable>
@@ -383,8 +387,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: space.xs,
-    paddingBottom: space.xs,
+    gap: space.sm,
+    paddingVertical: space.xs,
   },
   unfinished: {
     color: color.textMuted,
@@ -393,6 +397,17 @@ const styles = StyleSheet.create({
   missing: {
     color: color.text,
     fontSize: fontSize.small,
+  },
+  // Bordered as what can be touched: a bare «–» said nothing.
+  parBox: {
+    alignSelf: "flex-start",
+    minWidth: MIN_TAP_SIZE,
+    textAlign: "center",
+    paddingHorizontal: space.sm,
+    paddingVertical: space.xs,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: color.borderStrong,
   },
   par: {
     color: color.textMuted,

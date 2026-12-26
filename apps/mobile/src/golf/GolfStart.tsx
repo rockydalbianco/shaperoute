@@ -57,9 +57,7 @@ export function GolfStart({ search, onDone }: Props) {
       )}
       {state === "failed" && (
         <View style={styles.failed} testID="golf-search-failed">
-          <Text style={[styles.muted, styles.grows]}>
-            {t("The search did not answer. Try again.")}
-          </Text>
+          <Text style={styles.muted}>{t("The search did not answer. Try again.")}</Text>
           <Chip label={t("Try again")} on={false} onPress={retry} />
         </View>
       )}
@@ -105,13 +103,11 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: space.xs,
   },
+  // One under the other: side by side, a long language in large text left
+  // the sentence a column a few letters wide.
   failed: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.sm,
-  },
-  grows: {
-    flex: 1,
+    alignItems: "flex-start",
+    gap: space.xs,
   },
   muted: {
     color: color.textMuted,

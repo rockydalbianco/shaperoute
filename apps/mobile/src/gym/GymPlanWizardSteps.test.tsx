@@ -6,6 +6,7 @@
  */
 import type { GymPlan, GymPlanSession, GymProgram } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { GymPlanWizard, type WizardDraft } from "./GymPlanWizard";
 import { sessionsOfWeek } from "./program";
@@ -86,7 +87,15 @@ async function opened(program: GymProgram | null, startAt?: "plan" | "weeks") {
           program,
         };
   const { unmount } = await render(
-    <GymPlanWizard plan={plan} startAt={startAt} onSave={onSave} onClose={() => {}} />,
+    // An exercise with a weight opens the plates of the bar, a sheet.
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 390, height: 844 },
+        insets: { top: 47, left: 0, right: 0, bottom: 34 },
+      }}
+    >
+      <GymPlanWizard plan={plan} startAt={startAt} onSave={onSave} onClose={() => {}} />
+    </SafeAreaProvider>,
   );
   return {
     unmount,

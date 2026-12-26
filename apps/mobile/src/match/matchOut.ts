@@ -2,8 +2,8 @@ import type { MatchRequest } from "@shaperoute/shared-types";
 
 import { sessionEnded } from "../account/messages";
 import { loadOutbox } from "../activities/outbox";
-import { worthAgain } from "../api/drawings";
 import { saveMatchOnApi } from "../api/matches";
+import { notNow } from "../api/notNow";
 import { keptList } from "../storage/keptList";
 import { isMatchSport } from "./matchSport";
 import { belongsToRun, matchRequest } from "./matchState";
@@ -166,9 +166,14 @@ export async function sendWaitingMatches(
     if (sessionEnded(outcome)) {
       return "session_ended";
     }
-    if (worthAgain(outcome)) {
+    const waits = notNow(outcome);
+    if (waits === "all_wait") {
       // No network, or the API is away: this match and the rest wait.
       return "done";
+    }
+    if (waits === "this_waits") {
+      // Not a «no» (an API without the route yet): it alone waits.
+      continue;
     }
     forgetMatchFor(owner, item.key);
   }

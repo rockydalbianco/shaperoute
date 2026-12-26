@@ -2,8 +2,8 @@ import { GEAR_MAX_ON_ACTIVITY } from "@shaperoute/shared-types";
 
 import { sessionEnded } from "../account/messages";
 import { loadOutbox } from "../activities/outbox";
-import { worthAgain } from "../api/drawings";
 import { saveActivityGear } from "../api/gear";
+import { notNow } from "../api/notNow";
 import { loadGymOutbox } from "../gym/gymOutbox";
 import { loadPoolOutbox } from "../pool/poolOutbox";
 import { keptList } from "../storage/keptList";
@@ -146,9 +146,14 @@ export async function sendWaitingGear(
     if (sessionEnded(outcome)) {
       return "session_ended";
     }
-    if (worthAgain(outcome)) {
+    const waits = notNow(outcome);
+    if (waits === "all_wait") {
       // No network, or the API is away: this list and the rest wait.
       return "done";
+    }
+    if (waits === "this_waits") {
+      // Not a «no» (an API without the route yet): it alone waits.
+      continue;
     }
     forgetGearFor(owner, item.key);
   }

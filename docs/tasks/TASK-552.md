@@ -2001,7 +2001,10 @@ nell'app; il testo nuovo:
 - fr: Sans GPS, ce parcours ne peut pas être enregistré. Reprends et
   attends le signal, ou ignore-le.
 
-È la **#2599** (ab832502), sopra la PR 3 di TASK-700. La rilettura
+È la **#2599** (6a5e27c8), sopra la PR 3 di TASK-700, **in bozza a CI
+verde** (2026-12-27): entra dopo l'uscita pubblica, perché tocca `App.tsx`,
+`useFreeRun.ts` ed `endWithoutGps.ts`, che girano per tutti. Prima di unirla:
+`main` dentro e CI di nuovo verde. La rilettura
 (`out/coordinatore/review-2599.md`) ha aggiunto:
 
 - «Riprendi» toglie la pausa (`resumeRun`): col GPS acceso «Stop» esiste
@@ -2017,7 +2020,7 @@ Resta: un allenamento fatto col solo orologio può scrivere sopra un giro
 lasciato nel telefono (`watchMatchSeed.ts`, parte F, con la #2557).
 
 **C11 — il golf per chi non l'ha mai visto** (**#2602, in bozza**,
-f51b915a, sopra la C10; non si unisce in MuW). Dalla stessa rilettura:
+2d628c8e, CI verde, sopra la C10; non si unisce). Dalla stessa rilettura:
 
 - colpi senza par: a «Save» sparivano in silenzio. Il par si mette nella
   scorecard finale e «Save» chiede prima di lasciarli andare
@@ -2048,9 +2051,8 @@ bozza:
 
 Foto (2026-12-27, it e de): `out/TASK-552-c11/foto/`, con l'attrezzo per
 rifarle accanto; l'utente non le ha ancora viste. Non fatte: scuro con
-testo grande, «Precise Location» spenta su un telefono vero. Le prove nuove
-(17) sono verdi solo col runner leggero: jest e tsc veri li fa la CI della
-bozza. Fuori dalla C11, da rilettura: l'uscita dall'account durante il giro.
+testo grande, «Precise Location» spenta su un telefono vero. Le prove
+nuove (17) e jest e tsc interi sono verdi nella CI. Fuori dalla C11, da rilettura: l'uscita dall'account durante il giro.
 
 **Condizione per accendere `GOLF_ON`** (rilettura della #2319, S3): un
 tetto globale alle chiamate a Overpass per celle nuove, condiviso con i

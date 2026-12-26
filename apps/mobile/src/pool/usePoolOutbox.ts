@@ -5,6 +5,7 @@ import { sendWaitingSleep } from "../activities/sleepOut";
 import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { savePoolSwimOnApi } from "../api/poolSwims";
 import { sendWaitingRound } from "../api/sendWaitingRound";
+import { useSendOnReturn } from "../api/useSendOnReturn";
 import { keepForDrawing, sendWaitingDrawings } from "../social/drawingOutbox";
 import { keepOrder } from "../social/drawingOrder";
 import { keepPhotos } from "../social/drawingPhotos";
@@ -107,6 +108,10 @@ export function usePoolOutbox(fetchFn?: typeof fetch): {
   useEffect(() => {
     void send();
   }, [send, token, owner]);
+  useSendOnReturn(
+    () => void send(),
+    () => owner !== null && poolToSend(owner).length > 0,
+  );
 
   const save = useCallback(
     (

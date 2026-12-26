@@ -117,6 +117,13 @@ export function SafetyContactsPage({
   );
 }
 
+type Answers = Awaited<ReturnType<typeof fetchBoth>>;
+
+/** Both lists, as the API has them now. */
+function fetchBoth(api: SafetyApi) {
+  return Promise.all([fetchSafetyContacts(api), fetchSafetyRequests(api)]);
+}
+
 function Page({
   api,
   asked,
@@ -147,17 +154,10 @@ function Page({
     [api, onSessionEnded],
   );
 
-  /** Both lists, as the API has them now. The lists on screen stay until the
+  /** What the API answered, on the page. The lists on screen stay until the
    * new ones come. */
-  const read = useCallback(
-    async (alive: () => boolean = () => true) => {
-      const [contacts, requests] = await Promise.all([
-        fetchSafetyContacts(api),
-        fetchSafetyRequests(api),
-      ]);
-      if (!alive()) {
-        return;
-      }
+  const take = useCallback(
+    ([contacts, requests]: Answers) => {
       if (contacts.kind !== "ok") {
         failed(contacts);
       } else if (requests.kind !== "ok") {
@@ -170,16 +170,20 @@ function Page({
         });
       }
     },
-    [api, failed],
+    [failed],
   );
 
   useEffect(() => {
     let live = true;
-    void read(() => live);
+    void fetchBoth(api).then((answers) => {
+      if (live) {
+        take(answers);
+      }
+    });
     return () => {
       live = false;
     };
-  }, [asked, read]);
+  }, [api, asked, take]);
 
   /** One change, then the lists again; true once it is made. The lists are
    * read after a change refused too: it may be refused because they are old. */
@@ -194,11 +198,11 @@ function Page({
     setProblem(null);
     const outcome = await work();
     if (outcome.kind === "ok") {
-      await read();
+      take(await fetchBoth(api));
     } else {
       failed(outcome);
       if (outcome.kind === "api_error" && !sessionEnded(outcome)) {
-        await read();
+        take(await fetchBoth(api));
       }
     }
     setBusy(null);

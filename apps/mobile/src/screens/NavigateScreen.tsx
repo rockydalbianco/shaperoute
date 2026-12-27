@@ -1,4 +1,4 @@
-import type { Activity, Direction } from "@shaperoute/shared-types";
+import type { Activity, Direction, RunActivity } from "@shaperoute/shared-types";
 import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -182,6 +182,7 @@ export function NavigationCard({
   track = NO_TRACK,
   onStop,
   activity,
+  sport,
 }: {
   navigation: Navigation | null;
   /** The line run so far, for the numbers (TASK-164). */
@@ -189,6 +190,8 @@ export function NavigationCard({
   onStop: () => void;
   /** The route's: on a bike the numbers are speeds (TASK-216). */
   activity?: Activity;
+  /** What is really being recorded (`RunCard`). */
+  sport?: RunActivity;
 }) {
   const arrived = navigation?.arrived ?? false;
   return (
@@ -214,6 +217,7 @@ export function NavigationCard({
       }
       onStop={onStop}
       activity={activity}
+      sport={sport}
     />
   );
 }

@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import type { Activity, LatLon } from "@shaperoute/shared-types";
 import { type ComponentProps, useMemo } from "react";
 
@@ -142,6 +143,9 @@ export function LiveNavigationCard({
       track={trackOfNavigation(navigation)}
       onStop={onStop}
       activity={activity}
+      // In MuW for routes only a route is followed with its own sport, a run's
+      // when it says none.
+      sport={ROUTES_ONLY ? (activity ?? "running") : undefined}
     />
   );
 }

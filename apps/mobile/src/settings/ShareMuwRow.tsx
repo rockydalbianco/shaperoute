@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { Share, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
@@ -19,9 +20,10 @@ export const MUW_LINK = "https://getmuw.app";
 
 /** What «Share MuW» puts in the sheet: the store's short line and the link. */
 export function shareMuwMessage(): string {
-  return `${t(
-    "One app for every sport. Or draw a heart or a word as a real route near you.",
-  )}\n${MUW_LINK}`;
+  const line = ROUTES_ONLY
+    ? t("Draw a heart or a word as a real route near you.")
+    : t("One app for every sport. Or draw a heart or a word as a real route near you.");
+  return `${line}\n${MUW_LINK}`;
 }
 
 type OutRowProps = {

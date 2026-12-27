@@ -6252,6 +6252,8 @@ export const IT: Table = {
     "MuW può salvarci le tue attività e, quando glielo chiedi, leggere allenamenti e battito.",
   "Add your shoes, your bike and everything you use. Each activity you take them on adds to their kilometres and hours.":
     "Aggiungi le tue scarpe, la bici e tutto quello che usi. Ogni attività in cui li porti aggiunge ai loro chilometri e alle loro ore.",
+  "Draw a heart or a word as a real route near you.":
+    "Disegna un cuore o una parola sulle strade vicine.",
   "Posts the Feed no longer shows here. People with an older MuW can still see them: open one to delete it or make it private.":
     "Post che il Feed qui non mostra più. Chi ha una versione vecchia di MuW li vede ancora: aprine uno per eliminarlo o renderlo privato.",
 };

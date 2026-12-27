@@ -4,7 +4,7 @@ import { airLegsOf } from "../air/flightLegs";
 import { snowLiftsOf } from "../activities/snowLifts";
 import { loadSport, saveSport } from "../settings/sport";
 import { keepGoneSport } from "./goneSport";
-import { freeSportNow, goesOnAs } from "./goingOn";
+import { freeSportNow, goesOnAs, routeEndsAs } from "./goingOn";
 
 jest.mock("./routesOnly", () => ({ ROUTES_ONLY: true }));
 jest.mock("expo-file-system", () => jest.requireActual("../match/memoryFiles.testing"));
@@ -61,4 +61,20 @@ test("a run begun after the update is a run", () => {
 test("a run is asked for no lifts nor flight, whatever is in «Settings»", () => {
   expect(snowLiftsOf(recorded("running", 5, 10), "run")).toBeNull();
   expect(airLegsOf(recorded("running", 5, 10), "run")).toBeNull();
+});
+
+test("a route ends as what it was followed with, whatever «Settings» has", () => {
+  saveSport("bike");
+  const route: SavedRun["route"] = [
+    [46, 11],
+    [46.002, 11],
+  ];
+  // The file of a run's route says no activity.
+  const run = { ...recorded("stopped" as SavedRun["status"], 5, 10), route };
+  expect(routeEndsAs(run)).toBe("running");
+  expect(routeEndsAs({ ...run, activity: "paddling" })).toBe("paddling");
+  // Begun before the update, with a sport gone.
+  keepGoneSport("hike", UPDATED);
+  const before = { ...recorded("stopped" as SavedRun["status"], -10, -5), route };
+  expect(routeEndsAs(before)).toBe("hiking");
 });

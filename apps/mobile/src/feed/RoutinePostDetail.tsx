@@ -140,8 +140,10 @@ export function RoutinePost({
         routine={routine}
         mine={mine}
         drawingId={drawingId}
-        onStart={exercises.length > 0 ? onStart : undefined}
-        onSave={mine || owner === null ? undefined : onSave}
+        // MuW for routes only has no routines of one's own nor a place to do
+        // them: it is read.
+        onStart={exercises.length > 0 && !ROUTES_ONLY ? onStart : undefined}
+        onSave={mine || owner === null || ROUTES_ONLY ? undefined : onSave}
         onClose={() => setOpen(false)}
         onDismiss={onDismiss}
       />
@@ -229,6 +231,8 @@ function DetailPage({
 }) {
   const insets = useSafeAreaInsets();
   const outbox = useRoutinePostOutbox();
+  // The phone would not write the deletion: the post is still there.
+  const [failed, setFailed] = useState(false);
   const { unknown } = routineExercises(routine.items);
   // One's own post is deleted by its key, which only the phone that posted
   // it has.
@@ -247,7 +251,10 @@ function DetailPage({
           text: t("Delete"),
           style: "destructive",
           onPress: () => {
-            outbox.remove(key);
+            if (outbox.remove(key) !== "kept") {
+              setFailed(true);
+              return;
+            }
             onDeleted?.();
             onClose();
           },
@@ -333,6 +340,11 @@ function DetailPage({
         // Its key is on the phone that posted it, and nowhere else.
         <Text style={gymStyles.muted} testID="routine-detail-elsewhere">
           {t("Only the phone that published this post can delete it.")}
+        </Text>
+      )}
+      {failed && (
+        <Text style={[gymStyles.text, gymStyles.danger]} accessibilityRole="alert">
+          {t("Something went wrong.")}
         </Text>
       )}
       {key !== null && (

@@ -306,7 +306,7 @@ function MatchRun({
         {!live && <LocationOff use="record" />}
         {middle(paused && live)}
         <CheersLine cheers={cheers} />
-        {paused && <LiveShareButton canStart={live} />}
+        {paused && <LiveShareButton canStart={live} sport={sport} />}
       </PlayFrame>
       {over}
     </Modal>

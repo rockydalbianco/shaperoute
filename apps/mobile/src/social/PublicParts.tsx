@@ -17,7 +17,7 @@ import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { isTrackless } from "../activities/snow";
-import type { DrawingChoice } from "../api/drawings";
+import { type DrawingChoice, isSeen } from "../api/drawings";
 import { EnterSwitch } from "../contest/EnterSwitch";
 import { t, tLater } from "../i18n";
 import type { ImageSource } from "../route/pickImage";
@@ -303,16 +303,24 @@ function isSnowActivity(activity: RunActivity): boolean {
  * alone (TASK-385 B0): it has no track to be a run. */
 export function ActivityChips({
   value,
+  own = value,
   onChange,
   disabled,
   alone = false,
+  narrow = false,
 }: {
   value: RunActivity;
+  /** What it was when the form opened: always there to go back to. */
+  own?: RunActivity;
   onChange: (activity: RunActivity) => void;
   disabled?: boolean;
   /** Its own activity only: a swim in a pool stays a swim (TASK-400 C). */
   alone?: boolean;
+  /** Its own and a run only: any other would take a post others see out of
+   * the Feed of MuW for routes only. */
+  narrow?: boolean;
 }) {
+  const offered: readonly RunActivity[] = narrow ? ["running"] : ACTIVITIES_SHOWN;
   const shown: readonly RunActivity[] =
     alone ||
     isTrackless(value) ||
@@ -324,10 +332,11 @@ export function ActivityChips({
       ? [value]
       : isSnowActivity(value)
         ? SNOW_ACTIVITIES
-        : (ACTIVITIES_SHOWN as readonly RunActivity[]).includes(value)
-          ? ACTIVITIES_SHOWN
-          : // An activity of before, no longer offered, keeps its own.
-            [value, ...ACTIVITIES_SHOWN];
+        : // An activity of before, no longer offered, keeps its own.
+          [
+            ...new Set([own, value].filter((one) => !offered.includes(one))),
+            ...offered,
+          ];
   return (
     <Chips
       label={t("Activity")}
@@ -463,6 +472,8 @@ export type DrawingFormProps = {
   /** It followed a route: in MuW for routes only the Feed shows it whatever
    * its sport; false, only as a run. */
   drawn?: boolean;
+  /** Others see it already: here a chip never changes who does. */
+  published?: boolean;
   /** The fakes of the tests. */
   pick?: PickPhoto;
   fetchFn?: typeof fetch;
@@ -493,6 +504,7 @@ export function DrawingForm({
   extra,
   pool = false,
   drawn = true,
+  published = false,
   pick,
   fetchFn,
   apiKey,
@@ -501,6 +513,25 @@ export function DrawingForm({
   const [title, setTitle] = useState(choice.title ?? "");
   const [description, setDescription] = useState(choice.description ?? "");
   const seen = seenText(choice.visibility);
+  const [own] = useState(choice.activity);
+  // Who could see it before a chip put it on «Only me»: back with an
+  // activity the lists show, unless somebody chose in between.
+  const [before, setBefore] = useState<Visibility | null>(null);
+
+  function onActivity(activity: RunActivity) {
+    if (published || showsInFeed(activity, drawn)) {
+      setBefore(null);
+      const visibility = published ? null : before;
+      onChoice({ ...choice, activity, visibility: visibility ?? choice.visibility });
+      return;
+    }
+    // Nobody publishes by a chip what no list here shows.
+    if (isSeen(choice.visibility)) {
+      setBefore(choice.visibility);
+    }
+    onChoice({ ...choice, activity, visibility: "only_me" });
+  }
+
   return (
     <View style={styles.form}>
       <PostComposer
@@ -544,16 +575,11 @@ export function DrawingForm({
       />
       <ActivityChips
         value={choice.activity}
-        onChange={(activity) =>
-          onChoice({
-            ...choice,
-            activity,
-            // Nobody publishes by a chip what no list here shows.
-            visibility: showsInFeed(activity, drawn) ? choice.visibility : "only_me",
-          })
-        }
+        own={own}
+        onChange={onActivity}
         disabled={disabled}
         alone={pool}
+        narrow={published && !showsInFeed("cycling", drawn)}
       />
       {!showsInFeed(choice.activity, drawn) && (
         <Text style={styles.label}>
@@ -564,7 +590,10 @@ export function DrawingForm({
       )}
       <VisibilityChips
         value={choice.visibility}
-        onChange={(visibility) => onChoice({ ...choice, visibility })}
+        onChange={(visibility) => {
+          setBefore(null);
+          onChoice({ ...choice, visibility });
+        }}
         disabled={disabled}
       />
       {extra}

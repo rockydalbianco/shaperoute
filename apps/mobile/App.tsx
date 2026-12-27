@@ -232,7 +232,7 @@ import {
 } from "./src/settings/sport";
 import { withoutRouteIcon } from "./src/screens/RunNoRouteButton";
 import { followedAs } from "./src/routesOnly/followedAs";
-import { freeSportNow } from "./src/routesOnly/goingOn";
+import { freeSportNow, routeEndsAs } from "./src/routesOnly/goingOn";
 import { ROUTES_ONLY } from "./src/routesOnly/routesOnly";
 import { RoutesOnlyLayer } from "./src/routesOnly/RoutesOnlyLayer";
 import { SportButton } from "./src/settings/SportButton";
@@ -439,9 +439,7 @@ function finishedRun(run: ScorableRun, resumable: boolean): Finished {
     run,
     line: run.track.fixes.map((fix) => fix.point),
     resumable,
-    // In MuW for routes only the end starts from what the route was followed
-    // with: a ride along a bike's route is no run, whatever «Settings» has.
-    madeWith: recordedAs(run) ?? (ROUTES_ONLY ? run.activity : undefined),
+    madeWith: routeEndsAs(run),
     stoppedWith: loadSport(),
   };
 }

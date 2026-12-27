@@ -196,6 +196,7 @@ export function FreeRunCard({
       heading={<StartPointer track={running ? track : null} flat />}
       onStop={onStop}
       activity={freeRunActivity(sport)}
+      sport={sport}
     />
   );
   // On the slopes, the resort of the day and its weather over the numbers

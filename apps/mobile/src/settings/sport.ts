@@ -423,6 +423,12 @@ export function loadSport(sports: readonly SportOption[] = SPORTS): Sport {
   }
 }
 
+/** The sport of the menu that records `activity`, offered or not; null when
+ * none does. */
+export function sportOfRun(activity: RunActivity): Sport | null {
+  return ALL_SPORTS.find(({ id }) => runActivityOf(id) === activity)?.id ?? null;
+}
+
 /** Told of each sport saved, while the app is open (TASK-190). */
 const listeners = new Set<(sport: Sport) => void>();
 

@@ -332,6 +332,7 @@ export function PublicRow({
             track={track}
             rotationDeg={rotationDeg}
             drawn={drawn}
+            published={isSeen(last.visibility)}
             onLayout={(n, layout, made) => {
               const original = taken.get(n);
               if (original === undefined) {

@@ -1,6 +1,6 @@
 import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import type { GymPlanPosted } from "@shaperoute/shared-types";
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import {
   Alert,
   Modal,
@@ -114,6 +114,8 @@ function DetailPage({
   const language = useLanguage();
   const sessions = postedSessions(plan);
   const outbox = usePlanPostOutbox();
+  // The phone would not write the deletion: the post is still there.
+  const [failed, setFailed] = useState(false);
   // One's own post is deleted by its key, which only the phone that posted
   // it has.
   const key =
@@ -131,7 +133,10 @@ function DetailPage({
           text: t("Delete"),
           style: "destructive",
           onPress: () => {
-            outbox.remove(key);
+            if (outbox.remove(key) !== "kept") {
+              setFailed(true);
+              return;
+            }
             onDeleted?.();
             onClose();
           },
@@ -196,6 +201,11 @@ function DetailPage({
         // Its key is on the phone that posted it, and nowhere else.
         <Text style={gymStyles.muted} testID="plan-detail-elsewhere">
           {t("Only the phone that published this post can delete it.")}
+        </Text>
+      )}
+      {failed && (
+        <Text style={[gymStyles.text, gymStyles.danger]} accessibilityRole="alert">
+          {t("Something went wrong.")}
         </Text>
       )}
       {key !== null && (

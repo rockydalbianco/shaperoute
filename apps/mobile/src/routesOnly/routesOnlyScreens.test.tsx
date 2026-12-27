@@ -5,9 +5,15 @@
 import group from "@shaperoute/shared-types/fixtures/group.json";
 import outing from "@shaperoute/shared-types/fixtures/group-outing.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
-import type { Drawing, Session } from "@shaperoute/shared-types";
+import type {
+  Drawing,
+  GymPlanPosted,
+  RunActivity,
+  Session,
+  StretchRoutinePosted,
+} from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Alert, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -22,7 +28,12 @@ import { FollowsContext } from "../social/followsDoor";
 import myPlan from "@shaperoute/shared-types/fixtures/my-plan-post.json";
 import myRoutine from "@shaperoute/shared-types/fixtures/my-routine-post.json";
 import { planPostKeyOf } from "../api/planPosts";
-import { NOT_CHOSEN } from "../api/drawings";
+import { type DrawingChoice, NOT_CHOSEN } from "../api/drawings";
+import { PlanPost } from "../feed/PlanPostTile";
+import { RoutinePost } from "../feed/RoutinePostDetail";
+import { shareMuwMessage } from "../settings/ShareMuwRow";
+import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
+import { PublicRow } from "../social/PublicRow";
 import { DrawingForm } from "../social/PublicParts";
 import { OtherPosts } from "./OtherPosts";
 
@@ -284,6 +295,143 @@ test("the row waits for the first post, behind pages of runs", async () => {
 
 const NOT_SHOWN =
   "The Feed shows runs and drawings only. Other activities stay in My activities.";
+
+/** The form as a screen holds it: what is chosen comes back into it. */
+function Held({
+  activity,
+  visibility = "everyone",
+  published,
+}: {
+  activity: RunActivity;
+  visibility?: "everyone" | "only_me";
+  published?: boolean;
+}) {
+  const [choice, setChoice] = useState<DrawingChoice>({
+    ...NOT_CHOSEN,
+    activity,
+    visibility,
+  });
+  return (
+    <SignedIn>
+      <Text testID="held">{`${choice.activity} ${choice.visibility}`}</Text>
+      <DrawingForm
+        choice={choice}
+        onChoice={setChoice}
+        items={[{ kind: "drawing" }]}
+        photos={[]}
+        onOrder={jest.fn()}
+        onAddPhotos={jest.fn()}
+        onRemovePhoto={jest.fn()}
+        drawn={false}
+        published={published}
+      />
+    </SignedIn>
+  );
+}
+
+const tap = (name: string) => fireEvent.press(screen.getByRole("radio", { name }));
+const held = () => screen.getByTestId("held").props.children;
+
+test("back on Run, the form is again for who it was", async () => {
+  await render(<Held activity="running" />);
+  await tap("Bike");
+  expect(held()).toBe("cycling only_me");
+  await tap("Walk");
+  await tap("Run");
+  expect(held()).toBe("running everyone");
+  // Chosen by hand in between, «Only me» stays.
+  await tap("Bike");
+  await tap("Only me");
+  await tap("Run");
+  expect(held()).toBe("running only_me");
+});
+
+test("no chip takes a post others see out of the Feed", async () => {
+  await render(<Held activity="running" published />);
+  expect(screen.getByRole("radio", { name: "Run" })).toBeOnTheScreen();
+  for (const name of ["Bike", "Walk", "Paddle"]) {
+    expect(screen.queryByRole("radio", { name })).toBeNull();
+  }
+});
+
+test("a public ride of before may become a run, and go back", async () => {
+  await render(<Held activity="cycling" published />);
+  await tap("Run");
+  expect(held()).toBe("running everyone");
+  await tap("Bike");
+  expect(held()).toBe("cycling everyone");
+});
+
+test("an old hike keeps its own chip after another is tapped", async () => {
+  await render(<Held activity="hiking" visibility="only_me" />);
+  await tap("Walk");
+  await tap("Hike");
+  expect(held()).toBe("hiking only_me");
+});
+
+test("«Edit post» of a public run: its chips never close it", async () => {
+  const choose = jest.fn();
+  const door = {
+    choiceOf: async () => ({
+      kind: "known" as const,
+      choice: { ...NOT_CHOSEN, activity: "running" as const, visibility: "everyone" },
+      photos: [],
+      waiting: false,
+    }),
+    choose,
+    photosOf: () => [],
+    keepPhotoOf: () => true,
+    removePhotoOf: () => {},
+    orderOf: () => null,
+    keepOrderOf: () => true,
+  } as unknown as DrawingsDoor;
+  await render(
+    <SignedIn>
+      <DrawingsContext.Provider value={door}>
+        <PublicRow activityKey="a" drawn={false} />
+      </DrawingsContext.Provider>
+    </SignedIn>,
+  );
+  expect(await screen.findByRole("radio", { name: "Run" })).toBeOnTheScreen();
+  expect(screen.queryByRole("radio", { name: "Bike" })).toBeNull();
+  expect(choose).not.toHaveBeenCalled();
+});
+
+test("a plan and a routine of others are read, not taken", async () => {
+  await render(
+    <SignedIn>
+      <PlanPost
+        plan={myPlan.plan as unknown as GymPlanPosted}
+        description={null}
+        mine={false}
+        drawingId="p"
+        width={320}
+      />
+      <RoutinePost
+        routine={myRoutine.routine as unknown as StretchRoutinePosted}
+        description={null}
+        mine={false}
+        drawingId="r"
+        width={320}
+      />
+    </SignedIn>,
+  );
+  for (const tile of ["plan-tile", "routine-tile"]) {
+    expect(screen.getByTestId(tile)).toBeOnTheScreen();
+  }
+  await fireEvent.press(screen.getByTestId("plan-tile-open"));
+  expect(screen.getByTestId("plan-detail")).toBeOnTheScreen();
+  expect(screen.queryByTestId("plan-detail-use")).toBeNull();
+  for (const gone of ["Use this plan", "Do this routine", "Save to my routines"]) {
+    expect(screen.queryByText(gone)).toBeNull();
+  }
+});
+
+test("«Share MuW» promises routes, not every sport", () => {
+  expect(shareMuwMessage()).toBe(
+    "Draw a heart or a word as a real route near you.\nhttps://getmuw.app",
+  );
+});
 
 async function form(drawn: boolean, activity: "running" | "cycling" = "running") {
   const onChoice = jest.fn();

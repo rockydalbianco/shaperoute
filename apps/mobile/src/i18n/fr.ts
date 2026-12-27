@@ -4894,6 +4894,7 @@ export const FR: Table = {
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Ta sortie",
+  "Yellow: the route. White: your track.": "Jaune : le parcours. Blanc : ta trace.",
   "White: your track.": "Blanc : ta trace.",
 
   // src/sports/yoga.ts (TASK-531 part B, the user's «Sì, approvo» to the 28 texts on 2026-12-02)

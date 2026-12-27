@@ -1,3 +1,4 @@
+import { type ReactNode, useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -8,6 +9,7 @@ import { SendDrawingButton } from "../messages/SendDrawingButton";
 import { color, fontSize, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { SendToWatchButton } from "../watch/SendToWatchButton";
 import type { Keepable } from "./favoriteRoute";
+import { setMapColumn } from "../map/mapColumn";
 import { useFavoritesDoor } from "./favoritesDoor";
 
 /** A heart as text, not as an emoji: the app has no icons. */
@@ -39,18 +41,20 @@ export function FavoriteHeart({ route }: Props) {
       style={[styles.corner, { top: insets.top + space.sm }]}
       pointerEvents="box-none"
     >
-      <Pressable
-        style={styles.button}
-        onPress={() => favorites.press(route)}
-        accessibilityRole="button"
-        accessibilityLabel={t(kept ? "Remove from favorites" : "Add to favorites")}
-        accessibilityState={{ selected: kept }}
-      >
-        <Text style={styles.heart}>{kept ? HEART_KEPT : HEART_EMPTY}</Text>
-      </Pressable>
-      <SendDrawingButton round drawing={() => drawingOfRoute(route)} />
-      <SendToWatchButton route={route} />
-      <CreateGroupRunButton route={route} />
+      <Column>
+        <Pressable
+          style={styles.button}
+          onPress={() => favorites.press(route)}
+          accessibilityRole="button"
+          accessibilityLabel={t(kept ? "Remove from favorites" : "Add to favorites")}
+          accessibilityState={{ selected: kept }}
+        >
+          <Text style={styles.heart}>{kept ? HEART_KEPT : HEART_EMPTY}</Text>
+        </Pressable>
+        <SendDrawingButton round drawing={() => drawingOfRoute(route)} />
+        <SendToWatchButton route={route} />
+        <CreateGroupRunButton route={route} />
+      </Column>
       {favorites.problem !== null && (
         <Pressable
           style={styles.problem}
@@ -64,7 +68,27 @@ export function FavoriteHeart({ route }: Props) {
   );
 }
 
+/** The round buttons, one under the other: the map is told how far down they
+ * go, and frames its route clear of them (`mapColumn.ts`). */
+function Column({ children }: { children: ReactNode }) {
+  useEffect(() => () => setMapColumn(null), []);
+  return (
+    <View
+      style={styles.column}
+      pointerEvents="box-none"
+      onLayout={(event) => setMapColumn(event.nativeEvent.layout.height)}
+      testID="map-column"
+    >
+      {children}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  column: {
+    alignItems: "flex-end",
+    gap: space.sm,
+  },
   corner: {
     position: "absolute",
     right: space.lg,

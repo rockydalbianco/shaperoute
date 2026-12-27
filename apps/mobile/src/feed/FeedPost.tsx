@@ -970,7 +970,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const onEditRun =
     gym || pool || indoorMatch || isOnSnow(post.drawing.activity)
       ? undefined
-      : editRun(post.line);
+      : editRun(post.line, post.drawing.activity);
   return (
     <View style={styles.card}>
       {who}

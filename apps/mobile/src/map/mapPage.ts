@@ -342,6 +342,9 @@ export const START_LABEL_EDGE_PX = 8;
 export const FRAME_PADDING_PX = 40;
 export const FRAME_GAP_PX = 16;
 export const BUTTON_GAP_PX = 8;
+/** Room for the arrow of who is followed, and its circle, clear of the banner
+ * of the run and of the attribution. */
+export const FOLLOW_CLEAR_PX = 40;
 export const ATTRIBUTION_PX = 20;
 
 /**
@@ -546,6 +549,9 @@ ${MAPLIBRE_SCRIPT_SLOT}
     var framed = null;
     var inFrame = false;
     var following = false;
+    // Where the runner was last told, and how far under the middle.
+    var followedAt = null;
+    var followedOff = 0;
     var toldBearing = 0;
     // The map's kind (TASK-264): standard until the app says another, and
     // the layers of the style each kind shows.
@@ -1380,6 +1386,38 @@ ${MAPLIBRE_SCRIPT_SLOT}
         return { top: top + gap, bottom: bottom, left: gap, right: gap };
       };
       var lowest = room(tops[tops.length - 1]);
+      // A column of buttons on the right: beside it too, where a route as
+      // wide as high is larger than under it all.
+      var side = cover.side || 0;
+      var beside = function (top) {
+        var clear = room(top);
+        clear.right = side + gap;
+        return clear;
+      };
+      if (side) {
+        if (kind === "3d") {
+          return beside(tops[0]);
+        }
+        var best = null;
+        tops
+          .slice(0, -1)
+          .map(room)
+          .concat(tops.map(beside))
+          .forEach(function (tried) {
+            if (height - tried.top - tried.bottom < ${FRAME_PADDING_PX}) {
+              return;
+            }
+            var camera = map.cameraForBounds(framed, { padding: tried, bearing: wanted });
+            if (
+              camera &&
+              !underButtons(camera) &&
+              (best === null || camera.zoom > best.zoom)
+            ) {
+              best = { zoom: camera.zoom, padding: tried };
+            }
+          });
+        return best === null ? beside(tops[0]) : best.padding;
+      }
       // A map too low to hold the route under its buttons: under the
       // status bar, whatever is under a button.
       if (height - lowest.top - lowest.bottom < ${FRAME_PADDING_PX}) {
@@ -1415,6 +1453,33 @@ ${MAPLIBRE_SCRIPT_SLOT}
       framedPoints = points;
       frame();
     }
+    // How far under the middle of the map the runner is kept, in px: 0, but
+    // on a map so low (a pause opens the card under it) that its middle is
+    // under the banner of the run.
+    function followOffset() {
+      if (!cover) {
+        return 0;
+      }
+      var size = map.getContainer();
+      var under = cover.buttons.reduce(function (low, box) {
+        return box.width > size.clientWidth / 2 ? Math.max(low, box.y + box.height) : low;
+      }, 0);
+      var highest = under + ${FOLLOW_CLEAR_PX};
+      var lowest = size.clientHeight - attributionRoom() - ${FOLLOW_CLEAR_PX};
+      if (!under || size.clientHeight / 2 >= highest) {
+        return 0;
+      }
+      return Math.max(0, Math.round(Math.min(highest, lowest) - size.clientHeight / 2));
+    }
+    // The map shrank, or the banner grew, with the runner standing still: no
+    // fix comes to move it out from under the banner.
+    function keepInSight() {
+      if (!following || !followedAt || followOffset() === followedOff) {
+        return;
+      }
+      followedOff = followOffset();
+      map.easeTo({ center: followedAt, offset: [0, followedOff], duration: 0 });
+    }
     function frame() {
       inFrame = true;
       map.fitBounds(framed, { padding: framePadding(), bearing: wanted });
@@ -1423,6 +1488,7 @@ ${MAPLIBRE_SCRIPT_SLOT}
     // route, or shrank (TASK-443). Still framed on its route, it frames it
     // again, at once; moved by the user, it stays where it was left.
     map.on("resize", function () {
+      keepInSight();
       if (framed && inFrame && !following) {
         map.fitBounds(framed, {
           padding: framePadding(),
@@ -1434,6 +1500,7 @@ ${MAPLIBRE_SCRIPT_SLOT}
     });
     function setCover(next) {
       cover = next;
+      keepInSight();
       if (framed && inFrame && !following) {
         frame();
       }
@@ -2771,12 +2838,24 @@ ${MAPLIBRE_SCRIPT_SLOT}
           // The map stays turned as the drawing while it is run.
           var followed = following;
           following = true;
-          map.easeTo({
-            center: message.lngLat,
-            zoom: ${FOLLOW_ZOOM},
-            bearing: wanted,
-            duration: followed ? ${FOLLOW_MS} : ${FOLLOW_START_MS},
-          });
+          followedAt = message.lngLat;
+          followedOff = followOffset();
+          map.easeTo(
+            followedOff
+              ? {
+                  center: message.lngLat,
+                  zoom: ${FOLLOW_ZOOM},
+                  bearing: wanted,
+                  offset: [0, followedOff],
+                  duration: followed ? ${FOLLOW_MS} : ${FOLLOW_START_MS},
+                }
+              : {
+                  center: message.lngLat,
+                  zoom: ${FOLLOW_ZOOM},
+                  bearing: wanted,
+                  duration: followed ? ${FOLLOW_MS} : ${FOLLOW_START_MS},
+                },
+          );
         } else if (message.type === "face") {
           // Where the phone points, on «Compass» (TASK-431): the arrow
           // turns there with the map, standing still too, and opens its

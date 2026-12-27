@@ -79,3 +79,27 @@ test("no button is in the status bar or off the map", () => {
     }
   }
 });
+
+test("the column of buttons on the right is covered whole, and beside it there is room", () => {
+  const over = { insetTop: TOP, width: WIDTH, compass: false };
+  const four = 4 * MIN_TAP_SIZE + 3 * space.sm;
+  const { buttons, side } = mapCover({
+    ...over,
+    bannerHeight: null,
+    columnHeight: four,
+  });
+  expect(buttons[1]).toEqual({
+    x: WIDTH - space.lg - MIN_TAP_SIZE,
+    y: TOP + space.sm,
+    width: MIN_TAP_SIZE,
+    height: four,
+  });
+  expect(side).toBe(space.lg + MIN_TAP_SIZE);
+  // One button alone, or a run's banner in its place: as before.
+  expect(mapCover({ ...over, bannerHeight: null, columnHeight: MIN_TAP_SIZE })).toEqual(
+    mapCover({ ...over, bannerHeight: null }),
+  );
+  expect(mapCover({ ...over, bannerHeight: 80, columnHeight: four })).toEqual(
+    mapCover({ ...over, bannerHeight: 80 }),
+  );
+});

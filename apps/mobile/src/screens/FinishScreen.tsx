@@ -1,3 +1,4 @@
+import type { RunActivity } from "@shaperoute/shared-types";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { distanceCount, EndHero } from "../activities/EndHero";
@@ -30,11 +31,18 @@ export function durationLabel(ms: number): string {
   return minutesText(ms / 1000);
 }
 
-export function FinishBanner() {
+/** Over the map at the end of a run; of a ride, a walk or a paddle, whose
+ * `activity` it is, an outing: nobody ran. */
+export function FinishBanner({ activity = "running" }: { activity?: RunActivity }) {
+  const ran = activity === "running";
   return (
     <View style={styles.banner}>
-      <Text style={styles.bannerText}>{t("Your run")}</Text>
-      <Text style={styles.message}>{t("Yellow: the route. White: what you ran.")}</Text>
+      <Text style={styles.bannerText}>{ran ? t("Your run") : t("Your outing")}</Text>
+      <Text style={styles.message}>
+        {ran
+          ? t("Yellow: the route. White: what you ran.")
+          : t("Yellow: the route. White: your track.")}
+      </Text>
     </View>
   );
 }

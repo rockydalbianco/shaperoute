@@ -193,6 +193,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: space.sm,
+    // The way back never touches who posted it.
+    paddingBottom: space.sm,
   },
   who: {
     flexDirection: "row",

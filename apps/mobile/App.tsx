@@ -77,6 +77,7 @@ import {
 } from "./src/favorites/favoriteRoute";
 import { useFavoritesDoor } from "./src/favorites/favoritesDoor";
 import { DrawAgainContext, useDrawAgainOf } from "./src/feed/drawAgainDoor";
+import { editedWith } from "./src/feed/editedWith";
 import { EditRunContext, useEditRunOf } from "./src/feed/editRunDoor";
 import { fetchPostRoute, postRoute } from "./src/feed/feedRoute";
 import { fetchMuwRoute, muwCardRoute } from "./src/feed/muwRoute";
@@ -1655,10 +1656,16 @@ function MuW() {
   // The same for the cards of «Feed» (TASK-355).
   const drawAgainDoor = useDrawAgainOf(sportActivity, onDrawAgain);
   // «Edit & run» on the page of a post (TASK-410): its line where it is.
-  const editRunDoor = useEditRunOf(
-    (line) => editTrackOf(cardTrack(routeTrack(line))),
-    editsLine,
-  );
+  const editRunDoor = useEditRunOf((line, made) => {
+    const edit = editTrackOf(cardTrack(routeTrack(line)));
+    const wanted = editedWith(made, sportActivity);
+    return edit === undefined || wanted === null
+      ? edit
+      : () => {
+          saveSport(wanted);
+          edit();
+        };
+  }, editsLine);
 
   /** The button's action for `again`, when «Draw» can draw it. */
   function drawAgainOf(again: DrawAgain | null): (() => void) | undefined {
@@ -1971,7 +1978,7 @@ function MuW() {
               onBack={() => setScreen("choose")}
             />
           ) : finishing ? (
-            <FinishBanner />
+            <FinishBanner activity={finished?.sport ?? finished?.madeWith} />
           ) : freeFinishing ? (
             <FreeFinishBanner sport={freeFinished.sport ?? freeFinished.madeWith} />
           ) : running ? (

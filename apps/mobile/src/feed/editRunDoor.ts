@@ -1,4 +1,4 @@
-import type { LatLon } from "@shaperoute/shared-types";
+import type { LatLon, RunActivity } from "@shaperoute/shared-types";
 import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 
 /**
@@ -7,7 +7,11 @@ import { createContext, useContext, useEffect, useMemo, useRef } from "react";
  * run (TASK-369, «Edit the drawing»). The app knows how; the page only
  * asks. Undefined when there is no line to edit.
  */
-export type EditRunDoor = (line: readonly LatLon[]) => (() => void) | undefined;
+export type EditRunDoor = (
+  line: readonly LatLon[],
+  /** What it was made with: a line on the water is edited as a paddle. */
+  made?: RunActivity,
+) => (() => void) | undefined;
 
 /** Without the app around it (a test of one screen): no button. */
 export const EditRunContext = createContext<EditRunDoor>(() => undefined);
@@ -23,7 +27,7 @@ export function useEditRunDoor(): EditRunDoor {
  * `onEdit` puts it on the map: no button that does nothing (TASK-410).
  */
 export function useEditRunOf(
-  onEdit: (line: readonly LatLon[]) => (() => void) | undefined,
+  onEdit: (line: readonly LatLon[], made?: RunActivity) => (() => void) | undefined,
   edits: (line: readonly LatLon[]) => boolean,
 ): EditRunDoor {
   const latest = useRef(onEdit);
@@ -31,8 +35,10 @@ export function useEditRunOf(
     latest.current = onEdit;
   });
   return useMemo(
-    () => (line) =>
-      line.length >= 2 && edits(line) ? () => latest.current(line)?.() : undefined,
+    () => (line, made) =>
+      line.length >= 2 && edits(line)
+        ? () => latest.current(line, made)?.()
+        : undefined,
     [edits],
   );
 }

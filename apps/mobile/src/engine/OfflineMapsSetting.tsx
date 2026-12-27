@@ -227,6 +227,7 @@ const styles = StyleSheet.create({
     padding: space.md,
   },
   emoji: {
+    color: color.textMuted,
     fontSize: fontSize.input + space.xs,
   },
   rowText: {

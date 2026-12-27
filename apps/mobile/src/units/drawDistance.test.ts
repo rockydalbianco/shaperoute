@@ -51,6 +51,17 @@ describe("in kilometres, as before part E", () => {
     expect(refitDistance({ text: "5" }, runKm, bike)).toEqual({ text: "10" });
     expect(refitDistance({ text: "25" }, bike, runKm)).toEqual({ text: "21" });
     expect(refitDistance({ text: "8" }, runKm, water)).toEqual({ text: "2" });
+    // The 2 km the water starts from were nobody's choice: the run's again.
+    expect(refitDistance({ text: "2" }, water, runKm, { text: "8" })).toEqual({
+      text: "8",
+    });
+    expect(refitDistance({ text: "2" }, water, bike, { text: "8" })).toEqual({
+      text: "10",
+    });
+    expect(refitDistance({ text: "2" }, water, runKm)).toEqual({ text: "5" });
+    expect(refitDistance({ text: "3" }, water, runKm, { text: "8" })).toEqual({
+      text: "3",
+    });
     // A small lake's 1.5 km are a run's too.
     expect(refitDistance({ metres: 1500 }, water, runKm)).toEqual({ text: "1.5" });
   });

@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { t } from "../i18n";
 import { useMapWaits } from "../intro/firstPage";
+import { useMapColumn } from "../map/mapColumn";
 import { mapCover, MapCoverContext } from "../map/mapCover";
 import { MapKindButton } from "../map/MapKindButton";
 import { color, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
@@ -87,6 +88,7 @@ export function MapScreen({
   // the menu of the map's kind opening does not frame the map again.
   const bannerHeight = hasBanner ? (rowHeight ?? MIN_TAP_SIZE) : null;
   const hasCompass = compass !== undefined && compass !== null;
+  const columnHeight = useMapColumn();
   // Android's «back» is the «←», where there is one: not during a run,
   // whose banner takes its place.
   useBackCloses(active && !hasBanner, onBack);
@@ -98,9 +100,10 @@ export function MapScreen({
             width,
             bannerHeight,
             compass: hasCompass,
+            columnHeight,
           })
         : null,
-    [active, insets.top, width, bannerHeight, hasCompass],
+    [active, insets.top, width, bannerHeight, hasCompass, columnHeight],
   );
   // The card at the end folded to a strip (TASK-478 part b): open again at
   // the next end.

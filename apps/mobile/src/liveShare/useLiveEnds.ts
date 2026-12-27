@@ -121,11 +121,11 @@ export function useLiveEnds({
     const api = { baseUrl: apiUrl, token, fetchFn, key };
     /** The lives whose activity is over: one begun later is not theirs. */
     const past = new Set<string>();
-    const waits = ({ id, end }: KeptLive) => {
+    const waits = ({ id, end, of }: KeptLive) => {
       if (end !== null || past.has(id)) {
         return false;
       }
-      if (activityGoesOn()) {
+      if (activityGoesOn(of)) {
         if (safetyOn) {
           void resumeCheckin(api, id);
         }

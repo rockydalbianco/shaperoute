@@ -4,7 +4,7 @@
  */
 import { render } from "@testing-library/react-native";
 
-import { finishLiveShare } from "./liveShareStore";
+import { finishLiveShare, observeLiveNumbers } from "./liveShareStore";
 import { useLiveShareNumbers } from "./useLiveShareNumbers";
 
 jest.mock("./liveShareStore", () => ({
@@ -12,10 +12,10 @@ jest.mock("./liveShareStore", () => ({
   finishLiveShare: jest.fn(),
 }));
 
-const numbers = () => ({}) as ReturnType<Parameters<typeof useLiveShareNumbers>[0]>;
+const numbers = () => ({}) as ReturnType<Parameters<typeof useLiveShareNumbers>[1]>;
 
 function Screen({ goesOn }: { goesOn?: () => boolean }) {
-  useLiveShareNumbers(numbers, false, goesOn);
+  useLiveShareNumbers("gym", numbers, false, goesOn);
   return null;
 }
 
@@ -26,7 +26,9 @@ beforeEach(() => {
 test("the screen gone, the activity is over", async () => {
   const shown = await render(<Screen />);
   await shown.unmount();
-  expect(finishLiveShare).toHaveBeenCalledTimes(1);
+  // Its own, and nobody else's.
+  expect(jest.mocked(finishLiveShare).mock.calls).toEqual([["gym"]]);
+  expect(observeLiveNumbers).toHaveBeenLastCalledWith(numbers, false, "gym");
 });
 
 test("the activity still under way: the link is left as it is", async () => {

@@ -57,7 +57,7 @@ export function PoolSwimScreen({
     (atMs: number) => poolLiveStats(swim, atMs, pace, body, null),
     [swim, pace, body],
   );
-  useLiveShareNumbers(numbers, paused);
+  useLiveShareNumbers("pool", numbers, paused);
   // On the screen too, every second (TASK-424 part C1): the lengths and the
   // calories the link sends, estimated from the pace.
   const now = numbers(nowMs);

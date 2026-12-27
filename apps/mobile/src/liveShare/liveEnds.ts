@@ -2,6 +2,7 @@ import { LIVE_LINK_LIFE_S, type LiveStats } from "@shaperoute/shared-types";
 
 import { isRecord } from "../api/guards";
 import { keptList } from "../storage/keptList";
+import type { LiveRecording } from "./liveRecording";
 
 /**
  * The lives whose end the server may not have heard (TASK-592 part G1-8),
@@ -44,6 +45,8 @@ export type KeptLive = {
   /** The live's id (LiveShare.id). */
   id: string;
   madeMs: number;
+  /** The recording it is of; absent in a line of before this was written. */
+  of?: LiveRecording;
   /** Null while nobody ended it: it goes on, the app was closed in the
    * middle of it, or the server turned it away. */
   end: LiveEndAsked | null;
@@ -76,13 +79,13 @@ const inHand = new Set<string>();
 const listeners = new Set<() => void>();
 
 /** A live just made for `owner`: those before it are over on the server. */
-export function liveMade(owner: number | null, id: string): void {
+export function liveMade(owner: number | null, id: string, of: LiveRecording): void {
   if (owner === null) {
     return;
   }
   inHand.add(id);
   const others = kept.load().filter((live) => live.owner !== owner);
-  const line: KeptLive = { owner, id, madeMs: Date.now(), end: null };
+  const line: KeptLive = { owner, id, madeMs: Date.now(), of, end: null };
   kept.save([...others, line].slice(-MAX_LIVE_ENDS));
 }
 

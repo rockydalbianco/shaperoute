@@ -20,14 +20,16 @@ import {
   skipCountdown,
 } from "../navigation/runControl";
 import { clearRun, startRun } from "../navigation/trackStore";
+import { emptyTrack } from "../navigation/trackRecorder";
 import { newPoolSwim } from "../pool/poolSwim";
 import { savePoolSwim } from "../pool/poolStore";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { LIVE_ENDS_FILE, reopenLiveEnds } from "./liveEnds";
+import type { LiveRecording } from "./liveRecording";
 import {
   finishLiveShare,
   liveShareStatus,
-  observeLiveNumbers,
+  observeLiveShare,
   resetLiveShare,
   startLiveShare,
   stopLiveShare,
@@ -181,11 +183,14 @@ async function closed(app: { unmount: () => Promise<void> | void }): Promise<voi
   reopenLiveEnds();
 }
 
-/** «Share live» of `who`, and the first update. */
-async function share(who: Session): Promise<void> {
-  observeLiveNumbers(() => NUMBERS, false);
+/** «Share live» of `who` in the recording `of`, and the first update. */
+async function share(who: Session, of: LiveRecording = "track"): Promise<void> {
+  const numbers = () => NUMBERS;
+  const track = emptyTrack();
+  observeLiveShare({ track, kcal: null, bpm: null, paused: false, numbers }, of);
   await act(async () => {
-    await startLiveShare({ baseUrl: API, token: who.token, key: null }, "running");
+    const api = { baseUrl: API, token: who.token, key: null };
+    await startLiveShare(api, "running", null, { of });
   });
   await wait();
   expect(liveShareStatus().kind).toBe("sharing");
@@ -620,14 +625,14 @@ test("nothing to take up and no network: a new activity does not keep it waiting
 });
 
 test("a workout and a swim in a pool opened again are waited for too", async () => {
-  for (const keep of [
-    (on: boolean) => saveWorkout(on ? newWorkout("w", T0) : null),
-    (on: boolean) => savePoolSwim(on ? newPoolSwim("s", 25, T0) : null),
-  ]) {
+  for (const [of, keep] of [
+    ["gym", (on: boolean) => saveWorkout(on ? newWorkout("w", T0) : null)],
+    ["pool", (on: boolean) => savePoolSwim(on ? newPoolSwim("s", 25, T0) : null)],
+  ] as const) {
     const api = server();
     const app = await appOf(ADA);
     keep(true);
-    await share(ADA);
+    await share(ADA, of);
     await closed(app);
     api.asked.length = 0;
     const again = await appOf(ADA);
@@ -635,11 +640,62 @@ test("a workout and a swim in a pool opened again are waited for too", async () 
     expect(api.asked).toEqual([]);
     await end(() => {
       keep(false);
-      finishLiveShare();
+      finishLiveShare(of);
     });
     expect(api.asked).toEqual(ENDED);
     await closed(again);
   }
+});
+
+test("opened again with two recordings: a live waits for its own, and for no other", async () => {
+  for (const [of, first] of [
+    ["track", "track"],
+    ["track", "gym"],
+    ["gym", "gym"],
+    ["gym", "track"],
+  ] as const) {
+    const api = server();
+    const app = await appOf(ADA);
+    saveWorkout(newWorkout("w", T0));
+    const before = record();
+    await before.go(MINUTE);
+    await share(ADA, of);
+    before.gone();
+    await closed(app);
+    api.asked.length = 0;
+    const again = await appOf(ADA);
+    const run = record();
+    const over = {
+      track: () => run.over(),
+      gym: () => {
+        saveWorkout(null);
+        finishLiveShare("gym");
+      },
+    };
+    await end(over[first]);
+    // With its own over it ends at once, whatever goes on beside it.
+    expect(api.asked).toEqual(first === of ? ENDED : []);
+    await end(over[first === "gym" ? "track" : "gym"]);
+    expect(api.asked).toEqual(ENDED);
+    await closed(again);
+    files.clear();
+  }
+});
+
+test("a line of before a live had its recording waits for any that goes on", async () => {
+  const api = await closedInARun(MINUTE);
+  for (const [name, text] of files) {
+    files.set(name, text.replaceAll(',"of":"track"', ""));
+  }
+  saveWorkout(newWorkout("w", T0));
+  await appOf(ADA);
+  await end(record().over);
+  expect(api.asked).toEqual([]);
+  await end(() => {
+    saveWorkout(null);
+    finishLiveShare("gym");
+  });
+  expect(api.asked).toEqual(ENDED);
 });
 
 test("a new live in the run taken up again: the one before ends at once", async () => {

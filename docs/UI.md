@@ -4268,11 +4268,12 @@ cui tiene i numeri.
   testo. Il telefono non sa quando la rete torna: ad app chiusa la fine
   parte solo alla prossima apertura.
   **Una live che nessuno ha finito** (l'app chiusa a metà attività, o la
-  live respinta dal server) resta com'è finché l'attività va avanti, in
-  corso o in pausa: chi segue tiene l'ultimo punto visto. Si ferma quando
-  l'attività finisce, o all'apertura se non c'è niente da riprendere
-  (`activityGoesOn.ts`: la corsa entro le sue 2 ore, l'allenamento in
-  palestra, la nuotata in piscina); subito, se si accende una live nuova.
+  live respinta dal server) resta com'è finché la sua attività va avanti, in
+  corso o in pausa (un'altra che continua non conta): chi segue tiene
+  l'ultimo punto visto. Si ferma quando l'attività finisce, o all'apertura
+  se non c'è niente da riprendere (`activityGoesOn.ts`: la corsa entro le
+  sue 2 ore, l'allenamento in palestra, la nuotata in piscina); subito, se
+  si accende una live nuova.
   Prima il telefono chiede se ha un controllo di sicurezza ancora aperto,
   che finirebbe con lei: allora non la tocca. La live non riparte da sola
   con l'attività ripresa.
@@ -4329,6 +4330,13 @@ cui tiene i numeri.
   orologio lo manderà (oggi nessuno segue piscina e palestra: vuoto).
   Ogni 15 s, subito a pausa e ripresa, `finished` quando lo schermo se ne
   va (fine, «Still training?» senza risposta).
+  **Due registrazioni insieme** (TASK-592): un allenamento rimpicciolito
+  (TASK-633) va avanti sotto una corsa. La live è della registrazione in cui
+  è stata accesa (`liveRecording.ts`: con un percorso, palestra o piscina;
+  quella programmata, del volo o della mappa Live è sempre di una con un
+  percorso): solo quella le dà numeri e punti, e solo la sua fine la chiude.
+  Le schermate parlano della loro: con accesa la live dell'altra il pulsante
+  non c'è, perché questa non è condivisa e ne va avanti una sola.
 - **La live in chat** (TASK-468 parte B1, ADR-0381; testi approvati il
   2026-11-12). Il foglio di «Share live» ha in più «Show my heart rate»
   (un interruttore, **spento di partenza**, con «Off: nobody sees your heart

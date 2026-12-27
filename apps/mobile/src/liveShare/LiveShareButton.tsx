@@ -40,6 +40,7 @@ import { askChoices } from "../ui/askChoices";
 import { SheetModal } from "../ui/SheetModal";
 import { useGlassSheet } from "../ui/SheetGlass";
 import { Tap } from "../ui/Tap";
+import type { LiveRecording } from "./liveRecording";
 import {
   liveHeart,
   liveInFeed,
@@ -169,6 +170,13 @@ async function shareOneOn(
   return url === null ? { kind: "failed" } : { kind: "started", url };
 }
 
+function recordingOf(trackless?: Trackless): LiveRecording {
+  if (trackless === undefined) {
+    return "track";
+  }
+  return typeof trackless.poolLengthM === "number" ? "pool" : "gym";
+}
+
 export function LiveShareButton({
   canStart,
   trackless,
@@ -179,7 +187,11 @@ export function LiveShareButton({
   // The chip stands out of the glass (TASK-469 A7c).
   const chipRaise = glassRaise(useGlassMode());
   const { apiUrl, account } = useFollowsDoor();
-  const status = useLiveShare();
+  // Its own recording's live. While one of another is on (a workout made small
+  // may have one under a run) there is no button: this one is not shared, and
+  // cannot be until that one ends.
+  const of = recordingOf(trackless);
+  const status = useLiveShare(of);
   const sport = runActivityOf(useSport());
   const activity = trackless?.activity ?? sport;
   const [open, setOpen] = useState(false);
@@ -268,7 +280,7 @@ export function LiveShareButton({
       api,
       activity,
       trackless?.poolLengthM ?? null,
-      { link, heartVisible: heart, audience },
+      { link, heartVisible: heart, audience, of },
       () => here.current,
     );
     // With the check-ins off, as before: nothing.
@@ -296,7 +308,8 @@ export function LiveShareButton({
   const line = withCheckin && api !== null && (
     <CheckinLine api={api} shareId={status.kind === "sharing" ? status.id : null} />
   );
-  if (status.kind !== "sharing" && !canStart && !open) {
+  const can = canStart && status.kind !== "elsewhere";
+  if (status.kind !== "sharing" && !can && !open) {
     return line === false ? null : line;
   }
   if (status.kind === "sharing") {

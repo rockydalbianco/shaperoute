@@ -285,7 +285,7 @@ export function WorkoutScreen({
     [workout, body],
   );
   // Made small or whole again (TASK-633), the link goes on.
-  useLiveShareNumbers(liveNumbers, paused, workoutGoesOn);
+  useLiveShareNumbers("gym", liveNumbers, paused, workoutGoesOn);
 
   const current = workout.current;
   const whole =

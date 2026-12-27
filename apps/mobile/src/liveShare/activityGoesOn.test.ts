@@ -99,6 +99,22 @@ test("a workout at the gym and a swim in a pool, until they end or are discarded
   }
 });
 
+test("asked of one recording, another one that goes on does not count", () => {
+  const one = {
+    track: () => kept("running"),
+    gym: () => saveWorkout(newWorkout("w", T0)),
+    pool: () => savePoolSwim(newPoolSwim("s", 25, T0)),
+  };
+  const all = Object.keys(one) as (keyof typeof one)[];
+  for (const on of all) {
+    files.clear();
+    one[on]();
+    expect(all.filter((of) => activityGoesOn(of))).toEqual([on]);
+    // A live of before this was written waits for any.
+    expect(activityGoesOn()).toBe(true);
+  }
+});
+
 const SRC = join(__dirname, "..");
 
 function sourceFiles(directory: string): string[] {
@@ -111,19 +127,23 @@ function sourceFiles(directory: string): string[] {
   });
 }
 
-test("every screen that feeds a live is thought of", () => {
-  const feeds = sourceFiles(SRC)
-    .filter((path) =>
-      /(?<!function )useLiveShare(Feed|Numbers)\(/.test(readFileSync(path, "utf-8")),
-    )
-    .map((path) => relative(SRC, path).split(sep).join("/"))
-    .sort();
+test("every screen that feeds a live is thought of, and says which recording it is", () => {
+  const feeds: Record<string, string> = {};
+  for (const path of sourceFiles(SRC)) {
+    const call = /(?<!function )useLiveShare(?:(Feed)|Numbers)\(\s*(?:"(\w+)")?/.exec(
+      readFileSync(path, "utf-8"),
+    );
+    if (call !== null) {
+      const name = relative(SRC, path).split(sep).join("/");
+      feeds[name] = call[1] === "Feed" ? "track" : call[2];
+    }
+  }
   // A new one here: what keeps its activity goes in `activityGoesOn`.
-  expect(feeds).toEqual([
-    "gym/WorkoutBar.tsx",
-    "gym/WorkoutScreen.tsx",
-    "match/play/PlayRun.tsx",
-    "pool/PoolSwimScreen.tsx",
-    "screens/RunDashboard.tsx",
-  ]);
+  expect(feeds).toEqual({
+    "gym/WorkoutBar.tsx": "gym",
+    "gym/WorkoutScreen.tsx": "gym",
+    "match/play/PlayRun.tsx": "track",
+    "pool/PoolSwimScreen.tsx": "pool",
+    "screens/RunDashboard.tsx": "track",
+  });
 });

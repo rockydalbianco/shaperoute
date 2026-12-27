@@ -69,7 +69,7 @@ function Bar({ workout, fixed }: { workout: Workout; fixed?: number }) {
     (atMs: number) => gymLiveStats(workout, atMs, body, entryName, null),
     [workout, body],
   );
-  useLiveShareNumbers(liveNumbers, paused, workoutGoesOn);
+  useLiveShareNumbers("gym", liveNumbers, paused, workoutGoesOn);
 
   // An answer is needed: the workout comes back by itself.
   const resting = rest !== null;

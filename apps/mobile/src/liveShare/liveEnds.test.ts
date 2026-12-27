@@ -42,8 +42,10 @@ afterEach(() => {
 });
 
 test("a live is written down as it is made, and goes when the server has its end", () => {
-  liveMade(ADA, "a");
-  expect(lines()).toEqual([{ owner: ADA, id: "a", madeMs: T0, end: null }]);
+  liveMade(ADA, "a", "track");
+  expect(lines()).toEqual([
+    { owner: ADA, id: "a", madeMs: T0, of: "track", end: null },
+  ]);
   liveEndAsked("a", { kind: "stopped" });
   // Who sends it is at it: nothing to do from here.
   expect(livesToEnd(ADA)).toEqual([]);
@@ -55,7 +57,7 @@ test("a live is written down as it is made, and goes when the server has its end
 test("an end not heard is to be told again, and that is said", () => {
   const told = jest.fn();
   const stop = onLiveToEnd(told);
-  liveMade(ADA, "a");
+  liveMade(ADA, "a", "track");
   const stats = { distance_m: 12_400, duration_s: 4800, kcal: 700, heart_bpm: 151 };
   liveEndAsked("a", { kind: "finished", atMs: T0, stats });
   expect(told).not.toHaveBeenCalled();
@@ -67,6 +69,7 @@ test("an end not heard is to be told again, and that is said", () => {
       owner: ADA,
       id: "a",
       madeMs: T0,
+      of: "track",
       end: { kind: "finished", atMs: T0, stats: { ...stats, heart_bpm: null } },
     },
   ]);
@@ -81,7 +84,7 @@ test("«Stop sharing» counts more than the end of the activity, whichever comes
     [finished, { kind: "stopped" }],
     [{ kind: "stopped" }, finished],
   ] as const) {
-    liveMade(ADA, "a");
+    liveMade(ADA, "a", "track");
     asked.forEach((end) => liveEndAsked("a", end));
     liveEndNotHeard("a");
     expect(livesToEnd(ADA).map((live) => live.end)).toEqual([{ kind: "stopped" }]);
@@ -89,7 +92,7 @@ test("«Stop sharing» counts more than the end of the activity, whichever comes
 });
 
 test("turned away by the server in the middle: to be seen to, and nobody ended it", () => {
-  liveMade(ADA, "a");
+  liveMade(ADA, "a", "track");
   liveEndNotHeard("a");
   expect(livesToEnd(ADA)).toMatchObject([{ id: "a", end: null }]);
 });
@@ -105,18 +108,18 @@ test("the end of an activity is said, for a live that waited for it", () => {
 });
 
 test("the app closed in the middle: its live is to be told of when it opens again", () => {
-  liveMade(ADA, "a");
+  liveMade(ADA, "a", "track");
   expect(livesToEnd(ADA)).toEqual([]);
   reopenLiveEnds();
   expect(livesToEnd(ADA)).toMatchObject([{ id: "a", end: null }]);
 });
 
 test("a new live lets go of the account's one before, and of nobody else's", () => {
-  liveMade(BOB, "b");
-  liveMade(ADA, "a");
+  liveMade(BOB, "b", "track");
+  liveMade(ADA, "a", "track");
   liveEndAsked("a", { kind: "stopped" });
   liveEndNotHeard("a");
-  liveMade(ADA, "a2");
+  liveMade(ADA, "a2", "track");
   expect(lines().map((line) => line.id)).toEqual(["b", "a2"]);
   expect(livesToEnd(ADA)).toEqual([]);
   // A late word on the one before changes nothing.
@@ -131,7 +134,7 @@ test("each account has its own, and they go with its data", () => {
     [ADA, "a"],
     [BOB, "b"],
   ] as const) {
-    liveMade(owner, id);
+    liveMade(owner, id, "track");
     liveEndNotHeard(id);
   }
   expect(livesToEnd(ADA).map((live) => live.id)).toEqual(["a"]);
@@ -139,12 +142,12 @@ test("each account has its own, and they go with its data", () => {
   forgetLiveEndsOf(ADA);
   expect(lines().map((line) => line.id)).toEqual(["b"]);
   // With nobody signed in no live is made: nothing is written.
-  liveMade(null, "c");
+  liveMade(null, "c", "track");
   expect(lines().map((line) => line.id)).toEqual(["b"]);
 });
 
 test("a day later the live is over by itself, and its line goes", () => {
-  liveMade(ADA, "a");
+  liveMade(ADA, "a", "track");
   liveEndNotHeard("a");
   jest.setSystemTime(T0 + 24 * HOUR - 1);
   expect(livesToEnd(ADA)).toHaveLength(1);
@@ -155,7 +158,7 @@ test("a day later the live is over by itself, and its line goes", () => {
 
 test("a phone many sign in on keeps the last lines only", () => {
   for (let owner = 1; owner <= MAX_LIVE_ENDS + 3; owner += 1) {
-    liveMade(owner, `live-${owner}`);
+    liveMade(owner, `live-${owner}`, "track");
   }
   expect(lines()).toHaveLength(MAX_LIVE_ENDS);
   expect(lines()[0].owner).toBe(4);

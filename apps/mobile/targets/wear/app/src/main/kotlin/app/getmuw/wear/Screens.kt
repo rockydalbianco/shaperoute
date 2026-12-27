@@ -80,15 +80,18 @@ fun SportListScreen(
 ) {
     Page {
         Text("MuW", style = MaterialTheme.typography.titleMedium)
-        for (sport in sports) {
+        // The others follow a route sent from the phone.
+        for (sport in sports.filter { it.free }) {
             Button(onClick = { onStart(sport, null) }, modifier = Modifier.fillMaxWidth()) {
                 Text("${sport.emoji}  ${texts.tr(sport.name)}")
             }
         }
-        // The routes on the watch, with the sport each was drawn for: the
-        // phone's «Send to watch» and favorites (part B3).
-        val byActivity = sports.associateBy { it.activity }
-        val followed = routes.mapNotNull { route -> byActivity[route.activity]?.takeIf { it.gps }?.let { route to it } }
+        // The routes on the watch, with the sport each is followed with, a
+        // walk for a hike's: the phone's «Send to watch» and favorites
+        // (part B3).
+        val followed = routes.mapNotNull { route ->
+            sports.firstOrNull { it.gps && it.takes(route.activity) }?.let { route to it }
+        }
         Text(texts.tr("Routes"), style = MaterialTheme.typography.titleSmall)
         if (followed.isEmpty()) {
             Text(

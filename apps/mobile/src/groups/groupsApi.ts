@@ -17,10 +17,12 @@ import type {
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "../api/accounts";
-import { isFeedPage } from "../api/feed";
+import { isFeedPage, pageOf, withPosts } from "../api/feed";
 import { isPeoplePage } from "../api/follows";
 import { isPerson } from "../api/people";
 import { nearParams } from "../places/photon";
+import { readOn } from "../routesOnly/routePosts";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { isRecord } from "../api/guards";
 
 /**
@@ -421,22 +423,31 @@ export function fetchMyGroups(
  * a page of «Feed»: the API's page, or `limit` (the group's page shows 3,
  * TASK-537), from `cursor`. An API without it says 404: no activity shown.
  */
-export function fetchGroupActivity(
+export async function fetchGroupActivity(
   baseUrl: string,
   token: string,
   id: string,
   options: Options = {},
   page: { limit?: number; cursor?: string | null } = {},
 ): Promise<AccountOutcome<FeedPage>> {
-  const query = [
-    page.limit === undefined ? null : `limit=${page.limit}`,
-    page.cursor == null ? null : `cursor=${encodeURIComponent(page.cursor)}`,
-  ].filter((part) => part !== null);
-  return ask(
-    baseUrl,
-    path(id, query.length === 0 ? "/activity" : `/activity?${query.join("&")}`),
-    { method: "GET", token },
-    isFeedPage,
-    options,
+  return readOn(
+    (cursor) => {
+      const query = [
+        // MuW for routes only leaves some out: the API's whole page, to find
+        // the few the group's page shows.
+        page.limit === undefined || ROUTES_ONLY ? null : `limit=${page.limit}`,
+        cursor === null ? null : `cursor=${encodeURIComponent(cursor)}`,
+      ].filter((part) => part !== null);
+      return ask(
+        baseUrl,
+        path(id, query.length === 0 ? "/activity" : `/activity?${query.join("&")}`),
+        { method: "GET", token },
+        isFeedPage,
+        options,
+      );
+    },
+    page.cursor ?? null,
+    pageOf,
+    withPosts,
   );
 }

@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import type { ActivitySleep } from "@shaperoute/shared-types";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -58,7 +59,8 @@ export function SleepPostSwitch({ drawingId, runKey, fetchFn }: Props) {
   }
   // Kept with the run it is of: another post shows none until its own.
   const sleep = found !== null && found.key === runKey ? found.sleep : null;
-  if (sleep === null) {
+  // In MuW for routes only it is there to be turned off, never on again.
+  if (sleep === null || (ROUTES_ONLY && !sleep.shown)) {
     return null;
   }
 

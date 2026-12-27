@@ -11,6 +11,9 @@ import {
   watchSportsJson,
 } from "./watchSports";
 
+// The watch's file is the public app's, so for routes only (2026-12-27).
+jest.mock("../routesOnly/routesOnly", () => ({ ROUTES_ONLY: true }));
+
 const FILE = path.join(__dirname, "..", "..", WATCH_SPORTS_FILE);
 
 describe("the watch's sports", () => {
@@ -57,19 +60,19 @@ describe("the watch's sports", () => {
     expect(paddle).toMatchObject({ pace: "paddle", onWater: true });
   });
 
-  it("leave the GPS off at the gym and the swim off the watch", () => {
+  it("leave the GPS off at the gym, and every sport without a route off the watch", () => {
     const gym = WATCH_SPORTS.find((sport) => sport.activity === "gym");
-    expect(gym).toMatchObject({ gps: false, guided: false, onWatch: true });
+    expect(gym).toMatchObject({ gps: false, guided: false, onWatch: false });
     const swim = WATCH_SPORTS.find((sport) => sport.activity === "swimming");
     expect(swim).toMatchObject({ pace: "swim", onWater: true, onWatch: false });
-    // A flight is offered since TASK-305 part R4, for its heart rate, as
-    // Apple's `.other`, outdoors, with no route to follow.
+    // A flight, as Apple's `.other`, outdoors, with no route to follow; off
+    // the watch in MuW for routes only, as the ones below.
     const flight = WATCH_SPORTS.find((sport) => sport.activity === "paragliding");
     expect(flight).toMatchObject({
       appleWorkout: 3000,
       gps: true,
       guided: false,
-      onWatch: true,
+      onWatch: false,
     });
     // A stretching session indoors too, and off the watch (TASK-475).
     const stretch = WATCH_SPORTS.find((sport) => sport.activity === "stretching");
@@ -92,7 +95,7 @@ describe("the watch's sports", () => {
     const of = (activity: string) =>
       WATCH_SPORTS.find((sport) => sport.activity === activity);
     expect(of("sailing")).toMatchObject({
-      onWatch: true,
+      onWatch: false,
       appleWorkout: 38,
       onWater: true,
       gps: true,
@@ -103,7 +106,7 @@ describe("the watch's sports", () => {
     });
     for (const board of ["windsurfing", "kitesurfing"]) {
       expect(of(board)).toMatchObject({
-        onWatch: true,
+        onWatch: false,
         appleWorkout: 45,
         speed: "knots",
         nauticalMiles: false,
@@ -111,7 +114,7 @@ describe("the watch's sports", () => {
       });
     }
     expect(of("surfing")).toMatchObject({
-      onWatch: true,
+      onWatch: false,
       appleWorkout: 45,
       speed: "units",
       nauticalMiles: false,
@@ -129,30 +132,42 @@ describe("the watch's sports", () => {
     });
   });
 
-  it("offer the field sports with a match on the wrist, golf not yet (TASK-552 part F6)", () => {
+  it("offer no sport with a match on the wrist (MuW for routes only)", () => {
     const offered = WATCH_SPORTS.filter((sport) => sport.onWatch).map(
       (s) => s.activity,
     );
     expect(WATCH_MATCH_SPORTS.filter((activity) => offered.includes(activity))).toEqual(
-      ["football", "futsal", "basketball", "tennis", "padel"],
+      [],
     );
+    expect(offered).toEqual(["running", "cycling", "paddling", "walking"]);
+    // Only a run starts without a route.
+    expect(
+      WATCH_SPORTS.filter((sport) => sport.onWatch && sport.free !== false).map(
+        (s) => s.activity,
+      ),
+    ).toEqual(["running"]);
   });
 
   it("keep the version a watch built before the water sports reads", () => {
     // New keys only, at the end of each sport: the watch's decoder leaves
     // out the ones it does not know (WatchSports.swift).
     expect(WATCH_SPORTS_VERSION).toBe(1);
-    const keys = Object.keys(WATCH_SPORTS[0]);
-    expect(keys.slice(-3)).toEqual(["speed", "nauticalMiles", "waves"]);
+    const keys = (activity: string) =>
+      Object.keys(WATCH_SPORTS.find((sport) => sport.activity === activity) ?? {});
+    expect(keys("running").slice(-3)).toEqual(["speed", "nauticalMiles", "waves"]);
+    // The two of MuW for routes only, written only where they say something.
+    expect(keys("walking").slice(-3)).toEqual(["waves", "free", "follows"]);
+    expect(keys("paddling").slice(-2)).toEqual(["waves", "free"]);
+    expect(keys("yoga").slice(-1)).toEqual(["waves"]);
   });
 
-  it("take a sport the table does not name as outdoors and offered", () => {
+  it("take a sport the table does not name as outdoors, offered when it has routes", () => {
     const { pace: _pace, onWater: _onWater, ...plain } = SPORT_PROFILES[2];
     expect(watchSportOf({ ...plain, activity: "xc_skiing" })).toMatchObject({
       pace: "km",
       onWater: false,
       gps: true,
-      onWatch: true,
+      onWatch: false,
     });
   });
 });

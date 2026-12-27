@@ -18,6 +18,7 @@ import { ProfileGroupRuns } from "../groupRuns/ProfileGroupRuns";
 import { ProfileGear } from "../gear/ProfileGear";
 import { ProfileHeader } from "./ProfileHeader";
 import { GymLevels } from "../gym/GymLevels";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { PersonalBests } from "./PersonalBests";
 import { ProfileStats, totalsOf } from "./ProfileStats";
 import { UserSleep } from "./UserSleep";
@@ -55,16 +56,19 @@ export function drawingsText(drawings: number): string {
 /**
  * The line under the name: «12 drawings · 3 followers · 5 following». An
  * API older than TASK-211 has no numbers of who follows: the drawings only.
+ * In MuW for routes only not the drawings: the API counts every post, also
+ * the ones this app shows nowhere.
  */
 export function profileDetail(
   profile: Pick<PublicProfile, "drawings" | "followers" | "following">,
+  routesOnly: boolean = ROUTES_ONLY,
 ): string {
   const { followers, following } = profile;
   if (followers === undefined || following === undefined) {
     return drawingsText(profile.drawings);
   }
   return [
-    drawingsText(profile.drawings),
+    ...(routesOnly ? [] : [drawingsText(profile.drawings)]),
     tPlural(followers, "{count} follower", "{count} followers"),
     t("{count} following", { count: following }),
   ].join(" · ");
@@ -238,16 +242,18 @@ export function UserProfilePage({ apiUrl, account, publicId, fetchFn, apiKey }: 
       {/* The VO₂ max (TASK-397): only after its owner's yes. */}
       {profile.vo2max && <Vo2MaxRow vo2max={profile.vo2max} own={own} />}
       {/* The night they share (TASK-467 B3): nothing until part C turns it on. */}
-      <UserSleep
-        apiUrl={apiUrl}
-        token={token}
-        publicId={profile.public_id}
-        onSessionEnded={onSessionEnded}
-        fetchFn={fetchFn}
-        apiKey={apiKey}
-      />
+      {!ROUTES_ONLY && (
+        <UserSleep
+          apiUrl={apiUrl}
+          token={token}
+          publicId={profile.public_id}
+          onSessionEnded={onSessionEnded}
+          fetchFn={fetchFn}
+          apiKey={apiKey}
+        />
+      )}
       {/* The levels at the gym (TASK-385 E): none from an older API. */}
-      {profile.gym_levels && <GymLevels levels={profile.gym_levels} />}
+      {!ROUTES_ONLY && profile.gym_levels && <GymLevels levels={profile.gym_levels} />}
       {/* Their group runs, coming and past (TASK-309 part B): none, nothing. */}
       <ProfileGroupRuns
         apiUrl={apiUrl}

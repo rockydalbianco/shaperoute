@@ -14,6 +14,7 @@ import type {
 import {
   PHOTOS_SOURCE,
   PLAN_SOURCE,
+  PREVENTION_SOURCE,
   RECIPE_SOURCE,
   ROUTINE_SOURCE,
   RUN_ACTIVITIES,
@@ -23,9 +24,11 @@ import {
 
 import { accountProblem, SESSION_ENDED } from "../account/messages";
 import { t } from "../i18n";
+import { otherPosts, readOn, shownPosts } from "../routesOnly/routePosts";
 import { type AccountOutcome, ask, authHeaders } from "./accounts";
 import { apiKey, keyHeaders } from "./apiUrl";
 import { isRecord } from "./guards";
+import { readsEverything } from "./reads";
 
 /**
  * Drawings (TASK-117, ADR-0159; TASK-208, ADR-0170): the calls of
@@ -332,6 +335,38 @@ export async function fetchMyDrawings(
     : outcome;
 }
 
+function userDrawings(
+  baseUrl: string,
+  token: string,
+  publicId: string,
+  first: string | null,
+  options: Options,
+  keep: (drawings: readonly Drawing[]) => Drawing[],
+): Promise<AccountOutcome<DrawingsPage>> {
+  return readOn<AccountOutcome<DrawingsPage>, Drawing>(
+    (cursor) => {
+      const query = cursor === null ? "" : `?cursor=${encodeURIComponent(cursor)}`;
+      return ask(
+        baseUrl,
+        `/users/${encodeURIComponent(publicId)}/drawings${query}`,
+        { method: "GET", token },
+        isDrawingsPage,
+        options,
+      );
+    },
+    first,
+    (outcome) =>
+      outcome.kind === "ok"
+        ? { posts: outcome.value.drawings, next: outcome.value.next }
+        : null,
+    (outcome, drawings) =>
+      outcome.kind === "ok"
+        ? { ...outcome, value: { ...outcome.value, drawings } }
+        : outcome,
+    keep,
+  );
+}
+
 /** GET /users/{public_id}/drawings: a page, the first without a `cursor`. */
 export function fetchUserDrawings(
   baseUrl: string,
@@ -340,14 +375,34 @@ export function fetchUserDrawings(
   cursor: string | null = null,
   options: Options = {},
 ): Promise<AccountOutcome<DrawingsPage>> {
-  const query = cursor === null ? "" : `?cursor=${encodeURIComponent(cursor)}`;
-  return ask(
-    baseUrl,
-    `/users/${encodeURIComponent(publicId)}/drawings${query}`,
-    { method: "GET", token },
-    isDrawingsPage,
-    options,
-  );
+  return userDrawings(baseUrl, token, publicId, cursor, options, shownPosts);
+}
+
+/**
+ * The same page with the other posts: the ones MuW for routes only keeps out
+ * of every list (`otherPosts`), which their owner must still be able to see,
+ * make private and delete. Asked with everything the app can show.
+ */
+export function fetchOtherDrawings(
+  baseUrl: string,
+  token: string,
+  publicId: string,
+  cursor: string | null = null,
+  options: Options = {},
+): Promise<AccountOutcome<DrawingsPage>> {
+  const fetchFn = options.fetchFn ?? fetch;
+  const whole: Options = {
+    ...options,
+    fetchFn: (input, init) =>
+      fetchFn(input, {
+        ...init,
+        headers: {
+          ...(init?.headers as Record<string, string> | undefined),
+          ...readsEverything(),
+        },
+      }),
+  };
+  return userDrawings(baseUrl, token, publicId, cursor, whole, otherPosts);
 }
 
 /** GET /drawings/{id}: one drawing whole, as the others see it. */
@@ -427,7 +482,7 @@ function isVisibility(value: unknown): value is Visibility {
 
 /** What a run of this app's may be saved as: a day on the snow too
  * (TASK-375, RUN_ACTIVITIES). */
-function isRunActivity(value: unknown): value is RunActivity {
+export function isRunActivity(value: unknown): value is RunActivity {
   return (
     typeof value === "string" && (RUN_ACTIVITIES as readonly string[]).includes(value)
   );
@@ -476,7 +531,8 @@ function readsActivity(body: Record<string, unknown>): boolean {
       body.source === PLAN_SOURCE ||
       body.source === ROUTINE_SOURCE ||
       body.source === SLEEP_SOURCE ||
-      body.source === RECIPE_SOURCE)
+      body.source === RECIPE_SOURCE ||
+      body.source === PREVENTION_SOURCE)
   ) {
     delete body.activity;
     return true;

@@ -6,6 +6,7 @@ import type {
   LatLon,
 } from "@shaperoute/shared-types";
 
+import { readOn } from "../routesOnly/routePosts";
 import { type AccountOutcome, ask } from "./accounts";
 import { isDrawing } from "./drawings";
 
@@ -59,13 +60,39 @@ export function feedPath({
 }
 
 /** GET /feed: a page; an older API has no feed and says 404 `http_error`. */
-export function fetchFeed(
+export async function fetchFeed(
   baseUrl: string,
   token: string,
   query: FeedQuery = {},
   options: Options = {},
 ): Promise<AccountOutcome<FeedPage & Partial<FollowingFeedPage>>> {
-  return ask(baseUrl, feedPath(query), { method: "GET", token }, isFeedPage, options);
+  return readOn(
+    (cursor) =>
+      ask(
+        baseUrl,
+        feedPath({ ...query, cursor }),
+        { method: "GET", token },
+        isFeedPage,
+        options,
+      ),
+    query.cursor ?? null,
+    pageOf,
+    withPosts,
+  );
+}
+
+/** A page of posts, for `readOn`: the Feed's, the search's, a group's. */
+export function pageOf<V extends FeedPage>(outcome: AccountOutcome<V>): V | null {
+  return outcome.kind === "ok" ? outcome.value : null;
+}
+
+export function withPosts<V extends FeedPage>(
+  outcome: AccountOutcome<V>,
+  posts: FeedPost[],
+): AccountOutcome<V> {
+  return outcome.kind === "ok"
+    ? { ...outcome, value: { ...outcome.value, posts } }
+    : outcome;
 }
 
 export function isFeedPost(body: unknown): body is FeedPost {

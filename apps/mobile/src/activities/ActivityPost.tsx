@@ -1,3 +1,4 @@
+import { drawsRoute, mayBePosted } from "../routesOnly/routePosts";
 import type { LatLon } from "@shaperoute/shared-types";
 import { useState } from "react";
 import { Keyboard, StyleSheet, Text, View } from "react-native";
@@ -43,6 +44,8 @@ type SheetProps = {
    * drawing (TASK-348). */
   track: readonly LatLon[] | null;
   rotationDeg: number | null;
+  /** It followed a route (`DrawingForm`). */
+  drawn?: boolean;
   /** The post's title as the form has it (TASK-456). */
   onTitle?: (title: string | null) => void;
 };
@@ -62,6 +65,7 @@ export function PostSheet({
   imported,
   track,
   rotationDeg,
+  drawn,
   onTitle,
 }: SheetProps) {
   function done() {
@@ -88,6 +92,7 @@ export function PostSheet({
         imported={imported}
         track={track}
         rotationDeg={rotationDeg}
+        drawn={drawn}
         formShare={EDIT_FORM_SHARE}
         onTitle={onTitle}
       />
@@ -115,7 +120,12 @@ export function ActivityPostChoice({ activity, inFeed, onClosed }: ChoiceProps) 
   // What the sheet is headed, as its row said when it was tapped: the
   // heading stays while the form changes who sees the activity.
   const [open, setOpen] = useState<{ inFeed: boolean } | null>(null);
-  if (account.state.status !== "signedIn") {
+  // One already in the Feed can always be changed or made private; made
+  // private here, its form stays until it is closed.
+  if (
+    account.state.status !== "signedIn" ||
+    (open === null && !inFeed && !mayBePosted(activity))
+  ) {
     return null;
   }
   return (
@@ -139,6 +149,7 @@ export function ActivityPostChoice({ activity, inFeed, onClosed }: ChoiceProps) 
         imported={isImported(activity)}
         track={activity.track_preview}
         rotationDeg={activity.rotation_deg ?? null}
+        drawn={drawsRoute({ ...activity, route_title: activity.title })}
       />
     </>
   );

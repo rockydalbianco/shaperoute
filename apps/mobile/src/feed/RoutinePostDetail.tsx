@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import type {
   StretchRoutineItem,
   StretchRoutinePosted,
@@ -139,8 +140,10 @@ export function RoutinePost({
         routine={routine}
         mine={mine}
         drawingId={drawingId}
-        onStart={exercises.length > 0 ? onStart : undefined}
-        onSave={mine || owner === null ? undefined : onSave}
+        // MuW for routes only has no routines of one's own nor a place to do
+        // them: it is read.
+        onStart={exercises.length > 0 && !ROUTES_ONLY ? onStart : undefined}
+        onSave={mine || owner === null || ROUTES_ONLY ? undefined : onSave}
         onClose={() => setOpen(false)}
         onDismiss={onDismiss}
       />
@@ -165,6 +168,7 @@ export function RoutinePostDetail({
   onStart,
   onSave,
   onClose,
+  onDeleted,
   onDismiss,
 }: {
   open: boolean;
@@ -176,6 +180,8 @@ export function RoutinePostDetail({
   /** «Save to my routines»; absent on one's own post and signed out. */
   onSave?: () => void;
   onClose: () => void;
+  /** One's own post was deleted here, before the page closes. */
+  onDeleted?: () => void;
   /** The sheet is gone from the screen (iOS): the stretching may open. */
   onDismiss?: () => void;
 }) {
@@ -197,6 +203,7 @@ export function RoutinePostDetail({
             onStart={onStart}
             onSave={onSave}
             onClose={onClose}
+            onDeleted={onDeleted}
           />
         )}
       </SafeAreaProvider>
@@ -211,6 +218,7 @@ function DetailPage({
   onStart,
   onSave,
   onClose,
+  onDeleted,
 }: {
   routine: StretchRoutinePosted;
   mine: boolean;
@@ -218,9 +226,13 @@ function DetailPage({
   onStart?: () => void;
   onSave?: () => void;
   onClose: () => void;
+  /** One's own post was deleted here, before the page closes. */
+  onDeleted?: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const outbox = useRoutinePostOutbox();
+  // The phone would not write the deletion: the post is still there.
+  const [failed, setFailed] = useState(false);
   const { unknown } = routineExercises(routine.items);
   // One's own post is deleted by its key, which only the phone that posted
   // it has.
@@ -239,7 +251,11 @@ function DetailPage({
           text: t("Delete"),
           style: "destructive",
           onPress: () => {
-            outbox.remove(key);
+            if (outbox.remove(key) !== "kept") {
+              setFailed(true);
+              return;
+            }
+            onDeleted?.();
             onClose();
           },
         },
@@ -319,6 +335,17 @@ function DetailPage({
         >
           <Text style={gymStyles.buttonText}>{t("Save to my routines")}</Text>
         </Pressable>
+      )}
+      {ROUTES_ONLY && mine && key === null && (
+        // Its key is on the phone that posted it, and nowhere else.
+        <Text style={gymStyles.muted} testID="routine-detail-elsewhere">
+          {t("Only the phone that published this post can delete it.")}
+        </Text>
+      )}
+      {failed && (
+        <Text style={[gymStyles.text, gymStyles.danger]} accessibilityRole="alert">
+          {t("Something went wrong.")}
+        </Text>
       )}
       {key !== null && (
         <Pressable

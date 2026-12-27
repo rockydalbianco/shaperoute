@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import {
   type GymPlanItem,
   type GymPlanPosted,
@@ -256,6 +257,8 @@ export function PlanPost({
   const [page, setPage] = useState<"plan" | "copy" | null>(null);
   const [from, setFrom] = useState<"plan" | null>(null);
   const [added, setAdded] = useState(false);
+  // MuW for routes only has no plans of one's own to add it to: it is read.
+  const mayUse = !mine && !ROUTES_ONLY;
   function onUse() {
     if (owner !== null && plansOf(owner).length >= MAX_GYM_PLANS) {
       Alert.alert(t("You already have 20 plans: delete one to add this."));
@@ -271,7 +274,7 @@ export function PlanPost({
         description={description}
         width={width}
         onOpen={() => setPage("plan")}
-        onUse={mine ? undefined : onUse}
+        onUse={mayUse ? onUse : undefined}
       />
       {added && (
         <Text style={gymStyles.muted} accessibilityRole="alert" testID="plan-added">
@@ -283,7 +286,7 @@ export function PlanPost({
         plan={plan}
         mine={mine}
         drawingId={drawingId}
-        onUse={mine ? undefined : onUse}
+        onUse={mayUse ? onUse : undefined}
         onCopied={(saved) => {
           setPage(saved ? null : from);
           if (saved) {

@@ -27,7 +27,9 @@
       "onWatch": true,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false
+      "waves": false,
+      "free": false,
+      "follows": ["mountain_biking", "gravel_biking", "e_biking"]
     },
     {
       "activity": "paddling",
@@ -41,7 +43,8 @@
       "onWatch": true,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false
+      "waves": false,
+      "free": false
     },
     {
       "activity": "swimming",
@@ -66,7 +69,7 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -80,7 +83,7 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -94,7 +97,7 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -108,7 +111,7 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -122,7 +125,7 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -139,7 +142,9 @@
       "onWatch": true,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false
+      "waves": false,
+      "free": false,
+      "follows": ["hiking", "snowshoeing"]
     },
     {
       "activity": "gravel_biking",
@@ -150,7 +155,7 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -178,7 +183,7 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -192,7 +197,7 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -206,7 +211,7 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -220,7 +225,7 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -248,7 +253,7 @@
       "onWater": true,
       "guided": false,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": "knots",
       "nauticalMiles": true,
       "waves": false
@@ -262,7 +267,7 @@
       "onWater": true,
       "guided": false,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": "knots",
       "nauticalMiles": false,
       "waves": false
@@ -276,7 +281,7 @@
       "onWater": true,
       "guided": false,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": "knots",
       "nauticalMiles": false,
       "waves": false
@@ -290,7 +295,7 @@
       "onWater": true,
       "guided": false,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": "units",
       "nauticalMiles": false,
       "waves": true
@@ -304,7 +309,7 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -318,7 +323,7 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -332,7 +337,7 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -360,7 +365,7 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -374,7 +379,7 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false
@@ -388,7 +393,7 @@
       "onWater": false,
       "guided": false,
       "gps": false,
-      "onWatch": true,
+      "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
       "waves": false

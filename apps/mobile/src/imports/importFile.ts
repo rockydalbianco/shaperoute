@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import type { LatLon, RunActivity } from "@shaperoute/shared-types";
 
 import { activityKey } from "../activities/activityKey";
@@ -62,7 +63,16 @@ const PROBLEMS: Record<ImportProblem, string> = {
 };
 
 export function importProblemText(problem: ImportProblem): string {
-  return t(PROBLEMS[problem]);
+  return ROUTES_ONLY && problem === "not_activity_file"
+    ? t("This file is not GPX, TCX or FIT.")
+    : t(PROBLEMS[problem]);
+}
+
+/** The files «From a file» reads, and where they come from. */
+export function filesText(): string {
+  return ROUTES_ONLY
+    ? t("GPX, TCX or FIT from Strava, Garmin, Komoot…")
+    : t("GPX, TCX, FIT or IGC from Strava, Garmin, Komoot…");
 }
 
 /** A file made into a run, ready for «Save». */
@@ -103,7 +113,8 @@ export function readActivityFile(bytes: Uint8Array): FileTrack | null {
   if (isTcx(text)) {
     return readTcx(text);
   }
-  if (isIgc(text)) {
+  // A flight is no activity of MuW for routes only.
+  if (isIgc(text) && !ROUTES_ONLY) {
     return readIgc(text);
   }
   return null;

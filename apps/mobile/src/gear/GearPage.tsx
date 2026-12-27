@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import type { Gear } from "@shaperoute/shared-types";
 import { useState } from "react";
 import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -86,9 +87,13 @@ function Page({
       >
         {gear.length === 0 && (
           <Text style={styles.intro}>
-            {t(
-              "Add your shoes, your bike, your skis and everything you use. Each activity you take them on adds to their kilometres and hours.",
-            )}
+            {ROUTES_ONLY
+              ? t(
+                  "Add your shoes, your bike and everything you use. Each activity you take them on adds to their kilometres and hours.",
+                )
+              : t(
+                  "Add your shoes, your bike, your skis and everything you use. Each activity you take them on adds to their kilometres and hours.",
+                )}
           </Text>
         )}
         {inUse.map((item) => (

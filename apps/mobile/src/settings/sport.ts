@@ -9,6 +9,10 @@ import { File, Paths } from "expo-file-system";
 
 import { GOLF_ON } from "../golf/golfOn";
 import { t } from "../i18n";
+import { isTrackless } from "../activities/snow";
+import { goneSportOf, keepGoneSport } from "../routesOnly/goneSport";
+import { isRouteActivity, KEPT_ACTIVITIES } from "../routesOnly/routePosts";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { profileOf } from "../sports";
 
 /** What a route is for: a run, a bike ride since TASK-190, paddling on a
@@ -295,6 +299,9 @@ export function activityOffered(
   activity: Activity,
   sports: readonly SportOption[] = ALL_SPORTS,
 ): boolean {
+  if (ROUTES_ONLY && !KEPT_ACTIVITIES.includes(activity)) {
+    return false;
+  }
   const sport = OFFERED_WHEN_READY[activity];
   return sport === undefined || sports.some((s) => s.id === sport && s.ready);
 }
@@ -330,8 +337,25 @@ export function shownSports(
   );
 }
 
+/** `sports` for MuW for routes only (`ROUTES_ONLY`): a walk, a run, a bike
+ * ride and a paddle (`KEPT_ACTIVITIES`). */
+export function routeSports(sports: readonly SportOption[]): readonly SportOption[] {
+  return sports.filter(({ id }) => KEPT_ACTIVITIES.includes(runActivityOf(id)));
+}
+
+/** Whether `sport` may be recorded without a route: any, or a run only in
+ * MuW for routes only, where the others follow a drawn one. */
+export function mayGoWithoutRoute(
+  sport: Sport,
+  routesOnly: boolean = ROUTES_ONLY,
+): boolean {
+  return !routesOnly || sport === "run";
+}
+
 /** The sports of «Settings» and of the sport menu of «Draw», in order. */
-export const SPORTS: readonly SportOption[] = shownSports(ALL_SPORTS, isStoreBuild());
+export const SPORTS: readonly SportOption[] = ROUTES_ONLY
+  ? routeSports(shownSports(ALL_SPORTS, isStoreBuild()))
+  : shownSports(ALL_SPORTS, isStoreBuild());
 
 export const DEFAULT_SPORT: Sport = "run";
 export const SPORT_FILE = "sport.json";
@@ -342,6 +366,34 @@ export function canChoose(
   sports: readonly SportOption[] = SPORTS,
 ): sport is Sport {
   return sports.some((option) => option.id === sport && option.ready);
+}
+
+/**
+ * What a recording of the phone was made with, when that is a sport MuW for
+ * routes only offers no more (`ROUTES_ONLY`, `routesOnly/goneSport.ts`):
+ * it ends as itself, over the sport of «Settings». Undefined for any other:
+ * its sport is the one of «Settings», as always.
+ */
+export function recordedAs(
+  run: Parameters<typeof goneSportOf>[0],
+): RunActivity | undefined {
+  if (!ROUTES_ONLY) {
+    return undefined;
+  }
+  // The setting first: at the first opening after the update nothing may have
+  // read it yet, and reading it is what keeps the sport gone.
+  loadSport();
+  const gone = goneSportOf(run);
+  if (!canChoose(gone, ALL_SPORTS)) {
+    return undefined;
+  }
+  const activity = runActivityOf(gone);
+  // A sport chosen after the recording, which cannot have made it: a workout
+  // leaves no track, a match follows no route.
+  const followed = (run?.route?.length ?? 0) > 0;
+  return isTrackless(activity) || (followed && !isRouteActivity(activity))
+    ? undefined
+    : activity;
 }
 
 /**
@@ -357,10 +409,24 @@ export function loadSport(sports: readonly SportOption[] = SPORTS): Sport {
     const data: unknown = JSON.parse(file.textSync());
     const sport =
       typeof data === "object" && data !== null && "sport" in data ? data.sport : null;
-    return canChoose(sport, sports) ? sport : DEFAULT_SPORT;
+    if (canChoose(sport, sports)) {
+      return sport;
+    }
+    if (ROUTES_ONLY && canChoose(sport, ALL_SPORTS) && keepGoneSport(sport)) {
+      // Gone with MuW for routes only: «Run» from now on, in the file too, so
+      // no run to come takes it; what was recorded with it keeps it.
+      saveSport(DEFAULT_SPORT);
+    }
+    return DEFAULT_SPORT;
   } catch {
     return DEFAULT_SPORT;
   }
+}
+
+/** The sport of the menu that records `activity`, offered or not; null when
+ * none does. */
+export function sportOfRun(activity: RunActivity): Sport | null {
+  return ALL_SPORTS.find(({ id }) => runActivityOf(id) === activity)?.id ?? null;
 }
 
 /** Told of each sport saved, while the app is open (TASK-190). */

@@ -119,7 +119,7 @@ export async function ask<T>(
       headers: {
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         ...keyHeaders(key),
-        ...readsHeaders(),
+        ...readsHeaders(path),
         ...(token === undefined ? {} : authHeaders(token)),
       },
       body: body === undefined ? undefined : JSON.stringify(body),

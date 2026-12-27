@@ -44,10 +44,10 @@ struct RoutesView: View {
         }
     }
 
-    /// The sport of a route, when this watch offers it (a newer phone's
-    /// may not be one yet).
+    /// The sport a route is followed with, when this watch offers one (a
+    /// newer phone's may not be one yet): a walk for the route of a hike.
     private func sport(of route: WatchRoute) -> WatchSport? {
-        workouts.sports.first { $0.activity == route.activity }
+        workouts.sports.first { $0.takes(route.activity) }
     }
 
     private func start(_ route: WatchRoute) {

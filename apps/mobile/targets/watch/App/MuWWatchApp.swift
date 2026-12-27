@@ -80,7 +80,8 @@ struct SportListView: View {
     var body: some View {
         List {
             Section {
-                ForEach(workouts.sports, id: \.activity) { sport in
+                // The others follow a route sent from the phone.
+                ForEach(workouts.sports.filter(\.free), id: \.activity) { sport in
                     Button {
                         workouts.start(sport)
                     } label: {

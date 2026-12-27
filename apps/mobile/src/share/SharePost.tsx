@@ -599,6 +599,7 @@ function SharePage({ run, onClose, owner, first }: Props) {
     owner === undefined &&
     signedName !== null &&
     !gym &&
+    run.mayPost !== false &&
     (format === "poster" || format === "photo");
   // The photo is shared once it is drawn (TASK-525).
   const busy =
@@ -897,6 +898,7 @@ function SharePage({ run, onClose, owner, first }: Props) {
           imported={run.imported ?? false}
           track={run.track}
           rotationDeg={run.rotationDeg ?? null}
+          drawn={run.drawn}
         />
       )}
     </View>

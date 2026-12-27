@@ -1,6 +1,8 @@
+import { filesText } from "../imports/importFile";
 import type { ImageSourcePropType } from "react-native";
 
 import { t } from "../i18n";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 
 /**
  * The entries of the Feed's «+» (TASK-481, ADR-0390), in the user's order:
@@ -56,6 +58,9 @@ export type AddToFeedEntry = {
   detail: string;
 };
 
+/** The entries of MuW for routes only: those that post a run or a drawing. */
+const ROUTE_ENTRIES: readonly AddToFeedEntryId[] = ["record", "done", "file", "health"];
+
 type Ready = {
   /** The Feed knows how to start a recording (App.tsx gives it). */
   record: boolean;
@@ -70,6 +75,8 @@ type Ready = {
   /** The users' recipes are on (TASK-564, `USER_RECIPES_ON`): false when
    * left out, as in every build until part E. */
   recipe?: boolean;
+  /** MuW for routes only: the tests say it. */
+  routesOnly?: boolean;
 };
 
 /** The entries the sheet lists, in order, with their texts. */
@@ -79,6 +86,7 @@ export function addToFeedEntries({
   health = false,
   sleep = false,
   recipe = false,
+  routesOnly = ROUTES_ONLY,
 }: Ready): AddToFeedEntry[] {
   const all: [boolean, AddToFeedEntry][] = [
     [
@@ -106,7 +114,7 @@ export function addToFeedEntries({
       {
         id: "file",
         title: t("From a file"),
-        detail: t("GPX, TCX, FIT or IGC from Strava, Garmin, Komoot…"),
+        detail: filesText(),
       },
     ],
     [
@@ -158,5 +166,7 @@ export function addToFeedEntries({
       },
     ],
   ];
-  return all.filter(([ready]) => ready).map(([, entry]) => entry);
+  return all
+    .filter(([ready, { id }]) => ready && (!routesOnly || ROUTE_ENTRIES.includes(id)))
+    .map(([, entry]) => entry);
 }

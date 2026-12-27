@@ -34,7 +34,17 @@ data class WatchSport(
     val gps: Boolean,
     /** Offered on the watch. */
     val onWatch: Boolean,
-)
+    /** It may start without a route; false, only along one sent from the
+     * phone (MuW for routes only, TASK-726). Missing in a table of before:
+     * it may. */
+    val free: Boolean = true,
+    /** The other activities whose routes it follows: a walk a hike's (MuW for
+     * routes only, TASK-726). Missing in a table of before: none. */
+    val follows: List<String> = emptyList(),
+) {
+    /** Whether a route made for `activity` is followed with it. */
+    fun takes(activity: String): Boolean = this.activity == activity || activity in follows
+}
 
 /** The sport table of the watch. */
 object WatchSports {
@@ -58,6 +68,8 @@ object WatchSports {
                 guided = row["guided"] as Boolean,
                 gps = row["gps"] as Boolean,
                 onWatch = row["onWatch"] as Boolean,
+                free = row["free"] as? Boolean ?: true,
+                follows = (row["follows"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
             )
         }
     }

@@ -373,14 +373,19 @@ test("«Help» and «Privacy» say «Everyone» is for an activity added from a 
     es: /entrenamiento de gimnasio (?:que escribes|escrito) a mano/,
   };
   for (const [language, content] of CONTENTS) {
-    for (const text of [all(content.help), all(content.privacy)]) {
+    // The guide says what the app does now: no workout by hand in MuW for
+    // routes only (TASK-726). «Privacy» also covers who has a MuW of before.
+    for (const [text, gym] of [
+      [all(content.help), false],
+      [all(content.privacy), true],
+    ] as const) {
       const plus = text
         .split(/(?<=\.)\s/)
         .filter((sentence) => sentence.includes("«+»"));
       expect(plus.length).toBeGreaterThan(0);
       for (const sentence of plus) {
         expect(sentence).toMatch(fromFile[language]);
-        expect(sentence).toMatch(byHand[language]);
+        expect(byHand[language].test(sentence)).toBe(gym);
       }
     }
   }

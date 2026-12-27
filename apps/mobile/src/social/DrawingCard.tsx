@@ -1,3 +1,4 @@
+import { mayBeFollowed } from "../routesOnly/followedAs";
 import {
   type DrawingDetail,
   type DrawingPhoto,
@@ -320,14 +321,16 @@ export function DrawingCard({
         onSuperLiked={() => setSuperLikes((count) => count + 1)}
         beside={<DrawingComments key={superLikes} drawingId={drawing.id} />}
       />
-      {runnable(drawing) && onStart !== undefined && (
-        <>
-          <ExploreStart start={READY} onStart={onStart} />
-          <Text style={styles.message}>
-            {t("This route has no turn directions: follow the line on the map.")}
-          </Text>
-        </>
-      )}
+      {runnable(drawing) &&
+        mayBeFollowed(drawing.activity) &&
+        onStart !== undefined && (
+          <>
+            <ExploreStart start={READY} onStart={onStart} />
+            <Text style={styles.message}>
+              {t("This route has no turn directions: follow the line on the map.")}
+            </Text>
+          </>
+        )}
       {followable(drawing) && (
         <Tap
           style={styles.button}

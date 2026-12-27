@@ -1,5 +1,8 @@
 import type { RunActivity } from "@shaperoute/shared-types";
 
+import { followedWith } from "../routesOnly/followedAs";
+import { KEPT_ACTIVITIES } from "../routesOnly/routePosts";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { SPORT_PROFILES, type SportProfile } from "../sports";
 import {
   countsWaves,
@@ -58,6 +61,13 @@ export interface WatchSport {
   nauticalMiles: boolean;
   /** It counts its waves, from the watch's own GPS (the user's choice 3). */
   waves: boolean;
+  /** False: it starts on the watch only along a route (MuW for routes only,
+   * TASK-726). Written only then: missing, as in a table of before, it may
+   * start without one. */
+  free?: false;
+  /** The other sports whose routes it follows: in MuW for routes only a walk
+   * those of a hike, a ride those of an MTB. Written only where there are. */
+  follows?: readonly RunActivity[];
 }
 
 /** What the registry does not say: the sports done indoors, with no GPS. */
@@ -94,6 +104,11 @@ const NOT_ON_WATCH: ReadonlySet<RunActivity> = new Set<RunActivity>([
 ]);
 
 export function watchSportOf(profile: SportProfile): WatchSport {
+  // MuW for routes only: its four sports, no other.
+  const onWatch =
+    !NOT_ON_WATCH.has(profile.activity) &&
+    (!ROUTES_ONLY || KEPT_ACTIVITIES.includes(profile.activity));
+  const follows = followedWith(profile.activity);
   return {
     activity: profile.activity,
     name: profile.name,
@@ -103,7 +118,7 @@ export function watchSportOf(profile: SportProfile): WatchSport {
     onWater: profile.onWater === true,
     guided: profile.drawKm !== undefined,
     gps: !INDOORS.has(profile.activity),
-    onWatch: !NOT_ON_WATCH.has(profile.activity),
+    onWatch,
     speed: !isWaterSport(profile.activity)
       ? null
       : inKnots(profile.activity)
@@ -111,13 +126,21 @@ export function watchSportOf(profile: SportProfile): WatchSport {
         : "units",
     nauticalMiles: inNauticalMiles(profile.activity),
     waves: countsWaves(profile.activity),
+    ...(onWatch && ROUTES_ONLY && profile.activity !== "running"
+      ? { free: false }
+      : {}),
+    ...(follows.length > 0 ? { follows } : {}),
   };
 }
 
 /** Every sport of the app, in its order; the ones off on the watch too. */
 export const WATCH_SPORTS: readonly WatchSport[] = SPORT_PROFILES.map(watchSportOf);
 
-/** sports.json as the watch reads it. */
+/** sports.json as the watch reads it, and as Prettier writes it: a short list
+ * (`follows`) on one line. */
 export function watchSportsJson(sports: readonly WatchSport[] = WATCH_SPORTS): string {
-  return `${JSON.stringify({ version: WATCH_SPORTS_VERSION, sports }, null, 2)}\n`;
+  const json = JSON.stringify({ version: WATCH_SPORTS_VERSION, sports }, null, 2);
+  return `${json.replace(/\[\s+("[^[\]{}]*")\s+\]/g, (_, items: string) => {
+    return `[${items.split(/,\s+/).join(", ")}]`;
+  })}\n`;
 }

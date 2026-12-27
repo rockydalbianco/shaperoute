@@ -83,6 +83,8 @@ type Props = {
   /** A link can be made now: the activity is under way. While one is on,
    * «Sharing live» shows whatever this says, so it can be stopped. */
   canStart: boolean;
+  /** What is being recorded, over the sport of «Settings» (`RunCard`). */
+  sport?: RunActivity;
   /** A recording with no map; absent, the sport of «Settings», with one. */
   trackless?: Trackless;
   /** For the tests: the fetch and the API key. */
@@ -179,6 +181,7 @@ function recordingOf(trackless?: Trackless): LiveRecording {
 
 export function LiveShareButton({
   canStart,
+  sport: recorded,
   trackless,
   fetchFn,
   apiKey,
@@ -192,7 +195,8 @@ export function LiveShareButton({
   // cannot be until that one ends.
   const of = recordingOf(trackless);
   const status = useLiveShare(of);
-  const sport = runActivityOf(useSport());
+  const settings = runActivityOf(useSport());
+  const sport = recorded ?? settings;
   const activity = trackless?.activity ?? sport;
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);

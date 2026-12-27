@@ -1,5 +1,5 @@
 import type { RunActivity } from "@shaperoute/shared-types";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { distanceCount, EndHero } from "../activities/EndHero";
@@ -39,6 +39,7 @@ import {
 } from "../navigation/runStats";
 import { emptyTrack, type Track } from "../navigation/trackRecorder";
 import type { FreeRunState } from "../navigation/useFreeRun";
+import { goesOnAs } from "../routesOnly/goingOn";
 import { runActivityOf } from "../settings/sport";
 import { useSport } from "../settings/useSport";
 import { postOfTrack } from "../share/postRun";
@@ -167,7 +168,11 @@ export function FreeRunCard({
 }) {
   // With «Paddle» in «Settings» the numbers are a paddler's (TASK-251),
   // with «Bike» speeds, as along a route (TASK-251 C); a run's as before.
-  const sport = runActivityOf(useSport());
+  // A recording of before MuW for routes only, opened again, goes on with the
+  // sport it was made with.
+  const settings = runActivityOf(useSport());
+  const [madeWith] = useState(() => goesOnAs());
+  const sport = madeWith ?? settings;
   // Before the first flight on this phone, the notice (TASK-305 part R2).
   useFlightNotice(isFlight(sport));
   // «Share live at start»: the link at the end of the countdown (part R5b).
@@ -191,6 +196,7 @@ export function FreeRunCard({
       heading={<StartPointer track={running ? track : null} flat />}
       onStop={onStop}
       activity={freeRunActivity(sport)}
+      sport={sport}
     />
   );
   // On the slopes, the resort of the day and its weather over the numbers

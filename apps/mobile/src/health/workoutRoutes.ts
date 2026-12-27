@@ -1,3 +1,5 @@
+import { KEPT_ACTIVITIES } from "../routesOnly/routePosts";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { Platform, TurboModuleRegistry } from "react-native";
 import type { Activity } from "@shaperoute/shared-types";
 
@@ -137,6 +139,17 @@ const SPORTS: Readonly<Record<number, Activity>> = {
 
 export function sportOfWorkout(activityType: number): Activity | null {
   return SPORTS[activityType] ?? null;
+}
+
+/** Whether a workout of another app is offered: any, or in MuW for routes
+ * only a walk, a run, a ride or a paddle, told as such by Apple Health. */
+export function isOffered(
+  workout: { readonly sport: Activity | null },
+  routesOnly: boolean = ROUTES_ONLY,
+): boolean {
+  return (
+    !routesOnly || (workout.sport !== null && KEPT_ACTIVITIES.includes(workout.sport))
+  );
 }
 
 /** What MuW wrote itself, from the phone or the watch. */

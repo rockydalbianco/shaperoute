@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -30,6 +31,7 @@ import {
   importedTrack,
   type ImportOutcome,
   type ImportProblem,
+  filesText,
   importProblemText,
 } from "./importFile";
 import {
@@ -45,6 +47,13 @@ const DRAWING = 160;
 
 /** No line: no picture of the map is asked for. */
 const NO_LINE: ImportedRun["line"] = [];
+
+/** Whether «Everyone» is proposed for what was imported from the Feed: in MuW
+ * for routes only what says it is a run, since a file has no drawing to show
+ * and one without a sport may be anything. */
+function goesInFeed(imported: ImportedRun): boolean {
+  return !ROUTES_ONLY || imported.sport === "running";
+}
 
 type Stage =
   | { kind: "closed" }
@@ -225,7 +234,7 @@ export function AddPastActivity({
           // From the Feed's «+», «Everyone» (TASK-476, the user's choice).
           imported={{
             sport: imported.sport,
-            visibility: opened ? "everyone" : undefined,
+            visibility: opened && goesInFeed(imported) ? "everyone" : undefined,
           }}
           onSave={() => {
             const kept = recordImported(imported);
@@ -279,16 +288,14 @@ export function AddPastActivity({
                 <Text style={styles.choiceTitle}>
                   {reading ? t("Loading…") : t("From a file")}
                 </Text>
-                <Text style={styles.choiceDetail}>
-                  {t("GPX, TCX, FIT or IGC from Strava, Garmin, Komoot…")}
-                </Text>
+                <Text style={styles.choiceDetail}>{filesText()}</Text>
               </Tap>
               <Text style={styles.help}>
                 {t(
                   "Export the activity as a file from the other app or its website, save it in Files, then pick it here.",
                 )}
               </Text>
-              {SEVERAL_FLIGHTS_ON && (
+              {SEVERAL_FLIGHTS_ON && !ROUTES_ONLY && (
                 <Tap
                   style={[styles.choice, reading && styles.dim]}
                   onPress={() => setStage({ kind: "flights" })}
@@ -320,7 +327,7 @@ export function AddPastActivity({
               </Text>
             </Tap>
           )}
-          {!fileAtOnce && (
+          {!fileAtOnce && !ROUTES_ONLY && (
             <Tap
               style={[styles.choice, reading && styles.dim]}
               onPress={() => setStage({ kind: "photos" })}

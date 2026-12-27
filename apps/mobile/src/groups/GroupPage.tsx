@@ -606,7 +606,7 @@ export function GroupPage({ groupId, shapeId, onBack, fetchFn, apiKey }: Props) 
             {member && (
               <Section title={t("Recent activity")}>
                 {inside === null && <ActivityIndicator color={color.textMuted} />}
-                {inside?.posts?.length === 0 && (
+                {inside?.posts?.length === 0 && inside.morePosts !== true && (
                   <Text style={styles.empty}>
                     {t("No activity in the last 14 days.")}
                   </Text>

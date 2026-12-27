@@ -5,8 +5,9 @@ import type {
   DrawingSort,
 } from "@shaperoute/shared-types";
 
+import { readOn } from "../routesOnly/routePosts";
 import { type AccountOutcome, ask } from "./accounts";
-import { isFeedPage } from "./feed";
+import { isFeedPage, pageOf, withPosts } from "./feed";
 
 /**
  * The search of the drawings (TASK-344, ADR-0297): GET /search/drawings of
@@ -68,17 +69,23 @@ export function searchDrawingsPath(query: DrawingQuery): string {
 
 /** GET /search/drawings: a page; an older API has no search and says 404
  * `http_error`. */
-export function searchDrawings(
+export async function searchDrawings(
   baseUrl: string,
   token: string,
   query: DrawingQuery,
   options: Options = {},
 ): Promise<AccountOutcome<DrawingSearchPage>> {
-  return ask(
-    baseUrl,
-    searchDrawingsPath(query),
-    { method: "GET", token },
-    isFeedPage,
-    options,
+  return readOn(
+    (cursor) =>
+      ask(
+        baseUrl,
+        searchDrawingsPath({ ...query, cursor }),
+        { method: "GET", token },
+        isFeedPage,
+        options,
+      ),
+    query.cursor ?? null,
+    pageOf,
+    withPosts,
   );
 }

@@ -1,4 +1,5 @@
 import {
+  ACTIVITIES,
   INDOOR_COURT_READ,
   PHOTOS_SOURCE,
   PLANS_READ,
@@ -17,6 +18,7 @@ import { GOLF_ON } from "../golf/golfOn";
 import { sleepPostsOn } from "../health/sleepModules";
 import { COURT_MATCHES_ON } from "../match/courtOn";
 import { USER_RECIPES_ON } from "../nutrition/userRecipes/userRecipesOn";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 
 /**
  * What this app can show, said to the API in every request of an account
@@ -128,9 +130,53 @@ export function says(
   ];
 }
 
-/** The header, for `ask` (accounts.ts). */
-export function readsHeaders(): Record<string, string> {
+/**
+ * What MuW for routes only reads (`ROUTES_ONLY`): the activities a route is
+ * drawn for, and a run without a track (indoors). Not the other sports, nor
+ * a swim in a pool, photos, plans, routines, recipes: the API leaves them
+ * out of the Feed, the profiles, the search and the bell. They stay there,
+ * for the apps that read them.
+ */
+export const ROUTE_READS: readonly string[] = [
+  ...ACTIVITIES.filter((activity) => !OLD_APP_ACTIVITIES.includes(activity)),
+  TRACKLESS,
+];
+
+/**
+ * What is asked whole in MuW for routes only too, whatever its sport: one's
+ * own activities, their calendar and which of them are published, so nobody
+ * takes a public one for private; and one post or one group outing opened by
+ * itself, from a push, a link or the bell, so it can be read, answered,
+ * made private or cancelled. Only the lists leave the other sports out, and
+ * a chat shows whole the posts somebody chose to send in it.
+ */
+const WHOLE = [
+  /^\/me\/activit/,
+  /^\/me\/drawings/,
+  /^\/drawings\/[^/?]/,
+  /^\/group-runs\/[^/?]/,
+  // The outings of a group and of a profile: the coming ones of another sport
+  // one goes to are kept (`shownOutings`), so they can be called off.
+  /^\/groups\/[^/?]+\/outings(\?|$)/,
+  /^\/users\/[^/?]+\/group-runs(\?|$)/,
+];
+
+function isWhole(path: string): boolean {
+  return WHOLE.some((one) => one.test(path));
+}
+
+/** The header of everything the app can show, for `otherPosts` (drawings.ts). */
+export function readsEverything(): Record<string, string> {
   return { [READS_HEADER]: [...reads(), ...says()].join(",") };
+}
+
+/** The header, for `ask` (accounts.ts), for a request to `path`. */
+export function readsHeaders(
+  path = "",
+  routesOnly: boolean = ROUTES_ONLY,
+): Record<string, string> {
+  const read = routesOnly && !isWhole(path) ? ROUTE_READS : reads();
+  return { [READS_HEADER]: [...read, ...says()].join(",") };
 }
 
 /**

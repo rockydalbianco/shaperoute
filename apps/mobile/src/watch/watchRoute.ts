@@ -1,3 +1,4 @@
+import { followedAs } from "../routesOnly/followedAs";
 import type { Activity, Direction, LatLon, Walk } from "@shaperoute/shared-types";
 
 import { favoriteTitle, type Keepable } from "../favorites/favoriteRoute";
@@ -80,7 +81,13 @@ export type RouteToSend = {
 /** The route as the watch follows it; null when it cannot be followed
  * there: fewer than two points, or more than MAX_WATCH_POINTS. */
 export function watchRouteOf(route: RouteToSend): WatchRoute | null {
-  const { points, activity } = route;
+  const { points } = route;
+  // Drawn for a sport gone, it goes as what it is followed with; one this
+  // app does not follow does not go.
+  const activity = followedAs(route.activity);
+  if (activity === null || activity === undefined) {
+    return null;
+  }
   if (points.length < 2 || points.length > MAX_WATCH_POINTS) {
     return null;
   }

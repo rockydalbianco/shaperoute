@@ -1,3 +1,5 @@
+import { OtherPosts } from "../routesOnly/OtherPosts";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { memo, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -162,6 +164,7 @@ export function ActivitiesList() {
           testID="activities-empty"
         />
       )}
+      {ROUTES_ONLY && <OtherPosts />}
     </View>
   );
 }

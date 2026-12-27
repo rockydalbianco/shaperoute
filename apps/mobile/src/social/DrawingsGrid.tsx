@@ -185,7 +185,9 @@ export function DrawingsGrid({ publicId, own, titled = true }: Props) {
             <Text style={styles.buttonText}>{t("Try again")}</Text>
           </Pressable>
         </>
-      ) : shown.kind === "ready" && shown.drawings.length === 0 ? (
+      ) : shown.kind === "ready" &&
+        shown.drawings.length === 0 &&
+        shown.next === null ? (
         <Text style={styles.message}>
           {t(
             own

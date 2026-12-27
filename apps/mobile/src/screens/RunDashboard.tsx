@@ -1,4 +1,4 @@
-import type { Activity } from "@shaperoute/shared-types";
+import type { Activity, RunActivity } from "@shaperoute/shared-types";
 import { type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import {
   Animated,
@@ -56,7 +56,7 @@ import { RunTileEditor } from "../runTiles/RunTileEditor";
 import { RunTiles } from "../runTiles/RunTiles";
 import { TileGuide } from "../runTiles/TileGuide";
 import { useTileLayout } from "../runTiles/tileStore";
-import { runActivityOf, type Sport } from "../settings/sport";
+import { runActivityOf, type Sport, sportOfRun } from "../settings/sport";
 import { usePlanToGo } from "../gym/planToGo";
 import { useSport } from "../settings/useSport";
 import { metresPer } from "../units/format";
@@ -128,6 +128,10 @@ type Props = {
   onStop: () => void;
   /** The route's: on a bike the numbers are speeds (TASK-216). */
   activity?: Activity;
+  /** What is really being recorded, for the watch, the live, the calories
+   * and the tiles: a paddle along a friend's drawing is one whatever
+   * «Settings» has. Absent, the sport of «Settings». */
+  sport?: RunActivity;
   /** For the tests: the fetch and the key the game's line asks with. */
   fetchFn?: typeof fetch;
   apiKey?: string | null;
@@ -141,13 +145,16 @@ export function RunCard({
   heading,
   onStop,
   activity,
+  sport: recorded,
   fetchFn,
   apiKey,
 }: Props) {
-  // The sport «Save» takes, the one of «Settings»: its calories (TASK-424
-  // part C2), and the watch's activity.
-  const chosen = useSport();
-  const sport = runActivityOf(chosen);
+  // The sport «Save» takes, the recording's or the one of «Settings»: its
+  // calories (TASK-424 part C2), and the watch's activity.
+  const settings = useSport();
+  const sport = recorded ?? runActivityOf(settings);
+  const chosen =
+    sport === runActivityOf(settings) ? settings : (sportOfRun(sport) ?? settings);
   // Recorded freely on a day of a plan (TASK-461 B2c): what is left of it,
   // as of a route.
   const climbed = useMemo(() => climbM(track), [track]);
@@ -176,7 +183,12 @@ export function RunCard({
   const cheers = useCheersDuring(live && !arrived, { fetchFn, key: apiKey });
   const share = (
     <>
-      <LiveShareButton canStart={live && !arrived} fetchFn={fetchFn} apiKey={apiKey} />
+      <LiveShareButton
+        canStart={live && !arrived}
+        sport={sport}
+        fetchFn={fetchFn}
+        apiKey={apiKey}
+      />
       <CheersLine cheers={cheers} />
     </>
   );

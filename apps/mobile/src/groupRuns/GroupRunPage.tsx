@@ -1,3 +1,4 @@
+import { mayBeFollowed } from "../routesOnly/followedAs";
 import type {
   GroupOutingDetail,
   GroupRunSeries,
@@ -45,7 +46,7 @@ import { cancelGroupRun, fetchGroupRun, setGoing, withoutRoute } from "./groupRu
 import { fetchGroupRunSeries, repeatLine, stopGroupRunSeries } from "./groupSeries";
 import { GROUP_SERIES_ON } from "./groupSeriesOn";
 import { askStopRepeating, askWhichDates } from "./RepeatChoice";
-import { askRecord } from "./recordDoor";
+import { askRecord, sportOfActivity } from "./recordDoor";
 import { RidesSection } from "./rides/RidesSection";
 import { OutingWeather } from "./weather/OutingWeather";
 
@@ -435,16 +436,23 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
             )}
             {open(run) && (
               <View style={styles.buttons}>
-                <Tap
-                  style={[styles.button, styles.primary]}
-                  onPress={() => start(run)}
-                  accessibilityRole="button"
-                  testID="group-run-start"
-                >
-                  <Text style={[styles.buttonText, styles.primaryText]}>
-                    {t("Start")}
-                  </Text>
-                </Tap>
+                {/* An outing without a route of a sport this app does not record
+                    has no «Start», nor a route it does not follow: «Not going» and
+                    «Cancel» stay. */}
+                {(withoutRoute(run)
+                  ? sportOfActivity(run.activity) !== null
+                  : mayBeFollowed(run.activity)) && (
+                  <Tap
+                    style={[styles.button, styles.primary]}
+                    onPress={() => start(run)}
+                    accessibilityRole="button"
+                    testID="group-run-start"
+                  >
+                    <Text style={[styles.buttonText, styles.primaryText]}>
+                      {t("Start")}
+                    </Text>
+                  </Tap>
+                )}
                 {!mine &&
                   (run.i_am_going ? (
                     <Tap

@@ -7,7 +7,7 @@ import { Platform } from "react-native";
 import { isFlight } from "../air/flight";
 import { seaLevelAltitudeM } from "../air/geoid";
 import { playsOnItsScreen } from "../match/play/playSports";
-import { loadSport, runActivityOf } from "../settings/sport";
+import { freeSportNow } from "../routesOnly/goingOn";
 import { appUnits } from "../units/units";
 import { endRunAudio, startRunAudio } from "../voice/runAudio";
 import { loadVoices, speaking } from "../voice/voiceChoice";
@@ -73,8 +73,10 @@ export function useFreeRun(active: boolean): FreeRunState {
         // A free run stopped lately goes on with its track (trackStore).
         // On the water the pace is a paddler's (TASK-251), on a bike the
         // numbers are speeds (TASK-251 C): the sport is the one «Settings»
-        // has when the outing starts, kept in the run's file.
-        const activity = freeRunActivity(runActivityOf(loadSport()));
+        // has when the outing starts, kept in the run's file; one that goes
+        // on from before MuW for routes only keeps its own.
+        const sport = freeSportNow();
+        const activity = freeRunActivity(sport);
         const recorder = startRun(FREE_ROUTE, Date.now(), undefined, [], activity);
         stopRecording = recorder.stop;
         // A run that goes on does not say again the kilometres it has said;
@@ -87,11 +89,11 @@ export function useFreeRun(active: boolean): FreeRunState {
         const swim = isSwim(activity);
         // A match on its own screen says nothing either, and does not pause
         // by itself (TASK-552 part N).
-        const match = playsOnItsScreen(runActivityOf(loadSport()));
+        const match = playsOnItsScreen(sport);
         const silent = swim || match;
         // In the air no auto-pause unless the pilot wants it (TASK-305), and
         // the altitude above the sea on Android too (TASK-479 E2b).
-        const air = isFlight(runActivityOf(loadSport()));
+        const air = isFlight(sport);
         const session = controlRun(recorder, {
           // «Pause» and «Resume» change the track between two fixes.
           onChange: () => {

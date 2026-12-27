@@ -6262,4 +6262,24 @@ export const FR: Table = {
   "{a} and {b} swapped": "{a} et {b} échangés",
   "{a} on, {b} off": "{a} entre, {b} sort",
   // end of TASK-579 A1
+  // src/routesOnly (TASK-726)
+  "The Feed shows runs and drawings only. Other activities stay in My activities.":
+    "Le Feed ne montre que les courses et les dessins. Les autres activités restent dans Mes activités.",
+  "This file is not GPX, TCX or FIT.":
+    "Ce fichier n'est pas au format GPX, TCX ou FIT.",
+  "GPX, TCX or FIT from Strava, Garmin, Komoot…":
+    "GPX, TCX ou FIT de Strava, Garmin, Komoot…",
+  "Other posts": "Autres publications",
+  "Only the phone that published this post can delete it.":
+    "Seul le téléphone qui a fait cette publication peut la supprimer.",
+  "No walk, run, ride or paddle from other apps in Apple Health.":
+    "Aucune marche, course, sortie à vélo ou en canoë d'autres apps dans Apple Santé.",
+  "MuW can save your activities there and, when you ask it to, read your workouts and heart rate.":
+    "MuW peut y enregistrer tes activités et, quand tu le demandes, lire tes entraînements et ton rythme cardiaque.",
+  "Add your shoes, your bike and everything you use. Each activity you take them on adds to their kilometres and hours.":
+    "Ajoute tes chaussures, ton vélo et tout ce que tu utilises. Chaque activité où tu les emportes s'ajoute à leurs kilomètres et à leurs heures.",
+  "Draw a heart or a word as a real route near you.":
+    "Dessine un cœur ou un mot en vrai parcours.",
+  "Posts the Feed no longer shows here. People with an older MuW can still see them: open one to delete it or make it private.":
+    "Publications que le Feed ne montre plus ici. Ceux qui ont une ancienne version de MuW les voient encore : ouvres-en une pour la supprimer ou la rendre privée.",
 };

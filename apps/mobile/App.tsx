@@ -223,11 +223,18 @@ import { useMoveShape } from "./src/paddle/useMoveShape";
 import {
   activityOf,
   loadSport,
+  mayGoWithoutRoute,
+  recordedAs,
+  runActivityOf,
   saveSport,
   type Sport,
   withoutRouteLabel,
 } from "./src/settings/sport";
 import { withoutRouteIcon } from "./src/screens/RunNoRouteButton";
+import { followedAs } from "./src/routesOnly/followedAs";
+import { freeSportNow, routeEndsAs } from "./src/routesOnly/goingOn";
+import { ROUTES_ONLY } from "./src/routesOnly/routesOnly";
+import { RoutesOnlyLayer } from "./src/routesOnly/RoutesOnlyLayer";
 import { SportButton } from "./src/settings/SportButton";
 import { useSport } from "./src/settings/useSport";
 import { MessagesButton } from "./src/skimode/MessagesButton";
@@ -367,6 +374,10 @@ type Finished = {
   sport?: RunActivity;
   /** That workout saved or discarded: it waits no more (TASK-702). */
   letGo?: () => void;
+  /** A recording of before MuW for routes only, made with a sport it offers
+   * no more: it ends as that sport (`recordedAs`); there, else what the route
+   * was followed with. */
+  madeWith?: RunActivity;
   /** The sport of «Settings» when it ended (TASK-700): it comes back when
    * «Record» shows this end again, so its card, «Keep running» and «Save»
    * are of the sport it was recorded with. */
@@ -428,6 +439,7 @@ function finishedRun(run: ScorableRun, resumable: boolean): Finished {
     run,
     line: run.track.fixes.map((fix) => fix.point),
     resumable,
+    madeWith: routeEndsAs(run),
     stoppedWith: loadSport(),
   };
 }
@@ -455,6 +467,8 @@ type FreeFinished = {
   sport?: RunActivity;
   /** As for `Finished` (TASK-702). */
   letGo?: () => void;
+  /** As for `Finished`: a sport gone. */
+  madeWith?: RunActivity;
   /** The sport of «Settings» when it ended, as for `Finished` (TASK-700). */
   stoppedWith?: Sport;
 };
@@ -469,6 +483,7 @@ function freeFinishedRun(run: FreeRun, resumable: boolean): FreeFinished {
     resumable,
     lifts,
     liftLabels: lifts === null ? [] : skiDayLabels(line, snowParts(run.track)),
+    madeWith: recordedAs(run),
     stoppedWith: loadSport(),
   };
 }
@@ -1334,7 +1349,14 @@ function MuW() {
     // A match with no line from the GPS goes to its end indoors (TASK-700),
     // never lost in silence. With one indoors there already, nothing moves
     // and the recording goes on: that one is over the app, to finish first.
-    const stop = stopFreeRun(endFreeRun, clearRun);
+    const stop = stopFreeRun(
+      endFreeRun,
+      clearRun,
+      Date.now(),
+      undefined,
+      // A match of before MuW for routes only closes as its own.
+      freeSportNow(),
+    );
     if (stop.kind === "stay") {
       return;
     }
@@ -1419,7 +1441,8 @@ function MuW() {
         ? recordRun(end.route.run, drawnBy(end.route.run.route))
         : end.free !== null && recordRun(end.free.run, null);
     if (kept) {
-      if (end.free !== null && sport === "ski") {
+      const skied = (end.free?.madeWith ?? runActivityOf(sport)) === "skiing";
+      if (end.free !== null && skied) {
         queueSkiDay(end.free.run);
       }
       onDiscardRun();
@@ -1533,6 +1556,12 @@ function MuW() {
     // On the water and on the snow, no directions: the shape is placed
     // freely (TASK-413 B: isPlacedFree).
     const notice = noticeOf(activity);
+    // A route of a sport gone, with one of the four; where it was drawn on
+    // the snow it still has no directions, and its notice.
+    const as = followedAs(activity);
+    if (as === null) {
+      return;
+    }
     if (isPlacedFree(activity) && notice !== null) {
       notice.ask(() => {
         startDirections.reset();
@@ -1540,7 +1569,7 @@ function MuW() {
           points: route.points,
           directions: NO_DIRECTIONS,
           similarity: route.similarity,
-          activity,
+          activity: as,
           ...turn,
           // A shape in pieces: the pen up between them (TASK-226).
           ...(route.walks !== undefined && route.walks.length > 0
@@ -1562,7 +1591,7 @@ function MuW() {
         ...(route.on_foot !== undefined && route.on_foot.length > 0
           ? { on_foot: route.on_foot }
           : {}),
-        ...(activity !== undefined ? { activity } : {}),
+        ...(as !== undefined ? { activity: as } : {}),
         ...turn,
       });
       setScreen("navigate");
@@ -1579,6 +1608,10 @@ function MuW() {
       return;
     }
     const route = followedOf(drawing);
+    const as = followedAs(route.activity);
+    if (as === null) {
+      return;
+    }
     // The page under the drawing («Feed», a profile's), or the map it was
     // opened over from «Profile».
     const page = screenNow;
@@ -1586,6 +1619,7 @@ function MuW() {
       startDirections.reset();
       setExploreRun({
         ...route,
+        ...(as !== undefined ? { activity: as } : {}),
         directions: NO_DIRECTIONS,
         drawing: { drawn: drawnOf(drawing), page },
       });
@@ -1818,7 +1852,8 @@ function MuW() {
   // profile open it. Only with an account and while a page is on screen:
   // until then the request waits in its door, never over a run. The window
   // is the request itself: closed, it is no longer wanted.
-  const nutritionAsked = useAskedNutrition() !== null && signedIn && onPage;
+  const nutritionAsked =
+    useAskedNutrition() !== null && signedIn && onPage && !ROUTES_ONLY;
   const foodTab = pages.includes("trainingFood");
   const nutritionWindow = nutritionAsked && !foodTab;
   useEffect(() => {
@@ -1938,7 +1973,7 @@ function MuW() {
           ) : finishing ? (
             <FinishBanner />
           ) : freeFinishing ? (
-            <FreeFinishBanner sport={freeFinished.sport} />
+            <FreeFinishBanner sport={freeFinished.sport ?? freeFinished.madeWith} />
           ) : running ? (
             <LiveFreeRunBanner />
           ) : navigating ? (
@@ -2114,7 +2149,7 @@ function MuW() {
           <FreeFinishCard
             key={`card-${freeFinished.key}`}
             run={freeFinished.run}
-            sport={freeFinished.sport}
+            sport={freeFinished.sport ?? freeFinished.madeWith}
             onResume={
               freeFinished.resumable
                 ? () => {
@@ -2318,7 +2353,7 @@ function MuW() {
             onSave={onSaveRun}
             onDiscard={onDiscardRun}
             saveRef={endSave}
-            sport={endedHere?.sport}
+            sport={endedHere?.sport ?? endedHere?.madeWith}
             watchRun={endedHere?.sport !== undefined ? endedHere.run : undefined}
           />
         )}
@@ -2328,12 +2363,17 @@ function MuW() {
       </MapScreen>
       {/* The morning routine, from its notification, over any page (TASK-466
           part D): never over a run. */}
-      <MorningStretchLayer
-        blocked={stretching || screen === "run" || screen === "navigate"}
-      />
+      {ROUTES_ONLY ? (
+        // MuW for routes only: no notification of what it offers no more.
+        <RoutesOnlyLayer />
+      ) : (
+        <MorningStretchLayer
+          blocked={stretching || screen === "run" || screen === "navigate"}
+        />
+      )}
       {/* The morning notification of «Ready today?» kept as its setting
           says (TASK-603 part B3); shows nothing. */}
-      <MorningReadyLayer />
+      {!ROUTES_ONLY && <MorningReadyLayer />}
       {/* Over the map, opposite the way back: keep the route shown. */}
       <FavoriteHeart route={onMap} />
       {page !== -1 && (
@@ -2393,12 +2433,16 @@ function MuW() {
                         }}
                         // «Record now» of the «+» (TASK-481): as «Draw»'s
                         // start without a route, for the chosen sport.
-                        onRecord={() => {
-                          if (sport === "gym") startGymWorkout();
-                          else if (sport === "stretch") startStretchSession();
-                          else if (sport === "snowshoe") recordNew(snowNotice);
-                          else recordNew();
-                        }}
+                        onRecord={
+                          !mayGoWithoutRoute(sport)
+                            ? undefined
+                            : () => {
+                                if (sport === "gym") startGymWorkout();
+                                else if (sport === "stretch") startStretchSession();
+                                else if (sport === "snowshoe") recordNew(snowNotice);
+                                else recordNew();
+                              }
+                        }
                         // «Log in» of the empty «All» (TASK-509).
                         onLogIn={() => showPage("profile")}
                       />

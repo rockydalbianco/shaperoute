@@ -13,6 +13,7 @@ import {
   buildMapPage,
   CANVAS_ZOOM,
   ERASER_PX,
+  FIGURE_FLIGHT_MS,
   FIGURE_PADDING_PX,
   HOLD_MS,
 } from "../map/mapPage";
@@ -218,6 +219,8 @@ function runPage() {
     /** Fingers lifted; those given stay on the map. */
     up: (...left: number[]) => fire("touchend", at(...left)),
     stopped: () => (mapEvents.get("moveend") ?? []).forEach((then) => then()),
+    /** The card under the map grew or shrank, and the map with it. */
+    resized: () => (mapEvents.get("resize") ?? []).forEach((then) => then()),
   };
 }
 
@@ -418,7 +421,12 @@ test("framed as the screen opens: on the figure, or on the town around the start
   const page = runPage();
   page.send(canvas("move", true, true));
   expect(page.framed).toHaveLength(1);
-  expect(page.framed[0].options).toEqual({ padding: FIGURE_PADDING_PX, bearing: 0 });
+  // A drawing far away is not eight seconds of flight (TASK-726).
+  expect(page.framed[0].options).toEqual({
+    padding: FIGURE_PADDING_PX,
+    bearing: 0,
+    maxDuration: FIGURE_FLIGHT_MS,
+  });
   page.send(canvas("move", true, false));
   expect(page.framed).toHaveLength(1);
 
@@ -430,6 +438,40 @@ test("framed as the screen opens: on the figure, or on the town around the start
   // Once still, the app is told where the map is.
   empty.stopped();
   expect(only(empty.told(), "centre")).toEqual([{ type: "centre", lngLat: [11, 46] }]);
+});
+
+test("the card that comes under the canvas leaves the figure whole in view (TASK-726)", () => {
+  const page = runPage();
+  page.send(canvas("draw", true, true));
+  page.resized();
+  expect(page.framed).toHaveLength(2);
+  expect(page.framed[1].options).toEqual({
+    padding: FIGURE_PADDING_PX,
+    bearing: 0,
+    animate: false,
+  });
+  expect(page.framed[1].bounds).toEqual(page.framed[0].bounds);
+  // Touched since, the map stays where the fingers left it.
+  page.down(100, 100);
+  page.to(120, 120);
+  page.up();
+  page.resized();
+  expect(page.framed).toHaveLength(2);
+});
+
+test("a canvas never framed, or left, is not framed as the map changes size", () => {
+  const page = runPage();
+  page.send(canvas("draw", true, false));
+  page.resized();
+  expect(page.framed).toHaveLength(0);
+  page.send(canvas("draw", true, true));
+  page.send(clearCanvas());
+  page.resized();
+  expect(page.framed).toHaveLength(1);
+  // The next one opens where the map is.
+  page.send(canvas("draw", true, false));
+  page.resized();
+  expect(page.framed).toHaveLength(1);
 });
 
 test("a finger on the map stops it easing, so a line is drawn where the finger is", () => {

@@ -187,6 +187,11 @@ export const INK_STEP_PX = 3;
 export const GRAB_PX = 24;
 export const FIGURE_PADDING_PX = 60;
 
+/** The longest flight of the map to a figure being edited, in milliseconds.
+ * A drawing in another country takes eight seconds, with the figure a dot
+ * until the end: past this the map goes there at once. */
+export const FIGURE_FLIGHT_MS = 2000;
+
 /**
  * The tools of TASK-331 part B: how far around a finger the eraser rubs a
  * line out, how near a finger takes a point or a line (closing a straight
@@ -548,6 +553,8 @@ ${MAPLIBRE_SCRIPT_SLOT}
     var drawn = 0;
     var framed = null;
     var inFrame = false;
+    // The canvas is framed on its figure, and no finger has moved it since.
+    var canvasInFrame = false;
     var following = false;
     // Where the runner was last told, and how far under the middle.
     var followedAt = null;
@@ -1497,7 +1504,11 @@ ${MAPLIBRE_SCRIPT_SLOT}
     // again, at once; moved by the user, it stays where it was left.
     map.on("resize", function () {
       keepInSight();
-      if (framed && inFrame && !following) {
+      // The canvas opened from another page: its card comes, and the map
+      // shrinks, while it is still moving to the figure.
+      if (canvas && canvasInFrame && canvas.lines.length > 0) {
+        frameCanvas(true);
+      } else if (framed && inFrame && !following) {
         map.fitBounds(framed, {
           padding: framePadding(),
           bearing: wanted,
@@ -2610,6 +2621,7 @@ ${MAPLIBRE_SCRIPT_SLOT}
         if (!canvas) {
           return;
         }
+        canvasInFrame = false;
         // Another finger ends what one was doing.
         endGesture(false);
         startGesture(event.touches, event.timeStamp);
@@ -2650,15 +2662,21 @@ ${MAPLIBRE_SCRIPT_SLOT}
     }
     // Framed on the figure, or on the start without one: north up, as the
     // engine keeps a shape upright.
-    function frameCanvas() {
+    function frameCanvas(still) {
       wanted = 0;
+      canvasInFrame = true;
       if (canvas.lines.length > 0) {
         var first = canvas.lines[0][0];
         var bounds = new maplibregl.LngLatBounds(first, first);
         eachPoint(canvas.lines, function (p) {
           bounds.extend(p);
         });
-        map.fitBounds(bounds, { padding: ${FIGURE_PADDING_PX}, bearing: 0 });
+        map.fitBounds(
+          bounds,
+          still
+            ? { padding: ${FIGURE_PADDING_PX}, bearing: 0, animate: false }
+            : { padding: ${FIGURE_PADDING_PX}, bearing: 0, maxDuration: ${FIGURE_FLIGHT_MS} },
+        );
       } else {
         map.easeTo({
           center: marker ? marker.getLngLat() : map.getCenter(),
@@ -2720,6 +2738,7 @@ ${MAPLIBRE_SCRIPT_SLOT}
         return;
       }
       canvas = null;
+      canvasInFrame = false;
       gesture = null;
       ink = [];
       inkLooks("draw");

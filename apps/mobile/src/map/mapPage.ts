@@ -1400,7 +1400,6 @@ ${MAPLIBRE_SCRIPT_SLOT}
         }
         var best = null;
         tops
-          .slice(0, -1)
           .map(room)
           .concat(tops.map(beside))
           .forEach(function (tried) {
@@ -1478,7 +1477,16 @@ ${MAPLIBRE_SCRIPT_SLOT}
         return;
       }
       followedOff = followOffset();
-      map.easeTo({ center: followedAt, offset: [0, followedOff], duration: 0 });
+      // The whole camera of «follow», not the place alone: at the start of a
+      // run the card grows while the map is still zooming in on the runner,
+      // and this takes the place of that move.
+      map.easeTo({
+        center: followedAt,
+        zoom: ${FOLLOW_ZOOM},
+        bearing: wanted,
+        offset: [0, followedOff],
+        duration: 0,
+      });
     }
     function frame() {
       inFrame = true;
@@ -1540,6 +1548,14 @@ ${MAPLIBRE_SCRIPT_SLOT}
       wanted = bearing;
       if (framed && inFrame && !following) {
         frame();
+      } else if (following && followedAt && followedOff) {
+        // Around the runner, who is not in the middle of a low map.
+        map.easeTo({
+          center: followedAt,
+          bearing: wanted,
+          offset: [0, followedOff],
+          duration: 500,
+        });
       } else {
         map.easeTo({ bearing: wanted, duration: 500 });
       }

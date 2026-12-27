@@ -21,16 +21,19 @@ const LIMITS: [number, number] = [1000, 21_000];
 const PX_M = 2;
 
 function setUp(options: Partial<MapCanvasOptions> = {}) {
-  return renderHook(() =>
-    useMapCanvas({
-      apiUrl: "http://api.test",
-      penUp: true,
-      activity: "running",
-      limitsM: LIMITS,
-      distanceM: 5000,
-      start: TRENTO,
-      ...options,
-    }),
+  return renderHook(
+    (later: Partial<MapCanvasOptions>) =>
+      useMapCanvas({
+        apiUrl: "http://api.test",
+        penUp: true,
+        activity: "running",
+        limitsM: LIMITS,
+        distanceM: 5000,
+        start: TRENTO,
+        ...options,
+        ...later,
+      }),
+    { initialProps: {} },
   );
 }
 
@@ -371,6 +374,20 @@ test("«Edit the drawing» in place keeps a track longer than «Draw» offers wi
   });
   expect(result.current.placed?.centre).toEqual(centre);
   expect(result.current.distanceM).toBeCloseTo(3000);
+});
+
+test("an edit that brings another sport is as long as that one allows, not the old one", async () => {
+  // A 10 km run opened with «Paddle» chosen: the limits of the run come with
+  // the next render.
+  const { result, rerender } = await setUp({ limitsM: [1000, 3000] });
+  const { lines, centre, unitM } = trackInPlace(roundLine(1500));
+  await act(async () => {
+    result.current.editInPlace(lines, centre, unitM);
+  });
+  expect(result.current.distanceM).toBeCloseTo(3000);
+  await rerender({ limitsM: [1000, 21_000] });
+  expect(result.current.placed?.unitM).toBeCloseTo(unitM);
+  expect(result.current.distanceM).toBeGreaterThan(8000);
 });
 
 test("lines that make no drawing put nothing in place", async () => {

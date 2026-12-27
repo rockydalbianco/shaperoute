@@ -12,6 +12,7 @@ import { mapCover } from "./mapCover";
 import {
   ATTRIBUTION_PX,
   buildMapPage,
+  FOLLOW_ZOOM,
   FRAME_GAP_PX,
   FRAME_PADDING_PX,
 } from "./mapPage";
@@ -22,11 +23,18 @@ import {
   showGhost,
   showRoute,
   type ToPage,
+  turn,
 } from "./messages";
 
 type Pair = [number, number];
 type Padding = { top: number; bottom: number; left: number; right: number };
-type Ease = { center?: Pair; offset?: [number, number]; duration?: number };
+type Ease = {
+  zoom?: number;
+  bearing?: number;
+  center?: Pair;
+  offset?: [number, number];
+  duration?: number;
+};
 type Fit = {
   points: Pair[];
   padding: number | Padding;
@@ -410,6 +418,14 @@ describe("with a column of buttons on the right", () => {
     expect(low.last().padding).toEqual(room(TOP));
   });
 
+  test("a route twice as wide as high is under it, where it is larger", () => {
+    const page = runPage({ width: 402, height: 520 });
+    page.send(setCover(FOUR));
+    page.send(showRoute(WIDE, null));
+    const { y, height } = FOUR.buttons[1];
+    expect(page.last().padding).toEqual(room(y + height));
+  });
+
   test("no point of a route is under a button, whatever its shape", () => {
     const lines = [SQUARE, WIDE, box(0.004, 0.0083), box(0.02, 0.002)];
     const sizes = [335, 420, 520, 640].map((height) => ({ width: 402, height }));
@@ -454,11 +470,22 @@ describe("the runner followed", () => {
     page.fire("resize");
     // Standing still, no fix comes: moved at once.
     expect(page.eases).toHaveLength(told + 1);
-    const { center, offset } = page.eases[told];
+    const { center, offset, zoom, bearing } = page.eases[told];
     expect(center).toEqual([11.1211, 46.0679]);
+    // The whole camera of the runner: the resize may come while the map is
+    // still zooming in on the start, and takes the place of that move.
+    expect(zoom).toBe(FOLLOW_ZOOM);
+    expect(bearing).toBe(0);
     const y = page.size.height / 2 + (offset?.[1] ?? 0);
     expect(y).toBeGreaterThan(BANNER + 24);
     expect(y).toBeLessThan(page.size.height - ATTRIBUTION_PX - 24);
+    // Turned there, around the runner and not around the middle.
+    page.send(turn(40));
+    expect(page.eases[page.eases.length - 1]).toMatchObject({
+      center: [11.1211, 46.0679],
+      bearing: 40,
+      offset,
+    });
     // The run goes on, the map high again: back in the middle.
     page.size.height = 520;
     page.fire("resize");

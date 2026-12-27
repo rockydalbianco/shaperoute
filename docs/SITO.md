@@ -19,11 +19,13 @@ Dall'alto in basso:
 1. **In cima**, il titolo e il pannello **«Try it»**: si sceglie una forma
    (sei) e una distanza (5, 10, 21 km) e il pannello disegna quel percorso
    a Milano, uno dei percorsi veri del catalogo.
-2. **«How it works»**: si sceglie lo **sport** («Run», «Bike», «Paddle») e
+2. **«How it works»**: si sceglie lo **sport** («Run», «Bike», «Canoe») e
    cambiano i tre fatti (distanze, dove, come guida) e i quattro passi.
+   Sono i soli tre sport del sito (TASK-726, scelta dell'utente del
+   2026-12-27): un test cade se la pagina ne nomina altri.
    Sotto, le quattro pagine dell'app: «Feed», «Draw», «Explore», «Profile».
 3. **«Best drawings»**: dieci disegni, sei corse e quattro uscite in
-   canoa, con un filtro («All», «Run», «Paddle»).
+   canoa, con un filtro («All», «Run», «Canoe»).
 4. **«Get the app»**: «Download the app», in cima e in fondo, porta
    alla pagina di MuW sull'App Store (dal 2026-10-28, TASK-237 F).
 

@@ -47,7 +47,7 @@ const EN: TourTexts = {
     },
     header: {
       title: "Sport and profile",
-      body: "Run, bike or paddle: choose it here. In your profile: your activities, favorites, settings and the guide.",
+      body: "Walk, run, bike or paddle: choose it here. In your profile: your activities, favorites, settings and the guide.",
     },
     explore: {
       title: "Explore",
@@ -91,7 +91,7 @@ const IT: TourTexts = {
     },
     header: {
       title: "Sport e profilo",
-      body: "Corsa, bici o pagaia: lo scegli qui. Nel profilo trovi le tue attività, i preferiti, le impostazioni e la guida.",
+      body: "Camminata, corsa, bici o pagaia: lo scegli qui. Nel profilo trovi le tue attività, i preferiti, le impostazioni e la guida.",
     },
     explore: {
       title: "Esplora",
@@ -135,7 +135,7 @@ const DE: TourTexts = {
     },
     header: {
       title: "Sport und Profil",
-      body: "Laufen, Rad oder Paddeln: Hier wählst du es. In deinem Profil: deine Aktivitäten, Favoriten, Einstellungen und die Anleitung.",
+      body: "Gehen, Laufen, Rad oder Paddeln: Hier wählst du es. In deinem Profil: deine Aktivitäten, Favoriten, Einstellungen und die Anleitung.",
     },
     explore: {
       title: "Entdecken",
@@ -179,7 +179,7 @@ const ES: TourTexts = {
     },
     header: {
       title: "Deporte y perfil",
-      body: "Correr, bici o remo: lo eliges aquí. En tu perfil: tus actividades, favoritos, ajustes y la guía.",
+      body: "Caminar, correr, bici o remo: lo eliges aquí. En tu perfil: tus actividades, favoritos, ajustes y la guía.",
     },
     explore: {
       title: "Explora",
@@ -223,7 +223,7 @@ const FR: TourTexts = {
     },
     header: {
       title: "Sport et profil",
-      body: "Course, vélo ou pagaie : tu le choisis ici. Dans ton profil : tes activités, tes favoris, les réglages et le guide.",
+      body: "Marche, course, vélo ou pagaie : tu le choisis ici. Dans ton profil : tes activités, tes favoris, les réglages et le guide.",
     },
     explore: {
       title: "Explorer",

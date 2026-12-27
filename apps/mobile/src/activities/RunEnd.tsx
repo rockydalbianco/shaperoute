@@ -46,6 +46,7 @@ import {
   seenText,
 } from "../social/PublicParts";
 import { askToPost, takePlannedRun } from "../liveShare/plannedPost";
+import { showsInFeed } from "../routesOnly/routePosts";
 import { loadVisibility, saveVisibility } from "../social/visibilityChoice";
 import { loadSendToStrava, saveSendToStrava } from "../strava/stravaChoice";
 import { StravaRunEnd } from "../strava/StravaRunEnd";
@@ -190,14 +191,24 @@ export function RunEnd({
   // from the Feed's «+» «Everyone» (TASK-476, the user's choice).
   // The activity is the sport chosen in «Settings», or the one the file or
   // the watch says.
-  const [choice, setChoice] = useState<DrawingChoice>(() => ({
-    ...NOT_CHOSEN,
-    activity: imported?.sport ?? cameWith ?? runActivityOf(sport),
-    visibility:
-      imported === undefined
-        ? loadVisibility(owner)
-        : (imported.visibility ?? "only_me"),
-  }));
+  // What MuW for routes only shows in no list starts from «Only me»: nobody
+  // makes public, without knowing, what they then find nowhere here.
+  const [ended] = useState(
+    () => watchRun ?? (imported === undefined ? loadRun() : null),
+  );
+  const drawn = (ended?.route.length ?? 0) > 0;
+  const [choice, setChoice] = useState<DrawingChoice>(() => {
+    const activity = imported?.sport ?? cameWith ?? runActivityOf(sport);
+    return {
+      ...NOT_CHOSEN,
+      activity,
+      visibility: !showsInFeed(activity, drawn)
+        ? "only_me"
+        : imported === undefined
+          ? loadVisibility(owner)
+          : (imported.visibility ?? "only_me"),
+    };
+  });
   // The planned live this recording started (TASK-468 part B2b2, the
   // user's choice 5): «Post it in the Feed?» once; «Post» makes the form
   // the live's (who sees it, its title), and «Save» still decides.
@@ -211,12 +222,14 @@ export function RunEnd({
     askToPost(planned, () => {
       setChoice((was) => ({
         ...was,
-        visibility: planned.audience,
+        visibility: showsInFeed(was.activity, drawn)
+          ? planned.audience
+          : was.visibility,
         title: was.title ?? planned.title,
       }));
       setFormKey((was) => was + 1);
     });
-  }, [planned, signedIn]);
+  }, [drawn, planned, signedIn]);
   // Started from a remembered «Everyone» or «Followers»: the form scrolls, so
   // its words stay over «Save» too, seen before the run goes public.
   const [startedSeen] = useState(() => isSeen(choice.visibility));
@@ -224,9 +237,6 @@ export function RunEnd({
   // The pages of the post, the map among the photos (TASK-348).
   const [items, setItems] = useState<PostItem[]>([{ kind: "drawing" }]);
   // The line a photo can carry: the run just ended, never an imported one.
-  const [ended] = useState(
-    () => watchRun ?? (imported === undefined ? loadRun() : null),
-  );
   const [line] = useState<LatLon[] | null>(
     () => ended?.track.fixes.map((fix) => fix.point) ?? null,
   );
@@ -305,7 +315,13 @@ export function RunEnd({
     const kept = onSave();
     setFailed(!kept);
     if (kept) {
-      if (imported === undefined && owner !== null) {
+      // Not the «Only me» of what no list here shows: it says nothing of the
+      // next run.
+      if (
+        imported === undefined &&
+        owner !== null &&
+        showsInFeed(choice.activity, drawn)
+      ) {
         saveVisibility(owner, choice.visibility);
       }
       if (asking && owner !== null && feel !== null) {
@@ -460,6 +476,7 @@ export function RunEnd({
                 )
               }
               imported={imported !== undefined}
+              drawn={drawn}
               pick={pick}
               fetchFn={fetchFn}
               apiKey={apiKey}

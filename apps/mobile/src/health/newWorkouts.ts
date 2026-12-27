@@ -3,7 +3,7 @@ import { File, Paths } from "expo-file-system";
 import type { RecordedRun } from "../activities/recordedRun";
 import type { Activity as SavedRun } from "../api/activities";
 import { importedTrack } from "../imports/importFile";
-import type { HealthRoutes, RouteWorkout } from "./workoutRoutes";
+import { type HealthRoutes, isOffered, type RouteWorkout } from "./workoutRoutes";
 
 /**
  * «New from your watch» (TASK-598 part B, ADR-0464, the user's choice 2 of
@@ -86,7 +86,10 @@ export function freshWorkouts(
   const after = notNowMs ?? nowMs - FIRST_LOOK_DAYS * DAY_MS;
   return workouts.filter(
     (workout) =>
-      workout.hasRoute && workout.startMs > after && workout.startMs <= nowMs,
+      isOffered(workout) &&
+      workout.hasRoute &&
+      workout.startMs > after &&
+      workout.startMs <= nowMs,
   );
 }
 

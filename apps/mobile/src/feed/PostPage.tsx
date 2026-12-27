@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { useRef, useState } from "react";
 import {
   Modal,
@@ -289,7 +290,7 @@ function Page({ post, onClose, onMap }: Props) {
             <SectionBody section={section} />
           </View>
         ))}
-        <SleepCard drawingId={drawing.id} sleep={drawing.sleep} />
+        {!ROUTES_ONLY && <SleepCard drawingId={drawing.id} sleep={drawing.sleep} />}
       </ScrollView>
       <PostSheet
         post={post}

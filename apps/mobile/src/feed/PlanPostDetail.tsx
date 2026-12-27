@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import type { GymPlanPosted } from "@shaperoute/shared-types";
 import { type ReactNode, useMemo } from "react";
 import {
@@ -53,6 +54,7 @@ export function PlanPostDetail({
   onUse,
   onCopied,
   onClose,
+  onDeleted,
 }: {
   /** What the sheet shows; null: closed. */
   page: "plan" | "copy" | null;
@@ -64,6 +66,8 @@ export function PlanPostDetail({
   /** The guide saved the copy, or was closed without. */
   onCopied: (saved: boolean) => void;
   onClose: () => void;
+  /** One's own post was deleted here, before the page closes. */
+  onDeleted?: () => void;
 }) {
   useOpenOver(page !== null);
   return (
@@ -81,6 +85,7 @@ export function PlanPostDetail({
             drawingId={drawingId}
             onUse={onUse}
             onClose={onClose}
+            onDeleted={onDeleted}
           />
         )}
         {page === "copy" && <PlanCopy plan={plan} onDone={onCopied} />}
@@ -95,12 +100,15 @@ function DetailPage({
   drawingId,
   onUse,
   onClose,
+  onDeleted,
 }: {
   plan: GymPlanPosted;
   mine: boolean;
   drawingId: string;
   onUse?: () => void;
   onClose: () => void;
+  /** One's own post was deleted here, before the page closes. */
+  onDeleted?: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const language = useLanguage();
@@ -124,6 +132,7 @@ function DetailPage({
           style: "destructive",
           onPress: () => {
             outbox.remove(key);
+            onDeleted?.();
             onClose();
           },
         },
@@ -182,6 +191,12 @@ function DetailPage({
             {t("Use this plan")}
           </Text>
         </Pressable>
+      )}
+      {ROUTES_ONLY && mine && key === null && (
+        // Its key is on the phone that posted it, and nowhere else.
+        <Text style={gymStyles.muted} testID="plan-detail-elsewhere">
+          {t("Only the phone that published this post can delete it.")}
+        </Text>
       )}
       {key !== null && (
         <Pressable

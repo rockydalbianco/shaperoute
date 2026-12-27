@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import {
   type AccessibilityActionEvent,
@@ -985,7 +986,9 @@ export function FeedPost({ post, width, onOpen }: Props) {
           {flightNote}
         </Text>
       )}
-      <SleepLine drawingId={post.drawing.id} sleep={post.drawing.sleep} />
+      {!ROUTES_ONLY && (
+        <SleepLine drawingId={post.drawing.id} sleep={post.drawing.sleep} />
+      )}
       {menu !== null && <View style={styles.menu}>{menu}</View>}
       {onOpen !== undefined && (
         <>

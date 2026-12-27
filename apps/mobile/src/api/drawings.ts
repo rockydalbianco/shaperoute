@@ -14,6 +14,7 @@ import type {
 import {
   PHOTOS_SOURCE,
   PLAN_SOURCE,
+  PREVENTION_SOURCE,
   RECIPE_SOURCE,
   ROUTINE_SOURCE,
   RUN_ACTIVITIES,
@@ -481,7 +482,7 @@ function isVisibility(value: unknown): value is Visibility {
 
 /** What a run of this app's may be saved as: a day on the snow too
  * (TASK-375, RUN_ACTIVITIES). */
-function isRunActivity(value: unknown): value is RunActivity {
+export function isRunActivity(value: unknown): value is RunActivity {
   return (
     typeof value === "string" && (RUN_ACTIVITIES as readonly string[]).includes(value)
   );
@@ -530,7 +531,8 @@ function readsActivity(body: Record<string, unknown>): boolean {
       body.source === PLAN_SOURCE ||
       body.source === ROUTINE_SOURCE ||
       body.source === SLEEP_SOURCE ||
-      body.source === RECIPE_SOURCE)
+      body.source === RECIPE_SOURCE ||
+      body.source === PREVENTION_SOURCE)
   ) {
     delete body.activity;
     return true;

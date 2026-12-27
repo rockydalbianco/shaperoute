@@ -142,7 +142,7 @@ describe("the watch's sports", () => {
     expect(offered).toEqual(["running", "cycling", "paddling", "walking"]);
     // Only a run starts without a route.
     expect(
-      WATCH_SPORTS.filter((sport) => sport.onWatch && sport.free).map(
+      WATCH_SPORTS.filter((sport) => sport.onWatch && sport.free !== false).map(
         (s) => s.activity,
       ),
     ).toEqual(["running"]);
@@ -152,8 +152,13 @@ describe("the watch's sports", () => {
     // New keys only, at the end of each sport: the watch's decoder leaves
     // out the ones it does not know (WatchSports.swift).
     expect(WATCH_SPORTS_VERSION).toBe(1);
-    const keys = Object.keys(WATCH_SPORTS[0]);
-    expect(keys.slice(-4)).toEqual(["speed", "nauticalMiles", "waves", "free"]);
+    const keys = (activity: string) =>
+      Object.keys(WATCH_SPORTS.find((sport) => sport.activity === activity) ?? {});
+    expect(keys("running").slice(-3)).toEqual(["speed", "nauticalMiles", "waves"]);
+    // The two of MuW for routes only, written only where they say something.
+    expect(keys("walking").slice(-3)).toEqual(["waves", "free", "follows"]);
+    expect(keys("paddling").slice(-2)).toEqual(["waves", "free"]);
+    expect(keys("yoga").slice(-1)).toEqual(["waves"]);
   });
 
   it("take a sport the table does not name as outdoors, offered when it has routes", () => {

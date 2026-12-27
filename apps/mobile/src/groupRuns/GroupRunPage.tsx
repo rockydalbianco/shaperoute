@@ -1,3 +1,4 @@
+import { mayBeFollowed } from "../routesOnly/followedAs";
 import type {
   GroupOutingDetail,
   GroupRunSeries,
@@ -436,8 +437,11 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
             {open(run) && (
               <View style={styles.buttons}>
                 {/* An outing without a route of a sport this app does not record
-                    has no «Start»: «Not going» and «Cancel» stay. */}
-                {(!withoutRoute(run) || sportOfActivity(run.activity) !== null) && (
+                    has no «Start», nor a route it does not follow: «Not going» and
+                    «Cancel» stay. */}
+                {(withoutRoute(run)
+                  ? sportOfActivity(run.activity) !== null
+                  : mayBeFollowed(run.activity)) && (
                   <Tap
                     style={[styles.button, styles.primary]}
                     onPress={() => start(run)}

@@ -147,13 +147,18 @@ export const ROUTE_READS: readonly string[] = [
  * own activities, their calendar and which of them are published, so nobody
  * takes a public one for private; and one post or one group outing opened by
  * itself, from a push, a link or the bell, so it can be read, answered,
- * made private or cancelled. Only the lists leave the other sports out.
+ * made private or cancelled. Only the lists leave the other sports out, and
+ * a chat shows whole the posts somebody chose to send in it.
  */
 const WHOLE = [
   /^\/me\/activit/,
   /^\/me\/drawings/,
   /^\/drawings\/[^/?]/,
   /^\/group-runs\/[^/?]/,
+  // The outings of a group and of a profile: the coming ones of another sport
+  // one goes to are kept (`shownOutings`), so they can be called off.
+  /^\/groups\/[^/?]+\/outings(\?|$)/,
+  /^\/users\/[^/?]+\/group-runs(\?|$)/,
 ];
 
 function isWhole(path: string): boolean {
@@ -181,6 +186,5 @@ export function readsHeaders(
  * before leaves it out as every value it does not know.
  */
 export function readsHeadersWith(...more: string[]): Record<string, string> {
-  const read = ROUTES_ONLY ? ROUTE_READS : reads();
-  return { [READS_HEADER]: [...read, ...says(), ...more].join(",") };
+  return { [READS_HEADER]: [...reads(), ...says(), ...more].join(",") };
 }

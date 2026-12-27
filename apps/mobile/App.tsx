@@ -231,6 +231,8 @@ import {
   withoutRouteLabel,
 } from "./src/settings/sport";
 import { withoutRouteIcon } from "./src/screens/RunNoRouteButton";
+import { followedAs } from "./src/routesOnly/followedAs";
+import { freeSportNow } from "./src/routesOnly/goingOn";
 import { ROUTES_ONLY } from "./src/routesOnly/routesOnly";
 import { RoutesOnlyLayer } from "./src/routesOnly/RoutesOnlyLayer";
 import { SportButton } from "./src/settings/SportButton";
@@ -373,7 +375,8 @@ type Finished = {
   /** That workout saved or discarded: it waits no more (TASK-702). */
   letGo?: () => void;
   /** A recording of before MuW for routes only, made with a sport it offers
-   * no more: it ends as that sport (`recordedAs`). */
+   * no more: it ends as that sport (`recordedAs`); there, else what the route
+   * was followed with. */
   madeWith?: RunActivity;
   /** The sport of «Settings» when it ended (TASK-700): it comes back when
    * «Record» shows this end again, so its card, «Keep running» and «Save»
@@ -436,7 +439,9 @@ function finishedRun(run: ScorableRun, resumable: boolean): Finished {
     run,
     line: run.track.fixes.map((fix) => fix.point),
     resumable,
-    madeWith: recordedAs(run),
+    // In MuW for routes only the end starts from what the route was followed
+    // with: a ride along a bike's route is no run, whatever «Settings» has.
+    madeWith: recordedAs(run) ?? (ROUTES_ONLY ? run.activity : undefined),
     stoppedWith: loadSport(),
   };
 }
@@ -1346,7 +1351,14 @@ function MuW() {
     // A match with no line from the GPS goes to its end indoors (TASK-700),
     // never lost in silence. With one indoors there already, nothing moves
     // and the recording goes on: that one is over the app, to finish first.
-    const stop = stopFreeRun(endFreeRun, clearRun);
+    const stop = stopFreeRun(
+      endFreeRun,
+      clearRun,
+      Date.now(),
+      undefined,
+      // A match of before MuW for routes only closes as its own.
+      freeSportNow(),
+    );
     if (stop.kind === "stay") {
       return;
     }
@@ -1546,6 +1558,12 @@ function MuW() {
     // On the water and on the snow, no directions: the shape is placed
     // freely (TASK-413 B: isPlacedFree).
     const notice = noticeOf(activity);
+    // A route of a sport gone, with one of the four; where it was drawn on
+    // the snow it still has no directions, and its notice.
+    const as = followedAs(activity);
+    if (as === null) {
+      return;
+    }
     if (isPlacedFree(activity) && notice !== null) {
       notice.ask(() => {
         startDirections.reset();
@@ -1553,7 +1571,7 @@ function MuW() {
           points: route.points,
           directions: NO_DIRECTIONS,
           similarity: route.similarity,
-          activity,
+          activity: as,
           ...turn,
           // A shape in pieces: the pen up between them (TASK-226).
           ...(route.walks !== undefined && route.walks.length > 0
@@ -1575,7 +1593,7 @@ function MuW() {
         ...(route.on_foot !== undefined && route.on_foot.length > 0
           ? { on_foot: route.on_foot }
           : {}),
-        ...(activity !== undefined ? { activity } : {}),
+        ...(as !== undefined ? { activity: as } : {}),
         ...turn,
       });
       setScreen("navigate");
@@ -1592,6 +1610,10 @@ function MuW() {
       return;
     }
     const route = followedOf(drawing);
+    const as = followedAs(route.activity);
+    if (as === null) {
+      return;
+    }
     // The page under the drawing («Feed», a profile's), or the map it was
     // opened over from «Profile».
     const page = screenNow;
@@ -1599,6 +1621,7 @@ function MuW() {
       startDirections.reset();
       setExploreRun({
         ...route,
+        ...(as !== undefined ? { activity: as } : {}),
         directions: NO_DIRECTIONS,
         drawing: { drawn: drawnOf(drawing), page },
       });

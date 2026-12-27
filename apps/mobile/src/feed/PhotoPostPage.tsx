@@ -40,6 +40,8 @@ const SHEET_ROOM = 120;
 type Props = {
   post: ShownPost;
   onClose: () => void;
+  /** One's own post was deleted here, before the page closes. */
+  onDeleted?: () => void;
 };
 
 /**
@@ -50,7 +52,7 @@ type Props = {
  * its description and «Imported»; at the foot `PostSheet`, with the owner's
  * settings (PhotoPostSettings), where it is changed or deleted.
  */
-export function PhotoPostPage({ post, onClose }: Props) {
+export function PhotoPostPage({ post, onClose, onDeleted }: Props) {
   useModalPage();
   const overShown = useOverAppShown();
   return (
@@ -61,14 +63,14 @@ export function PhotoPostPage({ post, onClose }: Props) {
       testID="photo-post-page"
     >
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <Page post={post} onClose={onClose} />
+        <Page post={post} onClose={onClose} onDeleted={onDeleted} />
         <OverAppSlot />
       </SafeAreaProvider>
     </Modal>
   );
 }
 
-function Page({ post, onClose }: Props) {
+function Page({ post, onClose, onDeleted }: Props) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { apiUrl, account } = useFollowsDoor();
@@ -158,7 +160,14 @@ function Page({ post, onClose }: Props) {
         insetBottom={insets.bottom}
         settings={
           mine ? (
-            <PhotoPostSettings post={post} onSaved={setEdit} onDeleted={onClose} />
+            <PhotoPostSettings
+              post={post}
+              onSaved={setEdit}
+              onDeleted={() => {
+                onDeleted?.();
+                onClose();
+              }}
+            />
           ) : undefined
         }
         reactionsHandle={reactions}

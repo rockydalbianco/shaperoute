@@ -674,6 +674,17 @@ function FeedList({
               action={{ label: t("Try again"), onPress: refresh }}
               testID="feed-failed"
             />
+          ) : shown.kind === "ready" && shown.next !== null ? (
+            // Nothing to show so far, but the API has more (MuW for routes
+            // only leaves out what is no run nor drawing).
+            <Tap
+              style={styles.quietButton}
+              onPress={more}
+              accessibilityRole="button"
+              testID="feed-show-more"
+            >
+              <Text style={styles.quietButtonText}>{t("Show more")}</Text>
+            </Tap>
           ) : (
             empty
           )

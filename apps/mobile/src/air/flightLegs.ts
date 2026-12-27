@@ -3,7 +3,7 @@ import type { LatLon } from "@shaperoute/shared-types";
 import type { ActivityDetail } from "../api/activities";
 import { type FlightSplitStats, isFlightSplit } from "../api/runStats";
 import type { FreeRun } from "../navigation/freeRun";
-import { loadSport, runActivityOf, type Sport } from "../settings/sport";
+import { loadSport, recordedAs, runActivityOf, type Sport } from "../settings/sport";
 import { isFlight } from "./flight";
 import { flightParts, flightSplit } from "./flightParts";
 import { phaseMarksOf } from "./phaseMarks";
@@ -22,7 +22,7 @@ export type AirLeg = { from: number; to: number };
  * order; null for any other sport and for a flight with no part on foot:
  * its line is then a flight's, all white, as before. */
 export function airLegsOf(run: FreeRun, sport: Sport = loadSport()): AirLeg[] | null {
-  if (!isFlight(runActivityOf(sport))) {
+  if (!isFlight(recordedAs(run) ?? runActivityOf(sport))) {
     return null;
   }
   const fixes = run.track.fixes;

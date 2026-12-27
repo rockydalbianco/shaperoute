@@ -49,9 +49,10 @@ const DRAWING = 160;
 const NO_LINE: ImportedRun["line"] = [];
 
 /** Whether «Everyone» is proposed for what was imported from the Feed: in MuW
- * for routes only a run, since a file has no drawing to show. */
+ * for routes only what says it is a run, since a file has no drawing to show
+ * and one without a sport may be anything. */
 function goesInFeed(imported: ImportedRun): boolean {
-  return !ROUTES_ONLY || (imported.sport ?? "running") === "running";
+  return !ROUTES_ONLY || imported.sport === "running";
 }
 
 type Stage =
@@ -228,13 +229,6 @@ export function AddPastActivity({
     return (
       <View style={styles.card} testID="imported-form">
         <Text style={styles.when}>{startedLabel(started)}</Text>
-        {ROUTES_ONLY && (
-          <Text style={styles.choiceDetail}>
-            {t(
-              "The Feed shows runs and drawings only. Other activities stay in My activities.",
-            )}
-          </Text>
-        )}
         <ImportedDrawing imported={imported} />
         <RunEnd
           // From the Feed's «+», «Everyone» (TASK-476, the user's choice).

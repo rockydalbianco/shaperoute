@@ -1,3 +1,4 @@
+import { mayBeFollowed } from "../routesOnly/followedAs";
 import type { Direction } from "@shaperoute/shared-types";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -117,7 +118,10 @@ export function SendToWatchButton({
     return null;
   }
   const paired =
-    link !== null && ready && route.request.points.length <= MAX_WATCH_POINTS;
+    link !== null &&
+    ready &&
+    route.request.points.length <= MAX_WATCH_POINTS &&
+    mayBeFollowed(route.request.activity);
   if (!paired && !courseFileOn) {
     return null;
   }

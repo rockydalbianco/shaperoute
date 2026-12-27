@@ -117,7 +117,7 @@ export function GroupActivity({ group, onBack, onOpenPost, fetchFn, apiKey }: Pr
                 {problem}
               </Text>
             )}
-            {listed !== null && listed.posts.length === 0 && (
+            {listed !== null && listed.posts.length === 0 && listed.next === null && (
               <Text style={subStyles.empty}>
                 {t("No activity in the last 14 days.")}
               </Text>

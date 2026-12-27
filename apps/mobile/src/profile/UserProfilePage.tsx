@@ -56,16 +56,19 @@ export function drawingsText(drawings: number): string {
 /**
  * The line under the name: «12 drawings · 3 followers · 5 following». An
  * API older than TASK-211 has no numbers of who follows: the drawings only.
+ * In MuW for routes only not the drawings: the API counts every post, also
+ * the ones this app shows nowhere.
  */
 export function profileDetail(
   profile: Pick<PublicProfile, "drawings" | "followers" | "following">,
+  routesOnly: boolean = ROUTES_ONLY,
 ): string {
   const { followers, following } = profile;
   if (followers === undefined || following === undefined) {
     return drawingsText(profile.drawings);
   }
   return [
-    drawingsText(profile.drawings),
+    ...(routesOnly ? [] : [drawingsText(profile.drawings)]),
     tPlural(followers, "{count} follower", "{count} followers"),
     t("{count} following", { count: following }),
   ].join(" · ");

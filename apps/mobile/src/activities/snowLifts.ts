@@ -1,7 +1,7 @@
 import type { LatLon } from "@shaperoute/shared-types";
 
 import type { FreeRun } from "../navigation/freeRun";
-import { loadSport, runActivityOf, type Sport } from "../settings/sport";
+import { loadSport, recordedAs, runActivityOf, type Sport } from "../settings/sport";
 import { type Leg, snowDay } from "./snowDay";
 
 /**
@@ -16,7 +16,7 @@ export type Lifts = readonly Leg[];
  * any other sport, and for a day without lifts: its line is as a run's.
  * Cross-country skiing has no lifts. */
 export function snowLiftsOf(run: FreeRun, sport: Sport = loadSport()): Lifts | null {
-  if (runActivityOf(sport) !== "skiing") {
+  if ((recordedAs(run) ?? runActivityOf(sport)) !== "skiing") {
     return null;
   }
   const { lifts } = snowDay(run.track);

@@ -23,6 +23,8 @@ import { isPaddle, paddlePaceLabel } from "../navigation/paddle";
 import { climbM } from "../navigation/runMetrics";
 import { isSwim, swimPaceLabel } from "../navigation/swim";
 import { durationMs, type Track } from "../navigation/trackRecorder";
+import { drawsRoute, mayBePosted } from "../routesOnly/routePosts";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { FEET_PER_METRE, paceLabel, runDistanceLabel } from "../units/format";
 import { appUnits, type Units } from "../units/units";
 
@@ -63,6 +65,12 @@ export type PostRun = {
   /** A run from a file of another app (TASK-546): the form of its post,
    * opened from the editor, offers it no monthly challenge. Absent, not. */
   imported?: boolean;
+  /** False: the Feed of MuW for routes only does not show it, so the editor
+   * has no «Post to Feed». Absent, it may be posted. */
+  mayPost?: false;
+  /** False: it followed no route, so as another sport than a run the Feed
+   * of MuW for routes only does not show it (`DrawingForm`). */
+  drawn?: false;
   /** A football or five-a-side match, as its post's card shows it
    * (TASK-552 part G2): the picture is that card alone. Absent, from the
    * Feed it is asked by `drawingId`; else the poster. */
@@ -97,6 +105,10 @@ export function postOfActivity(
     ...turned(activity),
     post: activity.post ?? null,
     ...(isImported(activity) ? { imported: true } : {}),
+    ...(mayBePosted(activity) ? {} : { mayPost: false }),
+    ...(ROUTES_ONLY && !drawsRoute({ ...activity, route_title: activity.title })
+      ? { drawn: false }
+      : {}),
   };
 }
 

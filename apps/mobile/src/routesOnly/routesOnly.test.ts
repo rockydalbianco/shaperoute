@@ -1,8 +1,13 @@
 import { ACTIVITIES } from "@shaperoute/shared-types";
 
-import { ROUTE_READS, readsHeaders, readsHeadersWith } from "../api/reads";
+import outings from "@shaperoute/shared-types/fixtures/group-outings.json";
+
+import { reads, readsHeaders, readsHeadersWith } from "../api/reads";
 import { addToFeedEntries } from "../feed/addToFeedEntries";
+import { shownOutings } from "../groupRuns/groupRunsApi";
 import { sportOfActivity } from "../groupRuns/recordDoor";
+import { isOffered } from "../health/workoutRoutes";
+import { profileDetail } from "../profile/UserProfilePage";
 import {
   activityOffered,
   ALL_SPORTS,
@@ -14,11 +19,13 @@ import {
 import { modeOf } from "../trainingmode/trainingMode";
 import { WATCH_SPORTS } from "../watch/watchSports";
 import {
+  drawsRoute,
   isRoutePost,
   KEPT_ACTIVITIES,
   mayBePosted,
   PAGES_READ_ON,
   readOn,
+  showsInFeed,
   shownPosts,
 } from "./routePosts";
 
@@ -90,7 +97,8 @@ test("the lists of posts ask for the routes' activities and nothing else", () =>
     }
   }
   expect(readsHeadersWith("post")[HEADER].split(",")).toEqual(
-    expect.arrayContaining([...ROUTE_READS, "post"]),
+    // A chat shows the posts somebody chose to send, whatever they are.
+    expect.arrayContaining([...reads(), "post"]),
   );
 });
 
@@ -103,6 +111,9 @@ test("one's own things, and one post or outing opened by itself, are asked whole
     // From a push, a link or the bell.
     "/drawings/3b9d2e10-7c4a-4f8e-a1d6-5e2f9c0b7a44",
     "/group-runs/3b9d2e10-7c4a-4f8e-a1d6-5e2f9c0b7a44",
+    // Where one's own outings of another sport are found and called off.
+    "/groups/3b9d2e10-7c4a-4f8e-a1d6-5e2f9c0b7a44/outings",
+    "/users/3b9d2e10-7c4a-4f8e-a1d6-5e2f9c0b7a44/group-runs?outings=true",
   ]) {
     expect(said(path)).toEqual(
       expect.arrayContaining(["gym", "skiing", "pool", "paragliding"]),
@@ -138,6 +149,56 @@ test("only what the Feed would show is offered for it", () => {
   expect(mayBePosted({ activity: "cycling", ...plain, shape: "heart" })).toBe(true);
   expect(mayBePosted({ activity: "gym", ...plain })).toBe(false);
   expect(mayBePosted({ activity: "gym", ...plain }, false)).toBe(true);
+});
+
+test("what is recorded without a route shows only as a run", () => {
+  expect(showsInFeed("running", false)).toBe(true);
+  for (const activity of ["cycling", "walking", "paddling", "skiing"]) {
+    expect(showsInFeed(activity, false)).toBe(false);
+    expect(showsInFeed(activity, false, false)).toBe(true);
+  }
+  expect(showsInFeed("cycling", true)).toBe(true);
+  expect(showsInFeed("skiing", true)).toBe(false);
+  expect(drawsRoute({ score: 0 })).toBe(true);
+  expect(drawsRoute({ activity: "cycling" })).toBe(false);
+});
+
+test("an outing of another sport is listed only while one goes to it", () => {
+  const one = { ...outings.upcoming[0], i_am_going: false };
+  const list = {
+    upcoming: [
+      { ...one, id: "run", activity: "running" },
+      { ...one, id: "tennis", activity: "tennis" },
+      { ...one, id: "my tennis", activity: "tennis", i_am_going: true },
+    ],
+    past: [
+      { ...one, id: "old run", activity: "running" },
+      { ...one, id: "old tennis", activity: "tennis", i_am_going: true },
+    ],
+  } as unknown as Parameters<typeof shownOutings>[0];
+  const ids = (shown: ReturnType<typeof shownOutings>) => [
+    shown.upcoming.map(({ id }) => id),
+    shown.past.map(({ id }) => id),
+  ];
+  expect(ids(shownOutings(list))).toEqual([["run", "my tennis"], ["old run"]]);
+  expect(ids(shownOutings(list, false))).toEqual([
+    ["run", "tennis", "my tennis"],
+    ["old run", "old tennis"],
+  ]);
+});
+
+test("Apple Health offers the four sports, and nothing it does not name", () => {
+  expect(isOffered({ sport: "walking" })).toBe(true);
+  expect(isOffered({ sport: "hiking" })).toBe(false);
+  // A day of skiing comes without a sport: never as a run.
+  expect(isOffered({ sport: null })).toBe(false);
+  expect(isOffered({ sport: null }, false)).toBe(true);
+});
+
+test("a profile does not count the posts it does not show", () => {
+  const profile = { drawings: 12, followers: 3, following: 5 };
+  expect(profileDetail(profile)).toBe("3 followers · 5 following");
+  expect(profileDetail(profile, false)).toBe("12 drawings · 3 followers · 5 following");
 });
 
 /** A list of `pages`, each with its posts' activities; the asks, in order. */

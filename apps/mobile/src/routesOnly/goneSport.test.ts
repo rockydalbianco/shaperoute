@@ -84,6 +84,31 @@ test("a day of skiing left open by the update ends as a day of skiing", () => {
   expect(recordedAs(begun(-90))).toBe("skiing");
 });
 
+test("the first to ask is the recording: its sport is kept all the same", () => {
+  // At the first opening after the update nothing has read the setting yet.
+  chosen("hike");
+  const route = [
+    [46, 11],
+    [46.1, 11],
+  ];
+  expect(recordedAs({ ...begun(-90), route })).toBe("hiking");
+  expect(loadSport()).toBe("run");
+});
+
+test("a sport chosen after the recording does not become its sport", () => {
+  const route = [
+    [46, 11],
+    [46.1, 11],
+  ];
+  // A track is no workout at the gym; a route is followed by no match.
+  chosen("gym");
+  expect(recordedAs(begun(-90))).toBeUndefined();
+  files.clear();
+  chosen("tennis");
+  expect(recordedAs({ ...begun(-90), route })).toBeUndefined();
+  expect(recordedAs({ ...begun(-90), route: [] })).toBe("tennis");
+});
+
 test("a sport that stays is left as it is, and nothing is kept for it", () => {
   chosen("bike");
   expect(loadSport()).toBe("bike");

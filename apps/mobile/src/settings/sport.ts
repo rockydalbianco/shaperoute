@@ -9,8 +9,9 @@ import { File, Paths } from "expo-file-system";
 
 import { GOLF_ON } from "../golf/golfOn";
 import { t } from "../i18n";
+import { isTrackless } from "../activities/snow";
 import { goneSportOf, keepGoneSport } from "../routesOnly/goneSport";
-import { KEPT_ACTIVITIES } from "../routesOnly/routePosts";
+import { isRouteActivity, KEPT_ACTIVITIES } from "../routesOnly/routePosts";
 import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { profileOf } from "../sports";
 
@@ -376,8 +377,23 @@ export function canChoose(
 export function recordedAs(
   run: Parameters<typeof goneSportOf>[0],
 ): RunActivity | undefined {
-  const gone = ROUTES_ONLY ? goneSportOf(run) : null;
-  return canChoose(gone, ALL_SPORTS) ? runActivityOf(gone) : undefined;
+  if (!ROUTES_ONLY) {
+    return undefined;
+  }
+  // The setting first: at the first opening after the update nothing may have
+  // read it yet, and reading it is what keeps the sport gone.
+  loadSport();
+  const gone = goneSportOf(run);
+  if (!canChoose(gone, ALL_SPORTS)) {
+    return undefined;
+  }
+  const activity = runActivityOf(gone);
+  // A sport chosen after the recording, which cannot have made it: a workout
+  // leaves no track, a match follows no route.
+  const followed = (run?.route?.length ?? 0) > 0;
+  return isTrackless(activity) || (followed && !isRouteActivity(activity))
+    ? undefined
+    : activity;
 }
 
 /**

@@ -6244,6 +6244,14 @@ export const IT: Table = {
   "GPX, TCX or FIT from Strava, Garmin, Komoot…":
     "GPX, TCX o FIT da Strava, Garmin, Komoot…",
   "Other posts": "Altri post",
+  "Only the phone that published this post can delete it.":
+    "Solo il telefono che ha pubblicato questo post può eliminarlo.",
+  "No walk, run, ride or paddle from other apps in Apple Health.":
+    "Nessuna camminata, corsa, uscita in bici o in canoa di altre app in Apple Salute.",
+  "MuW can save your activities there and, when you ask it to, read your workouts and heart rate.":
+    "MuW può salvarci le tue attività e, quando glielo chiedi, leggere allenamenti e battito.",
+  "Add your shoes, your bike and everything you use. Each activity you take them on adds to their kilometres and hours.":
+    "Aggiungi le tue scarpe, la bici e tutto quello che usi. Ogni attività in cui li porti aggiunge ai loro chilometri e alle loro ore.",
   "Posts the Feed no longer shows here. People with an older MuW can still see them: open one to delete it or make it private.":
     "Post che il Feed qui non mostra più. Chi ha una versione vecchia di MuW li vede ancora: aprine uno per eliminarlo o renderlo privato.",
 };

@@ -6,9 +6,9 @@ import group from "@shaperoute/shared-types/fixtures/group.json";
 import outing from "@shaperoute/shared-types/fixtures/group-outing.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { Drawing, Session } from "@shaperoute/shared-types";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
-import { Text } from "react-native";
+import { Alert, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { withOwnSports, sportChoices } from "../groups/GroupForm";
@@ -19,9 +19,18 @@ import { ChooseScreen } from "../screens/ChooseScreen";
 import { type Sport } from "../settings/sport";
 import { useSport } from "../settings/useSport";
 import { FollowsContext } from "../social/followsDoor";
+import myPlan from "@shaperoute/shared-types/fixtures/my-plan-post.json";
+import myRoutine from "@shaperoute/shared-types/fixtures/my-routine-post.json";
+import { planPostKeyOf } from "../api/planPosts";
+import { NOT_CHOSEN } from "../api/drawings";
+import { DrawingForm } from "../social/PublicParts";
 import { OtherPosts } from "./OtherPosts";
 
 jest.mock("./routesOnly", () => ({ ROUTES_ONLY: true }));
+jest.mock("../api/planPosts", () => ({
+  ...jest.requireActual("../api/planPosts"),
+  planPostKeyOf: jest.fn(() => null),
+}));
 jest.mock("../settings/useSport", () => ({ useSport: jest.fn(() => "run") }));
 
 const API = "http://api";
@@ -190,6 +199,132 @@ test("«Other posts»: the ones no list shows, for their owner alone", async () 
   expect(reads[MINE].split(",")).toEqual(
     expect.arrayContaining(["skiing", "gym", "photos", "plans", "routines"]),
   );
+});
+
+const PLAN = {
+  ...DRAWING,
+  id: myPlan.id,
+  source: "plan",
+  activity: null,
+  plan: myPlan.plan,
+};
+const ROUTINE = {
+  ...DRAWING,
+  id: myRoutine.id,
+  source: "routine",
+  activity: null,
+  routine: myRoutine.routine,
+};
+
+test("a plan and a routine open on their own pages, and say where they are deleted", async () => {
+  const { fetchFn } = api({
+    [MINE]: { drawings: [PLAN, ROUTINE], next: null, total: 2 },
+  });
+  await render(
+    <SignedIn>
+      <OtherPosts fetchFn={fetchFn} apiKey={null} />
+    </SignedIn>,
+  );
+  await fireEvent.press(await screen.findByTestId("other-posts-open"));
+  // Two rows of the same day, told apart.
+  expect(screen.getByText(/^Workout plan · /)).toBeOnTheScreen();
+  expect(screen.getByText(/^Stretching routine · /)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId(`other-post-${PLAN.id}`));
+  expect(screen.getByTestId("plan-detail")).toBeOnTheScreen();
+  // Not posted from this phone, which has no key of it.
+  expect(screen.getByTestId("plan-detail-elsewhere")).toBeOnTheScreen();
+  expect(screen.queryByTestId("plan-detail-use")).toBeNull();
+  await fireEvent.press(screen.getByTestId("plan-detail-close"));
+  await fireEvent.press(screen.getByTestId(`other-post-${ROUTINE.id}`));
+  expect(screen.getByTestId("routine-detail")).toBeOnTheScreen();
+  expect(screen.getByTestId("routine-detail-elsewhere")).toBeOnTheScreen();
+});
+
+test("a plan deleted here leaves the list at once", async () => {
+  jest.mocked(planPostKeyOf).mockReturnValue(myPlan.key);
+  const asked = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  const { fetchFn } = api({ [MINE]: { drawings: [PLAN], next: null, total: 1 } });
+  await render(
+    <SignedIn>
+      <OtherPosts fetchFn={fetchFn} apiKey={null} />
+    </SignedIn>,
+  );
+  await fireEvent.press(await screen.findByTestId("other-posts-open"));
+  await fireEvent.press(screen.getByTestId(`other-post-${PLAN.id}`));
+  await fireEvent.press(screen.getByTestId("plan-detail-delete"));
+  const yes = asked.mock.calls[0][2]?.find(({ style }) => style === "destructive");
+  await act(async () => yes?.onPress?.());
+  expect(screen.queryByTestId("plan-detail")).toBeNull();
+  expect(screen.queryByTestId("other-posts")).toBeNull();
+  asked.mockRestore();
+});
+
+test("the row waits for the first post, behind pages of runs", async () => {
+  const pages: Record<string, unknown> = {};
+  for (let n = 0; n < 8; n += 1) {
+    pages[n === 0 ? MINE : `${MINE}?cursor=${n}`] = {
+      drawings: [
+        n < 7
+          ? { ...DRAWING, id: `run ${n}`, activity: "running" }
+          : { ...DRAWING, id: "ski", activity: "skiing", title: "Powder day" },
+      ],
+      next: n < 7 ? String(n + 1) : null,
+      total: 8,
+    };
+  }
+  const { fetchFn } = api(pages);
+  await render(
+    <SignedIn>
+      <OtherPosts fetchFn={fetchFn} apiKey={null} />
+    </SignedIn>,
+  );
+  await fireEvent.press(await screen.findByTestId("other-posts-open"));
+  expect(screen.getByText("Powder day")).toBeOnTheScreen();
+});
+
+const NOT_SHOWN =
+  "The Feed shows runs and drawings only. Other activities stay in My activities.";
+
+async function form(drawn: boolean, activity: "running" | "cycling" = "running") {
+  const onChoice = jest.fn();
+  await render(
+    <SignedIn>
+      <DrawingForm
+        choice={{ ...NOT_CHOSEN, activity, visibility: "everyone" }}
+        onChoice={onChoice}
+        items={[{ kind: "drawing" }]}
+        photos={[]}
+        onOrder={jest.fn()}
+        onAddPhotos={jest.fn()}
+        onRemovePhoto={jest.fn()}
+        drawn={drawn}
+      />
+    </SignedIn>,
+  );
+  return onChoice;
+}
+
+test("a run without a route told as a ride goes back to «Only me»", async () => {
+  const onChoice = await form(false);
+  expect(screen.queryByText(NOT_SHOWN)).toBeNull();
+  await fireEvent.press(screen.getByRole("radio", { name: "Bike" }));
+  expect(onChoice).toHaveBeenCalledWith(
+    expect.objectContaining({ activity: "cycling", visibility: "only_me" }),
+  );
+});
+
+test("a ride without a route says that no list here shows it", async () => {
+  await form(false, "cycling");
+  expect(screen.getByText(NOT_SHOWN)).toBeOnTheScreen();
+});
+
+test("a drawing stays for everyone, whatever it was followed with", async () => {
+  const onChoice = await form(true);
+  await fireEvent.press(screen.getByRole("radio", { name: "Bike" }));
+  expect(onChoice).toHaveBeenCalledWith(
+    expect.objectContaining({ activity: "cycling", visibility: "everyone" }),
+  );
+  expect(screen.queryByText(NOT_SHOWN)).toBeNull();
 });
 
 test("no other posts, no row", async () => {

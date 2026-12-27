@@ -1,4 +1,4 @@
-import { mayBePosted } from "../routesOnly/routePosts";
+import { drawsRoute, mayBePosted } from "../routesOnly/routePosts";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -274,6 +274,7 @@ export function ActivityCard({ activity, onDelete }: Props) {
         imported={imported}
         track={activity.track}
         rotationDeg={activity.rotation_deg ?? null}
+        drawn={drawsRoute({ ...activity, route_title: activity.title })}
         onTitle={setTitle}
       />
     </View>

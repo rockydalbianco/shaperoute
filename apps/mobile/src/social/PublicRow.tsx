@@ -44,6 +44,8 @@ type Props = {
    * drawing (TASK-348). */
   track?: readonly LatLon[] | null;
   rotationDeg?: number | null;
+  /** It followed a route (`DrawingForm`). */
+  drawn?: boolean;
   /** How much of the screen the form may take: more in the sheet «Edit
    * post» than on a card (TASK-456). */
   formShare?: number;
@@ -72,6 +74,7 @@ export function PublicRow({
   imported,
   track,
   rotationDeg,
+  drawn,
   formShare = CARD_FORM_SHARE,
   onTitle,
   pick,
@@ -328,6 +331,7 @@ export function PublicRow({
             }}
             track={track}
             rotationDeg={rotationDeg}
+            drawn={drawn}
             onLayout={(n, layout, made) => {
               const original = taken.get(n);
               if (original === undefined) {

@@ -13,8 +13,7 @@
       "onWatch": true,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": true
+      "waves": false
     },
     {
       "activity": "cycling",
@@ -29,7 +28,12 @@
       "speed": null,
       "nauticalMiles": false,
       "waves": false,
-      "free": false
+      "free": false,
+      "follows": [
+        "mountain_biking",
+        "gravel_biking",
+        "e_biking"
+      ]
     },
     {
       "activity": "paddling",
@@ -58,8 +62,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "hiking",
@@ -73,8 +76,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "mountain_biking",
@@ -88,8 +90,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "inline_skating",
@@ -103,8 +104,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "snowshoeing",
@@ -118,8 +118,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "wheelchair",
@@ -133,8 +132,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "walking",
@@ -149,7 +147,11 @@
       "speed": null,
       "nauticalMiles": false,
       "waves": false,
-      "free": false
+      "free": false,
+      "follows": [
+        "hiking",
+        "snowshoeing"
+      ]
     },
     {
       "activity": "gravel_biking",
@@ -163,8 +165,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "e_biking",
@@ -178,8 +179,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "skiing",
@@ -193,8 +193,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "xc_skiing",
@@ -208,8 +207,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "ski_touring",
@@ -223,8 +221,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "paragliding",
@@ -238,8 +235,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "alpinism",
@@ -253,8 +249,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "sailing",
@@ -268,8 +263,7 @@
       "onWatch": false,
       "speed": "knots",
       "nauticalMiles": true,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "windsurfing",
@@ -283,8 +277,7 @@
       "onWatch": false,
       "speed": "knots",
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "kitesurfing",
@@ -298,8 +291,7 @@
       "onWatch": false,
       "speed": "knots",
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "surfing",
@@ -313,8 +305,7 @@
       "onWatch": false,
       "speed": "units",
       "nauticalMiles": false,
-      "waves": true,
-      "free": false
+      "waves": true
     },
     {
       "activity": "football",
@@ -328,8 +319,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "futsal",
@@ -343,8 +333,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "basketball",
@@ -358,8 +347,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "golf",
@@ -373,8 +361,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "tennis",
@@ -388,8 +375,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "padel",
@@ -403,8 +389,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "gym",
@@ -418,8 +403,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "stretching",
@@ -433,8 +417,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "yoga",
@@ -448,8 +431,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     },
     {
       "activity": "pilates",
@@ -463,8 +445,7 @@
       "onWatch": false,
       "speed": null,
       "nauticalMiles": false,
-      "waves": false,
-      "free": false
+      "waves": false
     }
   ]
 }

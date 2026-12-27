@@ -12,8 +12,9 @@ export const GONE_SPORT_FILE = "gone-sport.json";
 
 type Gone = { sport: string; untilMs: number };
 
-/** Something recorded: only when it began matters here. */
+/** Something recorded: when it began, and the route it followed, if any. */
 type Recorded = {
+  readonly route?: readonly unknown[];
   readonly track: { readonly fixes: readonly { readonly timeMs: number }[] };
 };
 

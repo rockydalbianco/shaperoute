@@ -1,3 +1,5 @@
+import { isOffered } from "../health/workoutRoutes";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -66,7 +68,10 @@ export function HealthWorkoutList({ routes, onPick, nowMs = Date.now }: Props) {
         await routes.ask();
         const workouts = await routes.workouts(nowMs());
         if (live) {
-          setListing({ kind: "listed", workouts });
+          setListing({
+            kind: "listed",
+            workouts: workouts.filter((workout) => isOffered(workout)),
+          });
         }
       } catch {
         if (live) {
@@ -111,7 +116,9 @@ export function HealthWorkoutList({ routes, onPick, nowMs = Date.now }: Props) {
     <View style={styles.list} testID="health-workouts">
       {listing.workouts.length === 0 && (
         <Text style={styles.help}>
-          {t("No workouts from other apps in Apple Health.")}
+          {ROUTES_ONLY
+            ? t("No walk, run, ride or paddle from other apps in Apple Health.")
+            : t("No workouts from other apps in Apple Health.")}
         </Text>
       )}
       {listing.workouts.map((workout) => {

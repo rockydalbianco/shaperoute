@@ -32,6 +32,28 @@ export function isRouteActivity(activity: string): boolean {
   return ROUTE_ACTIVITIES.includes(activity);
 }
 
+/** Whether what was recorded draws something: it followed a route. */
+export function drawsRoute(post: PostLike): boolean {
+  return (
+    (post.shape ?? null) !== null ||
+    (post.word ?? null) !== null ||
+    (post.route_title ?? null) !== null ||
+    (post.score ?? null) !== null ||
+    (post.rotation_deg ?? null) !== null
+  );
+}
+
+/** Whether the lists show an `activity` that others may see: any, or in MuW
+ * for routes only a run, and what `drawn` with another sport a route is made
+ * for. */
+export function showsInFeed(
+  activity: string,
+  drawn: boolean,
+  routesOnly: boolean = ROUTES_ONLY,
+): boolean {
+  return !routesOnly || activity === "running" || (drawn && isRouteActivity(activity));
+}
+
 /**
  * Whether a post stays in MuW for routes only: a run, with or without a
  * drawing, or a drawing made with another sport (a ride that follows a
@@ -46,16 +68,9 @@ export function isRoutePost(post: PostLike): boolean {
   if (source !== null && !(RUN_SOURCES as readonly string[]).includes(source)) {
     return false;
   }
-  if (post.activity === undefined || post.activity === "running") {
-    return true;
-  }
-  const draws =
-    (post.shape ?? null) !== null ||
-    (post.word ?? null) !== null ||
-    (post.route_title ?? null) !== null ||
-    (post.score ?? null) !== null ||
-    (post.rotation_deg ?? null) !== null;
-  return draws && isRouteActivity(post.activity);
+  return (
+    post.activity === undefined || showsInFeed(post.activity, drawsRoute(post), true)
+  );
 }
 
 /** `posts` as this app shows them: all of them, or the routes' only. */

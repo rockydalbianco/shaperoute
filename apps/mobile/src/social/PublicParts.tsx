@@ -1,3 +1,4 @@
+import { showsInFeed } from "../routesOnly/routePosts";
 import {
   type Activity,
   DRAWING_DESCRIPTION_MAX_LENGTH,
@@ -459,6 +460,9 @@ export type DrawingFormProps = {
   /** A swim in a pool (TASK-400 part C): its tile, a swim alone, no
    * contest. */
   pool?: boolean;
+  /** It followed a route: in MuW for routes only the Feed shows it whatever
+   * its sport; false, only as a run. */
+  drawn?: boolean;
   /** The fakes of the tests. */
   pick?: PickPhoto;
   fetchFn?: typeof fetch;
@@ -488,6 +492,7 @@ export function DrawingForm({
   imported = false,
   extra,
   pool = false,
+  drawn = true,
   pick,
   fetchFn,
   apiKey,
@@ -539,10 +544,24 @@ export function DrawingForm({
       />
       <ActivityChips
         value={choice.activity}
-        onChange={(activity) => onChoice({ ...choice, activity })}
+        onChange={(activity) =>
+          onChoice({
+            ...choice,
+            activity,
+            // Nobody publishes by a chip what no list here shows.
+            visibility: showsInFeed(activity, drawn) ? choice.visibility : "only_me",
+          })
+        }
         disabled={disabled}
         alone={pool}
       />
+      {!showsInFeed(choice.activity, drawn) && (
+        <Text style={styles.label}>
+          {t(
+            "The Feed shows runs and drawings only. Other activities stay in My activities.",
+          )}
+        </Text>
+      )}
       <VisibilityChips
         value={choice.visibility}
         onChange={(visibility) => onChoice({ ...choice, visibility })}

@@ -1,5 +1,6 @@
 import type { RunActivity } from "@shaperoute/shared-types";
 
+import { followedWith } from "../routesOnly/followedAs";
 import { KEPT_ACTIVITIES } from "../routesOnly/routePosts";
 import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { SPORT_PROFILES, type SportProfile } from "../sports";
@@ -60,9 +61,13 @@ export interface WatchSport {
   nauticalMiles: boolean;
   /** It counts its waves, from the watch's own GPS (the user's choice 3). */
   waves: boolean;
-  /** It may start on the watch without a route: any, or a run only in MuW
-   * for routes only (TASK-726). New too, and last: missing, it may. */
-  free: boolean;
+  /** False: it starts on the watch only along a route (MuW for routes only,
+   * TASK-726). Written only then: missing, as in a table of before, it may
+   * start without one. */
+  free?: false;
+  /** The other sports whose routes it follows: in MuW for routes only a walk
+   * those of a hike, a ride those of an MTB. Written only where there are. */
+  follows?: readonly RunActivity[];
 }
 
 /** What the registry does not say: the sports done indoors, with no GPS. */
@@ -99,6 +104,11 @@ const NOT_ON_WATCH: ReadonlySet<RunActivity> = new Set<RunActivity>([
 ]);
 
 export function watchSportOf(profile: SportProfile): WatchSport {
+  // MuW for routes only: its four sports, no other.
+  const onWatch =
+    !NOT_ON_WATCH.has(profile.activity) &&
+    (!ROUTES_ONLY || KEPT_ACTIVITIES.includes(profile.activity));
+  const follows = followedWith(profile.activity);
   return {
     activity: profile.activity,
     name: profile.name,
@@ -108,10 +118,7 @@ export function watchSportOf(profile: SportProfile): WatchSport {
     onWater: profile.onWater === true,
     guided: profile.drawKm !== undefined,
     gps: !INDOORS.has(profile.activity),
-    // MuW for routes only: its four sports, no other.
-    onWatch:
-      !NOT_ON_WATCH.has(profile.activity) &&
-      (!ROUTES_ONLY || KEPT_ACTIVITIES.includes(profile.activity)),
+    onWatch,
     speed: !isWaterSport(profile.activity)
       ? null
       : inKnots(profile.activity)
@@ -119,7 +126,10 @@ export function watchSportOf(profile: SportProfile): WatchSport {
         : "units",
     nauticalMiles: inNauticalMiles(profile.activity),
     waves: countsWaves(profile.activity),
-    free: !ROUTES_ONLY || profile.activity === "running",
+    ...(onWatch && ROUTES_ONLY && profile.activity !== "running"
+      ? { free: false }
+      : {}),
+    ...(follows.length > 0 ? { follows } : {}),
   };
 }
 

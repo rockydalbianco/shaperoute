@@ -1,4 +1,4 @@
-import { mayBePosted } from "../routesOnly/routePosts";
+import { drawsRoute, mayBePosted } from "../routesOnly/routePosts";
 import { useEffect } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -92,9 +92,8 @@ function PastActivityList({ onChoose }: { onChoose: (activity: Activity) => void
   // Written again when «Settings» changes the units.
   useUnits();
   // In MuW for routes only, those the Feed would show.
-  const left = list.filter(
-    (activity) => !publicKeys.has(activity.id) && mayBePosted(activity),
-  );
+  const notPublic = list.filter((activity) => !publicKeys.has(activity.id));
+  const left = notPublic.filter((activity) => mayBePosted(activity));
 
   if (list.length === 0) {
     if (activities.status === "loading") {
@@ -125,7 +124,11 @@ function PastActivityList({ onChoose }: { onChoose: (activity: Activity) => void
       )}
       <Text style={styles.message}>
         {left.length === 0 && !activities.more
-          ? t("All your activities are in the Feed already.")
+          ? notPublic.length > 0
+            ? t(
+                "The Feed shows runs and drawings only. Other activities stay in My activities.",
+              )
+            : t("All your activities are in the Feed already.")
           : t("Your activities not in the Feed yet, the latest first.")}
       </Text>
       {left.map((activity) => (
@@ -252,6 +255,7 @@ function PastActivityForm({
         imported={isImported(activity)}
         track={activity.track_preview}
         rotationDeg={activity.rotation_deg ?? null}
+        drawn={drawsRoute({ ...activity, route_title: activity.title })}
         formShare={PAST_FORM_SHARE}
         pick={pick}
         fetchFn={fetchFn}

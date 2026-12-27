@@ -1,3 +1,4 @@
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import type {
   StretchRoutineItem,
   StretchRoutinePosted,
@@ -165,6 +166,7 @@ export function RoutinePostDetail({
   onStart,
   onSave,
   onClose,
+  onDeleted,
   onDismiss,
 }: {
   open: boolean;
@@ -176,6 +178,8 @@ export function RoutinePostDetail({
   /** «Save to my routines»; absent on one's own post and signed out. */
   onSave?: () => void;
   onClose: () => void;
+  /** One's own post was deleted here, before the page closes. */
+  onDeleted?: () => void;
   /** The sheet is gone from the screen (iOS): the stretching may open. */
   onDismiss?: () => void;
 }) {
@@ -197,6 +201,7 @@ export function RoutinePostDetail({
             onStart={onStart}
             onSave={onSave}
             onClose={onClose}
+            onDeleted={onDeleted}
           />
         )}
       </SafeAreaProvider>
@@ -211,6 +216,7 @@ function DetailPage({
   onStart,
   onSave,
   onClose,
+  onDeleted,
 }: {
   routine: StretchRoutinePosted;
   mine: boolean;
@@ -218,6 +224,8 @@ function DetailPage({
   onStart?: () => void;
   onSave?: () => void;
   onClose: () => void;
+  /** One's own post was deleted here, before the page closes. */
+  onDeleted?: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const outbox = useRoutinePostOutbox();
@@ -240,6 +248,7 @@ function DetailPage({
           style: "destructive",
           onPress: () => {
             outbox.remove(key);
+            onDeleted?.();
             onClose();
           },
         },
@@ -319,6 +328,12 @@ function DetailPage({
         >
           <Text style={gymStyles.buttonText}>{t("Save to my routines")}</Text>
         </Pressable>
+      )}
+      {ROUTES_ONLY && mine && key === null && (
+        // Its key is on the phone that posted it, and nowhere else.
+        <Text style={gymStyles.muted} testID="routine-detail-elsewhere">
+          {t("Only the phone that published this post can delete it.")}
+        </Text>
       )}
       {key !== null && (
         <Pressable

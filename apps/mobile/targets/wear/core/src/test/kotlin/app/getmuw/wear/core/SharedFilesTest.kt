@@ -24,6 +24,12 @@ class SharedFilesTest {
         assertEquals(setOf("running", "walking", "cycling", "paddling"), offered.map { it.activity }.toSet())
         assertEquals(listOf("running"), offered.filter { it.free }.map { it.activity })
         assertTrue(sports.any { !it.gps }, "a sport without GPS, the gym")
+        // The routes of the sports gone are followed with the four.
+        fun sportOf(activity: String) = offered.firstOrNull { it.takes(activity) }?.activity
+        assertEquals("walking", sportOf("hiking"))
+        assertEquals("cycling", sportOf("mountain_biking"))
+        assertEquals("running", sportOf("running"))
+        assertEquals(null, sportOf("swimming"))
     }
 
     @Test

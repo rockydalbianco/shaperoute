@@ -87,8 +87,13 @@ export function savedFeedOf(owner: number, filter: FeedFilter): SavedPage | null
     return null;
   }
   const page = kept.pages[filter] ?? null;
-  // A page kept by the app of before may have posts this one shows no more.
-  return page === null ? null : { ...page, posts: shownPosts(page.posts) };
+  if (page === null) {
+    return null;
+  }
+  // A page kept by the app of before may have posts this one shows no more;
+  // with none left it is no page: the Feed loads, it is not empty.
+  const posts = shownPosts(page.posts);
+  return posts.length === 0 && page.posts.length > 0 ? null : { ...page, posts };
 }
 
 /** Keeps `page` as the first page of `filter` for `owner`; another

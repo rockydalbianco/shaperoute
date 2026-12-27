@@ -1,3 +1,5 @@
+import { filesText } from "../imports/importFile";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import { useState } from "react";
 import { Modal, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
@@ -168,9 +170,13 @@ function Page({
                   {t("Apple Health")}
                 </Text>
                 <Text style={styles.words}>
-                  {t(
-                    "MuW can save your activities there and, when you ask it to, read your workouts, heart rate and sleep.",
-                  )}
+                  {ROUTES_ONLY
+                    ? t(
+                        "MuW can save your activities there and, when you ask it to, read your workouts and heart rate.",
+                      )
+                    : t(
+                        "MuW can save your activities there and, when you ask it to, read your workouts, heart rate and sleep.",
+                      )}
                 </Text>
                 {routes !== null && (
                   <View style={[styles.menu, group]}>
@@ -209,9 +215,7 @@ function Page({
                     <Text style={styles.rowText}>{t("From a file")}</Text>
                   </Tap>
                 </View>
-                <Text style={styles.note}>
-                  {t("GPX, TCX, FIT or IGC from Strava, Garmin, Komoot…")}
-                </Text>
+                <Text style={styles.note}>{filesText()}</Text>
               </View>
             )}
           </>

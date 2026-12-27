@@ -1,3 +1,4 @@
+import { mayBeFollowed } from "../routesOnly/followedAs";
 import { StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
@@ -131,7 +132,9 @@ export function ExploredCard({
       )}
       {/* The actions, after a hairline. */}
       <Hairline />
-      {open !== null && <ExploreStart start={start} onStart={onStart} />}
+      {open !== null && mayBeFollowed(open.request.activity) && (
+        <ExploreStart start={start} onStart={onStart} />
+      )}
       {open !== null && onDrawAgain !== undefined && (
         <Tap style={styles.secondary} onPress={onDrawAgain} accessibilityRole="button">
           <Text style={styles.secondaryText}>{t("Draw it near me")}</Text>

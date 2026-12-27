@@ -1,3 +1,5 @@
+import { isRouteActivity } from "../routesOnly/routePosts";
+import { ROUTES_ONLY } from "../routesOnly/routesOnly";
 import type {
   GroupOuting,
   GroupOutingDetail,
@@ -130,6 +132,23 @@ export function isGroupRunsPage(body: unknown): body is GroupOutingsPage {
   );
 }
 
+/**
+ * The outings of a list as this app shows them: all of them, or in MuW for
+ * routes only those of a sport a route is drawn for, and until it is over any
+ * other one goes to, since only from there it is called off.
+ */
+export function shownOutings(
+  { upcoming, past }: GroupOutings,
+  routesOnly: boolean = ROUTES_ONLY,
+): GroupOutings {
+  const kept = ({ activity }: GroupOuting) =>
+    !routesOnly || activity === undefined || isRouteActivity(activity);
+  return {
+    upcoming: upcoming.filter((run) => kept(run) || run.i_am_going),
+    past: past.filter(kept),
+  };
+}
+
 function path(id: string, tail = ""): string {
   return `/group-runs/${encodeURIComponent(id)}${tail}`;
 }
@@ -229,19 +248,22 @@ export function setGoing(
 /** GET /users/{public_id}/group-runs: upcoming, and the last 20 over; with
  * the outings, which the API gives only to an app that asks (TASK-495 part
  * C). */
-export function fetchProfileGroupRuns(
+export async function fetchProfileGroupRuns(
   baseUrl: string,
   token: string,
   publicId: string,
   options: Options = {},
 ): Promise<AccountOutcome<GroupOutings>> {
-  return ask(
+  const outcome = await ask(
     baseUrl,
     `/users/${encodeURIComponent(publicId)}/group-runs?outings=true`,
     { method: "GET", token },
     isProfileGroupRuns,
     options,
   );
+  return outcome.kind === "ok"
+    ? { ...outcome, value: shownOutings(outcome.value) }
+    : outcome;
 }
 
 /** Two decimals, about a kilometre, as the Feed's «nearby» (feed.ts): the
@@ -276,17 +298,20 @@ export function fetchGroupRuns(
 
 /** GET /groups/{id}/outings: «Next outings» and «Past outings» of a group's
  * page (TASK-495 part C); 404 as for the group itself. */
-export function fetchGroupOutings(
+export async function fetchGroupOutings(
   baseUrl: string,
   token: string,
   groupId: string,
   options: Options = {},
 ): Promise<AccountOutcome<GroupOutings>> {
-  return ask(
+  const outcome = await ask(
     baseUrl,
     `/groups/${encodeURIComponent(groupId)}/outings`,
     { method: "GET", token },
     isProfileGroupRuns,
     options,
   );
+  return outcome.kind === "ok"
+    ? { ...outcome, value: shownOutings(outcome.value) }
+    : outcome;
 }

@@ -1,5 +1,8 @@
 /**
- * What the page says about using the app, sport by sport (`docs/SITO.md`).
+ * What the page says about using the app, sport by sport (`docs/SITO.md`):
+ * running, cycling and paddling, and no other sport (TASK-726, the user's
+ * choice of 2026-12-27). The app calls the last one «Paddle»; the page,
+ * «Canoe».
  *
  * Each line describes something the app does today: change it here when the
  * app changes, not in the page.
@@ -54,7 +57,7 @@ export const sports = [
   },
   {
     id: "paddle",
-    label: "Paddle",
+    label: "Canoe",
     facts: ["1 to 5 km", "Lakes and sea", "Close to the shore"],
     steps: [
       {
@@ -81,7 +84,7 @@ export const sports = [
 export const pages = [
   {
     name: "Feed",
-    text: "Activities and drawings from you, from the people you follow and from athletes nearby.",
+    text: "Runs and drawings from you, from the people you follow and from people nearby.",
   },
   {
     name: "Draw",
@@ -101,61 +104,9 @@ export const pages = [
   },
 ];
 
-/**
- * Every sport of the app, in three groups (TASK-589): the names the app
- * shows, keyed by its activity. A test checks them against
- * `apps/mobile/src/sports/`, so a new sport of the app is named here too.
- */
-export const allSports = {
-  title: "29 sports, one app",
-  groups: [
-    {
-      name: "Draw a shape",
-      sports: {
-        running: "Run",
-        walking: "Walk",
-        hiking: "Hike",
-        cycling: "Bike",
-        mountain_biking: "MTB",
-        gravel_biking: "Gravel",
-        inline_skating: "Roller",
-        wheelchair: "Wheelchair & stroller",
-        snowshoeing: "Snowshoes",
-        swimming: "Swim",
-        paddling: "Paddle",
-      },
-    },
-    {
-      name: "Record your track",
-      sports: {
-        skiing: "Ski",
-        xc_skiing: "Cross-country ski",
-        ski_touring: "Ski touring",
-        alpinism: "Mountaineering",
-        paragliding: "Paragliding",
-        sailing: "Sailing",
-        windsurfing: "Windsurf",
-        kitesurfing: "Kitesurf",
-        surfing: "Surf",
-        football: "Football",
-        futsal: "Five-a-side",
-        basketball: "Basketball",
-        golf: "Golf",
-        tennis: "Tennis",
-        padel: "Padel",
-      },
-    },
-    {
-      name: "Train",
-      sports: { gym: "Gym", stretching: "Stretching", yoga: "Yoga" },
-      more: "with your plans, routines and live yoga classes",
-    },
-  ],
-};
-
 /** The filters over «Best drawings». */
 export const postFilters = [
   { id: "all", label: "All" },
   { id: "run", label: "Run" },
-  { id: "paddle", label: "Paddle" },
+  { id: "paddle", label: "Canoe" },
 ];

@@ -590,21 +590,6 @@ main > section,
 
 /* Every sport of the app (TASK-589) */
 
-.sports {
-  margin-top: 40px;
-}
-
-.sports__title {
-  font-size: 1.25rem;
-}
-
-.sports__groups {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 14px;
-}
-
 /* Best drawings */
 
 .posts {
@@ -734,10 +719,6 @@ main > section,
   }
 
   .pages,
-  .sports__groups {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .posts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

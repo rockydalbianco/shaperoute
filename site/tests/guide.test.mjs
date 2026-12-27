@@ -3,16 +3,15 @@
  * in Node without a browser. `cd site && npm test`.
  */
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { downloadUrl } from "../config.js";
-import { allSports, pages, postFilters, sports } from "../content.js";
+import { pages, postFilters, sports } from "../content.js";
 import { box, posts, tryIt } from "../data/drawings.js";
 import {
-  allSportsHtml,
   chipsHtml,
   downloadHtml,
   drawingHtml,
@@ -64,33 +63,20 @@ test("the app's tab bar is the pages, in its order (TASK-589)", () => {
   }
 });
 
-// Known to the app but not on yet: the page does not promise them. Pilates
-// until part E of TASK-676, which turns it on and names it here.
-const NOT_ON_YET = ["pilates"];
+/** Sports the page named until TASK-726, and what went with them. */
+const GONE =
+  /\b(ski|skiing|snow\w*|gym|yoga|pilates|stretching|paraglid\w*|mountaineer\w*|sail\w*|\w*surf|football|five-a-side|basketball|golf|tennis|padel|hik\w+|skat\w+|swim\w*|nutrition|all sports|every sport)\b/i;
 
-test("every sport of the app is named once, as the app names it (TASK-589)", () => {
-  const folder = join(SITE, "..", "apps", "mobile", "src", "sports");
-  const app = {};
-  for (const file of readdirSync(folder).filter((name) => /^[a-z_]+\.ts$/.test(name))) {
-    const profile = readFileSync(join(folder, file), "utf8");
-    const name = profile.match(/name: tLater\("([^"@]+)(?:@@[a-z]+)?"\)/);
-    if (name) {
-      app[profile.match(/activity: "([a-z_]+)"/)[1]] = name[1];
-    }
-  }
-  for (const activity of NOT_ON_YET) {
-    assert.ok(activity in app, `${activity}: no sport of the app`);
-    delete app[activity];
-  }
-  const named = allSports.groups.flatMap((group) => Object.entries(group.sports));
-  assert.deepEqual(Object.fromEntries(named), app);
-  assert.equal(named.length, Object.keys(app).length, "a sport named twice");
-  assert.ok(allSports.title.startsWith(`${named.length} sports`), allSports.title);
-  const html = allSportsHtml(allSports);
-  assert.ok(html.startsWith(`<h3 class="sports__title">${allSports.title}</h3>`));
-  assert.equal(html.match(/<li class="page">/g).length, 3);
-  assert.ok(html.includes("<h4>Train</h4><p>Gym, Stretching, Yoga, with your plans, routines and live yoga classes.</p>"));
-  assert.ok(html.includes("Wheelchair &amp; stroller"));
+test("the page speaks of running, cycling and paddling, and of no other sport (TASK-726)", () => {
+  const words = [
+    readFileSync(join(SITE, "index.html"), "utf8"),
+    JSON.stringify({ sports, pages, postFilters }),
+  ].join("\n");
+  assert.equal(words.match(GONE)?.[0], undefined);
+  assert.deepEqual(
+    sports.map((sport) => sport.label),
+    ["Run", "Bike", "Canoe"],
+  );
 });
 
 test("the steps of a sport are numbered and escaped", () => {
@@ -193,7 +179,7 @@ test("a drawing's card shows its line, title, place and length", () => {
   assert.ok(html.startsWith('<li class="post post--paddle">'));
   assert.ok(html.includes('<path class="drawing__line" d="M1 2L3 4"/>'));
   assert.ok(html.includes('<circle class="drawing__start" cx="1" cy="2" r="30"/>'));
-  assert.ok(html.includes('<span class="post__sport">Paddle</span>'));
+  assert.ok(html.includes('<span class="post__sport">Canoe</span>'));
   assert.ok(html.includes('<h3 class="post__title">Moon &amp; &quot;stars&quot;</h3>'));
   assert.ok(html.includes('<p class="post__facts">Lago &lt;di&gt; Garda · 2 km</p>'));
   assert.doesNotMatch(html, /<di>/);

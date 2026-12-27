@@ -75,21 +75,6 @@ export function pagesHtml(pages) {
     .join("");
 }
 
-/**
- * Every sport of the app (TASK-589): a title, then one card per group with
- * its sports, and what else the group has.
- */
-export function allSportsHtml(allSports) {
-  const cards = allSports.groups
-    .map((group) => {
-      const names = Object.values(group.sports).join(", ");
-      const line = group.more ? `${names}, ${group.more}.` : `${names}.`;
-      return `<li class="page"><h4>${escapeHtml(group.name)}</h4><p>${escapeHtml(line)}</p></li>`;
-    })
-    .join("");
-  return `<h3 class="sports__title">${escapeHtml(allSports.title)}</h3><ul class="sports__groups">${cards}</ul>`;
-}
-
 /** «10.1 km», or «2 km» when the decimal is zero. */
 export function kmText(km) {
   return `${Number.isInteger(km) ? km : km.toFixed(1)} km`;
@@ -133,14 +118,15 @@ export function drawingHtml(drawing, box, label) {
   );
 }
 
-const SPORT_LABELS = { run: "Run", bike: "Bike", paddle: "Paddle" };
+const SPORT_LABELS = { run: "Run", bike: "Bike", paddle: "Canoe" };
 
 /** One of the «Best drawings»: the drawing, its title, where and how long. */
 export function postCardHtml(post, box) {
-  const sport = SPORT_LABELS[post.sport] ?? SPORT_LABELS.run;
+  const id = post.sport in SPORT_LABELS ? post.sport : "run";
+  const sport = SPORT_LABELS[id];
   const facts = `${post.place} · ${kmText(post.km)}`;
   return (
-    `<li class="post post--${sport.toLowerCase()}">` +
+    `<li class="post post--${id}">` +
     `<div class="post__screen">` +
     drawingHtml(post, box, null) +
     `<span class="post__sport">${sport}</span>` +

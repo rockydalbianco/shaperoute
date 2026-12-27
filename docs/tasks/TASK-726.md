@@ -76,7 +76,13 @@ Difetti minori trovati nelle letture e lasciati fuori apposta:
   la mappa Live;
 - il voto di una giornata sugli sci tolto senza rete non arriva al server;
 - una registrazione vecchia col suo sport tolto non offre «Corsa» accanto;
-- le lezioni di yoga già prenotate non si possono annullare dall'app.
+- le lezioni di yoga già prenotate non si possono annullare dall'app;
+- sulla pagina di un percorso il cuore copre il tasto del tipo di mappa
+  (Standard, Satellite, 3D): da lì non si può toccare (visto il 27-12, c'era
+  già prima della 1.2.3).
+
+Ritocchi visti al simulatore e corretti: #2616, solo JavaScript, per
+un'uscita OTA dopo la 1.2.3.
 
 Blocco delle versioni vecchie: due o tre settimane di preavviso, il server
 accetta la chiave nuova e la vecchia insieme, poi spegne la vecchia. Prima va

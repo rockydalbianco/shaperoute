@@ -128,7 +128,10 @@ function Page({ post, onClose, onMap }: Props) {
   const description = saved === null ? drawing.description : saved.description;
   const pool = isPoolLine(drawing.activity, post.line);
   const lined = post.line.length >= 2 && !isTrackless(drawing.activity) && !pool;
-  const run = lined && !isOnSnow(drawing.activity) ? editRun(post.line) : undefined;
+  const run =
+    lined && !isOnSnow(drawing.activity)
+      ? editRun(post.line, drawing.activity)
+      : undefined;
   // The page goes first: left open, it stayed over the map (TASK-410).
   const onEditRun =
     run === undefined
@@ -360,6 +363,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: space.sm,
+    // The way back never touches who posted it.
+    paddingBottom: space.sm,
   },
   who: {
     flexDirection: "row",

@@ -1118,11 +1118,13 @@ export function useMapCanvas({
       setProblem(null);
       // Drawing on it is what comes next.
       setModeState("draw");
-      // One piece: the others come from there (TASK-402 part B).
-      change(within(next), "put", null, { rest: [], tool: "edit" });
+      // One piece: the others come from there (TASK-402 part B). Kept as
+      // long as it is: `piecesOf` brings it within the distances of the sport
+      // of now, and the edit may be bringing another.
+      change(next, "put", null, { rest: [], tool: "edit" });
       setFraming((n) => n + 1);
     },
-    [within, change],
+    [change],
   );
   const edit = useCallback(
     (lines: FigureLines, metres: number) => {

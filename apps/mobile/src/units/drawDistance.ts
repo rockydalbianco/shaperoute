@@ -1,3 +1,4 @@
+import { profileOf } from "../sports";
 import type { Activity } from "@shaperoute/shared-types";
 
 import { distanceForSport, switchDistance, toDistanceM } from "../route/distance";
@@ -58,8 +59,14 @@ export function distanceMOf(
   return toDistanceM(textOf(distance), activity, units);
 }
 
+/** Whether `activity` starts from a distance of its own, whatever the field
+ * had: a paddle's 2 km. */
+export function startsOnItsOwn(activity: Activity): boolean {
+  return profileOf(activity).startKm !== undefined;
+}
+
 /** Where the distance starts: 5 km of a run, in the app's units (3 mi). */
-export function firstDistance({ activity, units }: DrawnFor): DrawDistance {
+export function firstDistance({ activity, units }: DrawnFor): { text: string } {
   return { text: distanceForSport("5", activity, units) };
 }
 
@@ -74,7 +81,19 @@ export function refitDistance(
   distance: DrawDistance,
   from: DrawnFor,
   to: DrawnFor,
+  /** What the field had before `from`, a sport that starts from a distance
+   * of its own: it comes back if nobody touched that one. */
+  before: DrawDistance | null = null,
 ): DrawDistance {
+  const own = startsOnItsOwn(from.activity) && !startsOnItsOwn(to.activity);
+  if (own && "text" in distance && distance.text === firstDistance(from).text) {
+    if (before === null) {
+      return firstDistance(to);
+    }
+    return from.units === to.units
+      ? { text: distanceForSport(textOf(before), to.activity, to.units) }
+      : refitDistance(before, { ...to, units: from.units }, to);
+  }
   const text = textOf(distance);
   return {
     text:

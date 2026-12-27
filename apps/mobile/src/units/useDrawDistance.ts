@@ -8,6 +8,7 @@ import {
   fieldText,
   firstDistance,
   refitDistance,
+  startsOnItsOwn,
 } from "./drawDistance";
 import { useUnits } from "./useUnits";
 
@@ -51,9 +52,14 @@ export function useDrawDistance(activity: Activity): DrawDistanceField {
   );
   // A sport or units just chosen bring the distance within their limits.
   const [drawnFor, setDrawnFor] = useState<DrawnFor>({ activity, units });
+  // A run's 8 km, while a paddle's 2 are in the field.
+  const [before, setBefore] = useState<DrawDistance | null>(null);
   if (drawnFor.activity !== activity || drawnFor.units !== units) {
     setDrawnFor({ activity, units });
-    setDistance(refitDistance(distance, drawnFor, { activity, units }));
+    setDistance(refitDistance(distance, drawnFor, { activity, units }, before));
+    if (startsOnItsOwn(activity) && !startsOnItsOwn(drawnFor.activity)) {
+      setBefore(distance);
+    }
   }
   const type = useCallback((text: string) => setDistance({ text }), []);
   const choose = useCallback((metres: number) => setDistance({ metres }), []);

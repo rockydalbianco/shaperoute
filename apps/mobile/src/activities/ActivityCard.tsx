@@ -179,9 +179,13 @@ export function ActivityCard({ activity, onDelete }: Props) {
           {t(
             race !== null
               ? "White: on foot. Yellow: in the air."
-              : withRoute
-                ? "Yellow: the route. White: what you ran."
-                : "White: what you ran.",
+              : (activity.activity ?? "running") === "running"
+                ? withRoute
+                  ? "Yellow: the route. White: what you ran."
+                  : "White: what you ran."
+                : withRoute
+                  ? "Yellow: the route. White: your track."
+                  : "White: your track.",
           )}
         </Text>
       )}

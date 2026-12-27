@@ -77,6 +77,7 @@ import {
 } from "./src/favorites/favoriteRoute";
 import { useFavoritesDoor } from "./src/favorites/favoritesDoor";
 import { DrawAgainContext, useDrawAgainOf } from "./src/feed/drawAgainDoor";
+import { bringing, type Brought, editedWith, goingBack } from "./src/feed/editedWith";
 import { EditRunContext, useEditRunOf } from "./src/feed/editRunDoor";
 import { fetchPostRoute, postRoute } from "./src/feed/feedRoute";
 import { fetchMuwRoute, muwCardRoute } from "./src/feed/muwRoute";
@@ -905,6 +906,8 @@ function MuW() {
   // The figure on the map came from an edit («Edit & run» of a post, «Edit
   // the drawing» of «Explore»): its route gets «Save» beside «Start».
   const [fromEdit, setFromEdit] = useState(false);
+  // The sport an edit brought, and the one it took the place of.
+  const broughtSport = useRef<Brought | null>(null);
   const asked = fromCanvas ? mapDraw.request : request;
   // A new start, shape, word or distance leaves the last answer behind; so
   // does a figure moved or changed.
@@ -939,6 +942,8 @@ function MuW() {
         : null,
     [explored],
   );
+  const exploredActivity =
+    explored?.status === "done" ? explored.request.activity : undefined;
   const themedTrack = useMemo(
     () =>
       themed.state.status === "done"
@@ -1656,7 +1661,7 @@ function MuW() {
   const drawAgainDoor = useDrawAgainOf(sportActivity, onDrawAgain);
   // «Edit & run» on the page of a post (TASK-410): its line where it is.
   const editRunDoor = useEditRunOf(
-    (line) => editTrackOf(cardTrack(routeTrack(line))),
+    (line, made) => editTrackOf(cardTrack(routeTrack(line)), made),
     editsLine,
   );
 
@@ -1665,13 +1670,38 @@ function MuW() {
     return drawsAgain(again, sportActivity) ? () => onDrawAgain(again) : undefined;
   }
 
+  /** The sport an edit needs, chosen for it; the one of before is kept, to
+   * come back if nothing is drawn. Never with an end waiting to be saved: a
+   * recording without a route takes its sport from «Settings» after a
+   * restart. */
+  function bringSport(wanted: Sport | null) {
+    if (wanted === null || finished !== null || freeFinished !== null) {
+      return;
+    }
+    broughtSport.current = bringing(broughtSport.current, loadSport(), wanted);
+    saveSport(wanted);
+  }
+  /** «←» from the map of the edit, nothing drawn: the sport of before, unless
+   * another was chosen since. */
+  function giveSportBack() {
+    const before = goingBack(broughtSport.current, loadSport());
+    broughtSport.current = null;
+    if (before !== null) {
+      saveSport(before);
+    }
+  }
+
   /** «Edit the drawing» on a card (TASK-346, ADR-0299, TASK-369): the
    * track of a member's drawing, or the line of a route, on the map of
    * «Draw on the map» where it is and as big, to change there; the card is
    * left as «Draw it near me» leaves it. Drawing on it, moving it and «Draw
    * route» are the map's; nothing is asked before «Draw route», and «←» goes
    * to «Draw». */
-  function editTrackOf(track: TrackInPlace | null): (() => void) | undefined {
+  function editTrackOf(
+    track: TrackInPlace | null,
+    /** What it was made with: a canoe's drawing brings the canoe. */
+    made?: RunActivity,
+  ): (() => void) | undefined {
     if (track === null) {
       return undefined;
     }
@@ -1680,6 +1710,7 @@ function MuW() {
       closeExplore();
       leaveDrawing();
       if (mapDraw.editInPlace(track.lines, track.centre, track.unitM)) {
+        bringSport(editedWith(made, sportActivity));
         setFromEdit(true);
         setScreen("canvas");
       }
@@ -1732,6 +1763,8 @@ function MuW() {
       return;
     }
     closeExplore();
+    // Drawn with it: the sport the edit brought stays.
+    broughtSport.current = null;
     setFromCanvas(true);
     // The same figure already drawn is shown again, not asked for again.
     if (!fromCanvas || view.status !== "done") {
@@ -1968,10 +2001,13 @@ function MuW() {
           canvasOn ? (
             <CanvasTop
               place={start?.source === "search" ? start.label : null}
-              onBack={() => setScreen("choose")}
+              onBack={() => {
+                giveSportBack();
+                setScreen("choose");
+              }}
             />
           ) : finishing ? (
-            <FinishBanner />
+            <FinishBanner activity={finished?.sport ?? finished?.madeWith} />
           ) : freeFinishing ? (
             <FreeFinishBanner sport={freeFinished.sport ?? freeFinished.madeWith} />
           ) : running ? (
@@ -2133,7 +2169,7 @@ function MuW() {
             onBack={backFromDrawing}
             onStart={onStartDrawing}
             onDrawAgain={drawAgainOf(againOfDrawing(drawing))}
-            onEditDrawing={editTrackOf(drawingTrackInPlace)}
+            onEditDrawing={editTrackOf(drawingTrackInPlace, drawing?.activity)}
           />
         ) : (finishing || freeFinishing) && stretchAsked ? (
           // «Stretch» opens the exercises (part B) over «Your run», where
@@ -2223,7 +2259,7 @@ function MuW() {
                 ? drawAgainOf(againOfRequest(explored.request))
                 : undefined
             }
-            onEditDrawing={editTrackOf(exploredTrack)}
+            onEditDrawing={editTrackOf(exploredTrack, exploredActivity)}
           />
         ) : finishing ? (
           <FinishCard

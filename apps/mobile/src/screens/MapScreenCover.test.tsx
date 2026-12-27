@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { StyleSheet, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { setMapColumn } from "../map/mapColumn";
 import { type MapCover, mapCover, useMapCover } from "../map/mapCover";
 import { space } from "../theme/tokens";
 import { MapScreen } from "./MapScreen";
@@ -114,4 +115,21 @@ test("the card is under the map, not over it: the attribution is never covered",
   const hung = StyleSheet.flatten(top?.props.style);
   expect(hung).toMatchObject({ position: "absolute", top: 62 + space.sm });
   expect(hung.bottom).toBeUndefined();
+});
+
+test("the buttons under the heart are told too, until they go", async () => {
+  await render(show({}));
+  await act(() => setMapColumn(200));
+  expect(cover()).toEqual(
+    mapCover({
+      insetTop: 62,
+      width: WIDTH,
+      bannerHeight: null,
+      compass: false,
+      columnHeight: 200,
+    }),
+  );
+  expect(cover()?.side).toBeGreaterThan(0);
+  await act(() => setMapColumn(null));
+  expect(cover()?.side).toBeUndefined();
 });

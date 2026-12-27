@@ -85,3 +85,12 @@ test("the distance large in the road's apricot hero, how long under it (TASK-523
   });
   expect(screen.getByTestId("end-hero-under")).toHaveTextContent("20 min");
 });
+
+test("the end of a paddle or a ride along a route says nobody ran", async () => {
+  const { rerender } = await render(<FinishBanner />);
+  expect(screen.getByText("Your run")).toBeOnTheScreen();
+  expect(screen.getByText("Yellow: the route. White: what you ran.")).toBeOnTheScreen();
+  await rerender(<FinishBanner activity="paddling" />);
+  expect(screen.getByText("Your outing")).toBeOnTheScreen();
+  expect(screen.getByText("Yellow: the route. White: your track.")).toBeOnTheScreen();
+});

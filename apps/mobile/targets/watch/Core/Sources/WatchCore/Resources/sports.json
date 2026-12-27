@@ -29,11 +29,7 @@
       "nauticalMiles": false,
       "waves": false,
       "free": false,
-      "follows": [
-        "mountain_biking",
-        "gravel_biking",
-        "e_biking"
-      ]
+      "follows": ["mountain_biking", "gravel_biking", "e_biking"]
     },
     {
       "activity": "paddling",
@@ -148,10 +144,7 @@
       "nauticalMiles": false,
       "waves": false,
       "free": false,
-      "follows": [
-        "hiking",
-        "snowshoeing"
-      ]
+      "follows": ["hiking", "snowshoeing"]
     },
     {
       "activity": "gravel_biking",

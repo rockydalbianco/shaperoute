@@ -136,7 +136,11 @@ export function watchSportOf(profile: SportProfile): WatchSport {
 /** Every sport of the app, in its order; the ones off on the watch too. */
 export const WATCH_SPORTS: readonly WatchSport[] = SPORT_PROFILES.map(watchSportOf);
 
-/** sports.json as the watch reads it. */
+/** sports.json as the watch reads it, and as Prettier writes it: a short list
+ * (`follows`) on one line. */
 export function watchSportsJson(sports: readonly WatchSport[] = WATCH_SPORTS): string {
-  return `${JSON.stringify({ version: WATCH_SPORTS_VERSION, sports }, null, 2)}\n`;
+  const json = JSON.stringify({ version: WATCH_SPORTS_VERSION, sports }, null, 2);
+  return `${json.replace(/\[\s+("[^[\]{}]*")\s+\]/g, (_, items: string) => {
+    return `[${items.split(/,\s+/).join(", ")}]`;
+  })}\n`;
 }

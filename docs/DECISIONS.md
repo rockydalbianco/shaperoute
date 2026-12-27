@@ -765,6 +765,7 @@ lasciando le righe d'indice.
 - ADR-0492 — Pilates come sport a sé (TASK-676): tappetino, anello, palla, elastico e reformer; 27 esercizi e 10 sessioni definiti nell'app; una sessione è una sessione di stretching con attività `pilates` (stessa tabella ed endpoint, solo i vincoli da allargare); ripetizioni al ritmo della figura; figure a tinte piatte con la schiena in più tratti, in sole viste, da provare per prima · 2026-12-23 · Accettata
 - ADR-0497 — I segnaposti in canoa e paddle (TASK-687): solo sul telefono, per account, mai nel server, nel post o nel GPX; un livello e un tocco lungo nella mappa comune, accesi solo con `paddling`; niente avvisi di pericolo · 2026-12-23 · Attiva
 - ADR-0498 — Uscite in canoa e paddle più belle (TASK-688): cinque parti in ordine scelto dall'utente; A mostra la partenza anche seguendo una forma, una targhetta con freccia e distanza in linea d'aria, solo con `paddling`; «partenza» e non «riva», nessuna linea sulla mappa, nessuna promessa di sicurezza · 2026-12-25 · Attiva
+- ADR-0512 — MuW per soli percorsi: quattro sport, un interruttore, niente cancellato · 2026-12-27 · Attiva
 
 ## Voci nuove
 
@@ -16284,3 +16285,37 @@ nell'uscita libera (`StartPointer`), non quando si segue una forma.
 
 **Conseguenze**: A è solo JS, senza server, migrazione, nativo né privacy.
 C chiede i contorni dei laghi, che l'app non ha: `lakes.json` ha solo punti.
+
+## ADR-0512 — MuW per soli percorsi: quattro sport, un interruttore, niente cancellato
+
+**Stato**: Attiva · 2026-12-27 · TASK-726. Cosa resta e cosa no è
+**dell'utente**; il come è **deciso dall'agente su delega dell'utente**.
+
+**Contesto**: MuW era arrivata a trentuno sport, con palestra, alimentazione
+e piani. L'utente la vuole di nuovo per una cosa sola: percorsi che
+disegnano.
+
+**Decisione**:
+- **Quattro sport**: camminata, corsa, bici e canoa. La corsa anche senza
+  percorso, gli altri tre solo lungo un percorso disegnato. Lo stretching
+  solo dopo un'attività.
+- **Un interruttore, `ROUTES_ONLY`**, invece di togliere il codice: si torna
+  indietro con una riga, e il lavoro di prima resta provato.
+- **Il server non cambia**: l'app dice di leggere meno tipi (`X-MuW-Reads`);
+  le versioni di prima vedono tutto come prima.
+- **Niente si cancella**: i post degli altri sport escono dalle liste. Il
+  loro proprietario li trova in «Altri post».
+- **Nessuna attività cambia sport da sola**: una registrazione cominciata
+  prima dell'aggiornamento finisce col suo; lungo un percorso vale lo sport
+  del percorso, non quello delle Impostazioni.
+- **Quello che nessuna lista mostra parte da «Solo io»**, e nessun bottone
+  dello sport cambia chi vede un post già pubblico.
+- **Percorsi di uno sport tolto** (regola dell'utente): escursione e
+  ciaspole come camminata; gravel, MTB ed e-bike come bici; nuoto, pattini e
+  carrozzina senza «Start», col GPX.
+
+**Conseguenze**: versione 1.2.3 sull'App Store. L'orologio cambia, quindi
+serve una build; il codice nativo del telefono no. Le attività senza percorso
+in bici, a piedi e in canoa si importano ancora, ma il Feed non le mostra.
+Accendere di nuovo uno sport vuol dire spegnere l'interruttore o allargare
+`KEPT_ACTIVITIES`.
